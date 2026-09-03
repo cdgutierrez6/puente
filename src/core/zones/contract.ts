@@ -1,6 +1,12 @@
 import type { FaseIncidente } from "../domain/enums";
 
 /**
+ * Piso de k-anonimato: mínimo de solicitudes para publicar/considerar una zona a nivel fino.
+ * FUENTE ÚNICA DE VERDAD — el mapa público (supresión) y el índice (soporte) lo comparten.
+ */
+export const UMBRAL_K_ANONIMATO = 5;
+
+/**
  * CONTRATO del módulo core/zones — índice de vulnerabilidad por zona, FASE-CONSCIENTE.
  *
  * Reglas duras (PLAN.md §5, §10.bis):

@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 import { prisma as prismaDefault } from "../../lib/db";
+import { UMBRAL_K_ANONIMATO } from "./contract";
 
 /**
  * Agregado del mapa por municipio — SIN PII y con PISO DE K-ANONIMATO.
@@ -9,7 +10,7 @@ import { prisma as prismaDefault } from "../../lib/db";
  * su ubicación. Las celdas por debajo del umbral se SUPRIMEN (el panel autenticado sí ve el
  * detalle individual; el público, no). Ver docs/adr/0002-mapa-k-anonimato.md.
  */
-export const K_ANONIMATO = 5;
+export const K_ANONIMATO = UMBRAL_K_ANONIMATO; // reexport para compatibilidad; fuente en contract.ts
 
 export interface ZonaMapa {
   codMpio: string;

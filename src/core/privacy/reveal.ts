@@ -113,7 +113,11 @@ export function crearServicioRevelacion(deps: Deps = {}): ServicioRevelacion {
           direccionExacta: caso.contacto?.direccionExacta ?? null,
         };
       }
-      // MEDIADO: no se entrega el teléfono crudo; se coordina por el relay de la plataforma.
+      // MEDIADO: no se entrega el teléfono crudo. ⚠️ STUB: el relay real (proxy WhatsApp/Twilio que
+      // conecta org↔víctima sin exponer el número) NO está construido — hoy `handleProxy` es un
+      // identificador, no un canal funcional. Es un BLOQUEANTE del "último metro" para el caso común
+      // (toda org que no sea VERIFICADA_ALTA). Ver docs/DEUDA.md. Hasta entonces, la coordinación
+      // efectiva depende de orgs VERIFICADA_ALTA (contacto DIRECTO) u operación humana.
       return {
         ok: true,
         tipo: "MEDIADO",

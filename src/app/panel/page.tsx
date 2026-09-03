@@ -1,7 +1,15 @@
 import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
-import { verificarCasoAccion, reclamarAccion, liberarAccion, completarAccion, salirAccion } from "./acciones";
+import {
+  verificarCasoAccion,
+  reclamarAccion,
+  liberarAccion,
+  completarAccion,
+  descartarAccion,
+  enProgresoAccion,
+  salirAccion,
+} from "./acciones";
 import { RevelarContacto } from "./RevelarContacto";
 import { estaDesactualizado } from "@/core/coordinacion/frescura";
 
@@ -100,17 +108,34 @@ export default async function PanelPage() {
                     </span>
 
                     {!reclamo && item.estado === "NUEVO" && (
-                      <form action={reclamarAccion} className="ml-auto">
-                        <input type="hidden" name="itemId" value={item.id} />
-                        <button className="rounded bg-gray-900 px-2 py-1 text-xs font-medium text-white">
-                          Reclamar
-                        </button>
-                      </form>
+                      <div className="ml-auto flex items-center gap-2">
+                        <form action={reclamarAccion}>
+                          <input type="hidden" name="itemId" value={item.id} />
+                          <button className="rounded bg-gray-900 px-2 py-1 text-xs font-medium text-white">
+                            Reclamar
+                          </button>
+                        </form>
+                        <form action={descartarAccion}>
+                          <input type="hidden" name="itemId" value={item.id} />
+                          <input type="hidden" name="estado" value="YA_NO_NECESARIO" />
+                          <button className="rounded border px-2 py-1 text-xs font-medium text-gray-500">
+                            Ya no necesario
+                          </button>
+                        </form>
+                      </div>
                     )}
 
                     {reclamo && (
-                      <div className="ml-auto flex items-center gap-2">
+                      <div className="ml-auto flex flex-wrap items-center gap-2">
                         <RevelarContacto casoId={caso.id} reclamoId={reclamo.id} />
+                        {item.estado === "ASIGNADO" && (
+                          <form action={enProgresoAccion}>
+                            <input type="hidden" name="reclamoId" value={reclamo.id} />
+                            <button className="rounded bg-blue-600 px-2 py-1 text-xs font-medium text-white">
+                              En progreso
+                            </button>
+                          </form>
+                        )}
                         <form action={completarAccion}>
                           <input type="hidden" name="reclamoId" value={reclamo.id} />
                           <button className="rounded bg-emerald-600 px-2 py-1 text-xs font-medium text-white">

@@ -153,6 +153,41 @@ export async function completarItem(
   });
 }
 
+/** Estados terminales "no servible" a los que un coordinador puede cerrar un item. */
+export type EstadoDescarte = "DUPLICADO" | "FUERA_ALCANCE" | "YA_NO_NECESARIO" | "HECHO_POR_OTROS";
+
+/** Cierra un item como no-servible (libera cualquier reclamo activo). Cierra los estados huérfanos. */
+export async function descartarItem(
+  itemId: string,
+  estado: EstadoDescarte,
+  _sol: Solicitante,
+  ctx: Ctx = {},
+): Promise<void> {
+  const db = ctx.prisma ?? prismaDefault;
+  const ahora = ctx.ahora ?? new Date();
+  const item = await db.itemDeAyuda.findUnique({ where: { id: itemId }, select: { id: true } });
+  if (!item) throw new CoordinacionError("ITEM_NO_ENCONTRADO", "El item no existe.");
+
+  await db.$transaction(async (tx) => {
+    await tx.reclamo.updateMany({
+      where: { itemId, estado: "ACTIVO" },
+      data: { estado: "LIBERADO", liberadoEn: ahora, notasLiberacion: `descartado: ${estado}` },
+    });
+    await tx.itemDeAyuda.update({ where: { id: itemId }, data: { estado } });
+  });
+}
+
+/** Mueve un item ASIGNADO (con reclamo propio activo) a EN_PROGRESO. */
+export async function marcarEnProgreso(reclamoId: string, sol: Solicitante, ctx: Ctx = {}): Promise<void> {
+  const db = ctx.prisma ?? prismaDefault;
+  const reclamo = await db.reclamo.findFirst({
+    where: { id: reclamoId, estado: "ACTIVO", ...filtroPropiedad(sol) },
+    select: { id: true, itemId: true },
+  });
+  if (!reclamo) throw new CoordinacionError("RECLAMO_NO_ENCONTRADO", "No hay un reclamo activo tuyo.");
+  await db.itemDeAyuda.update({ where: { id: reclamo.itemId }, data: { estado: "EN_PROGRESO" } });
+}
+
 /** Un coordinador verifica un caso: sube su estado y refresca la frescura de sus items. */
 export async function verificarCaso(
   casoId: string,
