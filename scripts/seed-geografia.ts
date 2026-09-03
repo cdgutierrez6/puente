@@ -37,7 +37,8 @@ function mapearTipo(tipo?: string): TipoMunicipio {
 
 function parseFloatOrNull(s?: string): number | null {
   if (s == null || s.trim() === "") return null;
-  const n = Number(s);
+  // DANE entrega coordenadas con coma decimal (ej "6,246631"); normalizar a punto.
+  const n = Number(s.trim().replace(",", "."));
   return Number.isFinite(n) ? n : null;
 }
 

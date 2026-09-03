@@ -10,7 +10,7 @@ services:
       POSTGRES_PASSWORD: puente
       POSTGRES_DB: puente
     ports:
-      - "5432:5432"
+      - "5436:5432" # 5436 en el host: 5432-5435/5437 ya están ocupados por otros Postgres
     volumes:
       - puente_pgdata:/var/lib/postgresql/data
     healthcheck:
