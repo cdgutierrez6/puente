@@ -1,5 +1,13 @@
 # Deuda técnica y hallazgos diferidos
 
+> **Bloqueantes para un despliegue público REAL con víctimas** (no resueltos en F0–F5, son
+> infra/legal, no de código): (1) **cifrado de PII en reposo** (`CasoContacto.telefono/textoOriginal`);
+> (2) **rate-limit distribuido (Redis)** — el actual es en memoria por proceso, nulo en serverless;
+> (3) **DPA con Anthropic + minimización de PII** enviada al modelo (transferencia internacional,
+> Ley 1581); (4) **operación humana** del matching (sin coordinadores reales, la app frustra). Ver
+> PLAN.md §10.bis. El resto de esta lista son mejoras por fase.
+
+
 Registro de hallazgos de la review de F1 (tech-lead + seguridad + QA) que se decidió **diferir**
 conscientemente, con su fase objetivo. Los hallazgos de correctitud/seguridad accionables ya se
 resolvieron en F1 (idempotencia atómica, modelo de ItemDeAyuda, XFF, logs sin PII, headers,
