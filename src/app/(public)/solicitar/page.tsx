@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 /**
  * Formulario de solicitud de ayuda — mobile-first, liviano y accesible.
@@ -29,6 +29,10 @@ export default function SolicitarPage() {
   const [enviando, setEnviando] = useState(false);
   const [resultado, setResultado] = useState<Resultado | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // Clave de idempotencia estable por formulario: un reintento tras un fallo de red NO crea
+  // un segundo caso (se genera una sola vez, se reusa hasta que un envío tenga éxito).
+  const idemKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     fetch("/api/municipios")
@@ -72,10 +76,11 @@ export default function SolicitarPage() {
     }
 
     setEnviando(true);
+    if (!idemKeyRef.current) idemKeyRef.current = crypto.randomUUID();
     try {
       const resp = await fetch("/api/solicitudes", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Idempotency-Key": crypto.randomUUID() },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": idemKeyRef.current },
         body: JSON.stringify({
           texto,
           codMpio,
@@ -228,7 +233,9 @@ export default function SolicitarPage() {
               onChange={(e) => setConsentimiento(e.target.checked)}
               className="mt-0.5"
             />
-            Autorizo el uso de mis datos únicamente para coordinar esta ayuda (Ley 1581 de 2012).
+            Autorizo el uso de mis datos únicamente para coordinar esta ayuda, incluido su
+            procesamiento por un servicio automatizado (IA) para clasificar la solicitud (Ley 1581
+            de 2012).
           </label>
         )}
 

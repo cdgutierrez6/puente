@@ -484,6 +484,7 @@ model ZonaVulnerabilidad {
 
 model IdempotencyKey {
   key       String   @id
+  bodyHash  String? // hash del cuerpo: detecta reuso de la misma clave con payload distinto
   response  Json?
   creadoEn  DateTime @default(now())
 

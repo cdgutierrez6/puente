@@ -19,6 +19,18 @@ describe("coarsearGeo — anonimización espacial", () => {
   it("la celda tiene el tamaño declarado", () => {
     expect(GRID_GRADOS).toBe(0.01);
   });
+
+  it("funciona con coordenadas negativas (Colombia tiene latitudes sur, ej. Leticia)", () => {
+    const { latCoarse, lngCoarse, geoCoarse } = coarsearGeo(-4.215, -69.941);
+    expect(latCoarse).toBeCloseTo(-4.21, 6); // Math.round(-4.215/0.01)*0.01 = -4.21 (round hacia +∞)
+    expect(lngCoarse).toBeCloseTo(-69.94, 6);
+    expect(geoCoarse).toBe("-4.21,-69.94");
+  });
+
+  it("el string geoCoarse coincide exactamente con la celda (no filtra dígitos de más)", () => {
+    const { latCoarse, lngCoarse, geoCoarse } = coarsearGeo(4.809999, -75.717777);
+    expect(geoCoarse).toBe(`${latCoarse.toFixed(2)},${lngCoarse.toFixed(2)}`);
+  });
 });
 
 describe("detectarCosecha — anti-cosecha de contactos", () => {

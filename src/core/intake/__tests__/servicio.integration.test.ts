@@ -110,4 +110,41 @@ describe("registrarSolicitud (integración)", () => {
     expect(b.idempotente).toBe(true);
     await prisma.idempotencyKey.delete({ where: { key } }).catch(() => {});
   });
+
+  it("idempotencia CONCURRENTE: dos peticiones simultáneas con la misma clave → un solo caso", async () => {
+    const key = `conc-${Date.now()}`;
+    const texto = `marcador-${Date.now()} sin agua`;
+    const input = {
+      texto,
+      codMpio: MPIO,
+      viaIntake: "TERCERO" as const,
+      canal: "WEB" as const,
+      consentimiento: false,
+    };
+    const [a, b] = await Promise.all([
+      registrarSolicitud(input, { prisma, idempotencyKey: key }),
+      registrarSolicitud(input, { prisma, idempotencyKey: key }),
+    ]);
+    expect(a.casoId).toBe(b.casoId);
+    const casos = await prisma.caso.findMany({
+      where: { codMpio: MPIO, contacto: { is: { textoOriginal: texto } } },
+    });
+    expect(casos.length).toBe(1); // ← fallaría sin la reserva de clave DENTRO de la tx
+    await prisma.idempotencyKey.delete({ where: { key } }).catch(() => {});
+  });
+
+  it("reusar la clave con un cuerpo DISTINTO es rechazado (CLAVE_REUSADA)", async () => {
+    const key = `reuse-${Date.now()}`;
+    await registrarSolicitud(
+      { texto: "sin agua", codMpio: MPIO, viaIntake: "TERCERO", canal: "WEB", consentimiento: false },
+      { prisma, idempotencyKey: key },
+    );
+    await expect(
+      registrarSolicitud(
+        { texto: "OTRA emergencia distinta", codMpio: MPIO, viaIntake: "TERCERO", canal: "WEB", consentimiento: false },
+        { prisma, idempotencyKey: key },
+      ),
+    ).rejects.toThrow(/idempotencia/i);
+    await prisma.idempotencyKey.delete({ where: { key } }).catch(() => {});
+  });
 });

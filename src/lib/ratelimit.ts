@@ -22,6 +22,10 @@ export function chequearLimite(
   ventanaMs: number,
   ahora: number = Date.now(),
 ): ResultadoLimite {
+  // Purga probabilística (~1%) de ventanas vencidas: evita fuga de memoria en procesos largos
+  // sin el costo de recorrer el mapa en cada llamada.
+  if (Math.random() < 0.01) purgarVencidas(ahora);
+
   const actual = ventanas.get(clave);
 
   if (!actual || actual.reinicioEn <= ahora) {

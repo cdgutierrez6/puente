@@ -73,4 +73,30 @@ describe("calcularPrioridad — score (orden estable, la vida gana)", () => {
     // La diferencia por personas nunca puede exceder el techo definido (100).
     expect(muchas.score - pocas.score).toBeLessThanOrEqual(100);
   });
+
+  it("un URGENTE con pocas personas supera a un MODERADO con muchísimas (la urgencia manda)", () => {
+    const urgentePocas = calcularPrioridad(
+      resultado({ categoriaPrimaria: "MEDICO", urgencia: "URGENTE", numeroPersonas: 1 }),
+    );
+    const moderadoMuchas = calcularPrioridad(
+      resultado({ categoriaPrimaria: "ALIMENTOS", urgencia: "MODERADO", numeroPersonas: 99999 }),
+    );
+    expect(urgentePocas.score).toBeGreaterThan(moderadoMuchas.score);
+  });
+});
+
+describe("calcularNivel — ramas discriminantes", () => {
+  it("MODERADO sin flags → MEDIO", () => {
+    expect(calcularPrioridad(resultado({ urgencia: "MODERADO" })).nivel).toBe("MEDIO");
+  });
+
+  it("INFORMATIVO con vulnerabilidad → MEDIO", () => {
+    const flags = { ...FLAGS_VULNERABILIDAD_VACIAS, adultosMayores: true };
+    expect(calcularPrioridad(resultado({ urgencia: "INFORMATIVO", flags })).nivel).toBe("MEDIO");
+  });
+
+  it("URGENTE con flag NO vital (solo niños) queda ALTO, no CRITICO", () => {
+    const flags = { ...FLAGS_VULNERABILIDAD_VACIAS, ninos: true };
+    expect(calcularPrioridad(resultado({ urgencia: "URGENTE", flags })).nivel).toBe("ALTO");
+  });
 });

@@ -109,12 +109,12 @@ function detectarFlags(texto: string): FlagsVulnerabilidad {
 
 /** Extrae un nº de personas si aparece cerca de palabras como "somos/personas/familia". */
 function detectarNumeroPersonas(texto: string): number | null {
-  const m = texto.match(/\b(\d{1,4})\s*(person|gente|familiar|somos|hab|adult|nino)/);
+  const m = texto.match(/\b(\d{1,6})\s*(person|gente|familiar|somos|hab|adult|nino)/);
   if (m) {
     const n = parseInt(m[1], 10);
     if (Number.isFinite(n) && n > 0 && n <= 100000) return n;
   }
-  const m2 = texto.match(/\bsomos\s+(\d{1,4})\b/);
+  const m2 = texto.match(/\bsomos\s+(\d{1,6})\b/);
   if (m2) {
     const n = parseInt(m2[1], 10);
     if (Number.isFinite(n) && n > 0 && n <= 100000) return n;
