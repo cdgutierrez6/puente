@@ -23,6 +23,9 @@ jobs:
       - name: Generar cliente Prisma
         run: npx prisma generate
 
+      - name: Generar tipos de rutas de Next
+        run: npx next typegen
+
       - name: Lint
         run: npm run lint
 
