@@ -3,7 +3,8 @@ import Credentials from "next-auth/providers/credentials";
 import { z } from "zod";
 import { authConfig } from "./auth.config";
 import { prisma } from "./db";
-import { verificarPassword } from "./password";
+import { hashearPassword, verificarPassword } from "./password";
+import { chequearLimite } from "./ratelimit";
 
 /**
  * Instancia COMPLETA de Auth.js (runtime Node): añade el proveedor de credenciales —que usa
@@ -23,8 +24,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const parsed = credencialesSchema.safeParse(credenciales);
         if (!parsed.success) return null;
 
+        // Rate-limit por email (best-effort, en memoria): frena fuerza bruta / credential stuffing.
+        const limite = chequearLimite(`login:${parsed.data.email.toLowerCase()}`, 10, 5 * 60_000);
+        if (!limite.permitido) return null;
+
         const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
-        if (!user?.passwordHash) return null;
+
+        // Anti-timing: si el usuario no existe, igualamos el costo corriendo argon2 igual, para
+        // no filtrar por latencia qué correos están registrados.
+        if (!user?.passwordHash) {
+          await hashearPassword(parsed.data.password);
+          return null;
+        }
 
         const ok = await verificarPassword(user.passwordHash, parsed.data.password);
         if (!ok) return null;

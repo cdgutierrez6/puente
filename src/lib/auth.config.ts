@@ -11,9 +11,12 @@ export const authConfig = {
   pages: { signIn: "/ingresar" },
   providers: [], // se añaden en auth.ts (Node)
   callbacks: {
-    // Protección de rutas para el middleware: /panel exige sesión.
+    // Protección de rutas para el proxy: /panel exige sesión con rol >= VOLUNTARIO (PUBLICO no entra).
     authorized({ auth, request }) {
-      if (request.nextUrl.pathname.startsWith("/panel")) return Boolean(auth?.user);
+      if (request.nextUrl.pathname.startsWith("/panel")) {
+        const rol = (auth?.user as { rol?: Rol } | undefined)?.rol;
+        return Boolean(auth?.user) && rol !== undefined && rol !== "PUBLICO";
+      }
       return true;
     },
     jwt({ token, user }) {

@@ -13,6 +13,11 @@ const COORD_EMAIL = "coordinador@puente.co";
 const COORD_PASS = "puente-demo-2026";
 
 async function main() {
+  // Guard de seguridad: nunca sembrar credenciales demo en producción sin opt-in explícito.
+  if (process.env.NODE_ENV === "production" && !process.env.SEED_DEMO) {
+    throw new Error("Seed demo bloqueado en producción (usa SEED_DEMO=1 para forzar).");
+  }
+
   // Incidente activo.
   const activo = await prisma.incidente.findFirst({ where: { fase: { not: "CERRADO" } } });
   if (!activo) {

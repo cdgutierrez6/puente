@@ -1,14 +1,18 @@
-import { Prisma, type PrismaClient } from "@prisma/client";
+import { Prisma, type PrismaClient, type Rol } from "@prisma/client";
 import { prisma as prismaDefault } from "../../lib/db";
 
 /**
  * Servicio de coordinación: reclamar / liberar / completar items y verificar casos.
- * El "reclamo" es el match — ONLINE-ONLY contra el servidor autoritativo, con 1 activo por
- * item garantizado por el índice único parcial `uniq_reclamo_activo` (no dos despachos).
+ * El "reclamo" es el match — ONLINE-ONLY, con 1 activo por item (índice único parcial).
+ *
+ * AUTORIZACIÓN POR RECURSO (Broken Access Control): liberar/completar exigen que el reclamo
+ * PERTENEZCA al solicitante (su org o su usuario), salvo rol privilegiado (COORDINADOR/ADMIN).
+ * El ownership se comprueba en el SERVICIO (fuente de verdad), no solo en la UI.
  */
 
 export type CodigoCoordinacion =
   | "ITEM_NO_ENCONTRADO"
+  | "ITEM_NO_DISPONIBLE"
   | "YA_RECLAMADO"
   | "RECLAMO_NO_ENCONTRADO"
   | "CASO_NO_ENCONTRADO";
@@ -18,6 +22,28 @@ export class CoordinacionError extends Error {
     super(mensaje);
     this.name = "CoordinacionError";
   }
+}
+
+/** Quién ejecuta la acción (para autorización por recurso). */
+export interface Solicitante {
+  usuarioId: string;
+  organizacionId?: string | null;
+  rol: Rol;
+}
+
+function esPrivilegiado(rol: Rol): boolean {
+  return rol === "COORDINADOR" || rol === "ADMIN";
+}
+
+/** Filtro de propiedad de un reclamo: por org o por usuario, salvo rol privilegiado. */
+function filtroPropiedad(sol: Solicitante): Prisma.ReclamoWhereInput {
+  if (esPrivilegiado(sol.rol)) return {};
+  return {
+    OR: [
+      ...(sol.organizacionId ? [{ organizacionId: sol.organizacionId }] : []),
+      { usuarioId: sol.usuarioId },
+    ],
+  };
 }
 
 interface Ctx {
@@ -36,7 +62,11 @@ export interface ReclamarInput {
   usuarioId?: string | null;
 }
 
-/** Reclama un item: crea el Reclamo ACTIVO y marca el item ASIGNADO, atómico. */
+/**
+ * Reclama un item DISPONIBLE (estado NUEVO): crea el Reclamo ACTIVO y marca el item ASIGNADO,
+ * atómico. El índice único parcial impide dos reclamos activos (concurrencia); el guard de
+ * estado impide re-reclamar un item ya resuelto/duplicado (que reabriría el reveal de su PII).
+ */
 export async function reclamarItem(input: ReclamarInput, ctx: Ctx = {}): Promise<{ reclamoId: string }> {
   const db = ctx.prisma ?? prismaDefault;
   const item = await db.itemDeAyuda.findUnique({ where: { id: input.itemId }, select: { id: true } });
@@ -44,6 +74,7 @@ export async function reclamarItem(input: ReclamarInput, ctx: Ctx = {}): Promise
 
   try {
     const reclamoId = await db.$transaction(async (tx) => {
+      // El índice único parcial rechaza un 2º reclamo ACTIVO concurrente → P2002.
       const reclamo = await tx.reclamo.create({
         data: {
           itemId: input.itemId,
@@ -54,12 +85,19 @@ export async function reclamarItem(input: ReclamarInput, ctx: Ctx = {}): Promise
         },
         select: { id: true },
       });
-      await tx.itemDeAyuda.update({ where: { id: input.itemId }, data: { estado: "ASIGNADO" } });
+      // Solo un item NUEVO puede pasar a ASIGNADO. Si no lo está, revertimos todo.
+      const upd = await tx.itemDeAyuda.updateMany({
+        where: { id: input.itemId, estado: "NUEVO" },
+        data: { estado: "ASIGNADO" },
+      });
+      if (upd.count !== 1) {
+        throw new CoordinacionError("ITEM_NO_DISPONIBLE", "El item no está disponible para reclamar.");
+      }
       return reclamo.id;
     });
     return { reclamoId };
   } catch (err) {
-    // El índice único parcial rechaza un 2º reclamo ACTIVO → ya lo tomó otra org.
+    if (err instanceof CoordinacionError) throw err;
     if (esViolacionUnica(err)) {
       throw new CoordinacionError("YA_RECLAMADO", "Otro equipo ya reclamó este item.");
     }
@@ -67,19 +105,20 @@ export async function reclamarItem(input: ReclamarInput, ctx: Ctx = {}): Promise
   }
 }
 
-/** Libera un reclamo activo de vuelta al pool (con notas) → nada queda huérfano. */
+/** Libera un reclamo activo PROPIO (o cualquiera si es privilegiado) de vuelta al pool. */
 export async function liberarItem(
   reclamoId: string,
   notas: string | null,
+  sol: Solicitante,
   ctx: Ctx = {},
 ): Promise<void> {
   const db = ctx.prisma ?? prismaDefault;
   const ahora = ctx.ahora ?? new Date();
   const reclamo = await db.reclamo.findFirst({
-    where: { id: reclamoId, estado: "ACTIVO" },
+    where: { id: reclamoId, estado: "ACTIVO", ...filtroPropiedad(sol) },
     select: { id: true, itemId: true },
   });
-  if (!reclamo) throw new CoordinacionError("RECLAMO_NO_ENCONTRADO", "No hay un reclamo activo.");
+  if (!reclamo) throw new CoordinacionError("RECLAMO_NO_ENCONTRADO", "No hay un reclamo activo tuyo.");
 
   await db.$transaction(async (tx) => {
     await tx.reclamo.update({
@@ -90,15 +129,19 @@ export async function liberarItem(
   });
 }
 
-/** Marca un reclamo como completado y su item como resuelto. */
-export async function completarItem(reclamoId: string, ctx: Ctx = {}): Promise<void> {
+/** Marca un reclamo PROPIO (o cualquiera si es privilegiado) como completado; item resuelto. */
+export async function completarItem(
+  reclamoId: string,
+  sol: Solicitante,
+  ctx: Ctx = {},
+): Promise<void> {
   const db = ctx.prisma ?? prismaDefault;
   const ahora = ctx.ahora ?? new Date();
   const reclamo = await db.reclamo.findFirst({
-    where: { id: reclamoId, estado: "ACTIVO" },
+    where: { id: reclamoId, estado: "ACTIVO", ...filtroPropiedad(sol) },
     select: { id: true, itemId: true },
   });
-  if (!reclamo) throw new CoordinacionError("RECLAMO_NO_ENCONTRADO", "No hay un reclamo activo.");
+  if (!reclamo) throw new CoordinacionError("RECLAMO_NO_ENCONTRADO", "No hay un reclamo activo tuyo.");
 
   await db.$transaction(async (tx) => {
     await tx.reclamo.update({
@@ -109,7 +152,7 @@ export async function completarItem(reclamoId: string, ctx: Ctx = {}): Promise<v
   });
 }
 
-/** Un coordinador verifica un caso: sube su estado y refresca la frescura. */
+/** Un coordinador verifica un caso: sube su estado y refresca la frescura de sus items. */
 export async function verificarCaso(
   casoId: string,
   usuarioId: string,

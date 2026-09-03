@@ -4,16 +4,21 @@ import { z } from "zod";
 
 /**
  * POST /api/panel/revelar — revela el contacto de un caso al equipo que lo reclamó.
- * Protegido por sesión. Toda la lógica de gate + auditoría vive en core/privacy.
+ * Falla cerrado: exige sesión con rol >= VOLUNTARIO. La lógica de gate + auditoría vive en core.
  */
 const schema = z.object({
   casoId: z.string().uuid(),
   reclamoId: z.string().uuid(),
 });
 
+/** IP de auditoría desde una fuente de confianza del edge (x-real-ip), no del cliente. */
+function ipAuditoria(req: Request): string | null {
+  return req.headers.get("x-real-ip");
+}
+
 export async function POST(req: Request) {
   const session = await auth();
-  if (!session?.user?.id) {
+  if (!session?.user?.id || session.user.rol === "PUBLICO") {
     return Response.json({ error: "No autorizado" }, { status: 401 });
   }
 
@@ -27,8 +32,19 @@ export async function POST(req: Request) {
     reclamoId: parsed.data.reclamoId,
     usuarioId: session.user.id,
     organizacionId: session.user.organizacionId,
-    ip: req.headers.get("x-real-ip"),
+    ip: ipAuditoria(req),
   });
 
-  return Response.json({ data: resultado }, { status: resultado.ok ? 200 : 403 });
+  if (resultado.ok) {
+    return Response.json({ data: resultado }, { status: 200 });
+  }
+
+  // Código HTTP acorde al motivo (semántica correcta para clientes/monitoreo).
+  const status =
+    resultado.motivo === "LIMITE_COSECHA"
+      ? 429
+      : resultado.motivo === "PII_PURGADA"
+        ? 410
+        : 403;
+  return Response.json({ data: resultado }, { status });
 }

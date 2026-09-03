@@ -56,19 +56,32 @@ export function crearServicioRevelacion(deps: Deps = {}): ServicioRevelacion {
       });
       if (!caso || caso.piiPurgadoEn) return { ok: false, motivo: "PII_PURGADA" };
 
-      // 3) Anti-cosecha: cuántas revelaciones hizo este usuario en la última hora.
+      // 3) Anti-cosecha (rate-limit de auditoría): cuántas revelaciones hizo en la última hora
+      //    este usuario Y su organización — así una org con varias cuentas no evade el tope.
       const desde = new Date(ahora.getTime() - VENTANA_COSECHA_MIN * 60_000);
       const recientes = await db.revelacionContacto.findMany({
-        where: { usuarioId: sol.usuarioId, reveladoEn: { gte: desde } },
+        where: {
+          reveladoEn: { gte: desde },
+          OR: [
+            { usuarioId: sol.usuarioId },
+            ...(sol.organizacionId ? [{ organizacionId: sol.organizacionId }] : []),
+          ],
+        },
         select: { reveladoEn: true },
       });
-      const { congelar } = detectarCosecha(
+      const { congelar, conteoEnVentana } = detectarCosecha(
         recientes.map((r) => r.reveladoEn),
         ahora,
         VENTANA_COSECHA_MIN,
         UMBRAL_COSECHA,
       );
-      if (congelar) return { ok: false, motivo: "LIMITE_COSECHA" };
+      if (congelar) {
+        // Evento de seguridad (OWASP A09): la cosecha no debe ocurrir en silencio.
+        console.warn(
+          `[reveal] posible cosecha de contactos: usuario=${sol.usuarioId} org=${sol.organizacionId ?? "-"} conteo=${conteoEnVentana}/${VENTANA_COSECHA_MIN}min`,
+        );
+        return { ok: false, motivo: "LIMITE_COSECHA" };
+      }
 
       // 4) Nivel de la organización decide MEDIADO vs DIRECTO.
       const org = reclamo.organizacionId

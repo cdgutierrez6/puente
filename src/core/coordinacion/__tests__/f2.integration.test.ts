@@ -1,19 +1,42 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
-import { PrismaClient } from "@prisma/client";
-import { reclamarItem, liberarItem, CoordinacionError } from "../servicio";
+import { PrismaClient, type Rol } from "@prisma/client";
+import { reclamarItem, liberarItem, completarItem, verificarCaso, CoordinacionError } from "../servicio";
 import { crearServicioRevelacion } from "../../privacy/reveal";
 
-/** Integración de F2: reclamo (anti-doble-despacho) + revelación de contacto (deny-by-default). */
+/** Integración de F2: reclamo (anti-doble-despacho + estado), coordinación y reveal-gating. */
 const prisma = new PrismaClient();
 const DEPTO = "98";
 const MPIO = "98001";
 
 let orgAltaId: string;
 let orgBasicaId: string;
-let userId: string;
-let casoId: string;
-let itemAId: string; // para reclamo/reveal directo
-let itemBId: string; // para reveal mediado
+let coordId: string; // COORDINADOR en orgAlta (privilegiado)
+let userAltaId: string; // VOLUNTARIO en orgAlta
+let userBasicaId: string; // VOLUNTARIO en orgBasica
+
+const sol = (usuarioId: string, organizacionId: string | null, rol: Rol) => ({ usuarioId, organizacionId, rol });
+
+/** Crea un caso con un item AGUA_POTABLE + contacto con teléfono; devuelve ids. */
+async function crearCaso(): Promise<{ casoId: string; itemId: string }> {
+  const inc = await prisma.incidente.findFirstOrThrow({ where: { nombre: "F2 test" } });
+  const caso = await prisma.caso.create({
+    data: {
+      incidenteId: inc.id,
+      codMpio: MPIO,
+      viaIntake: "AUTO_REPORTE",
+      baseLicitud: "CONSENTIMIENTO",
+      resumenPublico: "agua potable",
+      contacto: { create: { telefono: "3001112233", textoOriginal: "sin agua" } },
+      items: { create: [{ categoria: "AGUA_POTABLE", urgencia: "URGENTE" }] },
+    },
+    include: { items: true },
+  });
+  return { casoId: caso.id, itemId: caso.items[0].id };
+}
+
+async function reclamoActivo(itemId: string) {
+  return prisma.reclamo.findFirstOrThrow({ where: { itemId, estado: "ACTIVO" } });
+}
 
 beforeAll(async () => {
   await prisma.departamento.upsert({ where: { codDane: DEPTO }, create: { codDane: DEPTO, nombre: "ZZ2" }, update: {} });
@@ -22,125 +45,168 @@ beforeAll(async () => {
     create: { codDane: MPIO, codDepto: DEPTO, nombre: "TEST2", tipo: "MUNICIPIO" },
     update: {},
   });
-  const inc = await prisma.incidente.create({ data: { nombre: "F2 test", tipo: "OTRO", fase: "AGUDA" } });
-  const orgAlta = await prisma.organizacion.create({
-    data: { nombre: "Org Alta", nivelVerificacion: "VERIFICADA_ALTA" },
-  });
-  const orgBasica = await prisma.organizacion.create({
-    data: { nombre: "Org Básica", nivelVerificacion: "BASICA" },
-  });
-  const user = await prisma.user.create({ data: { nombre: "Coord", rol: "COORDINADOR" } });
+  await prisma.incidente.create({ data: { nombre: "F2 test", tipo: "OTRO", fase: "AGUDA" } });
+  const orgAlta = await prisma.organizacion.create({ data: { nombre: "Org Alta", nivelVerificacion: "VERIFICADA_ALTA" } });
+  const orgBasica = await prisma.organizacion.create({ data: { nombre: "Org Básica", nivelVerificacion: "BASICA" } });
   orgAltaId = orgAlta.id;
   orgBasicaId = orgBasica.id;
-  userId = user.id;
-
-  const caso = await prisma.caso.create({
-    data: {
-      incidenteId: inc.id,
-      codMpio: MPIO,
-      viaIntake: "AUTO_REPORTE",
-      baseLicitud: "CONSENTIMIENTO",
-      resumenPublico: "agua potable",
-      contacto: { create: { telefono: "3001112233", textoOriginal: "sin agua, llamar a X" } },
-      items: {
-        create: [
-          { categoria: "AGUA_POTABLE", urgencia: "URGENTE" },
-          { categoria: "ALIMENTOS", urgencia: "MODERADO" },
-        ],
-      },
-    },
-    include: { items: true },
-  });
-  casoId = caso.id;
-  itemAId = caso.items[0].id;
-  itemBId = caso.items[1].id;
+  coordId = (await prisma.user.create({ data: { nombre: "Coord", rol: "COORDINADOR", organizacionId: orgAltaId } })).id;
+  userAltaId = (await prisma.user.create({ data: { nombre: "VolA", rol: "VOLUNTARIO", organizacionId: orgAltaId } })).id;
+  userBasicaId = (await prisma.user.create({ data: { nombre: "VolB", rol: "VOLUNTARIO", organizacionId: orgBasicaId } })).id;
 });
 
 afterAll(async () => {
   await prisma.caso.deleteMany({ where: { codMpio: MPIO } });
   await prisma.incidente.deleteMany({ where: { nombre: "F2 test" } });
-  await prisma.user.delete({ where: { id: userId } }).catch(() => {});
+  await prisma.user.deleteMany({ where: { id: { in: [coordId, userAltaId, userBasicaId] } } });
   await prisma.organizacion.deleteMany({ where: { id: { in: [orgAltaId, orgBasicaId] } } });
   await prisma.municipio.delete({ where: { codDane: MPIO } }).catch(() => {});
   await prisma.departamento.delete({ where: { codDane: DEPTO } }).catch(() => {});
   await prisma.$disconnect();
 });
 
-describe("reveal — deny-by-default", () => {
-  it("sin reclamo activo NO revela", async () => {
+describe("reveal — gate por reclamo", () => {
+  it("sin reclamo activo NO revela (motivo exacto)", async () => {
+    const { casoId } = await crearCaso();
     const svc = crearServicioRevelacion({ prisma });
     const r = await svc.revelarContacto({
       casoId,
       reclamoId: "00000000-0000-0000-0000-000000000000",
-      usuarioId: userId,
+      usuarioId: coordId,
       organizacionId: orgAltaId,
       ip: null,
     });
     expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.motivo).toBe("SIN_RECLAMO_ACTIVO");
+  });
+
+  it("un reclamo AJENO no autoriza la revelación (aislamiento entre orgs)", async () => {
+    const { casoId, itemId } = await crearCaso();
+    await reclamarItem({ itemId, reclamantePor: "ORGANIZACION", organizacionId: orgBasicaId, usuarioId: userBasicaId }, { prisma });
+    const rec = await reclamoActivo(itemId);
+    const svc = crearServicioRevelacion({ prisma });
+    // orgAlta intenta usar el reclamo de orgBasica.
+    const r = await svc.revelarContacto({ casoId, reclamoId: rec.id, usuarioId: userAltaId, organizacionId: orgAltaId, ip: null });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.motivo).toBe("SIN_RECLAMO_ACTIVO");
+  });
+
+  it("org VERIFICADA_ALTA → DIRECTO con teléfono, y audita tipo DIRECTO", async () => {
+    const { casoId, itemId } = await crearCaso();
+    await reclamarItem({ itemId, reclamantePor: "ORGANIZACION", organizacionId: orgAltaId, usuarioId: userAltaId }, { prisma });
+    const rec = await reclamoActivo(itemId);
+    const svc = crearServicioRevelacion({ prisma });
+    const r = await svc.revelarContacto({ casoId, reclamoId: rec.id, usuarioId: userAltaId, organizacionId: orgAltaId, ip: "1.2.3.4" });
+    expect(r.ok && r.tipo === "DIRECTO" && r.telefono).toBe("3001112233");
+    const audit = await prisma.revelacionContacto.findFirstOrThrow({ where: { reclamoId: rec.id } });
+    expect(audit.tipoRevelacion).toBe("DIRECTO");
+    expect(audit.ip).toBe("1.2.3.4");
+  });
+
+  it("org BASICA → MEDIADO y el teléfono crudo NO viaja", async () => {
+    const { casoId, itemId } = await crearCaso();
+    const { reclamoId } = await reclamarItem({ itemId, reclamantePor: "ORGANIZACION", organizacionId: orgBasicaId, usuarioId: userBasicaId }, { prisma });
+    const svc = crearServicioRevelacion({ prisma });
+    const r = await svc.revelarContacto({ casoId, reclamoId, usuarioId: userBasicaId, organizacionId: orgBasicaId, ip: null });
+    expect(r.ok).toBe(true);
+    if (r.ok && r.tipo === "MEDIADO") {
+      expect(r.handleProxy).toBe(`puente-relay:${reclamoId}`);
+      expect(JSON.stringify(r)).not.toContain("3001112233");
+    } else throw new Error("esperaba MEDIADO");
+  });
+
+  it("PII purgada → no revela", async () => {
+    const { casoId, itemId } = await crearCaso();
+    const { reclamoId } = await reclamarItem({ itemId, reclamantePor: "ORGANIZACION", organizacionId: orgAltaId, usuarioId: userAltaId }, { prisma });
+    await prisma.caso.update({ where: { id: casoId }, data: { piiPurgadoEn: new Date() } });
+    const svc = crearServicioRevelacion({ prisma });
+    const r = await svc.revelarContacto({ casoId, reclamoId, usuarioId: userAltaId, organizacionId: orgAltaId, ip: null });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.motivo).toBe("PII_PURGADA");
+  });
+
+  it("supera el umbral de cosecha → LIMITE_COSECHA", async () => {
+    const { casoId, itemId } = await crearCaso();
+    const { reclamoId } = await reclamarItem({ itemId, reclamantePor: "ORGANIZACION", organizacionId: orgAltaId, usuarioId: userAltaId }, { prisma });
+    // Sembramos 15 revelaciones recientes del mismo usuario.
+    await prisma.revelacionContacto.createMany({
+      data: Array.from({ length: 15 }, () => ({
+        casoId, usuarioId: userAltaId, organizacionId: orgAltaId, tipoRevelacion: "DIRECTO" as const,
+      })),
+    });
+    const svc = crearServicioRevelacion({ prisma });
+    const r = await svc.revelarContacto({ casoId, reclamoId, usuarioId: userAltaId, organizacionId: orgAltaId, ip: null });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.motivo).toBe("LIMITE_COSECHA");
   });
 });
 
-describe("reclamo — anti doble despacho", () => {
-  it("reclama y marca el item ASIGNADO; un 2º reclamo es rechazado", async () => {
-    const { reclamoId } = await reclamarItem(
-      { itemId: itemAId, reclamantePor: "ORGANIZACION", organizacionId: orgAltaId, usuarioId: userId },
-      { prisma },
-    );
-    expect(reclamoId).toBeTruthy();
-    const item = await prisma.itemDeAyuda.findUniqueOrThrow({ where: { id: itemAId } });
-    expect(item.estado).toBe("ASIGNADO");
+describe("reclamo — concurrencia, estado y ownership", () => {
+  it("dos reclamos CONCURRENTES al mismo item → uno gana, el otro YA_RECLAMADO", async () => {
+    const { itemId } = await crearCaso();
+    const res = await Promise.allSettled([
+      reclamarItem({ itemId, reclamantePor: "ORGANIZACION", organizacionId: orgAltaId, usuarioId: userAltaId }, { prisma }),
+      reclamarItem({ itemId, reclamantePor: "ORGANIZACION", organizacionId: orgBasicaId, usuarioId: userBasicaId }, { prisma }),
+    ]);
+    const ok = res.filter((r) => r.status === "fulfilled");
+    const err = res.filter((r) => r.status === "rejected") as PromiseRejectedResult[];
+    expect(ok).toHaveLength(1);
+    expect(err[0].reason).toBeInstanceOf(CoordinacionError);
+    const activos = await prisma.reclamo.count({ where: { itemId, estado: "ACTIVO" } });
+    expect(activos).toBe(1);
+  });
 
+  it("reclamar un item ya RESUELTO es rechazado (ITEM_NO_DISPONIBLE)", async () => {
+    const { itemId } = await crearCaso();
+    await prisma.itemDeAyuda.update({ where: { id: itemId }, data: { estado: "RESUELTO" } });
     await expect(
-      reclamarItem(
-        { itemId: itemAId, reclamantePor: "ORGANIZACION", organizacionId: orgBasicaId },
-        { prisma },
-      ),
-    ).rejects.toBeInstanceOf(CoordinacionError);
+      reclamarItem({ itemId, reclamantePor: "ORGANIZACION", organizacionId: orgAltaId, usuarioId: userAltaId }, { prisma }),
+    ).rejects.toMatchObject({ codigo: "ITEM_NO_DISPONIBLE" });
   });
 
-  it("con el reclamo activo, una org VERIFICADA_ALTA obtiene contacto DIRECTO y se audita", async () => {
-    const reclamo = await prisma.reclamo.findFirstOrThrow({
-      where: { itemId: itemAId, estado: "ACTIVO" },
-    });
-    const svc = crearServicioRevelacion({ prisma });
-    const r = await svc.revelarContacto({
-      casoId,
-      reclamoId: reclamo.id,
-      usuarioId: userId,
-      organizacionId: orgAltaId,
-      ip: "1.2.3.4",
-    });
-    expect(r.ok).toBe(true);
-    if (r.ok && r.tipo === "DIRECTO") expect(r.telefono).toBe("3001112233");
-    else throw new Error("esperaba DIRECTO");
+  it("un NO dueño no puede liberar; el dueño sí; un privilegiado también", async () => {
+    const { itemId } = await crearCaso();
+    const { reclamoId } = await reclamarItem({ itemId, reclamantePor: "ORGANIZACION", organizacionId: orgAltaId, usuarioId: userAltaId }, { prisma });
 
-    const audit = await prisma.revelacionContacto.findMany({ where: { casoId } });
-    expect(audit.length).toBeGreaterThan(0);
+    // orgBasica (ajena, no privilegiada) no puede liberar el reclamo de orgAlta.
+    await expect(liberarItem(reclamoId, null, sol(userBasicaId, orgBasicaId, "VOLUNTARIO"), { prisma })).rejects.toMatchObject({
+      codigo: "RECLAMO_NO_ENCONTRADO",
+    });
+
+    // El dueño sí.
+    await liberarItem(reclamoId, "sin capacidad", sol(userAltaId, orgAltaId, "VOLUNTARIO"), { prisma });
+    expect((await prisma.itemDeAyuda.findUniqueOrThrow({ where: { id: itemId } })).estado).toBe("NUEVO");
   });
 
-  it("liberar devuelve el item al pool (NUEVO)", async () => {
-    const reclamo = await prisma.reclamo.findFirstOrThrow({
-      where: { itemId: itemAId, estado: "ACTIVO" },
-    });
-    await liberarItem(reclamo.id, "no alcanzamos a cubrirlo", { prisma });
-    const item = await prisma.itemDeAyuda.findUniqueOrThrow({ where: { id: itemAId } });
-    expect(item.estado).toBe("NUEVO");
+  it("completar marca item RESUELTO y reclamo COMPLETADO", async () => {
+    const { itemId } = await crearCaso();
+    const { reclamoId } = await reclamarItem({ itemId, reclamantePor: "ORGANIZACION", organizacionId: orgAltaId, usuarioId: userAltaId }, { prisma });
+    await completarItem(reclamoId, sol(userAltaId, orgAltaId, "VOLUNTARIO"), { prisma });
+    expect((await prisma.itemDeAyuda.findUniqueOrThrow({ where: { id: itemId } })).estado).toBe("RESUELTO");
+    expect((await prisma.reclamo.findUniqueOrThrow({ where: { id: reclamoId } })).estado).toBe("COMPLETADO");
   });
 
-  it("una org BASICA obtiene contacto MEDIADO (no el teléfono crudo)", async () => {
-    const { reclamoId } = await reclamarItem(
-      { itemId: itemBId, reclamantePor: "ORGANIZACION", organizacionId: orgBasicaId, usuarioId: userId },
-      { prisma },
-    );
-    const svc = crearServicioRevelacion({ prisma });
-    const r = await svc.revelarContacto({
-      casoId,
-      reclamoId,
-      usuarioId: userId,
-      organizacionId: orgBasicaId,
-      ip: null,
+  it("liberar un reclamo inexistente lanza RECLAMO_NO_ENCONTRADO", async () => {
+    await expect(
+      liberarItem("00000000-0000-0000-0000-000000000000", null, sol(coordId, orgAltaId, "COORDINADOR"), { prisma }),
+    ).rejects.toMatchObject({ codigo: "RECLAMO_NO_ENCONTRADO" });
+  });
+});
+
+describe("verificarCaso", () => {
+  it("marca el caso VERIFICADO y propaga la frescura a sus items", async () => {
+    const { casoId, itemId } = await crearCaso();
+    await verificarCaso(casoId, coordId, { prisma });
+    const caso = await prisma.caso.findUniqueOrThrow({ where: { id: casoId } });
+    expect(caso.estadoVerificacion).toBe("VERIFICADO");
+    expect(caso.verificadoPorId).toBe(coordId);
+    const item = await prisma.itemDeAyuda.findUniqueOrThrow({ where: { id: itemId } });
+    expect(item.lastVerifiedAt).not.toBeNull();
+  });
+
+  it("caso inexistente → CASO_NO_ENCONTRADO", async () => {
+    await expect(verificarCaso("00000000-0000-0000-0000-000000000000", coordId, { prisma })).rejects.toMatchObject({
+      codigo: "CASO_NO_ENCONTRADO",
     });
-    expect(r.ok).toBe(true);
-    if (r.ok) expect(r.tipo).toBe("MEDIADO");
   });
 });

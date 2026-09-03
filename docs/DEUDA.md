@@ -5,6 +5,13 @@ conscientemente, con su fase objetivo. Los hallazgos de correctitud/seguridad ac
 resolvieron en F1 (idempotencia atómica, modelo de ItemDeAyuda, XFF, logs sin PII, headers,
 consentimiento IA, tests de breaker/ruta/ia/concurrencia).
 
+## Remanente de F2 (no bloquea; el núcleo de coordinación funciona)
+- **UI de sugerencias de match**: `core/matching/motor.ts` está construido y probado, pero aún no
+  se muestra en el panel (falta el registro de `OfertaAyuda` que lo alimente).
+- **Registro self-service de organizaciones + voluntarios** y publicación de `OfertaAyuda`: hoy la
+  org/coordinador demo viene del seed. Falta el flujo de alta + vetting por nivel desde la UI.
+- **Estado EN_PROGRESO**: el tablero tiene la columna, pero no hay acción para mover ASIGNADO→EN_PROGRESO.
+
 ## Antes de agregar métricas por zona (F3/F4)
 - **Gemelo del sobre-conteo de personas (banderas de vulnerabilidad):** los flags (`ninos`,
   `embarazadas`, …) se replican en TODOS los `ItemDeAyuda` de un caso multi-necesidad. Contar
