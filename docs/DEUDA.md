@@ -5,6 +5,13 @@ conscientemente, con su fase objetivo. Los hallazgos de correctitud/seguridad ac
 resolvieron en F1 (idempotencia atómica, modelo de ItemDeAyuda, XFF, logs sin PII, headers,
 consentimiento IA, tests de breaker/ruta/ia/concurrencia).
 
+## Antes de agregar métricas por zona (F3/F4)
+- **Gemelo del sobre-conteo de personas (banderas de vulnerabilidad):** los flags (`ninos`,
+  `embarazadas`, …) se replican en TODOS los `ItemDeAyuda` de un caso multi-necesidad. Contar
+  "items con niños" sobre-cuenta personas vulnerables. Las estadísticas de vulnerables deben
+  contarse a nivel de **CASO**, no de item (o mover los flags al Caso). El `numeroPersonas` ya
+  se atribuyó solo al item primario; los flags aún no. No es bug hoy (nada agrega), sí antes de F3/F4.
+
 ## Antes de F3 (reveal de contacto)
 - **Controles de abuso para reporte de TERCERO** (doxxing/plantado de PII): rate-limit por fuente,
   marcar `NO_VERIFICADO`, y **exigir verificación humana antes de cualquier reveal**. La `latExacta`

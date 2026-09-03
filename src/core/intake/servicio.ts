@@ -231,6 +231,15 @@ export async function registrarSolicitud(
     if (key && esViolacionUnica(err)) {
       const ganadora = await db.idempotencyKey.findUnique({ where: { key } });
       if (ganadora?.response) {
+        // Mismo guard que el pre-check, pero en la rama del PERDEDOR concurrente: si el cuerpo
+        // difiere, es reuso peligroso (dos emergencias distintas con la misma clave en paralelo)
+        // → 409, no devolver silenciosamente el caso del otro.
+        if (ganadora.bodyHash && bodyHash && ganadora.bodyHash !== bodyHash) {
+          throw new IntakeError(
+            "CLAVE_REUSADA",
+            "La clave de idempotencia ya se usó con datos distintos.",
+          );
+        }
         idempotente = true;
         return { ...(ganadora.response as unknown as ResultadoIntake), idempotente };
       }
