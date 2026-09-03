@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { verificarCasoAccion, reclamarAccion, liberarAccion, completarAccion, salirAccion } from "./acciones";
 import { RevelarContacto } from "./RevelarContacto";
+import { estaDesactualizado } from "@/core/coordinacion/frescura";
 
 /** Color del badge por nivel de prioridad. */
 const COLOR_PRIORIDAD: Record<string, string> = {
@@ -37,6 +38,9 @@ export default async function PanelPage() {
           <p className="text-sm text-gray-500">{session?.user.email}</p>
         </div>
         <div className="flex items-center gap-3 text-sm">
+          <Link href="/mapa" className="rounded border px-3 py-1.5 font-medium">
+            Mapa
+          </Link>
           <Link href="/panel/tablero" className="rounded border px-3 py-1.5 font-medium">
             Tablero
           </Link>
@@ -59,6 +63,11 @@ export default async function PanelPage() {
               <span className="text-xs text-gray-400">
                 {caso.viaIntake === "TERCERO" ? "reporte de tercero" : "auto-reporte"}
               </span>
+              {estaDesactualizado(caso.caducaEn) && (
+                <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
+                  ⏳ desactualizado
+                </span>
+              )}
               {caso.estadoVerificacion === "NO_VERIFICADO" ? (
                 puedeVerificar && (
                   <form action={verificarCasoAccion} className="ml-auto">

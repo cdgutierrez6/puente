@@ -12,6 +12,15 @@ consentimiento IA, tests de breaker/ruta/ia/concurrencia).
   org/coordinador demo viene del seed. Falta el flujo de alta + vetting por nivel desde la UI.
 - **Estado EN_PROGRESO**: el tablero tiene la columna, pero no hay acción para mover ASIGNADO→EN_PROGRESO.
 
+## Remanente de F3 (mapa)
+- **Choropleth con polígonos PostGIS**: hoy el mapa usa centroides + círculos. Cargar polígonos
+  municipales (geoBoundaries/MGN) daría un coropletas más legible. Requiere habilitar PostGIS +
+  loader de ~1.122 polígonos. Enhancement, no bloqueante.
+- **Subconteo silencioso**: los casos en municipios sin centroide (`lat` null) se caen del mapa.
+  Backfillear centroides de todos los municipios, o exponer un conteo "sin ubicar".
+- **Bucketing como alternativa a la supresión**: hoy se suprimen celdas <K; si se quiere señal de
+  zonas pequeñas, bucketizar ("<5", "5–20") en vez de bajar K (ver ADR-0002).
+
 ## Antes de agregar métricas por zona (F3/F4)
 - **Gemelo del sobre-conteo de personas (banderas de vulnerabilidad):** los flags (`ninos`,
   `embarazadas`, …) se replican en TODOS los `ItemDeAyuda` de un caso multi-necesidad. Contar
