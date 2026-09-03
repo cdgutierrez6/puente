@@ -41,6 +41,9 @@ export default async function PanelPage() {
           <Link href="/mapa" className="rounded border px-3 py-1.5 font-medium">
             Mapa
           </Link>
+          <Link href="/panel/zonas" className="rounded border px-3 py-1.5 font-medium">
+            Zonas
+          </Link>
           <Link href="/panel/tablero" className="rounded border px-3 py-1.5 font-medium">
             Tablero
           </Link>

@@ -21,6 +21,14 @@ consentimiento IA, tests de breaker/ruta/ia/concurrencia).
 - **Bucketing como alternativa a la supresión**: hoy se suprimen celdas <K; si se quiere señal de
   zonas pequeñas, bucketizar ("<5", "5–20") en vez de bajar K (ver ADR-0002).
 
+## Remanente de F4 (índice de zona)
+- **Capas estructurales sin datos**: el índice hoy solo usa `impactoEvento` (de nuestras solicitudes).
+  `ipm`/`amenaza`/`exposicion` quedan en 0 hasta seedear: **DANE IPM** municipal, **SGC** (amenaza
+  sísmica/SIMMA), **UNGRD** (Emergencias / Atlas de Riesgo). El motor ya acepta las capas; falta el ETL.
+- **Feeds en vivo**: ingesta periódica de SGC (ArcGIS catálogo de sismos) y UNGRD (Socrata) → hoy no hay
+  cron/poller. Cuando se cablee, alimentan `amenaza` y validan `impactoEvento` con reportes oficiales.
+- **Recompute**: `/panel/zonas` recalcula en cada carga (aceptable para v1); mover a job/cron con cache.
+
 ## Antes de agregar métricas por zona (F3/F4)
 - **Gemelo del sobre-conteo de personas (banderas de vulnerabilidad):** los flags (`ninos`,
   `embarazadas`, …) se replican en TODOS los `ItemDeAyuda` de un caso multi-necesidad. Contar
