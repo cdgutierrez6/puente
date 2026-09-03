@@ -1,0 +1,23 @@
+# Postgres local para desarrollo. Imagen PostGIS: funciona como Postgres plano en F0
+# y trae la extensión lista para F3 (mapa/polígonos). No usar en producción tal cual.
+services:
+  db:
+    image: postgis/postgis:16-3.4
+    container_name: puente-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: puente
+      POSTGRES_PASSWORD: puente
+      POSTGRES_DB: puente
+    ports:
+      - "5432:5432"
+    volumes:
+      - puente_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U puente -d puente"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  puente_pgdata:

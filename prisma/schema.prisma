@@ -1,0 +1,491 @@
+// Puente — Plataforma de coordinación de ayuda ante desastres (Colombia)
+// Schema núcleo F0+F1. Fuente de verdad del modelo de datos.
+//
+// PRINCIPIOS DE DISEÑO (ver PLAN.md):
+//  - PII SEGREGADA: `Caso` es público-safe; el contacto vive en `CasoContacto` (1:1),
+//    nunca se serializa a superficies públicas. El texto libre original también es PII.
+//  - IDs no enumerables (uuid) para casos → nadie recorre /caso/1, /caso/2...
+//  - Reveal-gating: el contacto se revela SOLO server-side vía un Reclamo activo,
+//    y cada revelación se audita en `RevelacionContacto` (detección de cosecha).
+//  - Reclamo online-only + 1 activo por item (índice único parcial en la migración) → sin doble despacho.
+//  - Consentimiento con ciclo de vida (otorgado/revocado/expira) para AUTO_REPORTE;
+//    los reportes de TERCERO usan base de licitud INTERES_VITAL (Ley 1581, riesgo de vida).
+//  - Retención: `caducaPiiAt` marca cuándo purgar/anonimizar la PII (finalidad, Ley 1581).
+//  - Geografía: centroides lat/lng en F0; PostGIS + polígonos se añaden en F3 (mapa) por migración SQL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GEOGRAFÍA COLOMBIA (seed estable — DIVIPOLA/DANE)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Departamento {
+  codDane    String      @id @db.Char(2) // DIVIPOLA 2 dígitos, ej "05" Antioquia
+  nombre     String
+  municipios Municipio[]
+
+  @@map("departamento")
+}
+
+model Municipio {
+  codDane    String         @id @db.Char(5) // DIVIPOLA 5 dígitos, ej "05001" Medellín (embebe el depto)
+  codDepto   String         @db.Char(2)
+  nombre     String
+  tipo       TipoMunicipio  @default(MUNICIPIO)
+  lat        Float? // centroide (DANE); polígono PostGIS llega en F3
+  lng        Float?
+  departamento Departamento @relation(fields: [codDepto], references: [codDane], onDelete: Restrict)
+
+  casos              Caso[]
+  zonasVulnerabilidad ZonaVulnerabilidad[]
+
+  @@index([codDepto])
+  @@index([nombre])
+  @@map("municipio")
+}
+
+enum TipoMunicipio {
+  MUNICIPIO
+  AREA_NO_MUNICIPALIZADA
+  ISLA
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INCIDENTE (evento de emergencia) — define la fase que pondera el índice de zona
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Incidente {
+  id          String         @id @default(uuid()) @db.Uuid
+  nombre      String // ej "Sismo Pereira 2026"
+  tipo        TipoIncidente
+  fase        FaseIncidente  @default(AGUDA)
+  descripcion String?
+  iniciadoEn  DateTime       @default(now())
+  cerradoEn   DateTime?
+
+  casos               Caso[]
+  zonasVulnerabilidad ZonaVulnerabilidad[]
+
+  @@index([fase])
+  @@map("incidente")
+}
+
+enum TipoIncidente {
+  SISMO
+  INUNDACION
+  DESLIZAMIENTO
+  INCENDIO
+  OTRO
+}
+
+enum FaseIncidente {
+  AGUDA        // impacto del evento domina el índice de zona
+  RECUPERACION // sube el peso de vulnerabilidad estructural
+  CERRADO
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// IDENTIDAD Y ROLES (Auth.js v5 — nombres estándar del adaptador Prisma)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model User {
+  id             String    @id @default(uuid()) @db.Uuid
+  nombre         String?
+  email          String?   @unique
+  emailVerified  DateTime?
+  image          String?
+  passwordHash   String? // argon2id (credenciales); null si solo OAuth
+  rol            Rol       @default(PUBLICO)
+  telefono       String?
+  telefonoVerificadoEn DateTime?
+  organizacionId String?   @db.Uuid
+  creadoEn       DateTime  @default(now())
+
+  organizacion   Organizacion? @relation(fields: [organizacionId], references: [id], onDelete: SetNull)
+  accounts       Account[]
+  sessions       Session[]
+  reclamos       Reclamo[]
+  revelaciones   RevelacionContacto[]
+  casosVerificados Caso[]  @relation("VerificadoPor")
+
+  @@index([organizacionId])
+  @@index([rol])
+  @@map("usuario")
+}
+
+enum Rol {
+  PUBLICO
+  VOLUNTARIO
+  COORDINADOR
+  ADMIN
+}
+
+model Account {
+  id                String  @id @default(uuid()) @db.Uuid
+  userId            String  @db.Uuid
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+  @@map("account")
+}
+
+model Session {
+  id           String   @id @default(uuid()) @db.Uuid
+  sessionToken String   @unique
+  userId       String   @db.Uuid
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_token")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ORGANIZACIONES (vetadas por niveles) y ofertas de ayuda
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Organizacion {
+  id                 String                 @id @default(uuid()) @db.Uuid
+  nombre             String
+  nivelVerificacion  NivelVerificacionOrg   @default(NO_VERIFICADA)
+  acuerdoDatosAceptadoEn DateTime?
+  contactoEmail      String?
+  zonaCoberturaCodMpio String[] // municipios que cubre (Char(5)); relación explícita se difiere
+  creadaEn           DateTime               @default(now())
+
+  miembros     User[]
+  ofertas      OfertaAyuda[]
+  reclamos     Reclamo[]
+  revelaciones RevelacionContacto[]
+
+  @@index([nivelVerificacion])
+  @@map("organizacion")
+}
+
+enum NivelVerificacionOrg {
+  NO_VERIFICADA   // puede ver el caso y contactar SOLO por proxy mediado
+  BASICA
+  VERIFICADA_ALTA // puede ver contacto directo (con log + rate-limit)
+}
+
+model OfertaAyuda {
+  id             String            @id @default(uuid()) @db.Uuid
+  organizacionId String?           @db.Uuid
+  categorias     CategoriaNecesidad[]
+  descripcion    String
+  zonaCodMpio    String[] // cobertura
+  activa         Boolean           @default(true)
+  creadaEn       DateTime          @default(now())
+
+  organizacion   Organizacion?     @relation(fields: [organizacionId], references: [id], onDelete: SetNull)
+
+  @@index([organizacionId])
+  @@map("oferta_ayuda")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CASO (público-safe) — el sitio/familia; agrega varios ItemDeAyuda
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Caso {
+  id                 String             @id @default(uuid()) @db.Uuid
+  incidenteId        String             @db.Uuid
+  codMpio            String             @db.Char(5)
+  geoCoarse          String? // celda de cuadrícula / geohash (público, nunca pin exacto)
+  viaIntake          ViaIntake
+  baseLicitud        BaseLicitud
+  canal              CanalReporte       @default(WEB)
+  estadoVerificacion EstadoVerificacion @default(NO_VERIFICADO)
+  prioridad          Int                @default(0) // score denormalizado para ordenar (calculado por core/triage)
+  prioridadNivel     NivelPrioridad     @default(INFORMATIVO)
+  resumenPublico     String? // resumen SIN PII (para superficies públicas/coordinación)
+  creadoEn           DateTime           @default(now())
+  actualizadoEn      DateTime           @updatedAt
+  lastVerifiedAt     DateTime?
+  caducaEn           DateTime? // frescura: se marca stale al pasar
+  caducaPiiAt        DateTime? // TTL de PII → purga/anonimización programada
+  piiPurgadoEn       DateTime?
+  verificadoPorId    String?            @db.Uuid
+
+  incidente     Incidente        @relation(fields: [incidenteId], references: [id], onDelete: Restrict)
+  municipio     Municipio        @relation(fields: [codMpio], references: [codDane], onDelete: Restrict)
+  verificadoPor User?            @relation("VerificadoPor", fields: [verificadoPorId], references: [id], onDelete: SetNull)
+  contacto      CasoContacto? // 1:1 PII segregada
+  consentimiento Consentimiento? // 1:1 ciclo de vida (null si INTERES_VITAL)
+  items         ItemDeAyuda[]
+  revelaciones  RevelacionContacto[]
+
+  @@index([incidenteId])
+  @@index([codMpio])
+  @@index([estadoVerificacion])
+  @@index([incidenteId, prioridad(sort: Desc)])
+  @@index([caducaPiiAt]) // barrido de purga
+  @@map("caso")
+}
+
+enum ViaIntake {
+  AUTO_REPORTE // la persona se reporta a sí misma → base CONSENTIMIENTO
+  TERCERO      // alguien reporta a otro → base INTERES_VITAL
+}
+
+enum BaseLicitud {
+  CONSENTIMIENTO
+  INTERES_VITAL // Ley 1581: tratamiento sin consentimiento por riesgo de vida
+}
+
+enum CanalReporte {
+  WEB
+  WHATSAPP
+  SMS
+}
+
+enum EstadoVerificacion {
+  NO_VERIFICADO
+  VERIFICADO
+  DISPUTADO
+}
+
+enum NivelPrioridad {
+  CRITICO
+  ALTO
+  MEDIO
+  INFORMATIVO
+}
+
+// PII SEGREGADA — acceso restringido, jamás en superficie pública.
+model CasoContacto {
+  casoId          String   @id @db.Uuid
+  nombre          String?
+  telefono        String? // cifrar en reposo (nota infra); revelado solo vía reclamo
+  direccionExacta String?
+  latExacta       Float?
+  lngExacta       Float?
+  textoOriginal   String? // texto libre crudo del ciudadano (puede contener PII)
+  notasPrivadas   String?
+  creadoEn        DateTime @default(now())
+
+  caso Caso @relation(fields: [casoId], references: [id], onDelete: Cascade)
+
+  @@map("caso_contacto")
+}
+
+// Ciclo de vida del consentimiento (solo AUTO_REPORTE).
+model Consentimiento {
+  casoId         String    @id @db.Uuid
+  finalidad      String
+  politicaVersion String
+  otorgadoEn     DateTime?
+  revocadoEn     DateTime?
+  expiraEn       DateTime?
+
+  caso Caso @relation(fields: [casoId], references: [id], onDelete: Cascade)
+
+  @@map("consentimiento")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ITEM DE AYUDA (WorkItem) — una necesidad concreta; se resuelve por separado
+// ─────────────────────────────────────────────────────────────────────────────
+
+model ItemDeAyuda {
+  id                  String              @id @default(uuid()) @db.Uuid
+  casoId              String              @db.Uuid
+  categoria           CategoriaNecesidad
+  categoriasSecundarias CategoriaNecesidad[]
+  estado              EstadoItem          @default(NUEVO)
+  urgencia            NivelUrgencia       @default(MODERADO)
+  numeroPersonas      Int?
+  descripcion         String? // resumen saneado (la PII cruda vive en CasoContacto.textoOriginal)
+  fuenteTriage        FuenteTriage        @default(IA)
+  confianzaTriage     ConfianzaTriage     @default(MEDIA)
+  // flags de vulnerabilidad (multiplicadores de prioridad — Sphere)
+  flagNinos           Boolean             @default(false)
+  flagAdultosMayores  Boolean             @default(false)
+  flagDiscapacidad    Boolean             @default(false)
+  flagEmbarazadas     Boolean             @default(false)
+  flagHeridos         Boolean             @default(false)
+  flagAtrapados       Boolean             @default(false)
+  creadoEn            DateTime            @default(now())
+  actualizadoEn       DateTime            @updatedAt
+  lastVerifiedAt      DateTime?
+  caducaEn            DateTime?
+
+  caso     Caso      @relation(fields: [casoId], references: [id], onDelete: Cascade)
+  reclamos Reclamo[]
+
+  @@index([casoId])
+  @@index([estado])
+  @@index([categoria])
+  @@index([urgencia])
+  @@map("item_de_ayuda")
+}
+
+enum CategoriaNecesidad {
+  RESCATE_BUSQUEDA
+  MEDICO
+  AGUA_POTABLE
+  ALIMENTOS
+  REFUGIO
+  HIGIENE
+  COMUNICACION
+  OTROS
+}
+
+enum EstadoItem {
+  NUEVO
+  ASIGNADO
+  EN_PROGRESO
+  RESUELTO
+  DUPLICADO
+  FUERA_ALCANCE
+  HECHO_POR_OTROS
+  NO_COMPLETADO
+  YA_NO_NECESARIO
+}
+
+enum NivelUrgencia {
+  CRITICO_VIDA
+  URGENTE
+  MODERADO
+  INFORMATIVO
+}
+
+enum FuenteTriage {
+  IA
+  REGLAS // fallback determinista cuando la API no está disponible
+}
+
+enum ConfianzaTriage {
+  BAJA
+  MEDIA
+  ALTA
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RECLAMO (el "match") — online-only, 1 activo por item
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Reclamo {
+  id             String        @id @default(uuid()) @db.Uuid
+  itemId         String        @db.Uuid
+  reclamantePor  ReclamantePor
+  organizacionId String?       @db.Uuid
+  usuarioId      String?       @db.Uuid
+  estado         EstadoReclamo @default(ACTIVO)
+  revelaPii      Boolean       @default(false)
+  reclamadoEn    DateTime      @default(now())
+  liberadoEn     DateTime?
+  notasLiberacion String?
+  completadoEn   DateTime?
+
+  item         ItemDeAyuda   @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  organizacion Organizacion? @relation(fields: [organizacionId], references: [id], onDelete: SetNull)
+  usuario      User?         @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
+  revelaciones RevelacionContacto[]
+
+  // INVARIANTE: solo 1 reclamo ACTIVO por item → índice único PARCIAL en la migración SQL:
+  //   CREATE UNIQUE INDEX uniq_reclamo_activo ON reclamo(item_id) WHERE estado = 'ACTIVO';
+  @@index([itemId])
+  @@index([organizacionId])
+  @@index([estado])
+  @@map("reclamo")
+}
+
+enum ReclamantePor {
+  ORGANIZACION
+  VOLUNTARIO
+}
+
+enum EstadoReclamo {
+  ACTIVO
+  LIBERADO
+  COMPLETADO
+}
+
+// Auditoría de revelación de PII — detección de cosecha (N/hora → congelar).
+model RevelacionContacto {
+  id             String         @id @default(uuid()) @db.Uuid
+  casoId         String         @db.Uuid
+  reclamoId      String?        @db.Uuid
+  usuarioId      String         @db.Uuid
+  organizacionId String?        @db.Uuid
+  tipoRevelacion TipoRevelacion
+  ip             String?
+  reveladoEn     DateTime       @default(now())
+
+  caso         Caso          @relation(fields: [casoId], references: [id], onDelete: Cascade)
+  reclamo      Reclamo?      @relation(fields: [reclamoId], references: [id], onDelete: SetNull)
+  usuario      User          @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  organizacion Organizacion? @relation(fields: [organizacionId], references: [id], onDelete: SetNull)
+
+  @@index([casoId])
+  @@index([usuarioId, reveladoEn])
+  @@index([organizacionId, reveladoEn])
+  @@map("revelacion_contacto")
+}
+
+enum TipoRevelacion {
+  MEDIADO // contacto vía proxy de la plataforma; no ve el teléfono crudo
+  DIRECTO // solo orgs VERIFICADA_ALTA
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ÍNDICE DE VULNERABILIDAD POR ZONA (fase-consciente) — SIN PII (agregado)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model ZonaVulnerabilidad {
+  id          String        @id @default(uuid()) @db.Uuid
+  incidenteId String        @db.Uuid
+  codMpio     String        @db.Char(5)
+  faseCalculo FaseIncidente
+  indice      Float // 0..1
+  capas       Json // {ipm, amenaza, exposicion, impactoEvento}
+  pesos       Json // pesos usados (auditable, no caja negra)
+  calculadoEn DateTime      @default(now())
+
+  incidente Incidente @relation(fields: [incidenteId], references: [id], onDelete: Cascade)
+  municipio Municipio @relation(fields: [codMpio], references: [codDane], onDelete: Restrict)
+
+  @@unique([incidenteId, codMpio])
+  @@index([incidenteId, indice(sort: Desc)])
+  @@map("zona_vulnerabilidad")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// IDEMPOTENCIA (dedup de intake en sync offline)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model IdempotencyKey {
+  key       String   @id
+  response  Json?
+  creadoEn  DateTime @default(now())
+
+  @@map("idempotency_key")
+}
