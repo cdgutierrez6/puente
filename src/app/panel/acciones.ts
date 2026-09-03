@@ -10,6 +10,7 @@ import {
   verificarCaso,
   CoordinacionError,
 } from "@/core/coordinacion/servicio";
+import { computarIndicesZona } from "@/core/zones/computo";
 
 /**
  * Server actions del panel. AUTORIZACIÓN FALLA CERRADO: se exige sesión y un rol mínimo
@@ -79,6 +80,12 @@ export async function completarAccion(formData: FormData) {
     rol: user.rol,
   });
   revalidatePath("/panel");
+}
+
+export async function computarZonasAccion() {
+  await requerirSesion("VOLUNTARIO");
+  await computarIndicesZona();
+  revalidatePath("/panel/zonas");
 }
 
 export async function salirAccion() {

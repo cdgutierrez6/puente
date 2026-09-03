@@ -38,7 +38,7 @@ afterAll(async () => {
 });
 
 describe("computarIndicesZona + zonasRankeadas", () => {
-  it("computa, persiste y rankea por índice descendente", async () => {
+  it("computa, persiste y rankea por índice descendente (escala absoluta)", async () => {
     const res = await computarIndicesZona(prisma, new Date(), incidenteId);
     expect(res?.zonas).toBe(2);
 
@@ -52,8 +52,18 @@ describe("computarIndicesZona + zonasRankeadas", () => {
     expect(zonas.findIndex((z) => z.codMpio === MPIO_A)).toBeLessThan(
       zonas.findIndex((z) => z.codMpio === MPIO_B),
     );
-    // A es el máximo impacto → impactoEvento = 1 → índice = 0.5 (peso AGUDA).
-    expect(a.capas.impactoEvento).toBeCloseTo(1, 6);
-    expect(a.indice).toBeCloseTo(0.5, 6);
+    // Con solo impactoEvento conocido, el índice = impactoEvento (renormalizado), en (0,1) absoluto.
+    expect(a.indice).toBeCloseTo(a.capas.impactoEvento, 6);
+    expect(a.indice).toBeGreaterThan(0);
+    expect(a.indice).toBeLessThan(1);
+  });
+
+  it("limpia zonas que ya no tienen casos al recomputar", async () => {
+    // Borramos todos los casos de MPIO_B → al recomputar, su zona debe desaparecer.
+    await prisma.caso.deleteMany({ where: { incidenteId, codMpio: MPIO_B } });
+    await computarIndicesZona(prisma, new Date(), incidenteId);
+    const zonas = await zonasRankeadas(prisma, incidenteId);
+    expect(zonas.find((z) => z.codMpio === MPIO_B)).toBeUndefined();
+    expect(zonas.find((z) => z.codMpio === MPIO_A)).toBeTruthy();
   });
 });

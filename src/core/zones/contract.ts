@@ -36,6 +36,12 @@ export interface EntradaIndiceZona {
   codMpio: string;
   fase: Exclude<FaseIncidente, "CERRADO">;
   capas: CapasZona;
+  /**
+   * Qué capas tienen DATO real (las demás se ignoran y los pesos se RENORMALIZAN sobre estas).
+   * Evita que capas en 0 por falta de datos colapsen el índice (una zona muy impactada marcaría
+   * bajo solo porque aún no hay IPM/amenaza). Con una sola capa conocida, el índice = esa capa.
+   */
+  capasConocidas: (keyof CapasZona)[];
   /** Nº de personas agregadas que sustentan la señal (para supresión small-cell). */
   soporteMuestral: number;
 }

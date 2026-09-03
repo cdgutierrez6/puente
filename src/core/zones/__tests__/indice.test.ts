@@ -3,38 +3,47 @@ import { calcularIndiceZona } from "../indice";
 import type { CapasZona } from "../contract";
 
 const capas = (o: Partial<CapasZona>): CapasZona => ({ ipm: 0, amenaza: 0, exposicion: 0, impactoEvento: 0, ...o });
+const TODAS: (keyof CapasZona)[] = ["ipm", "amenaza", "exposicion", "impactoEvento"];
 
-describe("calcularIndiceZona — fase-consciente", () => {
-  it("índice en [0,1] y usa los pesos de la fase", () => {
+describe("calcularIndiceZona — fase-consciente + renormalización", () => {
+  it("con una sola capa conocida, el índice = esa capa (no se colapsa por las capas en 0)", () => {
     const r = calcularIndiceZona(
-      { codMpio: "05001", fase: "AGUDA", capas: capas({ impactoEvento: 1 }), soporteMuestral: 10 },
+      {
+        codMpio: "x",
+        fase: "AGUDA",
+        capas: capas({ impactoEvento: 0.8 }),
+        capasConocidas: ["impactoEvento"],
+        soporteMuestral: 10,
+      },
       5,
     );
-    expect(r.indice).toBeCloseTo(0.5, 6); // peso impactoEvento en AGUDA = 0.5
-    expect(r.pesos.impactoEvento).toBe(0.5);
+    expect(r.indice).toBeCloseTo(0.8, 6); // NO 0.4 (=0.5*0.8): se renormaliza a peso 1
+    expect(r.pesos.impactoEvento).toBeCloseTo(1, 6);
   });
 
-  it("AGUDA: un municipio de bajo IPM pero ALTO impacto supera a uno pobre sin impacto (hallazgo del juez)", () => {
+  it("AGUDA con IPM e impacto conocidos: bajo IPM pero alto impacto supera a pobre sin evento (hallazgo del juez)", () => {
+    const conocidas: (keyof CapasZona)[] = ["ipm", "impactoEvento"];
     const acomodadoArrasado = calcularIndiceZona(
-      { codMpio: "a", fase: "AGUDA", capas: capas({ ipm: 0, impactoEvento: 1, amenaza: 0.5 }), soporteMuestral: 10 },
+      { codMpio: "a", fase: "AGUDA", capas: capas({ ipm: 0, impactoEvento: 1 }), capasConocidas: conocidas, soporteMuestral: 10 },
       5,
     );
     const pobreSinEvento = calcularIndiceZona(
-      { codMpio: "b", fase: "AGUDA", capas: capas({ ipm: 1, impactoEvento: 0 }), soporteMuestral: 10 },
+      { codMpio: "b", fase: "AGUDA", capas: capas({ ipm: 1, impactoEvento: 0 }), capasConocidas: conocidas, soporteMuestral: 10 },
       5,
     );
     expect(acomodadoArrasado.indice).toBeGreaterThan(pobreSinEvento.indice);
   });
 
-  it("RECUPERACION: la vulnerabilidad estructural (IPM) pesa más que en AGUDA", () => {
-    const enAguda = calcularIndiceZona({ codMpio: "z", fase: "AGUDA", capas: capas({ ipm: 1 }), soporteMuestral: 10 }, 5);
-    const enRecup = calcularIndiceZona({ codMpio: "z", fase: "RECUPERACION", capas: capas({ ipm: 1 }), soporteMuestral: 10 }, 5);
+  it("RECUPERACION: el IPM pesa más que en AGUDA (misma capa conocida)", () => {
+    const conocidas: (keyof CapasZona)[] = ["ipm", "impactoEvento"];
+    const enAguda = calcularIndiceZona({ codMpio: "z", fase: "AGUDA", capas: capas({ ipm: 1 }), capasConocidas: conocidas, soporteMuestral: 10 }, 5);
+    const enRecup = calcularIndiceZona({ codMpio: "z", fase: "RECUPERACION", capas: capas({ ipm: 1 }), capasConocidas: conocidas, soporteMuestral: 10 }, 5);
     expect(enRecup.indice).toBeGreaterThan(enAguda.indice);
   });
 
-  it("clamp: capas fuera de [0,1] no rompen el índice", () => {
+  it("índice en [0,1] con todas las capas conocidas y clamp de valores fuera de rango", () => {
     const r = calcularIndiceZona(
-      { codMpio: "x", fase: "AGUDA", capas: capas({ impactoEvento: 5, ipm: -3 }), soporteMuestral: 10 },
+      { codMpio: "x", fase: "AGUDA", capas: capas({ impactoEvento: 5, ipm: -3, amenaza: 0.5, exposicion: 0.5 }), capasConocidas: TODAS, soporteMuestral: 10 },
       5,
     );
     expect(r.indice).toBeLessThanOrEqual(1);
@@ -42,7 +51,8 @@ describe("calcularIndiceZona — fase-consciente", () => {
   });
 
   it("supresión small-cell: soporte < umbral → no publicable", () => {
-    expect(calcularIndiceZona({ codMpio: "s", fase: "AGUDA", capas: capas({}), soporteMuestral: 3 }, 5).publicable).toBe(false);
-    expect(calcularIndiceZona({ codMpio: "s", fase: "AGUDA", capas: capas({}), soporteMuestral: 5 }, 5).publicable).toBe(true);
+    const base = { codMpio: "s", fase: "AGUDA" as const, capas: capas({}), capasConocidas: ["impactoEvento"] as (keyof CapasZona)[] };
+    expect(calcularIndiceZona({ ...base, soporteMuestral: 3 }, 5).publicable).toBe(false);
+    expect(calcularIndiceZona({ ...base, soporteMuestral: 5 }, 5).publicable).toBe(true);
   });
 });

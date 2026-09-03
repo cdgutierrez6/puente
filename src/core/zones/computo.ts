@@ -13,12 +13,20 @@ import type { CapasZona } from "./contract";
  */
 export const UMBRAL_SMALL_CELL = 5;
 
+/**
+ * Referencia de saturación del impacto: `bruto` (casos + críticos) que se considera impacto
+ * ALTO (índice ~1). Escala ABSOLUTA log-saturante → comparable en el tiempo y entre incidentes
+ * (no relativa al máximo, que haría que 1 sola zona marcara siempre 100%).
+ */
+export const REF_IMPACTO = 100;
+
 interface FilaAgg {
   codMpio: string;
   total: bigint | number;
   criticos: bigint | number;
 }
 const n = (v: bigint | number): number => (typeof v === "bigint" ? Number(v) : v);
+const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x);
 
 export async function computarIndicesZona(
   db: PrismaClient = prismaDefault,
@@ -44,43 +52,41 @@ export async function computarIndicesZona(
     GROUP BY c."codMpio"
   `;
 
-  // Impacto del evento normalizado 0..1 relativo al máximo (los críticos pesan doble).
+  // Impacto del evento en escala ABSOLUTA log-saturante (críticos pesan doble).
   const bruto = (f: FilaAgg) => n(f.total) + n(f.criticos);
-  const maxBruto = filas.reduce((m, f) => Math.max(m, bruto(f)), 0);
+  const impactoDe = (f: FilaAgg) => clamp01(Math.log1p(bruto(f)) / Math.log1p(REF_IMPACTO));
 
-  let zonas = 0;
-  for (const f of filas) {
-    const impactoEvento = maxBruto > 0 ? bruto(f) / maxBruto : 0;
-    // Capas estructurales: 0 hasta seedear las fuentes públicas (DEUDA).
-    const capas: CapasZona = { ipm: 0, amenaza: 0, exposicion: 0, impactoEvento };
-    const res = calcularIndiceZona(
-      { codMpio: f.codMpio, fase, capas, soporteMuestral: n(f.total) },
-      UMBRAL_SMALL_CELL,
-    );
+  const codMpios = filas.map((f) => f.codMpio);
 
-    await db.zonaVulnerabilidad.upsert({
-      where: { incidenteId_codMpio: { incidenteId: incidente.id, codMpio: f.codMpio } },
-      create: {
-        incidenteId: incidente.id,
-        codMpio: f.codMpio,
-        faseCalculo: fase,
-        indice: res.indice,
-        capas: res.capas as unknown as Prisma.InputJsonValue,
-        pesos: res.pesos as unknown as Prisma.InputJsonValue,
-        calculadoEn: ahora,
-      },
-      update: {
-        faseCalculo: fase,
-        indice: res.indice,
-        capas: res.capas as unknown as Prisma.InputJsonValue,
-        pesos: res.pesos as unknown as Prisma.InputJsonValue,
-        calculadoEn: ahora,
-      },
+  // Atómico: limpiar zonas del incidente que ya no tienen casos + upsert de las actuales.
+  await db.$transaction(async (tx) => {
+    await tx.zonaVulnerabilidad.deleteMany({
+      where: { incidenteId: incidente.id, codMpio: { notIn: codMpios.length ? codMpios : ["__ninguna__"] } },
     });
-    zonas++;
-  }
+    for (const f of filas) {
+      // Solo `impactoEvento` tiene dato hoy; las estructurales (ipm/amenaza/exposicion) van en 0
+      // y NO se declaran conocidas → el índice se renormaliza sobre lo que sí sabemos (DEUDA).
+      const capas: CapasZona = { ipm: 0, amenaza: 0, exposicion: 0, impactoEvento: impactoDe(f) };
+      const res = calcularIndiceZona(
+        { codMpio: f.codMpio, fase, capas, capasConocidas: ["impactoEvento"], soporteMuestral: n(f.total) },
+        UMBRAL_SMALL_CELL,
+      );
+      const datos = {
+        faseCalculo: fase,
+        indice: res.indice,
+        capas: res.capas as unknown as Prisma.InputJsonValue,
+        pesos: res.pesos as unknown as Prisma.InputJsonValue,
+        calculadoEn: ahora,
+      };
+      await tx.zonaVulnerabilidad.upsert({
+        where: { incidenteId_codMpio: { incidenteId: incidente.id, codMpio: f.codMpio } },
+        create: { incidenteId: incidente.id, codMpio: f.codMpio, ...datos },
+        update: datos,
+      });
+    }
+  });
 
-  return { incidenteId: incidente.id, zonas };
+  return { incidenteId: incidente.id, zonas: filas.length };
 }
 
 export interface ZonaRankeada {
