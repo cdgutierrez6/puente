@@ -1,0 +1,35 @@
+# Deuda técnica y hallazgos diferidos
+
+Registro de hallazgos de la review de F1 (tech-lead + seguridad + QA) que se decidió **diferir**
+conscientemente, con su fase objetivo. Los hallazgos de correctitud/seguridad accionables ya se
+resolvieron en F1 (idempotencia atómica, modelo de ItemDeAyuda, XFF, logs sin PII, headers,
+consentimiento IA, tests de breaker/ruta/ia/concurrencia).
+
+## Antes de agregar métricas por zona (F3/F4)
+- **Gemelo del sobre-conteo de personas (banderas de vulnerabilidad):** los flags (`ninos`,
+  `embarazadas`, …) se replican en TODOS los `ItemDeAyuda` de un caso multi-necesidad. Contar
+  "items con niños" sobre-cuenta personas vulnerables. Las estadísticas de vulnerables deben
+  contarse a nivel de **CASO**, no de item (o mover los flags al Caso). El `numeroPersonas` ya
+  se atribuyó solo al item primario; los flags aún no. No es bug hoy (nada agrega), sí antes de F3/F4.
+
+## Antes de F3 (reveal de contacto)
+- **Controles de abuso para reporte de TERCERO** (doxxing/plantado de PII): rate-limit por fuente,
+  marcar `NO_VERIFICADO`, y **exigir verificación humana antes de cualquier reveal**. La `latExacta`
+  del reporte de tercero es la del reportante, no la de la víctima → no tratarla como ubicación de víctima.
+- **`casoId` como token de seguimiento**: si se expone `GET /caso/:id`, el UUID sería un bearer sin
+  auth. Decidir un token de seguimiento separado del PK.
+- El servicio de reveal (`core/privacy/contract.ts`) aún no existe: auditar deny-by-default,
+  ownership por reclamo activo, auditoría inmutable y congelado por cosecha cuando se construya.
+
+## Antes del primer despliegue público / F5 (endurecimiento)
+- **Rate-limit distribuido (Redis/Upstash)**: el actual es en memoria por proceso → nulo en
+  serverless/multi-instancia. Y la IP debe venir del edge de confianza, no de `x-forwarded-for` crudo.
+- **CSP completa**: hoy solo `frame-ancestors 'none'`. Definir `script-src`/`style-src` reales del deploy.
+- **Transferencia internacional de PII (Ley 1581)**: el `texto` libre va a Anthropic (EE. UU.).
+  Firmar DPA con Anthropic y **minimizar PII enviada al modelo** (redacción antes de clasificar).
+- **Retención**: barrido programado que purga/anonimiza al vencer `caducaPiiAt` (job).
+- **`prisma.config.ts`**: migrar la config `package.json#prisma` (deprecada para Prisma 7).
+- **Separación unit/integration** en la suite (proyecto vitest aparte) para no exigir Postgres en runs unitarios.
+
+## Observabilidad (transversal)
+- Logger estructurado con correlation id + scrubber de PII (hoy `console.*`).
