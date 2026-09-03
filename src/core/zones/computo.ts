@@ -1,7 +1,7 @@
 import { Prisma, type PrismaClient, type FaseIncidente } from "@prisma/client";
 import { prisma as prismaDefault } from "../../lib/db";
 import { calcularIndiceZona } from "./indice";
-import type { CapasZona } from "./contract";
+import { UMBRAL_K_ANONIMATO, type CapasZona } from "./contract";
 
 /**
  * Cómputo y persistencia del índice de vulnerabilidad por zona para el incidente activo.
@@ -11,7 +11,7 @@ import type { CapasZona } from "./contract";
  * seedear DANE IPM / SGC / UNGRD (ver docs/DEUDA.md). En fase AGUDA el impacto del evento pesa
  * 0.5, así que el ranking ya es útil; en RECUPERACION mejorará al cargar el IPM.
  */
-export const UMBRAL_SMALL_CELL = 5;
+export const UMBRAL_SMALL_CELL = UMBRAL_K_ANONIMATO; // fuente única en contract.ts
 
 /**
  * Referencia de saturación del impacto: `bruto` (casos + críticos) que se considera impacto
@@ -43,12 +43,15 @@ export async function computarIndicesZona(
   if (!incidente || incidente.fase === "CERRADO") return null;
   const fase = incidente.fase as Exclude<FaseIncidente, "CERRADO">;
 
+  // Solo casos FRESCOS (no vencidos) → el índice refleja la necesidad ACTUAL, no la histórica
+  // (coherente con la frescura del mapa; lección Verificado19s: los pedidos viejos engañan).
   const filas = await db.$queryRaw<FilaAgg[]>`
     SELECT c."codMpio" AS "codMpio",
            count(*) AS total,
            count(*) FILTER (WHERE c."prioridadNivel" = 'CRITICO') AS criticos
     FROM caso c
     WHERE c."incidenteId" = ${incidente.id}::uuid
+      AND (c."caducaEn" IS NULL OR c."caducaEn" >= now())
     GROUP BY c."codMpio"
   `;
 

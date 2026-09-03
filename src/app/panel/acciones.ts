@@ -8,7 +8,10 @@ import {
   liberarItem,
   completarItem,
   verificarCaso,
+  descartarItem,
+  marcarEnProgreso,
   CoordinacionError,
+  type EstadoDescarte,
 } from "@/core/coordinacion/servicio";
 import { computarIndicesZona } from "@/core/zones/computo";
 
@@ -75,6 +78,31 @@ export async function completarAccion(formData: FormData) {
   const user = await requerirSesion("VOLUNTARIO");
   const reclamoId = String(formData.get("reclamoId"));
   await completarItem(reclamoId, {
+    usuarioId: user.id,
+    organizacionId: user.organizacionId,
+    rol: user.rol,
+  });
+  revalidatePath("/panel");
+}
+
+const ESTADOS_DESCARTE: EstadoDescarte[] = ["DUPLICADO", "FUERA_ALCANCE", "YA_NO_NECESARIO", "HECHO_POR_OTROS"];
+
+export async function descartarAccion(formData: FormData) {
+  const user = await requerirSesion("VOLUNTARIO");
+  const itemId = String(formData.get("itemId"));
+  const estado = String(formData.get("estado"));
+  if (!ESTADOS_DESCARTE.includes(estado as EstadoDescarte)) throw new Error("Estado de descarte inválido");
+  await descartarItem(itemId, estado as EstadoDescarte, {
+    usuarioId: user.id,
+    organizacionId: user.organizacionId,
+    rol: user.rol,
+  });
+  revalidatePath("/panel");
+}
+
+export async function enProgresoAccion(formData: FormData) {
+  const user = await requerirSesion("VOLUNTARIO");
+  await marcarEnProgreso(String(formData.get("reclamoId")), {
     usuarioId: user.id,
     organizacionId: user.organizacionId,
     rol: user.rol,

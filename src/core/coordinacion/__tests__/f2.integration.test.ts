@@ -1,6 +1,14 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { PrismaClient, type Rol } from "@prisma/client";
-import { reclamarItem, liberarItem, completarItem, verificarCaso, CoordinacionError } from "../servicio";
+import {
+  reclamarItem,
+  liberarItem,
+  completarItem,
+  verificarCaso,
+  descartarItem,
+  marcarEnProgreso,
+  CoordinacionError,
+} from "../servicio";
 import { crearServicioRevelacion } from "../../privacy/reveal";
 
 /** Integración de F2: reclamo (anti-doble-despacho + estado), coordinación y reveal-gating. */
@@ -190,6 +198,23 @@ describe("reclamo — concurrencia, estado y ownership", () => {
     await expect(
       liberarItem("00000000-0000-0000-0000-000000000000", null, sol(coordId, orgAltaId, "COORDINADOR"), { prisma }),
     ).rejects.toMatchObject({ codigo: "RECLAMO_NO_ENCONTRADO" });
+  });
+
+  it("descartar un item lo cierra al estado terminal y libera su reclamo activo", async () => {
+    const { itemId } = await crearCaso();
+    await reclamarItem({ itemId, reclamantePor: "ORGANIZACION", organizacionId: orgAltaId, usuarioId: userAltaId }, { prisma });
+    await descartarItem(itemId, "YA_NO_NECESARIO", sol(coordId, orgAltaId, "COORDINADOR"), { prisma });
+    const item = await prisma.itemDeAyuda.findUniqueOrThrow({ where: { id: itemId } });
+    expect(item.estado).toBe("YA_NO_NECESARIO");
+    const activos = await prisma.reclamo.count({ where: { itemId, estado: "ACTIVO" } });
+    expect(activos).toBe(0);
+  });
+
+  it("marcar en progreso mueve el item ASIGNADO → EN_PROGRESO (con reclamo propio)", async () => {
+    const { itemId } = await crearCaso();
+    const { reclamoId } = await reclamarItem({ itemId, reclamantePor: "ORGANIZACION", organizacionId: orgAltaId, usuarioId: userAltaId }, { prisma });
+    await marcarEnProgreso(reclamoId, sol(userAltaId, orgAltaId, "VOLUNTARIO"), { prisma });
+    expect((await prisma.itemDeAyuda.findUniqueOrThrow({ where: { id: itemId } })).estado).toBe("EN_PROGRESO");
   });
 });
 
