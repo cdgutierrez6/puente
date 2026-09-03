@@ -16,7 +16,8 @@ const serverEnvSchema = z.object({
     .min(16, "AUTH_SECRET debe tener al menos 16 caracteres")
     // en desarrollo permitimos un valor por defecto para no bloquear el arranque local
     .default(process.env.NODE_ENV === "production" ? "" : "dev-secret-cambiar-en-produccion"),
-  ANTHROPIC_API_KEY: z.string().min(1).optional(),
+  // Una env var vacía ("") equivale a ausente → cae al fallback por reglas.
+  ANTHROPIC_API_KEY: z.preprocess((v) => (v === "" ? undefined : v), z.string().min(1).optional()),
   ANTHROPIC_TRIAGE_MODEL: z.string().default("claude-haiku-4-5-20251001"),
 });
 

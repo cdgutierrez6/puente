@@ -9,6 +9,26 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: puente_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/puente_test?schema=public
+      AUTH_SECRET: ci-secret-para-tests-0000
+
     steps:
       - uses: actions/checkout@v4
 
@@ -25,6 +45,9 @@ jobs:
 
       - name: Generar tipos de rutas de Next
         run: npx next typegen
+
+      - name: Aplicar migraciones (DB de test)
+        run: npx prisma migrate deploy
 
       - name: Lint
         run: npm run lint

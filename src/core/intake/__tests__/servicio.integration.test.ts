@@ -1,0 +1,113 @@
+import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { PrismaClient } from "@prisma/client";
+import { registrarSolicitud } from "../servicio";
+
+/**
+ * Test de INTEGRACIÓN del servicio de intake contra Postgres real.
+ * Usa fixtures propios (depto/municipio/incidente "TEST") y limpia al final.
+ * Requiere DATABASE_URL apuntando a una DB migrada (local:5436 o el servicio de CI).
+ */
+const prisma = new PrismaClient();
+
+const DEPTO = "99";
+const MPIO = "99001";
+let incidenteId: string;
+
+beforeAll(async () => {
+  await prisma.departamento.upsert({
+    where: { codDane: DEPTO },
+    create: { codDane: DEPTO, nombre: "ZZ TEST" },
+    update: {},
+  });
+  await prisma.municipio.upsert({
+    where: { codDane: MPIO },
+    create: { codDane: MPIO, codDepto: DEPTO, nombre: "TEST MPIO", tipo: "MUNICIPIO" },
+    update: {},
+  });
+  const inc = await prisma.incidente.create({
+    data: { nombre: "TEST incidente", tipo: "OTRO", fase: "AGUDA" },
+  });
+  incidenteId = inc.id;
+});
+
+afterAll(async () => {
+  await prisma.caso.deleteMany({ where: { codMpio: MPIO } });
+  await prisma.incidente.delete({ where: { id: incidenteId } }).catch(() => {});
+  await prisma.municipio.delete({ where: { codDane: MPIO } }).catch(() => {});
+  await prisma.departamento.delete({ where: { codDane: DEPTO } }).catch(() => {});
+  await prisma.$disconnect();
+});
+
+describe("registrarSolicitud (integración)", () => {
+  it("AUTO_REPORTE persiste caso + PII segregada + consentimiento, sin filtrar PII al público", async () => {
+    const res = await registrarSolicitud(
+      {
+        texto: "Somos 3 y hay un niño atrapado. Llamar a Juan Pérez al 3009998877.",
+        codMpio: MPIO,
+        viaIntake: "AUTO_REPORTE",
+        canal: "WEB",
+        consentimiento: true,
+        contacto: { nombre: "Juan Pérez", telefono: "3009998877" },
+      },
+      { prisma },
+    );
+
+    expect(res.casoId).toBeTruthy();
+    expect(res.categorias).toContain("RESCATE_BUSQUEDA");
+
+    const caso = await prisma.caso.findUniqueOrThrow({
+      where: { id: res.casoId },
+      include: { contacto: true, consentimiento: true, items: true },
+    });
+
+    // Base de licitud correcta + consentimiento registrado.
+    expect(caso.baseLicitud).toBe("CONSENTIMIENTO");
+    expect(caso.consentimiento?.otorgadoEn).toBeTruthy();
+
+    // PII segregada en su tabla, con el texto original crudo.
+    expect(caso.contacto?.telefono).toBe("3009998877");
+    expect(caso.contacto?.textoOriginal).toContain("Juan Pérez");
+
+    // INVARIANTE DURO: el resumen público NO contiene el teléfono ni el nombre.
+    expect(caso.resumenPublico ?? "").not.toContain("3009998877");
+    expect(caso.resumenPublico ?? "").not.toContain("Juan");
+
+    // Prioridad crítica por atrapados.
+    expect(caso.prioridadNivel).toBe("CRITICO");
+    expect(caso.items.length).toBeGreaterThan(0);
+  });
+
+  it("TERCERO usa base INTERES_VITAL y NO crea consentimiento", async () => {
+    const res = await registrarSolicitud(
+      {
+        texto: "Mi vecino quedó bajo escombros, no responde",
+        codMpio: MPIO,
+        viaIntake: "TERCERO",
+        canal: "WEB",
+        consentimiento: false,
+      },
+      { prisma },
+    );
+    const caso = await prisma.caso.findUniqueOrThrow({
+      where: { id: res.casoId },
+      include: { consentimiento: true },
+    });
+    expect(caso.baseLicitud).toBe("INTERES_VITAL");
+    expect(caso.consentimiento).toBeNull();
+  });
+
+  it("es idempotente: la misma clave no crea un segundo caso", async () => {
+    const key = `test-${Date.now()}`;
+    const a = await registrarSolicitud(
+      { texto: "No tenemos agua", codMpio: MPIO, viaIntake: "TERCERO", canal: "WEB", consentimiento: false },
+      { prisma, idempotencyKey: key },
+    );
+    const b = await registrarSolicitud(
+      { texto: "No tenemos agua", codMpio: MPIO, viaIntake: "TERCERO", canal: "WEB", consentimiento: false },
+      { prisma, idempotencyKey: key },
+    );
+    expect(a.casoId).toBe(b.casoId);
+    expect(b.idempotente).toBe(true);
+    await prisma.idempotencyKey.delete({ where: { key } }).catch(() => {});
+  });
+});
