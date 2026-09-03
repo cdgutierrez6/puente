@@ -1,5 +1,6 @@
 import { Prisma, type PrismaClient, type Rol } from "@prisma/client";
 import { prisma as prismaDefault } from "../../lib/db";
+import { FRESCURA_HORAS } from "../intake/derivar";
 
 /**
  * Servicio de coordinación: reclamar / liberar / completar items y verificar casos.
@@ -163,11 +164,17 @@ export async function verificarCaso(
   const caso = await db.caso.findUnique({ where: { id: casoId }, select: { id: true } });
   if (!caso) throw new CoordinacionError("CASO_NO_ENCONTRADO", "El caso no existe.");
 
+  const nuevaCaduca = new Date(ahora.getTime() + FRESCURA_HORAS * 3_600_000);
   await db.$transaction(async (tx) => {
     await tx.caso.update({
       where: { id: casoId },
-      data: { estadoVerificacion: "VERIFICADO", verificadoPorId: usuarioId, lastVerifiedAt: ahora },
+      data: {
+        estadoVerificacion: "VERIFICADO",
+        verificadoPorId: usuarioId,
+        lastVerifiedAt: ahora,
+        caducaEn: nuevaCaduca, // re-confirmar refresca la frescura
+      },
     });
-    await tx.itemDeAyuda.updateMany({ where: { casoId }, data: { lastVerifiedAt: ahora } });
+    await tx.itemDeAyuda.updateMany({ where: { casoId }, data: { lastVerifiedAt: ahora, caducaEn: nuevaCaduca } });
   });
 }
