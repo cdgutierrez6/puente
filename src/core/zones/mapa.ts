@@ -2,9 +2,15 @@ import type { PrismaClient } from "@prisma/client";
 import { prisma as prismaDefault } from "../../lib/db";
 
 /**
- * Agregado del mapa por municipio — SIN PII, solo conteos agregados por zona.
- * Alimenta el mapa público de estado. Nunca expone casos individuales ni contacto.
+ * Agregado del mapa por municipio — SIN PII y con PISO DE K-ANONIMATO.
+ *
+ * Regla de privacidad (Ley 1581 / small-cell): el mapa PÚBLICO solo publica zonas con al menos
+ * K_ANONIMATO solicitudes. Una celda con total=1 delataría a una única persona vulnerable con
+ * su ubicación. Las celdas por debajo del umbral se SUPRIMEN (el panel autenticado sí ve el
+ * detalle individual; el público, no). Ver docs/adr/0002-mapa-k-anonimato.md.
  */
+export const K_ANONIMATO = 5;
+
 export interface ZonaMapa {
   codMpio: string;
   nombre: string;
@@ -15,7 +21,7 @@ export interface ZonaMapa {
   desactualizados: number;
 }
 
-// Fila cruda de la agregación (Postgres devuelve los count como bigint → string).
+// Fila cruda (Postgres devuelve los count como bigint → string/bigint).
 interface FilaRaw {
   codMpio: string;
   nombre: string;
@@ -30,7 +36,7 @@ const aEntero = (v: bigint | number): number => (typeof v === "bigint" ? Number(
 
 export async function agregadoMapa(db: PrismaClient = prismaDefault): Promise<ZonaMapa[]> {
   // Agregación por municipio de casos de incidentes activos, con centroide conocido.
-  // Sin entradas del usuario → consulta estática segura.
+  // Sin entradas del usuario → consulta segura. El HAVING impone el piso de k-anonimato en la DB.
   const filas = await db.$queryRaw<FilaRaw[]>`
     SELECT c."codMpio"                                                    AS "codMpio",
            m.nombre                                                       AS nombre,
@@ -44,6 +50,7 @@ export async function agregadoMapa(db: PrismaClient = prismaDefault): Promise<Zo
     JOIN incidente i  ON i.id = c."incidenteId"
     WHERE i.fase <> 'CERRADO' AND m.lat IS NOT NULL AND m.lng IS NOT NULL
     GROUP BY c."codMpio", m.nombre, m.lat, m.lng
+    HAVING count(*) >= ${K_ANONIMATO}
   `;
 
   return filas.map((f) => ({

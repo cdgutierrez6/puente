@@ -32,6 +32,13 @@ interface ZonaMapa {
   desactualizados: number;
 }
 
+/** Escapa HTML para inyectar texto de datos en el popup sin riesgo de XSS. */
+function esc(s: unknown): string {
+  return String(s).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] as string,
+  );
+}
+
 export default function MapaPage() {
   const contenedor = useRef<HTMLDivElement>(null);
 
@@ -85,9 +92,9 @@ export default function MapaPage() {
         new maplibregl.Popup()
           .setLngLat(e.lngLat)
           .setHTML(
-            `<strong>${p.nombre}</strong><br/>${p.total} solicitud(es)` +
-              `${p.criticos > 0 ? ` · <span style="color:#dc2626">${p.criticos} crítica(s)</span>` : ""}` +
-              `${p.desactualizados > 0 ? `<br/>${p.desactualizados} desactualizada(s)` : ""}`,
+            `<strong>${esc(p.nombre)}</strong><br/>${esc(p.total)} solicitud(es)` +
+              `${p.criticos > 0 ? ` · <span style="color:#dc2626">${esc(p.criticos)} crítica(s)</span>` : ""}` +
+              `${p.desactualizados > 0 ? `<br/>${esc(p.desactualizados)} desactualizada(s)` : ""}`,
           )
           .addTo(map);
       });

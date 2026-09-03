@@ -175,6 +175,10 @@ export async function verificarCaso(
         caducaEn: nuevaCaduca, // re-confirmar refresca la frescura
       },
     });
-    await tx.itemDeAyuda.updateMany({ where: { casoId }, data: { lastVerifiedAt: ahora, caducaEn: nuevaCaduca } });
+    // Solo refrescamos los items ACTIVOS; los terminados (resuelto/duplicado/…) no se re-frescan.
+    await tx.itemDeAyuda.updateMany({
+      where: { casoId, estado: { in: ["NUEVO", "ASIGNADO", "EN_PROGRESO"] } },
+      data: { lastVerifiedAt: ahora, caducaEn: nuevaCaduca },
+    });
   });
 }
