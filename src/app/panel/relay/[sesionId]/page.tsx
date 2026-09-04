@@ -16,7 +16,26 @@ export default async function HiloRelayOrgPage({ params }: { params: Promise<{ s
     sesionId,
     usuario: { id: session.user.id, rol: session.user.rol, organizacionId: session.user.organizacionId },
   });
-  if (!res.ok) redirect("/panel"); // NO_AUTORIZADO / SIN_SESION → fuera
+  if (!res.ok) {
+    // Ownership/inexistencia → fuera sin revelar nada. Cualquier motivo de NO-vigencia (reclamo cerrado,
+    // org revocada, consentimiento retirado o sesión expirada) → el hilo existe pero ya no está activo:
+    // se muestra un aviso, no un redirect mudo.
+    if (res.motivo === "NO_AUTORIZADO" || res.motivo === "SIN_SESION") redirect("/panel");
+    return (
+      <main className="mx-auto max-w-2xl px-4 py-10">
+        <div className="rounded-xl border p-6 text-sm text-gray-700">
+          <h1 className="text-lg font-bold">Conversación no disponible</h1>
+          <p className="mt-2">
+            Esta conversación ya no está activa (el caso se cerró, se retiró el consentimiento o tu
+            organización dejó de estar habilitada).
+          </p>
+          <Link href="/panel" className="mt-4 inline-block rounded border px-3 py-1.5 font-medium">
+            ← Volver al panel
+          </Link>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="mx-auto flex min-h-screen max-w-2xl flex-col px-4 py-6">

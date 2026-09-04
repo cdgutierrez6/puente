@@ -123,6 +123,17 @@ describe("registrarSolicitud (integración)", () => {
     expect(caso.seguimientoTokenHash).toBeNull();
   });
 
+  it("el token de seguimiento deja de resolver si se REVOCA el consentimiento (aunque no se purgue)", async () => {
+    const res = await registrarSolicitud(
+      { texto: "auto reporte consent", codMpio: MPIO, viaIntake: "AUTO_REPORTE", canal: "WEB", consentimiento: true },
+      { prisma },
+    );
+    const token = res.seguimientoToken!;
+    expect(await casoPorSeguimiento(token, prisma)).not.toBeNull();
+    await prisma.consentimiento.update({ where: { casoId: res.casoId }, data: { revocadoEn: new Date() } });
+    expect(await casoPorSeguimiento(token, prisma)).toBeNull();
+  });
+
   it("TERCERO NO emite token de seguimiento (no hubo auto-reporte)", async () => {
     const res = await registrarSolicitud(
       { texto: "reporte de un tercero", codMpio: MPIO, viaIntake: "TERCERO", canal: "WEB", consentimiento: false },

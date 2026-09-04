@@ -27,7 +27,18 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
 
   // Rate-limit por token (no por IP → no castiga a víctimas que comparten wifi en un albergue).
   const dentroDelLimite = chequearLimite(`relay-view:${hashToken(token)}`, 120, 60_000).permitido;
-  const caso = dentroDelLimite ? await casoPorSeguimiento(token) : null;
+  if (!dentroDelLimite) {
+    // 429: NO decir "enlace inválido" (no revela existencia/estado del caso ni desanima a la víctima).
+    return (
+      <main className="mx-auto max-w-md px-5 py-12">
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6 text-amber-900">
+          <h1 className="text-xl font-bold">Estás recargando muy rápido</h1>
+          <p className="mt-2 text-sm">Espera un momento y vuelve a abrir tu enlace. Tu caso sigue guardado.</p>
+        </div>
+      </main>
+    );
+  }
+  const caso = await casoPorSeguimiento(token);
 
   if (!caso) {
     return (
