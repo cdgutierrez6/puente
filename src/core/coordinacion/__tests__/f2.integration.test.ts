@@ -133,6 +133,21 @@ describe("reveal — gate por reclamo", () => {
     if (!r.ok) expect(r.motivo).toBe("PII_PURGADA");
   });
 
+  it("org degradada a NO_VERIFICADA con reclamo residual → NIVEL_INSUFICIENTE (no revela ni mediado)", async () => {
+    const { casoId, itemId } = await crearCaso();
+    const { reclamoId } = await reclamarItem({ itemId, reclamantePor: "ORGANIZACION", organizacionId: orgBasicaId, usuarioId: userBasicaId }, { prisma });
+    // Simula un reclamo que quedó tras perder la aprobación (sin pasar por revocar, para aislar el gate del reveal).
+    await prisma.organizacion.update({ where: { id: orgBasicaId }, data: { nivelVerificacion: "NO_VERIFICADA" } });
+    try {
+      const svc = crearServicioRevelacion({ prisma });
+      const r = await svc.revelarContacto({ casoId, reclamoId, usuarioId: userBasicaId, organizacionId: orgBasicaId, ip: null });
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.motivo).toBe("NIVEL_INSUFICIENTE");
+    } finally {
+      await prisma.organizacion.update({ where: { id: orgBasicaId }, data: { nivelVerificacion: "BASICA" } });
+    }
+  });
+
   it("supera el umbral de cosecha → LIMITE_COSECHA", async () => {
     const { casoId, itemId } = await crearCaso();
     const { reclamoId } = await reclamarItem({ itemId, reclamantePor: "ORGANIZACION", organizacionId: orgAltaId, usuarioId: userAltaId }, { prisma });
@@ -208,6 +223,26 @@ describe("reclamo — concurrencia, estado y ownership", () => {
     expect(item.estado).toBe("YA_NO_NECESARIO");
     const activos = await prisma.reclamo.count({ where: { itemId, estado: "ACTIVO" } });
     expect(activos).toBe(0);
+  });
+
+  // Broken Access Control: un voluntario de OTRA org no puede descartar (ni liberar el reclamo de)
+  // un item reclamado por org A — aunque su propia org esté aprobada.
+  it("un voluntario NO puede descartar un item reclamado por otra org", async () => {
+    const { itemId } = await crearCaso();
+    await reclamarItem({ itemId, reclamantePor: "ORGANIZACION", organizacionId: orgAltaId, usuarioId: userAltaId }, { prisma });
+    await expect(
+      descartarItem(itemId, "YA_NO_NECESARIO", sol(userBasicaId, orgBasicaId, "VOLUNTARIO"), { prisma }),
+    ).rejects.toMatchObject({ codigo: "RECLAMO_NO_ENCONTRADO" });
+    // El reclamo de org A sigue ACTIVO: no se lo pudieron liberar.
+    expect(await prisma.reclamo.count({ where: { itemId, estado: "ACTIVO" } })).toBe(1);
+    expect((await prisma.itemDeAyuda.findUniqueOrThrow({ where: { id: itemId } })).estado).toBe("ASIGNADO");
+  });
+
+  it("un voluntario SÍ puede descartar un item cuyo reclamo activo es propio", async () => {
+    const { itemId } = await crearCaso();
+    await reclamarItem({ itemId, reclamantePor: "ORGANIZACION", organizacionId: orgBasicaId, usuarioId: userBasicaId }, { prisma });
+    await descartarItem(itemId, "HECHO_POR_OTROS", sol(userBasicaId, orgBasicaId, "VOLUNTARIO"), { prisma });
+    expect((await prisma.itemDeAyuda.findUniqueOrThrow({ where: { id: itemId } })).estado).toBe("HECHO_POR_OTROS");
   });
 
   it("marcar en progreso mueve el item ASIGNADO → EN_PROGRESO (con reclamo propio)", async () => {

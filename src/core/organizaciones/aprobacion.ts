@@ -1,0 +1,99 @@
+import type { PrismaClient, NivelVerificacionOrg } from "@prisma/client";
+import { prisma as prismaDefault } from "../../lib/db";
+
+/**
+ * Vetting de organizaciones (lo hace un coordinador/admin). Una org self-registrada nace
+ * NO_VERIFICADA y no puede operar; aprobarla le da nivel (BASICA = contacto mediado; VERIFICADA_ALTA
+ * = contacto directo). Revocar la devuelve a NO_VERIFICADA.
+ */
+interface Ctx {
+  prisma?: PrismaClient;
+  ahora?: Date;
+}
+
+export type NivelAprobado = Extract<NivelVerificacionOrg, "BASICA" | "VERIFICADA_ALTA">;
+
+/**
+ * Una org sólo puede operar (reclamar, ver contacto) si fue aprobada.
+ * ALLOWLIST (no denylist): se enumeran los niveles que SÍ operan, para que falle CERRADO ante
+ * una extensión futura del enum (p.ej. SUSPENDIDA/EN_REVISION NO entrarían al matching por
+ * omisión). Un test recorre el enum y afirma que sólo estos dos quedan clasificados como aprobados.
+ */
+export const orgAprobada = (nivel: NivelVerificacionOrg): boolean =>
+  nivel === "BASICA" || nivel === "VERIFICADA_ALTA";
+
+export async function aprobarOrganizacion(
+  organizacionId: string,
+  nivel: NivelAprobado,
+  ctx: Ctx = {},
+): Promise<void> {
+  const db = ctx.prisma ?? prismaDefault;
+  await db.organizacion.update({ where: { id: organizacionId }, data: { nivelVerificacion: nivel } });
+}
+
+/**
+ * Revoca una org: la devuelve a NO_VERIFICADA y —en la MISMA transacción— libera sus reclamos
+ * ACTIVOS (el item vuelve al pool). Así la revocación tiene EFECTO OPERATIVO inmediato en TODAS
+ * las acciones (reclamar/liberar/completar/reveal), no sólo en el gate de nuevos reclamos: una
+ * org revocada no puede seguir avanzando ni revelando contacto sobre trabajo previo.
+ */
+export async function revocarOrganizacion(organizacionId: string, ctx: Ctx = {}): Promise<void> {
+  const db = ctx.prisma ?? prismaDefault;
+  const ahora = ctx.ahora ?? new Date();
+  await db.$transaction(async (tx) => {
+    await tx.organizacion.update({
+      where: { id: organizacionId },
+      data: { nivelVerificacion: "NO_VERIFICADA" },
+    });
+    const activos = await tx.reclamo.findMany({
+      where: { organizacionId, estado: "ACTIVO" },
+      select: { itemId: true },
+    });
+    if (activos.length === 0) return;
+    await tx.reclamo.updateMany({
+      where: { organizacionId, estado: "ACTIVO" },
+      data: { estado: "LIBERADO", liberadoEn: ahora, notasLiberacion: "organización revocada" },
+    });
+    // Los items que estaban en manos de la org revocada vuelven al pool para reasignación.
+    await tx.itemDeAyuda.updateMany({
+      where: { id: { in: activos.map((a) => a.itemId) }, estado: { in: ["ASIGNADO", "EN_PROGRESO"] } },
+      data: { estado: "NUEVO" },
+    });
+  });
+}
+
+export interface OrgListada {
+  id: string;
+  nombre: string;
+  contactoEmail: string | null;
+  nivel: NivelVerificacionOrg;
+  categorias: string[];
+  zonaCobertura: string[];
+  descripcion: string | null;
+  miembros: number;
+  creadaEn: Date;
+}
+
+/** Lista las organizaciones con su oferta y nº de miembros, para el panel de aprobación. */
+export async function listarOrganizaciones(ctx: Ctx = {}): Promise<OrgListada[]> {
+  const db = ctx.prisma ?? prismaDefault;
+  const orgs = await db.organizacion.findMany({
+    orderBy: [{ nivelVerificacion: "asc" }, { creadaEn: "desc" }],
+    include: {
+      ofertas: { orderBy: { creadaEn: "desc" }, take: 1 },
+      _count: { select: { miembros: true } },
+    },
+  });
+
+  return orgs.map((o) => ({
+    id: o.id,
+    nombre: o.nombre,
+    contactoEmail: o.contactoEmail,
+    nivel: o.nivelVerificacion,
+    categorias: o.ofertas[0]?.categorias ?? [],
+    zonaCobertura: o.ofertas[0]?.zonaCodMpio ?? o.zonaCoberturaCodMpio,
+    descripcion: o.ofertas[0]?.descripcion ?? null,
+    miembros: o._count.miembros,
+    creadaEn: o.creadaEn,
+  }));
+}

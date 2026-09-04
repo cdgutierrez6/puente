@@ -1,6 +1,7 @@
 import { solicitudSchema } from "@/core/intake/schema";
 import { registrarSolicitud, IntakeError } from "@/core/intake/servicio";
 import { chequearLimite } from "@/lib/ratelimit";
+import { ipDe } from "@/lib/ip";
 
 /**
  * POST /api/solicitudes — recibe una solicitud de ayuda, la clasifica y la persiste.
@@ -13,23 +14,6 @@ const LIMITE_VENTANA_MS = 5 * 60_000;
 
 /** Clave de idempotencia: opaca y acotada (evita claves gigantes que inflen la tabla). */
 const RE_IDEMPOTENCY = /^[A-Za-z0-9._:-]{8,128}$/;
-
-/**
- * IP para el rate-limit. NO es un control de seguridad fuerte: `x-forwarded-for` es
- * spoofeable si no hay un proxy de confianza que lo fije. Preferimos `x-real-ip` (lo pone
- * NUESTRO edge) y, si solo hay XFF, tomamos el hop MÁS A LA DERECHA (el más cercano a
- * nosotros), no el del cliente. El control real (Redis + IP del edge) es deuda F5.
- */
-function ipDe(req: Request): string {
-  const real = req.headers.get("x-real-ip");
-  if (real) return real.trim();
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) {
-    const hops = fwd.split(",").map((s) => s.trim()).filter(Boolean);
-    if (hops.length) return hops[hops.length - 1]!;
-  }
-  return "desconocida";
-}
 
 export async function POST(req: Request) {
   const ip = ipDe(req);

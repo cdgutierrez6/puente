@@ -47,6 +47,12 @@ function filtroPropiedad(sol: Solicitante): Prisma.ReclamoWhereInput {
   };
 }
 
+/** ¿El reclamo pertenece al solicitante (su org o su usuario)? Chequeo en memoria. */
+function esPropio(reclamo: { organizacionId: string | null; usuarioId: string | null }, sol: Solicitante): boolean {
+  if (sol.organizacionId && reclamo.organizacionId === sol.organizacionId) return true;
+  return reclamo.usuarioId === sol.usuarioId;
+}
+
 interface Ctx {
   prisma?: PrismaClient;
   ahora?: Date;
@@ -156,17 +162,38 @@ export async function completarItem(
 /** Estados terminales "no servible" a los que un coordinador puede cerrar un item. */
 export type EstadoDescarte = "DUPLICADO" | "FUERA_ALCANCE" | "YA_NO_NECESARIO" | "HECHO_POR_OTROS";
 
-/** Cierra un item como no-servible (libera cualquier reclamo activo). Cierra los estados huérfanos. */
+/**
+ * Cierra un item como no-servible (libera su reclamo activo, si lo hay). AUTORIZACIÓN POR RECURSO:
+ * un no-privilegiado sólo puede descartar un item SIN reclamo activo (del pool) o uno cuyo reclamo
+ * activo sea PROPIO — nunca uno reclamado por otro equipo (eso cerraría su trabajo y liberaría su
+ * reclamo). Un COORDINADOR/ADMIN puede descartar cualquiera. El `sol` es obligatorio para el gate.
+ */
 export async function descartarItem(
   itemId: string,
   estado: EstadoDescarte,
-  _sol: Solicitante,
+  sol: Solicitante,
   ctx: Ctx = {},
 ): Promise<void> {
   const db = ctx.prisma ?? prismaDefault;
   const ahora = ctx.ahora ?? new Date();
-  const item = await db.itemDeAyuda.findUnique({ where: { id: itemId }, select: { id: true } });
+  const item = await db.itemDeAyuda.findUnique({
+    where: { id: itemId },
+    select: {
+      id: true,
+      reclamos: {
+        where: { estado: "ACTIVO" },
+        select: { organizacionId: true, usuarioId: true },
+        take: 1,
+      },
+    },
+  });
   if (!item) throw new CoordinacionError("ITEM_NO_ENCONTRADO", "El item no existe.");
+
+  // Broken Access Control: sin privilegio, no se puede descartar un item reclamado por OTRO.
+  const activo = item.reclamos[0];
+  if (!esPrivilegiado(sol.rol) && activo && !esPropio(activo, sol)) {
+    throw new CoordinacionError("RECLAMO_NO_ENCONTRADO", "No puedes descartar un item reclamado por otro equipo.");
+  }
 
   await db.$transaction(async (tx) => {
     await tx.reclamo.updateMany({
