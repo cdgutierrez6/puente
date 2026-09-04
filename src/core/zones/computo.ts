@@ -1,17 +1,21 @@
 import { Prisma, type PrismaClient, type FaseIncidente } from "@prisma/client";
 import { prisma as prismaDefault } from "../../lib/db";
 import { calcularIndiceZona } from "./indice";
+import { getIncidenteActivo } from "../incidentes/activo";
 import { UMBRAL_K_ANONIMATO, type CapasZona } from "./contract";
 
 /**
  * Cómputo y persistencia del índice de vulnerabilidad por zona para el incidente activo.
  *
- * HONESTO sobre los datos: hoy solo tenemos la capa `impactoEvento` (de nuestras propias
- * solicitudes agregadas). Las capas estructurales (ipm/amenaza/exposicion) quedan en 0 hasta
- * seedear DANE IPM / SGC / UNGRD (ver docs/DEUDA.md). En fase AGUDA el impacto del evento pesa
- * 0.5, así que el ranking ya es útil; en RECUPERACION mejorará al cargar el IPM.
+ * Capas: `impactoEvento` (solicitudes agregadas) + `ipm`/`amenaza` reales de ZonaBase (DANE/NSR-10).
+ * `exposicion` (población) sigue pendiente → se excluye globalmente del cómputo. Para que el ranking
+ * sea COMPARABLE entre zonas, TODAS usan el mismo vector de capas: ipm/amenaza que falten se IMPUTAN
+ * a un valor NEUTRO (no se renormalizan hacia fuera, lo que inflaría a las zonas sin datos).
  */
 export const UMBRAL_SMALL_CELL = UMBRAL_K_ANONIMATO; // fuente única en contract.ts
+
+/** Valor neutro para imputar una capa estructural ausente (no conocemos → asumimos medio). */
+export const CAPA_NEUTRA = 0.5;
 
 /**
  * Referencia de saturación del impacto: `bruto` (casos + críticos) que se considera impacto
@@ -35,11 +39,7 @@ export async function computarIndicesZona(
 ): Promise<{ incidenteId: string; zonas: number } | null> {
   const incidente = incidenteIdOverride
     ? await db.incidente.findUnique({ where: { id: incidenteIdOverride }, select: { id: true, fase: true } })
-    : await db.incidente.findFirst({
-        where: { fase: { not: "CERRADO" } },
-        orderBy: { iniciadoEn: "desc" },
-        select: { id: true, fase: true },
-      });
+    : await getIncidenteActivo(db); // fuente única (mismo incidente que el intake y el banner)
   if (!incidente || incidente.fase === "CERRADO") return null;
   const fase = incidente.fase as Exclude<FaseIncidente, "CERRADO">;
 
@@ -61,17 +61,32 @@ export async function computarIndicesZona(
 
   const codMpios = filas.map((f) => f.codMpio);
 
+  // Capas ESTRUCTURALES reales (ZonaBase): ipm + amenaza si existen para el municipio.
+  const bases = await db.zonaBase.findMany({
+    where: { codMpio: { in: codMpios } },
+    select: { codMpio: true, ipm: true, amenaza: true, exposicion: true },
+  });
+  const baseDe = new Map(bases.map((b) => [b.codMpio, b]));
+
   // Atómico: limpiar zonas del incidente que ya no tienen casos + upsert de las actuales.
   await db.$transaction(async (tx) => {
     await tx.zonaVulnerabilidad.deleteMany({
       where: { incidenteId: incidente.id, codMpio: { notIn: codMpios.length ? codMpios : ["__ninguna__"] } },
     });
     for (const f of filas) {
-      // Solo `impactoEvento` tiene dato hoy; las estructurales (ipm/amenaza/exposicion) van en 0
-      // y NO se declaran conocidas → el índice se renormaliza sobre lo que sí sabemos (DEUDA).
-      const capas: CapasZona = { ipm: 0, amenaza: 0, exposicion: 0, impactoEvento: impactoDe(f) };
+      const base = baseDe.get(f.codMpio);
+      // TODAS las zonas usan las MISMAS capas conocidas (impacto+ipm+amenaza) → comparables.
+      // ipm/amenaza ausentes se imputan a NEUTRO (no se excluyen, lo que dejaría el impacto sin
+      // diluir e inflaría a las zonas sin datos). `exposicion` se excluye globalmente (sin datos).
+      const capas: CapasZona = {
+        ipm: base?.ipm ?? CAPA_NEUTRA,
+        amenaza: base?.amenaza ?? CAPA_NEUTRA,
+        exposicion: 0, // fuera de capasConocidas → ignorada
+        impactoEvento: impactoDe(f),
+      };
+      const conocidas: (keyof CapasZona)[] = ["impactoEvento", "ipm", "amenaza"];
       const res = calcularIndiceZona(
-        { codMpio: f.codMpio, fase, capas, capasConocidas: ["impactoEvento"], soporteMuestral: n(f.total) },
+        { codMpio: f.codMpio, fase, capas, capasConocidas: conocidas, soporteMuestral: n(f.total) },
         UMBRAL_SMALL_CELL,
       );
       const datos = {
