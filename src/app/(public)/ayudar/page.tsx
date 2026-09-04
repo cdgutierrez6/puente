@@ -23,15 +23,17 @@ export default function AyudarPage() {
             No te presentes por tu cuenta a zonas de colapso ni intentes rescates sin entrenamiento —
             coordina siempre con Defensa Civil, Bomberos o Cruz Roja.
           </p>
-          <Link
-            href="/ingresar"
-            className="mt-4 inline-block rounded-lg bg-gray-900 px-5 py-3 font-semibold text-white"
-          >
-            Ingresar al panel de coordinación
-          </Link>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/ayudar/registro" className="rounded-lg bg-gray-900 px-5 py-3 font-semibold text-white">
+              Registrar mi organización
+            </Link>
+            <Link href="/ingresar" className="rounded-lg border px-5 py-3 font-semibold">
+              Ya tengo cuenta
+            </Link>
+          </div>
           <p className="mt-2 text-xs text-gray-500">
-            El registro self-service de organizaciones y voluntarios está en camino; por ahora, el
-            acceso al panel lo habilita un coordinador.
+            Tu registro queda pendiente de aprobación por un coordinador antes de poder reclamar
+            casos y ver contactos (así protegemos a las víctimas).
           </p>
         </div>
 

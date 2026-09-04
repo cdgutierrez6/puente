@@ -23,11 +23,47 @@ resolvieron en F1 (idempotencia atómica, modelo de ItemDeAyuda, XFF, logs sin P
 consentimiento IA, tests de breaker/ruta/ia/concurrencia).
 
 ## Remanente de F2 (no bloquea; el núcleo de coordinación funciona)
-- **UI de sugerencias de match**: `core/matching/motor.ts` está construido y probado, pero aún no
-  se muestra en el panel (falta el registro de `OfertaAyuda` que lo alimente).
-- **Registro self-service de organizaciones + voluntarios** y publicación de `OfertaAyuda`: hoy la
-  org/coordinador demo viene del seed. Falta el flujo de alta + vetting por nivel desde la UI.
-- **Estado EN_PROGRESO**: el tablero tiene la columna, pero no hay acción para mover ASIGNADO→EN_PROGRESO.
+- ✅ **UI de sugerencias de match** — `/panel/sugerencias` (gateada a COORDINADOR/ADMIN).
+- ✅ **Registro self-service de organizaciones + vetting** — `/ayudar/registro` → `/panel/organizaciones`
+  (aprobar BASICA/VERIFICADA_ALTA · revocar). Alimenta el matching vía `OfertaAyuda`.
+- ✅ **Estado EN_PROGRESO** — acción `ASIGNADO→EN_PROGRESO` cableada.
+
+### Review de F2 (registro self-service) — hallazgos RESUELTOS (tech-lead + security + QA + llm-judge)
+Tras un RECHAZO del juez (score 3.1/5) se corrigieron en la misma rama:
+- 🔒 **BAC en descartar** (punto ciego del juez): `descartarItem` ignoraba `sol` → un voluntario podía
+  cerrar items y liberar reclamos ajenos. Ahora enforca ownership + `puedeOperar` en la acción. Tests.
+- 🔒 **`/panel/sugerencias` sin gate de rol**: se agregó `requerirCoordinacion()` (helper único que usan
+  sugerencias + organizaciones) y se ocultó el link a no-coordinadores.
+- 🔒 **reveal no fallaba cerrado**: una org revocada con reclamo residual seguía revelando (mediado).
+  Ahora `reveal.ts` rechaza `NIVEL_INSUFICIENTE` si la org no está aprobada; y `revocarOrganizacion`
+  libera los reclamos ACTIVOS en transacción (revocación con efecto operativo inmediato). Tests.
+- 🔒 **Gate denylist→allowlist**: `orgAprobada` y el filtro de matching enumeran `{BASICA,VERIFICADA_ALTA}`
+  (fail-closed ante un nivel nuevo del enum). Test exhaustivo sobre el enum.
+- 🧱 **SSoT**: la regla "quién opera" vive en `core/organizaciones/permisos.ts` (usada por acciones y
+  panel); la derivación de IP en `lib/ip.ts` (usada por las 3 rutas públicas).
+- 🧪 Tests nuevos: schema/consentimiento, `permisos` (incl. invariante `undefined<n`), ruta POST
+  (400/409/429/500-sin-fuga), carrera P2002 + rollback, revocación, descartar cross-org.
+
+### Diferido / decisiones conscientes de esta review
+- ⚖️ **Enumeración de emails (409 EMAIL_EN_USO)**: el auditor pedía respuesta neutra. **Decisión:**
+  se MANTIENE el 409 honesto (la UX de un registro self-service necesita decir "correo ya usado"),
+  mitigado por el rate-limit por IP ahora sobre fuente de confianza (`lib/ip.ts`). Tradeoff aceptado;
+  revisar si se endurece el modelo de amenaza. *(Pendiente de OK del dueño.)*
+- 📝 **Consentimiento Ley 1581 sin versión/alcance**: hoy solo `acuerdoDatosAceptadoEn` (timestamp).
+  Falta guardar la VERSIÓN/texto de la política aceptada (Art. 9/12) y un artefacto de consentimiento
+  para el User de contacto. Enhancement legal, no bloqueante del flujo.
+- 🗺️ **`zonaCobertura` vacío = todo el país**: a escala (muchas orgs auto-registradas sin municipios)
+  inunda de candidatos de cobertura nacional al coordinador. Decidir: ¿exigir ≥1 zona, o rankear por
+  cercanía? No es bug hoy; sí a escala.
+- 🧾 **Vetting sin traza de actor (repudiation / A09)**: `aprobar/revocarOrganizacion` no registran QUIÉN
+  lo hizo (solo `notasLiberacion` genérico). Habilitar/cortar acceso a PII es sensible → falta `aprobadoPorId`
+  /`revocadoPorId` (o tabla de auditoría). Requiere migración; diferido con ticket (la revelación de contacto
+  SÍ se audita, esto no).
+- ⏱️ **Micro-carrera residual en `descartarItem`**: el chequeo de ownership y la mutación ya están en la
+  misma transacción y la liberación va acotada por `filtroPropiedad` (un no-privilegiado NUNCA libera
+  reclamo ajeno). Queda una ventana estrechísima donde un item del pool podría cerrarse a estado terminal
+  si otra org lo reclama en el instante exacto (bajo READ COMMITTED). Sin impacto de PII; endurecer con un
+  guard de estado si se observa en la práctica.
 
 ## Remanente de F3 (mapa)
 - **Choropleth con polígonos PostGIS**: hoy el mapa usa centroides + círculos. Cargar polígonos

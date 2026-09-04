@@ -11,6 +11,7 @@ import {
   salirAccion,
 } from "./acciones";
 import { RevelarContacto } from "./RevelarContacto";
+import { puedeOperar, esPrivilegiado } from "@/core/organizaciones/permisos";
 import { estaDesactualizado } from "@/core/coordinacion/frescura";
 
 /** Color del badge por nivel de prioridad. */
@@ -23,7 +24,14 @@ const COLOR_PRIORIDAD: Record<string, string> = {
 
 export default async function PanelPage() {
   const session = await auth();
-  const puedeVerificar = session?.user.rol === "COORDINADOR" || session?.user.rol === "ADMIN";
+  const puedeVerificar = session?.user ? esPrivilegiado(session.user.rol) : false;
+
+  // "Puede operar" (reclamar/descartar) vive en una sola fuente (core/organizaciones/permisos),
+  // la misma que usan las server actions: la UI y el servidor nunca derivan.
+  const puedeReclamar = session?.user
+    ? await puedeOperar({ rol: session.user.rol, organizacionId: session.user.organizacionId })
+    : false;
+  const orgPendiente = session?.user.rol === "VOLUNTARIO" && !puedeReclamar;
 
   const casos = await prisma.caso.findMany({
     where: { incidente: { fase: { not: "CERRADO" } } },
@@ -55,11 +63,28 @@ export default async function PanelPage() {
           <Link href="/panel/tablero" className="rounded border px-3 py-1.5 font-medium">
             Tablero
           </Link>
+          {puedeVerificar && (
+            <>
+              <Link href="/panel/sugerencias" className="rounded border px-3 py-1.5 font-medium">
+                Sugerencias
+              </Link>
+              <Link href="/panel/organizaciones" className="rounded border px-3 py-1.5 font-medium">
+                Organizaciones
+              </Link>
+            </>
+          )}
           <form action={salirAccion}>
             <button className="rounded border px-3 py-1.5 font-medium">Salir</button>
           </form>
         </div>
       </header>
+
+      {orgPendiente && (
+        <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+          ⏳ Tu organización está <strong>pendiente de aprobación</strong>. Podrás reclamar casos y ver
+          contactos cuando un coordinador la apruebe.
+        </p>
+      )}
 
       <p className="mt-4 text-sm text-gray-600">{casos.length} casos · ordenados por prioridad.</p>
 
@@ -107,7 +132,7 @@ export default async function PanelPage() {
                       {item.estado.toLowerCase().replace(/_/g, " ")}
                     </span>
 
-                    {!reclamo && item.estado === "NUEVO" && (
+                    {!reclamo && item.estado === "NUEVO" && puedeReclamar && (
                       <div className="ml-auto flex items-center gap-2">
                         <form action={reclamarAccion}>
                           <input type="hidden" name="itemId" value={item.id} />

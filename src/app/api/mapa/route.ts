@@ -1,17 +1,14 @@
 import { agregadoMapa } from "@/core/zones/mapa";
 import { chequearLimite } from "@/lib/ratelimit";
+import { ipDe } from "@/lib/ip";
 
 /**
  * GET /api/mapa — agregado público por zona (sin PII, con piso de k-anonimato).
  * Rate-limit por IP para frenar scraping temporal del estado. Falla cerrado: ante error,
  * responde vacío (nunca stack). Cacheable brevemente.
  */
-function ip(req: Request): string {
-  return req.headers.get("x-real-ip") ?? "desconocida";
-}
-
 export async function GET(req: Request) {
-  const limite = chequearLimite(`mapa:${ip(req)}`, 60, 60_000);
+  const limite = chequearLimite(`mapa:${ipDe(req)}`, 60, 60_000);
   if (!limite.permitido) {
     return Response.json({ error: "Demasiadas solicitudes." }, { status: 429 });
   }

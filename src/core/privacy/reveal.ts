@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 import { prisma as prismaDefault } from "../../lib/db";
+import { orgAprobada } from "../organizaciones/aprobacion";
 import { detectarCosecha } from "./geo";
 import type {
   ServicioRevelacion,
@@ -83,13 +84,20 @@ export function crearServicioRevelacion(deps: Deps = {}): ServicioRevelacion {
         return { ok: false, motivo: "LIMITE_COSECHA" };
       }
 
-      // 4) Nivel de la organización decide MEDIADO vs DIRECTO.
+      // 4) La org del reclamo debe seguir APROBADA. Falla CERRADO: si fue revocada (o nunca lo
+      //    estuvo) sobre un reclamo residual, NO se revela contacto —ni mediado—. El nivel decide
+      //    luego MEDIADO vs DIRECTO. Un reclamo SIN org sólo lo puede crear un actor privilegiado
+      //    (puedeOperar exige org aprobada a los no-privilegiados → ver permisos.test.ts), así que
+      //    ese caso no necesita gate de nivel aquí.
       const org = reclamo.organizacionId
         ? await db.organizacion.findUnique({
             where: { id: reclamo.organizacionId },
             select: { nivelVerificacion: true },
           })
         : null;
+      if (reclamo.organizacionId && (!org || !orgAprobada(org.nivelVerificacion))) {
+        return { ok: false, motivo: "NIVEL_INSUFICIENTE" };
+      }
       const directo = org?.nivelVerificacion === "VERIFICADA_ALTA";
       const tipo = directo ? "DIRECTO" : "MEDIADO";
 
