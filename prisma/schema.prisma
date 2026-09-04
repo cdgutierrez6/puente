@@ -498,7 +498,7 @@ model ZonaBase {
   aaRaw          Float? // coeficiente Aa NSR-10 (crudo)
   fuenteIpm      String?
   fuenteAmenaza  String?
-  actualizadoEn  DateTime @default(now())
+  actualizadoEn  DateTime @updatedAt @default(now()) // refleja la última corrección, no solo la creación
 
   municipio Municipio @relation(fields: [codMpio], references: [codDane], onDelete: Cascade)
 

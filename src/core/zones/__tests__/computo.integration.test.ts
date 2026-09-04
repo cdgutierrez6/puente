@@ -26,10 +26,17 @@ beforeAll(async () => {
   await prisma.caso.createMany({
     data: [mk(MPIO_A, "CRITICO"), mk(MPIO_A, "CRITICO"), mk(MPIO_A, "MEDIO"), mk(MPIO_A, "MEDIO"), mk(MPIO_B, "MEDIO"), mk(MPIO_B, "MEDIO")],
   });
+  // MPIO_A tiene capas estructurales reales; MPIO_B NO (se imputan a neutro 0.5).
+  await prisma.zonaBase.upsert({
+    where: { codMpio: MPIO_A },
+    create: { codMpio: MPIO_A, ipm: 0.2, amenaza: 0.3 },
+    update: { ipm: 0.2, amenaza: 0.3 },
+  });
 });
 
 afterAll(async () => {
   await prisma.zonaVulnerabilidad.deleteMany({ where: { incidenteId } });
+  await prisma.zonaBase.deleteMany({ where: { codMpio: { in: [MPIO_A, MPIO_B] } } });
   await prisma.caso.deleteMany({ where: { incidenteId } });
   await prisma.incidente.delete({ where: { id: incidenteId } }).catch(() => {});
   await prisma.municipio.deleteMany({ where: { codDane: { in: [MPIO_A, MPIO_B] } } });
@@ -52,10 +59,26 @@ describe("computarIndicesZona + zonasRankeadas", () => {
     expect(zonas.findIndex((z) => z.codMpio === MPIO_A)).toBeLessThan(
       zonas.findIndex((z) => z.codMpio === MPIO_B),
     );
-    // Con solo impactoEvento conocido, el índice = impactoEvento (renormalizado), en (0,1) absoluto.
-    expect(a.indice).toBeCloseTo(a.capas.impactoEvento, 6);
+    // A tiene capas estructurales REALES (de ZonaBase) → el índice ya no es solo el impacto.
+    expect(a.capas.ipm).toBeCloseTo(0.2, 6);
+    expect(a.capas.amenaza).toBeCloseTo(0.3, 6);
     expect(a.indice).toBeGreaterThan(0);
     expect(a.indice).toBeLessThan(1);
+  });
+
+  it("comparabilidad: una zona SIN ZonaBase usa capas imputadas a NEUTRO (0.5), no infla su impacto", async () => {
+    await computarIndicesZona(prisma, new Date(), incidenteId);
+    const zb = await prisma.zonaVulnerabilidad.findMany({
+      where: { incidenteId, codMpio: { in: [MPIO_A, MPIO_B] } },
+    });
+    const a = zb.find((z) => z.codMpio === MPIO_A)!;
+    const b = zb.find((z) => z.codMpio === MPIO_B)!;
+    const capasB = b.capas as unknown as { ipm: number; amenaza: number };
+    // B no tiene ZonaBase → ipm/amenaza imputados a 0.5 (no excluidos → impacto NO queda sin diluir).
+    expect(capasB.ipm).toBeCloseTo(0.5, 6);
+    expect(capasB.amenaza).toBeCloseTo(0.5, 6);
+    // Ambas zonas usan el MISMO vector de pesos (renormalizado sobre impacto+ipm+amenaza) → comparables.
+    expect(a.pesos).toEqual(b.pesos);
   });
 
   it("limpia zonas que ya no tienen casos al recomputar", async () => {

@@ -34,6 +34,13 @@ export default function SolicitarPage() {
   // un segundo caso (se genera una sola vez, se reusa hasta que un envío tenga éxito).
   const idemKeyRef = useRef<string | null>(null);
 
+  // Accesibilidad: al mostrarse la confirmación, llevamos el foco al título para que el lector
+  // de pantalla anuncie el resultado (incluido el aviso del 123 en prioridad crítica). WCAG 4.1.3.
+  const tituloRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (resultado) tituloRef.current?.focus();
+  }, [resultado]);
+
   useEffect(() => {
     fetch("/api/municipios")
       .then((r) => r.json())
@@ -120,15 +127,17 @@ export default function SolicitarPage() {
     };
     return (
       <main className="mx-auto max-w-md px-5 py-10">
-        <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-6 text-emerald-900">
-          <h1 className="text-2xl font-bold">Recibimos tu solicitud 🤍</h1>
+        <div role="status" className="rounded-2xl border border-emerald-300 bg-emerald-50 p-6 text-emerald-900">
+          <h1 ref={tituloRef} tabIndex={-1} className="text-2xl font-bold outline-none">
+            Recibimos tu solicitud 🤍
+          </h1>
           <p className="mt-2 text-sm">
             Un coordinador humano la revisará. Prioridad:{" "}
             <strong>{PRIORIDAD_HUMANA[resultado.prioridadNivel] ?? resultado.prioridadNivel}</strong>
           </p>
 
           {resultado.prioridadNivel === "CRITICO" && (
-            <p className="mt-3 rounded-lg bg-red-600 p-3 text-sm font-semibold text-white">
+            <p role="alert" className="mt-3 rounded-lg bg-red-600 p-3 text-sm font-semibold text-white">
               Si el peligro es AHORA, no esperes:{" "}
               <a href="tel:123" className="underline">
                 llama al 123

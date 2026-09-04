@@ -11,26 +11,33 @@ export default function RecursosPage() {
     <main className="mx-auto max-w-3xl px-6 py-10">
       <h1 className="text-3xl font-bold">Recursos y emergencias</h1>
       <p className="mt-2 text-gray-700">
-        Si hay riesgo para la vida, llama <strong>primero</strong> a estas líneas oficiales. Puente
-        coordina ayuda, no reemplaza al 123.
+        Si hay riesgo para la vida, llama <strong>primero</strong> a una línea de{" "}
+        <strong>emergencia</strong> (marcadas abajo). Puente coordina ayuda, no reemplaza al 123.
       </p>
 
       <section className="mt-6 grid gap-3 sm:grid-cols-2">
-        {LINEAS_EMERGENCIA.map((l) => (
-          <a
-            key={l.numero}
-            href={`tel:${l.numero}`}
-            className={`block rounded-xl border p-4 hover:bg-gray-50 ${l.esEmergencia ? "border-red-300" : "border-gray-300"}`}
-          >
-            <div className="flex items-baseline justify-between">
-              <span className="font-semibold">{l.nombre}</span>
-              <span className={`font-mono text-lg font-bold ${l.esEmergencia ? "text-red-600" : "text-gray-700"}`}>
-                {l.numero}
+        {[...LINEAS_EMERGENCIA]
+          .sort((a, b) => Number(b.esEmergencia) - Number(a.esEmergencia))
+          .map((l) => (
+            <a
+              key={l.numero}
+              href={`tel:${l.numero}`}
+              className={`block rounded-xl border p-4 hover:bg-gray-50 ${l.esEmergencia ? "border-red-300" : "border-gray-300"}`}
+            >
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="font-semibold">{l.nombre}</span>
+                <span className={`font-mono text-lg font-bold ${l.esEmergencia ? "text-red-600" : "text-gray-700"}`}>
+                  {l.numero}
+                </span>
+              </div>
+              <span
+                className={`mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${l.esEmergencia ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-600"}`}
+              >
+                {l.esEmergencia ? "Emergencia" : "Información"}
               </span>
-            </div>
-            <p className="mt-1 text-sm text-gray-600">{l.descripcion}</p>
-          </a>
-        ))}
+              <p className="mt-1 text-sm text-gray-600">{l.descripcion}</p>
+            </a>
+          ))}
       </section>
 
       <h2 className="mt-10 text-xl font-bold">Qué hace cada entidad</h2>

@@ -4,6 +4,7 @@ import { prisma as prismaDefault } from "../../lib/db";
 import { motorTriage } from "../triage/orquestador";
 import { calcularPrioridad } from "../triage/prioridad";
 import { coarsearGeo } from "../privacy/geo";
+import { getIncidenteActivo } from "../incidentes/activo";
 import {
   derivarBaseLicitud,
   calcularTiemposVida,
@@ -89,12 +90,9 @@ export async function registrarSolicitud(
     }
   }
 
-  // 2) Incidente activo (el más reciente no cerrado).
-  const incidente = await db.incidente.findFirst({
-    where: { fase: { not: "CERRADO" } },
-    orderBy: { iniciadoEn: "desc" },
-    select: { id: true },
-  });
+  // 2) Incidente activo — FUENTE ÚNICA (mismo que el índice de zona y el aviso de simulacro,
+  //    evita que un caso caiga en un incidente distinto al que ve el usuario).
+  const incidente = await getIncidenteActivo(db);
   if (!incidente) {
     throw new IntakeError("NO_INCIDENTE_ACTIVO", "No hay un incidente activo para recibir solicitudes.");
   }

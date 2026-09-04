@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { SimulacroBanner } from "@/components/SimulacroBanner";
 
 /**
  * Guard server-side de TODO /panel (defensa en profundidad junto al proxy): sin sesión o rol
@@ -12,5 +13,13 @@ const ROLES_PANEL = new Set(["VOLUNTARIO", "COORDINADOR", "ADMIN"]);
 export default async function PanelLayout({ children }: { children: ReactNode }) {
   const session = await auth();
   if (!session?.user || !ROLES_PANEL.has(session.user.rol)) redirect("/ingresar");
-  return children;
+  return (
+    <>
+      <Suspense fallback={null}>
+        <SimulacroBanner />
+      </Suspense>
+      {children}
+    </>
+  );
 }
+
