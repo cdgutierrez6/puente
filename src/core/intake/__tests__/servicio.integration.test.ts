@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import { registrarSolicitud } from "../servicio";
+import { casoPorSeguimiento } from "../../relay/seguimiento";
+import { hashToken } from "../../../lib/token";
 
 /**
  * Test de INTEGRACIÓN del servicio de intake contra Postgres real.
@@ -75,6 +77,44 @@ describe("registrarSolicitud (integración)", () => {
     // Prioridad crítica por atrapados.
     expect(caso.prioridadNivel).toBe("CRITICO");
     expect(caso.items.length).toBeGreaterThan(0);
+  });
+
+  it("AUTO_REPORTE emite un token de seguimiento; solo el HASH se guarda y resuelve el caso", async () => {
+    const res = await registrarSolicitud(
+      { texto: "sin agua en el barrio", codMpio: MPIO, viaIntake: "AUTO_REPORTE", canal: "WEB", consentimiento: true },
+      { prisma },
+    );
+    expect(res.seguimientoToken).toBeTruthy();
+    const token = res.seguimientoToken!;
+
+    // En la DB vive el HASH, no el crudo.
+    const caso = await prisma.caso.findUniqueOrThrow({ where: { id: res.casoId }, select: { seguimientoTokenHash: true } });
+    expect(caso.seguimientoTokenHash).toBe(hashToken(token));
+    expect(caso.seguimientoTokenHash).not.toBe(token);
+
+    // El resolver autentica a la víctima por su token.
+    const resuelto = await casoPorSeguimiento(token, prisma);
+    expect(resuelto?.id).toBe(res.casoId);
+    expect(await casoPorSeguimiento("token-falso", prisma)).toBeNull();
+  });
+
+  it("TERCERO NO emite token de seguimiento (no hubo auto-reporte)", async () => {
+    const res = await registrarSolicitud(
+      { texto: "reporte de un tercero", codMpio: MPIO, viaIntake: "TERCERO", canal: "WEB", consentimiento: false },
+      { prisma },
+    );
+    expect(res.seguimientoToken).toBeUndefined();
+  });
+
+  it("la respuesta idempotente NO devuelve el token (el plano nunca se persiste)", async () => {
+    const key = `seg-${Date.now()}`;
+    const input = { texto: "auto reporte idem", codMpio: MPIO, viaIntake: "AUTO_REPORTE" as const, canal: "WEB" as const, consentimiento: true };
+    const a = await registrarSolicitud(input, { prisma, idempotencyKey: key });
+    const b = await registrarSolicitud(input, { prisma, idempotencyKey: key });
+    expect(a.seguimientoToken).toBeTruthy();
+    expect(b.idempotente).toBe(true);
+    expect(b.seguimientoToken).toBeUndefined(); // no vino de la respuesta guardada
+    await prisma.idempotencyKey.delete({ where: { key } }).catch(() => {});
   });
 
   it("TERCERO usa base INTERES_VITAL y NO crea consentimiento", async () => {

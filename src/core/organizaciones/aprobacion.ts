@@ -1,5 +1,6 @@
 import type { PrismaClient, NivelVerificacionOrg } from "@prisma/client";
 import { prisma as prismaDefault } from "../../lib/db";
+import { cerrarSesionesDeOrg } from "../relay/cierre";
 
 /**
  * Vetting de organizaciones (lo hace un coordinador/admin). Una org self-registrada nace
@@ -48,6 +49,8 @@ export async function revocarOrganizacion(organizacionId: string, ctx: Ctx = {})
       where: { id: organizacionId },
       data: { nivelVerificacion: "NO_VERIFICADA" },
     });
+    // Cierra sus hilos de relay abiertos (además de liberar sus reclamos, abajo).
+    await cerrarSesionesDeOrg(tx, organizacionId, "organización revocada", ahora);
     const activos = await tx.reclamo.findMany({
       where: { organizacionId, estado: "ACTIVO" },
       select: { itemId: true },

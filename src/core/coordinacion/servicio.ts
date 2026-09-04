@@ -1,6 +1,7 @@
 import { Prisma, type PrismaClient, type Rol } from "@prisma/client";
 import { prisma as prismaDefault } from "../../lib/db";
 import { FRESCURA_HORAS } from "../intake/derivar";
+import { cerrarSesionesDeReclamo, cerrarSesionesDeItem } from "../relay/cierre";
 
 /**
  * Servicio de coordinación: reclamar / liberar / completar items y verificar casos.
@@ -133,6 +134,7 @@ export async function liberarItem(
       data: { estado: "LIBERADO", liberadoEn: ahora, notasLiberacion: notas },
     });
     await tx.itemDeAyuda.update({ where: { id: reclamo.itemId }, data: { estado: "NUEVO" } });
+    await cerrarSesionesDeReclamo(tx, reclamo.id, "reclamo liberado", ahora);
   });
 }
 
@@ -156,6 +158,7 @@ export async function completarItem(
       data: { estado: "COMPLETADO", completadoEn: ahora },
     });
     await tx.itemDeAyuda.update({ where: { id: reclamo.itemId }, data: { estado: "RESUELTO" } });
+    await cerrarSesionesDeReclamo(tx, reclamo.id, "atención completada", ahora);
   });
 }
 
@@ -202,6 +205,7 @@ export async function descartarItem(
       data: { estado: "LIBERADO", liberadoEn: ahora, notasLiberacion: `descartado: ${estado}` },
     });
     await tx.itemDeAyuda.update({ where: { id: itemId }, data: { estado } });
+    await cerrarSesionesDeItem(tx, itemId, `item descartado: ${estado}`, ahora);
   });
 }
 

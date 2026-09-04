@@ -19,6 +19,9 @@ const serverEnvSchema = z.object({
   // Una env var vacía ("") equivale a ausente → cae al fallback por reglas.
   ANTHROPIC_API_KEY: z.preprocess((v) => (v === "" ? undefined : v), z.string().min(1).optional()),
   ANTHROPIC_TRIAGE_MODEL: z.string().default("claude-haiku-4-5-20251001"),
+  // Relay MEDIADO: el canal WhatsApp (externo, toca un número real) está APAGADO por defecto.
+  // Encenderlo exige el adaptador real + número CO + DPA firmado (Ley 1581) — ver docs/DEUDA.md.
+  RELAY_WHATSAPP_ENABLED: z.preprocess((v) => v === "true" || v === "1", z.boolean()),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
@@ -51,4 +54,9 @@ export function getServerEnv(): ServerEnv {
 /** true si hay clave de Anthropic → el triage puede usar IA; si no, cae a reglas. */
 export function tieneClaudeApi(): boolean {
   return Boolean(getServerEnv().ANTHROPIC_API_KEY);
+}
+
+/** true si el canal WhatsApp del relay está habilitado (requiere adaptador real + DPA). */
+export function relayWhatsappHabilitado(): boolean {
+  return getServerEnv().RELAY_WHATSAPP_ENABLED;
 }

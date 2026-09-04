@@ -35,6 +35,8 @@ async function crearCaso(): Promise<{ casoId: string; itemId: string }> {
       baseLicitud: "CONSENTIMIENTO",
       resumenPublico: "agua potable",
       contacto: { create: { telefono: "3001112233", textoOriginal: "sin agua" } },
+      // Un AUTO_REPORTE real SIEMPRE crea su Consentimiento (fiel al intake): otorgado y vigente.
+      consentimiento: { create: { finalidad: "coordinar ayuda", politicaVersion: "v1", otorgadoEn: new Date() } },
       items: { create: [{ categoria: "AGUA_POTABLE", urgencia: "URGENTE" }] },
     },
     include: { items: true },
@@ -118,7 +120,9 @@ describe("reveal — gate por reclamo", () => {
     const r = await svc.revelarContacto({ casoId, reclamoId, usuarioId: userBasicaId, organizacionId: orgBasicaId, ip: null });
     expect(r.ok).toBe(true);
     if (r.ok && r.tipo === "MEDIADO") {
-      expect(r.handleProxy).toBe(`puente-relay:${reclamoId}`);
+      // Ahora abre un hilo de relay real; se entrega la ruta del panel, NO el teléfono crudo.
+      expect(r.relaySessionId).toBeTruthy();
+      expect(r.urlHiloPanel).toContain(r.relaySessionId);
       expect(JSON.stringify(r)).not.toContain("3001112233");
     } else throw new Error("esperaba MEDIADO");
   });
@@ -131,6 +135,27 @@ describe("reveal — gate por reclamo", () => {
     const r = await svc.revelarContacto({ casoId, reclamoId, usuarioId: userAltaId, organizacionId: orgAltaId, ip: null });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.motivo).toBe("PII_PURGADA");
+  });
+
+  it("auto-reporte con consentimiento REVOCADO (PII aún no purgada) → CONSENTIMIENTO_RETIRADO", async () => {
+    const { casoId, itemId } = await crearCaso();
+    const { reclamoId } = await reclamarItem({ itemId, reclamantePor: "ORGANIZACION", organizacionId: orgAltaId, usuarioId: userAltaId }, { prisma });
+    // Revoca el consentimiento SIN purgar la PII (el hueco que cierra el gate).
+    await prisma.consentimiento.update({ where: { casoId }, data: { revocadoEn: new Date() } });
+    const svc = crearServicioRevelacion({ prisma });
+    const r = await svc.revelarContacto({ casoId, reclamoId, usuarioId: userAltaId, organizacionId: orgAltaId, ip: null });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.motivo).toBe("CONSENTIMIENTO_RETIRADO");
+  });
+
+  it("auto-reporte con consentimiento EXPIRADO (PII aún no purgada) → CONSENTIMIENTO_RETIRADO", async () => {
+    const { casoId, itemId } = await crearCaso();
+    const { reclamoId } = await reclamarItem({ itemId, reclamantePor: "ORGANIZACION", organizacionId: orgAltaId, usuarioId: userAltaId }, { prisma });
+    await prisma.consentimiento.update({ where: { casoId }, data: { expiraEn: new Date(Date.now() - 1000) } });
+    const svc = crearServicioRevelacion({ prisma });
+    const r = await svc.revelarContacto({ casoId, reclamoId, usuarioId: userAltaId, organizacionId: orgAltaId, ip: null });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.motivo).toBe("CONSENTIMIENTO_RETIRADO");
   });
 
   it("org degradada a NO_VERIFICADA con reclamo residual → NIVEL_INSUFICIENTE (no revela ni mediado)", async () => {

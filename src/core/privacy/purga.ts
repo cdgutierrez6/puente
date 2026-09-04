@@ -1,5 +1,6 @@
 import type { PrismaClient } from "@prisma/client";
 import { prisma as prismaDefault } from "../../lib/db";
+import { purgarRelayDeCaso } from "../relay/cierre";
 
 /**
  * Retención y revocación de PII (Ley 1581, finalidad y Art. 8).
@@ -24,6 +25,7 @@ export async function purgarPiiVencida(
   for (const c of vencidos) {
     await db.$transaction(async (tx) => {
       await tx.casoContacto.deleteMany({ where: { casoId: c.id } });
+      await purgarRelayDeCaso(tx, c.id, ahora); // los mensajes del relay son PII → se borran también
       await tx.caso.update({ where: { id: c.id }, data: { piiPurgadoEn: ahora } });
     });
     purgados++;
@@ -43,6 +45,7 @@ export async function revocarConsentimiento(
   await db.$transaction(async (tx) => {
     await tx.consentimiento.updateMany({ where: { casoId }, data: { revocadoEn: ahora } });
     await tx.casoContacto.deleteMany({ where: { casoId } });
+    await purgarRelayDeCaso(tx, casoId, ahora); // borra los mensajes del relay (PII) y expira sus sesiones
     await tx.caso.update({ where: { id: casoId }, data: { piiPurgadoEn: ahora } });
   });
 }

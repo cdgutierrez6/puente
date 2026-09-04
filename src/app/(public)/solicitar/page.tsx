@@ -15,6 +15,7 @@ type Resultado = {
   prioridadNivel: string;
   categorias: string[];
   fuenteTriage: string;
+  seguimientoToken?: string;
 };
 
 export default function SolicitarPage() {
@@ -108,6 +109,8 @@ export default function SolicitarPage() {
       setResultado(j.data);
       try {
         localStorage.setItem("puente:ultimo-caso", j.data.casoId);
+        // El token de seguimiento es la credencial para volver a su caso y hablar con quien lo ayude.
+        if (j.data.seguimientoToken) localStorage.setItem("puente:seguimiento", j.data.seguimientoToken);
       } catch {
         /* almacenamiento no disponible: no es crítico */
       }
@@ -159,9 +162,27 @@ export default function SolicitarPage() {
             </li>
           </ul>
 
-          <p className="mt-4 text-sm">Guarda este código para hacer seguimiento:</p>
-          <p className="mt-1 break-all rounded-lg bg-white/70 p-3 font-mono text-xs">{resultado.casoId}</p>
-          <p className="mt-2 text-xs text-emerald-800">Lo guardamos en este dispositivo automáticamente.</p>
+          {resultado.seguimientoToken ? (
+            <div className="mt-4">
+              <p className="text-sm font-medium">Sigue tu caso y habla con quien te ayude aquí:</p>
+              <a
+                href={`/seguimiento/${resultado.seguimientoToken}`}
+                className="mt-1 block break-all rounded-lg bg-white px-3 py-3 text-center text-sm font-semibold text-emerald-800 underline"
+              >
+                Abrir mi seguimiento
+              </a>
+              <p className="mt-2 text-xs text-emerald-800">
+                Guarda este enlace: es privado y te permite volver desde este u otro dispositivo. Lo
+                guardamos en este dispositivo automáticamente.
+              </p>
+            </div>
+          ) : (
+            <>
+              <p className="mt-4 text-sm">Guarda este código para hacer seguimiento:</p>
+              <p className="mt-1 break-all rounded-lg bg-white/70 p-3 font-mono text-xs">{resultado.casoId}</p>
+              <p className="mt-2 text-xs text-emerald-800">Lo guardamos en este dispositivo automáticamente.</p>
+            </>
+          )}
         </div>
       </main>
     );

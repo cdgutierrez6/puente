@@ -47,7 +47,7 @@ describe("POST /api/panel/revelar", () => {
 
   it("200 cuando revela ok", async () => {
     authMock.mockResolvedValue(sesion("VOLUNTARIO"));
-    revealMock.mockResolvedValue({ ok: true, tipo: "MEDIADO", canalProxy: "WHATSAPP", handleProxy: "x" });
+    revealMock.mockResolvedValue({ ok: true, tipo: "MEDIADO", relaySessionId: "s1", urlHiloPanel: "/panel/relay/s1" });
     expect((await POST(req({ casoId, reclamoId }))).status).toBe(200);
   });
 

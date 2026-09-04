@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { prisma as prismaDefault } from "../../lib/db";
+import { generarToken, hashToken } from "../../lib/token";
 import { motorTriage } from "../triage/orquestador";
 import { calcularPrioridad } from "../triage/prioridad";
 import { coarsearGeo } from "../privacy/geo";
@@ -35,6 +36,12 @@ export interface ResultadoIntake {
   categorias: string[];
   fuenteTriage: string;
   idempotente: boolean;
+  /**
+   * Token de SEGUIMIENTO (magic-link) para el auto-reporte: la víctima lo guarda para seguir su
+   * caso y responder en los hilos de relay. Se devuelve UNA vez en la respuesta viva y NO se
+   * persiste en la respuesta idempotente (en la DB solo vive su hash). Ausente en reportes de TERCERO.
+   */
+  seguimientoToken?: string;
 }
 
 const FINALIDAD_CONSENTIMIENTO = "Coordinación de ayuda ante desastre";
@@ -131,6 +138,10 @@ export async function registrarSolicitud(
     (c, i, arr) => arr.indexOf(c) === i,
   );
 
+  // Token de seguimiento (magic-link) para el auto-reporte: la víctima podrá seguir su caso y
+  // responder en los hilos de relay MEDIADO. Solo el HASH se guarda; el plano se devuelve una vez.
+  const seguimientoToken = input.viaIntake === "AUTO_REPORTE" ? generarToken() : null;
+
   // 7) Persistencia atómica (incluye la reserva de la clave de idempotencia).
   let idempotente = false;
   try {
@@ -148,6 +159,7 @@ export async function registrarSolicitud(
           resumenPublico,
           caducaEn: tiempos.caducaEn,
           caducaPiiAt: tiempos.caducaPiiAt,
+          seguimientoTokenHash: seguimientoToken ? hashToken(seguimientoToken) : null,
         },
         select: { id: true },
       });
@@ -223,6 +235,8 @@ export async function registrarSolicitud(
       categorias,
       fuenteTriage: triage.fuente,
       idempotente,
+      // Solo en la respuesta VIVA (el plano nunca se persiste; ver resultadoParaGuardar).
+      ...(seguimientoToken ? { seguimientoToken } : {}),
     };
   } catch (err) {
     // Carrera de idempotencia: otra petición idéntica ganó. Devolvemos SU respuesta (un solo caso).

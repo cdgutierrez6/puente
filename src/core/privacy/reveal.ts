@@ -1,6 +1,9 @@
 import type { PrismaClient } from "@prisma/client";
 import { prisma as prismaDefault } from "../../lib/db";
 import { orgAprobada } from "../organizaciones/aprobacion";
+import { servicioRelay as servicioRelayDefault } from "../relay/servicio";
+import type { ServicioRelay, MotivoRelay } from "../relay/contract";
+import { baseAutorizaPii } from "./consentimiento";
 import { detectarCosecha } from "./geo";
 import type {
   ServicioRevelacion,
@@ -25,10 +28,30 @@ const UMBRAL_COSECHA = 15; // revelaciones por hora y usuario antes de congelar
 interface Deps {
   prisma?: PrismaClient;
   ahora?: Date;
+  /** Servicio de relay para abrir el hilo MEDIADO (inyectable para tests). */
+  relay?: Pick<ServicioRelay, "abrirHilo">;
+}
+
+/** Traduce un rechazo del relay al motivo de revelación equivalente (para el caso raro de carrera). */
+function motivoRelayARevelacion(m: MotivoRelay): Extract<ResultadoRevelacion, { ok: false }>["motivo"] {
+  switch (m) {
+    case "RECLAMO_INACTIVO":
+    case "SIN_SESION":
+      return "SIN_RECLAMO_ACTIVO";
+    case "ORG_NO_APROBADA":
+      return "NIVEL_INSUFICIENTE";
+    case "CONSENTIMIENTO_RETIRADO":
+      return "CONSENTIMIENTO_RETIRADO";
+    case "PII_PURGADA":
+      return "PII_PURGADA";
+    default:
+      return "SIN_RECLAMO_ACTIVO";
+  }
 }
 
 export function crearServicioRevelacion(deps: Deps = {}): ServicioRevelacion {
   const db = deps.prisma ?? prismaDefault;
+  const relay = deps.relay ?? servicioRelayDefault;
 
   return {
     async revelarContacto(sol: SolicitudRevelacion): Promise<ResultadoRevelacion> {
@@ -53,9 +76,20 @@ export function crearServicioRevelacion(deps: Deps = {}): ServicioRevelacion {
       // 2) PII disponible (no purgada por TTL).
       const caso = await db.caso.findUnique({
         where: { id: sol.casoId },
-        select: { piiPurgadoEn: true, contacto: true },
+        select: {
+          piiPurgadoEn: true,
+          baseLicitud: true,
+          contacto: true,
+          consentimiento: { select: { otorgadoEn: true, revocadoEn: true, expiraEn: true } },
+        },
       });
       if (!caso || caso.piiPurgadoEn) return { ok: false, motivo: "PII_PURGADA" };
+
+      // 2.bis) La base de licitud debe autorizar el tratamiento AHORA: un auto-reporte cuyo
+      // consentimiento fue revocado o EXPIRÓ (aunque la purga aún no corra) no se revela. Falla CERRADO.
+      if (!baseAutorizaPii(caso.baseLicitud, caso.consentimiento, ahora)) {
+        return { ok: false, motivo: "CONSENTIMIENTO_RETIRADO" };
+      }
 
       // 3) Anti-cosecha (rate-limit de auditoría): cuántas revelaciones hizo en la última hora
       //    este usuario Y su organización — así una org con varias cuentas no evade el tope.
@@ -99,21 +133,22 @@ export function crearServicioRevelacion(deps: Deps = {}): ServicioRevelacion {
         return { ok: false, motivo: "NIVEL_INSUFICIENTE" };
       }
       const directo = org?.nivelVerificacion === "VERIFICADA_ALTA";
-      const tipo = directo ? "DIRECTO" : "MEDIADO";
 
-      // 5) Auditar SIEMPRE la revelación (incluso la mediada).
-      await db.revelacionContacto.create({
-        data: {
-          casoId: sol.casoId,
-          reclamoId: reclamo.id,
-          usuarioId: sol.usuarioId,
-          organizacionId: reclamo.organizacionId,
-          tipoRevelacion: tipo,
-          ip: sol.ip,
-        },
-      });
+      // Auditar SIEMPRE una función auxiliar (misma forma para DIRECTO y MEDIADO).
+      const auditar = (tipo: "DIRECTO" | "MEDIADO") =>
+        db.revelacionContacto.create({
+          data: {
+            casoId: sol.casoId,
+            reclamoId: reclamo.id,
+            usuarioId: sol.usuarioId,
+            organizacionId: reclamo.organizacionId,
+            tipoRevelacion: tipo,
+            ip: sol.ip,
+          },
+        });
 
       if (directo) {
+        await auditar("DIRECTO");
         return {
           ok: true,
           tipo: "DIRECTO",
@@ -121,16 +156,18 @@ export function crearServicioRevelacion(deps: Deps = {}): ServicioRevelacion {
           direccionExacta: caso.contacto?.direccionExacta ?? null,
         };
       }
-      // MEDIADO: no se entrega el teléfono crudo. ⚠️ STUB: el relay real (proxy WhatsApp/Twilio que
-      // conecta org↔víctima sin exponer el número) NO está construido — hoy `handleProxy` es un
-      // identificador, no un canal funcional. Es un BLOQUEANTE del "último metro" para el caso común
-      // (toda org que no sea VERIFICADA_ALTA). Ver docs/DEUDA.md. Hasta entonces, la coordinación
-      // efectiva depende de orgs VERIFICADA_ALTA (contacto DIRECTO) u operación humana.
+
+      // MEDIADO (el "último metro"): abre —o reusa, idempotente— el hilo de relay org↔víctima. La org
+      // NUNCA recibe el teléfono crudo; se le entrega la RUTA del hilo en el panel. El canal WEB
+      // funciona sin proveedor (pull); WhatsApp es un adaptador tras flag (core/relay + lib/relay).
+      const hilo = await relay.abrirHilo({ reclamoId: reclamo.id, ahora });
+      if (!hilo.ok) return { ok: false, motivo: motivoRelayARevelacion(hilo.motivo) };
+      await auditar("MEDIADO");
       return {
         ok: true,
         tipo: "MEDIADO",
-        canalProxy: "WHATSAPP",
-        handleProxy: `puente-relay:${reclamo.id}`,
+        relaySessionId: hilo.sesionId,
+        urlHiloPanel: `/panel/relay/${hilo.sesionId}`,
       };
     },
   };
