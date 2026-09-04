@@ -55,6 +55,15 @@ Tras un RECHAZO del juez (score 3.1/5) se corrigieron en la misma rama:
 - 🗺️ **`zonaCobertura` vacío = todo el país**: a escala (muchas orgs auto-registradas sin municipios)
   inunda de candidatos de cobertura nacional al coordinador. Decidir: ¿exigir ≥1 zona, o rankear por
   cercanía? No es bug hoy; sí a escala.
+- 🧾 **Vetting sin traza de actor (repudiation / A09)**: `aprobar/revocarOrganizacion` no registran QUIÉN
+  lo hizo (solo `notasLiberacion` genérico). Habilitar/cortar acceso a PII es sensible → falta `aprobadoPorId`
+  /`revocadoPorId` (o tabla de auditoría). Requiere migración; diferido con ticket (la revelación de contacto
+  SÍ se audita, esto no).
+- ⏱️ **Micro-carrera residual en `descartarItem`**: el chequeo de ownership y la mutación ya están en la
+  misma transacción y la liberación va acotada por `filtroPropiedad` (un no-privilegiado NUNCA libera
+  reclamo ajeno). Queda una ventana estrechísima donde un item del pool podría cerrarse a estado terminal
+  si otra org lo reclama en el instante exacto (bajo READ COMMITTED). Sin impacto de PII; endurecer con un
+  guard de estado si se observa en la práctica.
 
 ## Remanente de F3 (mapa)
 - **Choropleth con polígonos PostGIS**: hoy el mapa usa centroides + círculos. Cargar polígonos

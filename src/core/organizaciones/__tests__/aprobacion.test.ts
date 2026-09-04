@@ -1,6 +1,6 @@
 import { describe, it, expect, afterAll } from "vitest";
 import { PrismaClient, NivelVerificacionOrg } from "@prisma/client";
-import { aprobarOrganizacion, revocarOrganizacion, orgAprobada, listarOrganizaciones } from "../aprobacion";
+import { aprobarOrganizacion, revocarOrganizacion, orgAprobada, listarOrganizaciones, NIVELES_OPERAN } from "../aprobacion";
 
 describe("orgAprobada (unit)", () => {
   it("solo opera una org con nivel > NO_VERIFICADA", () => {
@@ -15,6 +15,13 @@ describe("orgAprobada (unit)", () => {
   it("es allowlist: exactamente {BASICA, VERIFICADA_ALTA} operan, el resto del enum NO", () => {
     const aprobados = Object.values(NivelVerificacionOrg).filter((n) => orgAprobada(n));
     expect(new Set(aprobados)).toEqual(new Set(["BASICA", "VERIFICADA_ALTA"]));
+  });
+
+  // SSoT: la allowlist que consume el matching (NIVELES_OPERAN) NO puede divergir de orgAprobada.
+  // Si alguien agrega un nivel operable a una sola de las dos, este test rompe.
+  it("NIVELES_OPERAN (usado por el matching) coincide con lo que orgAprobada aprueba", () => {
+    const aprobados = Object.values(NivelVerificacionOrg).filter((n) => orgAprobada(n));
+    expect(new Set(NIVELES_OPERAN)).toEqual(new Set(aprobados));
   });
 });
 

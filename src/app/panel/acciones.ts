@@ -35,6 +35,19 @@ async function requerirSesion(rolMin: Rol = "VOLUNTARIO") {
   return session.user;
 }
 
+/**
+ * Exige sesión VOLUNTARIO+ Y que el actor pueda OPERAR (org aprobada, o rol privilegiado).
+ * Gate único de "operar sobre el tablero" para TODA acción que reclame/mueva/cierre trabajo —
+ * defensa en profundidad: no descansa en que revocar siempre libere los reclamos residuales.
+ */
+async function requerirOperador() {
+  const user = await requerirSesion("VOLUNTARIO");
+  if (!(await puedeOperar(user))) {
+    throw new Error("Tu organización aún no está aprobada para operar el tablero.");
+  }
+  return user;
+}
+
 export async function verificarCasoAccion(formData: FormData) {
   const user = await requerirSesion("COORDINADOR");
   await verificarCaso(String(formData.get("casoId")), user.id);
@@ -42,10 +55,7 @@ export async function verificarCasoAccion(formData: FormData) {
 }
 
 export async function reclamarAccion(formData: FormData) {
-  const user = await requerirSesion("VOLUNTARIO");
-  if (!(await puedeOperar(user))) {
-    throw new Error("Tu organización aún no está aprobada para reclamar casos.");
-  }
+  const user = await requerirOperador();
   const itemId = String(formData.get("itemId"));
   try {
     await reclamarItem({
@@ -69,7 +79,7 @@ export async function reclamarAccion(formData: FormData) {
 }
 
 export async function liberarAccion(formData: FormData) {
-  const user = await requerirSesion("VOLUNTARIO");
+  const user = await requerirOperador();
   const reclamoId = String(formData.get("reclamoId"));
   const notas = (formData.get("notas") as string) || null;
   await liberarItem(reclamoId, notas, {
@@ -81,7 +91,7 @@ export async function liberarAccion(formData: FormData) {
 }
 
 export async function completarAccion(formData: FormData) {
-  const user = await requerirSesion("VOLUNTARIO");
+  const user = await requerirOperador();
   const reclamoId = String(formData.get("reclamoId"));
   await completarItem(reclamoId, {
     usuarioId: user.id,
@@ -94,11 +104,7 @@ export async function completarAccion(formData: FormData) {
 const ESTADOS_DESCARTE: EstadoDescarte[] = ["DUPLICADO", "FUERA_ALCANCE", "YA_NO_NECESARIO", "HECHO_POR_OTROS"];
 
 export async function descartarAccion(formData: FormData) {
-  const user = await requerirSesion("VOLUNTARIO");
-  // Descartar es OPERAR sobre el tablero: una org no aprobada no puede (mismo gate que reclamar).
-  if (!(await puedeOperar(user))) {
-    throw new Error("Tu organización aún no está aprobada para operar el tablero.");
-  }
+  const user = await requerirOperador();
   const itemId = String(formData.get("itemId"));
   const estado = String(formData.get("estado"));
   if (!ESTADOS_DESCARTE.includes(estado as EstadoDescarte)) throw new Error("Estado de descarte inválido");
@@ -111,7 +117,7 @@ export async function descartarAccion(formData: FormData) {
 }
 
 export async function enProgresoAccion(formData: FormData) {
-  const user = await requerirSesion("VOLUNTARIO");
+  const user = await requerirOperador();
   await marcarEnProgreso(String(formData.get("reclamoId")), {
     usuarioId: user.id,
     organizacionId: user.organizacionId,

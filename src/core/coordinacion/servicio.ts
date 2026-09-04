@@ -176,28 +176,29 @@ export async function descartarItem(
 ): Promise<void> {
   const db = ctx.prisma ?? prismaDefault;
   const ahora = ctx.ahora ?? new Date();
-  const item = await db.itemDeAyuda.findUnique({
-    where: { id: itemId },
-    select: {
-      id: true,
-      reclamos: {
-        where: { estado: "ACTIVO" },
-        select: { organizacionId: true, usuarioId: true },
-        take: 1,
-      },
-    },
-  });
-  if (!item) throw new CoordinacionError("ITEM_NO_ENCONTRADO", "El item no existe.");
 
-  // Broken Access Control: sin privilegio, no se puede descartar un item reclamado por OTRO.
-  const activo = item.reclamos[0];
-  if (!esPrivilegiado(sol.rol) && activo && !esPropio(activo, sol)) {
-    throw new CoordinacionError("RECLAMO_NO_ENCONTRADO", "No puedes descartar un item reclamado por otro equipo.");
-  }
-
+  // Chequeo de ownership y mutación en la MISMA transacción (evita el TOCTOU de verificar fuera y
+  // mutar dentro). La liberación va acotada con filtroPropiedad(sol) → un no-privilegiado NUNCA
+  // libera un reclamo ajeno, ni siquiera si aparece en la ventana de carrera (para él es {} vacío
+  // sólo si es privilegiado; si no, sólo sus propios reclamos).
   await db.$transaction(async (tx) => {
+    const item = await tx.itemDeAyuda.findUnique({
+      where: { id: itemId },
+      select: {
+        id: true,
+        reclamos: { where: { estado: "ACTIVO" }, select: { organizacionId: true, usuarioId: true }, take: 1 },
+      },
+    });
+    if (!item) throw new CoordinacionError("ITEM_NO_ENCONTRADO", "El item no existe.");
+
+    // Broken Access Control: sin privilegio, no se puede descartar un item reclamado por OTRO.
+    const activo = item.reclamos[0];
+    if (!esPrivilegiado(sol.rol) && activo && !esPropio(activo, sol)) {
+      throw new CoordinacionError("RECLAMO_NO_ENCONTRADO", "No puedes descartar un item reclamado por otro equipo.");
+    }
+
     await tx.reclamo.updateMany({
-      where: { itemId, estado: "ACTIVO" },
+      where: { itemId, estado: "ACTIVO", ...filtroPropiedad(sol) },
       data: { estado: "LIBERADO", liberadoEn: ahora, notasLiberacion: `descartado: ${estado}` },
     });
     await tx.itemDeAyuda.update({ where: { id: itemId }, data: { estado } });

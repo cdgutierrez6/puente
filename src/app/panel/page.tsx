@@ -11,7 +11,7 @@ import {
   salirAccion,
 } from "./acciones";
 import { RevelarContacto } from "./RevelarContacto";
-import { puedeOperar } from "@/core/organizaciones/permisos";
+import { puedeOperar, esPrivilegiado } from "@/core/organizaciones/permisos";
 import { estaDesactualizado } from "@/core/coordinacion/frescura";
 
 /** Color del badge por nivel de prioridad. */
@@ -24,7 +24,7 @@ const COLOR_PRIORIDAD: Record<string, string> = {
 
 export default async function PanelPage() {
   const session = await auth();
-  const puedeVerificar = session?.user.rol === "COORDINADOR" || session?.user.rol === "ADMIN";
+  const puedeVerificar = session?.user ? esPrivilegiado(session.user.rol) : false;
 
   // "Puede operar" (reclamar/descartar) vive en una sola fuente (core/organizaciones/permisos),
   // la misma que usan las server actions: la UI y el servidor nunca derivan.

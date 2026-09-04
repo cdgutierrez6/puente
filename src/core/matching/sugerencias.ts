@@ -1,6 +1,7 @@
 import type { PrismaClient } from "@prisma/client";
 import { prisma as prismaDefault } from "../../lib/db";
 import { getIncidenteActivo } from "../incidentes/activo";
+import { NIVELES_OPERAN } from "../organizaciones/aprobacion";
 import { motorMatching } from "./motor";
 import type { ItemAbierto, CapacidadAyuda } from "./contract";
 
@@ -31,9 +32,10 @@ export async function sugerenciasDePanel(
   });
 
   // Ofertas de organizaciones APROBADAS (una org no aprobada no debe recibir sugerencias/PII).
-  // ALLOWLIST por nivel (no `{ not: NO_VERIFICADA }`): falla CERRADO si el enum gana un nivel nuevo.
+  // La allowlist de niveles se deriva de NIVELES_OPERAN (fuente única con orgAprobada) → un nivel
+  // nuevo del enum queda FUERA por omisión (fail-closed) y no diverge de la regla de operación.
   const ofertas = await db.ofertaAyuda.findMany({
-    where: { activa: true, organizacion: { nivelVerificacion: { in: ["BASICA", "VERIFICADA_ALTA"] } } },
+    where: { activa: true, organizacion: { nivelVerificacion: { in: [...NIVELES_OPERAN] } } },
     include: { organizacion: { select: { id: true, nombre: true } } },
   });
 

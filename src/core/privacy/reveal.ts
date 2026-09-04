@@ -86,7 +86,9 @@ export function crearServicioRevelacion(deps: Deps = {}): ServicioRevelacion {
 
       // 4) La org del reclamo debe seguir APROBADA. Falla CERRADO: si fue revocada (o nunca lo
       //    estuvo) sobre un reclamo residual, NO se revela contacto —ni mediado—. El nivel decide
-      //    luego MEDIADO vs DIRECTO. (Un reclamo sin org = actor privilegiado; no se gatea aquí.)
+      //    luego MEDIADO vs DIRECTO. Un reclamo SIN org sólo lo puede crear un actor privilegiado
+      //    (puedeOperar exige org aprobada a los no-privilegiados → ver permisos.test.ts), así que
+      //    ese caso no necesita gate de nivel aquí.
       const org = reclamo.organizacionId
         ? await db.organizacion.findUnique({
             where: { id: reclamo.organizacionId },

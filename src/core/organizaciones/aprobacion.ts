@@ -14,13 +14,16 @@ interface Ctx {
 export type NivelAprobado = Extract<NivelVerificacionOrg, "BASICA" | "VERIFICADA_ALTA">;
 
 /**
- * Una org sólo puede operar (reclamar, ver contacto) si fue aprobada.
- * ALLOWLIST (no denylist): se enumeran los niveles que SÍ operan, para que falle CERRADO ante
- * una extensión futura del enum (p.ej. SUSPENDIDA/EN_REVISION NO entrarían al matching por
- * omisión). Un test recorre el enum y afirma que sólo estos dos quedan clasificados como aprobados.
+ * FUENTE ÚNICA de "qué niveles operan" (reclamar, matching, ver contacto). ALLOWLIST, no denylist:
+ * se enumeran los niveles que SÍ operan, para que falle CERRADO ante una extensión futura del enum
+ * (p.ej. SUSPENDIDA/EN_REVISION NO entrarían por omisión). Tanto `orgAprobada` como el filtro Prisma
+ * del matching (core/matching/sugerencias) se derivan de esta constante; un test lo verifica.
  */
+export const NIVELES_OPERAN = ["BASICA", "VERIFICADA_ALTA"] as const satisfies readonly NivelVerificacionOrg[];
+
+/** Una org sólo puede operar (reclamar, ver contacto) si su nivel está en la allowlist. */
 export const orgAprobada = (nivel: NivelVerificacionOrg): boolean =>
-  nivel === "BASICA" || nivel === "VERIFICADA_ALTA";
+  (NIVELES_OPERAN as readonly NivelVerificacionOrg[]).includes(nivel);
 
 export async function aprobarOrganizacion(
   organizacionId: string,
