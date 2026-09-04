@@ -482,7 +482,7 @@ model RelaySession {
   organizacionId   String?      @db.Uuid // lado org (null si voluntario privilegiado sin org)
   canal            CanalReporte @default(WEB) // REUSA el enum; qué adaptador entrega
   estado           RelayEstado  @default(ABIERTA) // CACHE denormalizado; la vigencia se RECALCULA server-side
-  esSimulacro      Boolean      @default(false) // copiado del Incidente al abrir; re-verificado antes de enviar externo
+  esSimulacro      Boolean      @default(false) // copiado del Incidente al abrir; el hard-block usa esta copia CONGELADA (fail-safe)
   expiraEn         DateTime // tope de vida de la sesión: min(creadaEn+TTL, consentimiento.expiraEn)
   creadaEn         DateTime     @default(now())
   cerradaEn        DateTime?

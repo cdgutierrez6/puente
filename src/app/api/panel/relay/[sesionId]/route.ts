@@ -1,12 +1,13 @@
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { servicioRelay } from "@/lib/relay";
+import { CUERPO_MAX } from "@/core/relay/contract";
 
 /**
  * POST /api/panel/relay/[sesionId] — la ORG dueña del hilo envía un mensaje a la víctima.
  * Falla cerrado: exige sesión (rol >= VOLUNTARIO). El gate de ownership + vigencia vive en el servicio.
  */
-const schema = z.object({ cuerpo: z.string().min(1).max(2000) });
+const schema = z.object({ cuerpo: z.string().min(1).max(CUERPO_MAX) });
 
 export async function POST(req: Request, { params }: { params: Promise<{ sesionId: string }> }) {
   const { sesionId } = await params;

@@ -5,23 +5,31 @@ import { hashToken } from "../../lib/token";
 /**
  * Resuelve el caso de una víctima a partir de su token de SEGUIMIENTO (magic-link). Autentica a la
  * víctima a NIVEL DE CASO sin cuenta: se busca por el hash del token (el crudo nunca se guarda).
- * Las superficies de la víctima pasan el `casoId` resuelto al servicio de relay.
+ *
+ * CICLO DE VIDA del token (un enlace filtrado no debe ser credencial eterna a PII):
+ *  - EXPIRA con `caducaPiiAt` (el mismo TTL de la PII): pasado ese instante, deja de resolver aunque
+ *    el cron de purga todavía no haya corrido.
+ *  - MUERE al purgar: `piiPurgadoEn` != null → null (y la purga además nulifica el hash en la DB).
  */
 export interface CasoSeguimiento {
   id: string;
   prioridadNivel: string;
   estadoVerificacion: string;
-  piiPurgadoEn: Date | null;
 }
 
 export async function casoPorSeguimiento(
   tokenPlano: string,
   db: PrismaClient = prismaDefault,
+  ahora: Date = new Date(),
 ): Promise<CasoSeguimiento | null> {
   const token = tokenPlano?.trim();
   if (!token) return null;
-  return db.caso.findUnique({
+  const caso = await db.caso.findUnique({
     where: { seguimientoTokenHash: hashToken(token) },
-    select: { id: true, prioridadNivel: true, estadoVerificacion: true, piiPurgadoEn: true },
+    select: { id: true, prioridadNivel: true, estadoVerificacion: true, piiPurgadoEn: true, caducaPiiAt: true },
   });
+  if (!caso) return null;
+  if (caso.piiPurgadoEn) return null; // PII purgada → el enlace ya no es válido
+  if (caso.caducaPiiAt && caso.caducaPiiAt <= ahora) return null; // el TTL venció → expira aunque el cron no haya corrido
+  return { id: caso.id, prioridadNivel: caso.prioridadNivel, estadoVerificacion: caso.estadoVerificacion };
 }

@@ -7,9 +7,11 @@ import type { MotivoRelay } from "./contract";
 /**
  * VIGENCIA del hilo de relay — el guardrail fusionado. Puro y testeable.
  *
- * Se RECALCULA en cada request (abrir, enviar, listar) contra la fuente de verdad, NUNCA se lee de
- * `session.estado` (que es sólo un cache). Así una sesión ABIERTA huérfana —tras cerrar el reclamo,
- * revocar el consentimiento o purgar la PII— no filtra. Falla CERRADO.
+ * Se RECALCULA contra la fuente de verdad, NUNCA se lee de `session.estado` (que es sólo un cache).
+ * La usan abrir/enviar y la LECTURA de la org (listarMensajesOrg) — así una sesión ABIERTA huérfana,
+ * o una org REVOCADA, no filtran el historial. La lectura de la VÍCTIMA sobre su propio caso usa un
+ * gate más laxo (sólo PII purgada + consentimiento, en el servicio), porque puede ver su historial
+ * aunque el reclamo se haya cerrado. Falla CERRADO.
  */
 export interface ContextoVigencia {
   reclamoEstado: EstadoReclamo;

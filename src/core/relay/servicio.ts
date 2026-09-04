@@ -11,6 +11,7 @@ import {
 } from "@prisma/client";
 import { prisma as prismaDefault } from "../../lib/db";
 import { esPrivilegiado as rolEsPrivilegiado } from "../organizaciones/permisos";
+import { baseAutorizaPii } from "../privacy/consentimiento";
 import { evaluarVigencia, type ContextoVigencia } from "./vigencia";
 import {
   CUERPO_MAX,
@@ -221,11 +222,31 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
       if (!rolEsPrivilegiado(usuario.rol as Rol) && !esDueno) {
         return { ok: false, motivo: "NO_AUTORIZADO" };
       }
+      // Falla CERRADO también en LECTURA (no solo en escritura): una org REVOCADA, un reclamo cerrado
+      // o un consentimiento expirado ya NO deben poder leer el historial de PII (texto libre).
+      const v = evaluarVigencia(ctxDeSesion(session), deps.ahora ?? new Date());
+      if (!v.vigente) return { ok: false, motivo: v.motivo };
       const mensajes = await mensajesDe(db, sesionId);
       return { ok: true, mensajes };
     },
 
     async listarHilosVictima({ casoId }): Promise<HiloVictima[]> {
+      // Gate de PII en el CORE (fuente única), no en la página: si la PII se purgó o el consentimiento
+      // ya no autoriza el tratamiento, no se listan hilos. (La víctima lee su propia data; por eso no
+      // se gatea por estado del reclamo/aprobación de la org — sí puede ver el historial de un hilo cerrado.)
+      const ahora = deps.ahora ?? new Date();
+      const caso = await db.caso.findUnique({
+        where: { id: casoId },
+        select: {
+          piiPurgadoEn: true,
+          baseLicitud: true,
+          consentimiento: { select: { otorgadoEn: true, revocadoEn: true, expiraEn: true } },
+        },
+      });
+      if (!caso || caso.piiPurgadoEn || !baseAutorizaPii(caso.baseLicitud, caso.consentimiento, ahora)) {
+        return [];
+      }
+
       const sesiones = await db.relaySession.findMany({
         where: { casoId },
         orderBy: { creadaEn: "asc" },
@@ -337,4 +358,10 @@ async function mensajesDe(db: PrismaClient, sesionId: string): Promise<MensajeRe
   }));
 }
 
+/**
+ * Singleton CANAL-AGNÓSTICO (sin adaptadores). Úsalo SOLO para operaciones que no ENTREGAN por un
+ * canal externo: abrirHilo / listar / cerrar (p.ej. reveal.ts, que solo abre el hilo). Para enviar
+ * mensajes usa el servicio CABLEADO con los canales en `@/lib/relay` (index.ts) — allí vive la
+ * configuración de transporte. Un mensaje enviado por este singleton no se entregaría por WhatsApp.
+ */
 export const servicioRelay: ServicioRelay = crearServicioRelay();

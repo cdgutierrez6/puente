@@ -2,6 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import { registrarSolicitud } from "../servicio";
 import { casoPorSeguimiento } from "../../relay/seguimiento";
+import { purgarPiiVencida } from "../../privacy/purga";
 import { hashToken } from "../../../lib/token";
 
 /**
@@ -96,6 +97,30 @@ describe("registrarSolicitud (integración)", () => {
     const resuelto = await casoPorSeguimiento(token, prisma);
     expect(resuelto?.id).toBe(res.casoId);
     expect(await casoPorSeguimiento("token-falso", prisma)).toBeNull();
+  });
+
+  it("el token de seguimiento EXPIRA con caducaPiiAt (no resuelve pasado el TTL)", async () => {
+    const res = await registrarSolicitud(
+      { texto: "auto reporte ttl", codMpio: MPIO, viaIntake: "AUTO_REPORTE", canal: "WEB", consentimiento: true },
+      { prisma },
+    );
+    const token = res.seguimientoToken!;
+    expect(await casoPorSeguimiento(token, prisma)).not.toBeNull();
+    // Un "ahora" muy futuro (pasado caducaPiiAt) → el enlace ya no resuelve, aunque el cron no haya corrido.
+    expect(await casoPorSeguimiento(token, prisma, new Date(Date.now() + 400 * 86_400_000))).toBeNull();
+  });
+
+  it("la purga INVALIDA el token de seguimiento (hash nulificado, deja de resolver)", async () => {
+    const res = await registrarSolicitud(
+      { texto: "auto reporte purga", codMpio: MPIO, viaIntake: "AUTO_REPORTE", canal: "WEB", consentimiento: true },
+      { prisma },
+    );
+    const token = res.seguimientoToken!;
+    await prisma.caso.update({ where: { id: res.casoId }, data: { caducaPiiAt: new Date(Date.now() - 1000) } });
+    await purgarPiiVencida(prisma);
+    expect(await casoPorSeguimiento(token, prisma)).toBeNull();
+    const caso = await prisma.caso.findUniqueOrThrow({ where: { id: res.casoId }, select: { seguimientoTokenHash: true } });
+    expect(caso.seguimientoTokenHash).toBeNull();
   });
 
   it("TERCERO NO emite token de seguimiento (no hubo auto-reporte)", async () => {

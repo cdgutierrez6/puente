@@ -26,7 +26,8 @@ export async function purgarPiiVencida(
     await db.$transaction(async (tx) => {
       await tx.casoContacto.deleteMany({ where: { casoId: c.id } });
       await purgarRelayDeCaso(tx, c.id, ahora); // los mensajes del relay son PII → se borran también
-      await tx.caso.update({ where: { id: c.id }, data: { piiPurgadoEn: ahora } });
+      // Invalida el magic-link de seguimiento (deja de resolver el caso).
+      await tx.caso.update({ where: { id: c.id }, data: { piiPurgadoEn: ahora, seguimientoTokenHash: null } });
     });
     purgados++;
   }
@@ -46,6 +47,6 @@ export async function revocarConsentimiento(
     await tx.consentimiento.updateMany({ where: { casoId }, data: { revocadoEn: ahora } });
     await tx.casoContacto.deleteMany({ where: { casoId } });
     await purgarRelayDeCaso(tx, casoId, ahora); // borra los mensajes del relay (PII) y expira sus sesiones
-    await tx.caso.update({ where: { id: casoId }, data: { piiPurgadoEn: ahora } });
+    await tx.caso.update({ where: { id: casoId }, data: { piiPurgadoEn: ahora, seguimientoTokenHash: null } });
   });
 }

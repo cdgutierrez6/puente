@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { servicioRelay } from "@/lib/relay";
 import { casoPorSeguimiento } from "@/core/relay/seguimiento";
 import { RelayComposer } from "@/components/RelayComposer";
+import { chequearLimite } from "@/lib/ratelimit";
+import { hashToken } from "@/lib/token";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +24,10 @@ const PRIORIDAD_HUMANA: Record<string, string> = {
 /** Vista de la víctima: estado de su caso + hilos de relay con las organizaciones que la atienden. */
 export default async function SeguimientoPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const caso = await casoPorSeguimiento(token);
+
+  // Rate-limit por token (no por IP → no castiga a víctimas que comparten wifi en un albergue).
+  const dentroDelLimite = chequearLimite(`relay-view:${hashToken(token)}`, 120, 60_000).permitido;
+  const caso = dentroDelLimite ? await casoPorSeguimiento(token) : null;
 
   if (!caso) {
     return (
@@ -41,7 +46,7 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
     );
   }
 
-  const hilos = caso.piiPurgadoEn ? [] : await servicioRelay.listarHilosVictima({ casoId: caso.id });
+  const hilos = await servicioRelay.listarHilosVictima({ casoId: caso.id });
 
   return (
     <main className="mx-auto max-w-md px-5 py-8">

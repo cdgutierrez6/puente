@@ -2,14 +2,17 @@
 
 > **Bloqueantes para un despliegue público REAL con víctimas** (no resueltos en F0–F5). Los
 > hallazgos del juez HOLÍSTICO de sistema van primero:
-> - 🔴 **Relay MEDIADO no construido (último metro):** `reveal.ts` devuelve un `handleProxy`
->   identificador, no un canal. Toda org que no sea VERIFICADA_ALTA (el caso COMÚN) no puede
->   contactar a la víctima. Falta el proxy WhatsApp/Twilio. Sin esto, "conectar" depende de orgs
->   verificadas-alta u operación humana.
+> - 🔴 **Relay MEDIADO — canal WEB CONSTRUIDO; falta el canal externo (WhatsApp).** El "último metro"
+>   ya funciona por WEB (hilo tokenizado org↔víctima sin exponer teléfonos; `core/relay` + `lib/relay`),
+>   cubriendo AUTO_REPORTE (la víctima sostiene su follow-token). PENDIENTE (fork del dueño, F7): el
+>   adaptador WhatsApp VIVO para víctimas phone-only / TERCERO — número CO + cuenta BSP/Meta Cloud API
+>   + **DPA de transferencia internacional firmado** (Ley 1581). Diseñado tras el flag
+>   `RELAY_WHATSAPP_ENABLED` (hoy stub); al implementarlo, reconciliar mensajes PENDIENTE con recibos
+>   del proveedor (webhook idempotente por externalId) + circuit-breaker.
 > - 🔴 **Purga de PII: lógica hecha, falta el CRON.** `core/privacy/purga.ts` (purgarPiiVencida +
 >   revocarConsentimiento) implementa y testea la retención/revocación (Ley 1581 Art. 8), pero
 >   NADIE la dispara periódicamente — falta el job/cron. Hasta cablearlo, la PII vencida no se borra sola.
-> - 🔴 **Cifrado de PII en reposo** (`CasoContacto.telefono/textoOriginal`).
+> - 🔴 **Cifrado de PII en reposo** (`CasoContacto.telefono/textoOriginal`, y `RelayMessage.cuerpo` = texto libre).
 > - 🔴 **Rate-limit distribuido (Redis)** — el actual es en memoria por proceso, nulo en serverless.
 > - 🔴 **DPA con Anthropic + minimización de PII** enviada al modelo (transferencia internacional, Ley 1581).
 > - 🔴 **Operación humana** del matching (sin coordinadores reales, la app frustra).
