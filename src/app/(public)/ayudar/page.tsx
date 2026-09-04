@@ -1,0 +1,63 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+
+export const metadata: Metadata = {
+  title: "Cómo ayudar · Puente",
+  description: "Voluntarios, colectivos y donantes: cómo aportar de forma segura y sin estorbar.",
+};
+
+export default function AyudarPage() {
+  return (
+    <main className="mx-auto max-w-2xl px-6 py-10">
+      <h1 className="text-3xl font-bold">Cómo ayudar</h1>
+      <p className="mt-2 text-gray-700">
+        Gracias por querer aportar. La ayuda mejor coordinada llega más lejos y no estorba a los
+        equipos. Así puedes sumar de forma segura.
+      </p>
+
+      <section className="mt-8 space-y-6">
+        <div className="rounded-xl border p-5">
+          <h2 className="text-lg font-bold">Soy voluntario o colectivo</h2>
+          <p className="mt-2 text-sm text-gray-700">
+            Coordina desde el panel: reclama solicitudes y comunícate por los canales indicados.
+            No te presentes por tu cuenta a zonas de colapso ni intentes rescates sin entrenamiento —
+            coordina siempre con Defensa Civil, Bomberos o Cruz Roja.
+          </p>
+          <Link
+            href="/ingresar"
+            className="mt-4 inline-block rounded-lg bg-gray-900 px-5 py-3 font-semibold text-white"
+          >
+            Ingresar al panel de coordinación
+          </Link>
+          <p className="mt-2 text-xs text-gray-500">
+            El registro self-service de organizaciones y voluntarios está en camino; por ahora, el
+            acceso al panel lo habilita un coordinador.
+          </p>
+        </div>
+
+        <div className="rounded-xl border p-5">
+          <h2 className="text-lg font-bold">Quiero donar</h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-700">
+            <li>Canaliza tu aporte por organizaciones oficiales (Cruz Roja, entidades coordinadas por la UNGRD) o los puntos de acopio que anuncien las autoridades locales.</li>
+            <li>El dinero y las necesidades verificadas suelen ser más útiles que la ropa usada o los alimentos perecederos enviados sin pedir.</li>
+            <li>Por favor <strong>NO envíes</strong> ropa usada, medicamentos vencidos ni comida que se dañe: generan más trabajo del que resuelven.</li>
+          </ul>
+          <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+            ⚠️ Puente nunca te pedirá dinero ni datos de pago. Desconfía de quien cobre por “buscar a
+            alguien” o pida transferencias a nombre de la plataforma.
+          </p>
+        </div>
+
+        <div className="rounded-xl border p-5">
+          <h2 className="text-lg font-bold">Busco a un familiar</h2>
+          <p className="mt-2 text-sm text-gray-700">
+            Para adultos, comunícate con la <strong>Cruz Roja (132)</strong> — Restablecimiento del
+            Contacto entre Familiares. Si es un niño, niña o adolescente, reporta al{" "}
+            <strong>ICBF (141)</strong>. Puente <strong>nunca</strong> publica listas ni fotos de
+            personas.
+          </p>
+        </div>
+      </section>
+    </main>
+  );
+}

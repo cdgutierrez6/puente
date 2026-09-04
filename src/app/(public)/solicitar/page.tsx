@@ -34,6 +34,13 @@ export default function SolicitarPage() {
   // un segundo caso (se genera una sola vez, se reusa hasta que un envío tenga éxito).
   const idemKeyRef = useRef<string | null>(null);
 
+  // Accesibilidad: al mostrarse la confirmación, llevamos el foco al título para que el lector
+  // de pantalla anuncie el resultado (incluido el aviso del 123 en prioridad crítica). WCAG 4.1.3.
+  const tituloRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (resultado) tituloRef.current?.focus();
+  }, [resultado]);
+
   useEffect(() => {
     fetch("/api/municipios")
       .then((r) => r.json())
@@ -99,6 +106,11 @@ export default function SolicitarPage() {
         return;
       }
       setResultado(j.data);
+      try {
+        localStorage.setItem("puente:ultimo-caso", j.data.casoId);
+      } catch {
+        /* almacenamiento no disponible: no es crítico */
+      }
     } catch {
       setError("Fallo de red. Tu solicitud no se envió; intenta de nuevo.");
     } finally {
@@ -107,18 +119,49 @@ export default function SolicitarPage() {
   }
 
   if (resultado) {
+    const PRIORIDAD_HUMANA: Record<string, string> = {
+      CRITICO: "Crítica — la marcamos como riesgo para la vida.",
+      ALTO: "Alta — se atenderá lo antes posible.",
+      MEDIO: "Media.",
+      INFORMATIVO: "Informativa.",
+    };
     return (
       <main className="mx-auto max-w-md px-5 py-10">
-        <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-6 text-emerald-900">
-          <h1 className="text-xl font-semibold">Solicitud recibida ✅</h1>
+        <div role="status" className="rounded-2xl border border-emerald-300 bg-emerald-50 p-6 text-emerald-900">
+          <h1 ref={tituloRef} tabIndex={-1} className="text-2xl font-bold outline-none">
+            Recibimos tu solicitud 🤍
+          </h1>
           <p className="mt-2 text-sm">
-            La registramos y le asignamos prioridad <strong>{resultado.prioridadNivel}</strong>. Un
-            coordinador la revisará. Guarda este código por si necesitas hacer seguimiento:
+            Un coordinador humano la revisará. Prioridad:{" "}
+            <strong>{PRIORIDAD_HUMANA[resultado.prioridadNivel] ?? resultado.prioridadNivel}</strong>
           </p>
-          <p className="mt-3 break-all rounded-lg bg-white/70 p-3 font-mono text-xs">{resultado.casoId}</p>
-          <p className="mt-4 text-xs text-emerald-800">
-            Necesidades detectadas: {resultado.categorias.join(", ").toLowerCase().replace(/_/g, " ")}.
-          </p>
+
+          {resultado.prioridadNivel === "CRITICO" && (
+            <p role="alert" className="mt-3 rounded-lg bg-red-600 p-3 text-sm font-semibold text-white">
+              Si el peligro es AHORA, no esperes:{" "}
+              <a href="tel:123" className="underline">
+                llama al 123
+              </a>
+              .
+            </p>
+          )}
+
+          <p className="mt-4 text-sm">Mientras esperas:</p>
+          <ul className="mt-1 list-disc space-y-1 pl-5 text-sm text-emerald-900">
+            <li>Mantén la calma y protégete de las réplicas.</li>
+            <li>Si puedes, ahorra batería y usa mensajes de texto.</li>
+            <li>
+              Consulta la{" "}
+              <a href="/recursos" className="underline">
+                guía de seguridad y las líneas de emergencia
+              </a>
+              .
+            </li>
+          </ul>
+
+          <p className="mt-4 text-sm">Guarda este código para hacer seguimiento:</p>
+          <p className="mt-1 break-all rounded-lg bg-white/70 p-3 font-mono text-xs">{resultado.casoId}</p>
+          <p className="mt-2 text-xs text-emerald-800">Lo guardamos en este dispositivo automáticamente.</p>
         </div>
       </main>
     );
