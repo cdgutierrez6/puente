@@ -61,17 +61,33 @@ export async function computarIndicesZona(
 
   const codMpios = filas.map((f) => f.codMpio);
 
+  // Capas ESTRUCTURALES reales (ZonaBase): ipm + amenaza si existen para el municipio.
+  const bases = await db.zonaBase.findMany({
+    where: { codMpio: { in: codMpios } },
+    select: { codMpio: true, ipm: true, amenaza: true, exposicion: true },
+  });
+  const baseDe = new Map(bases.map((b) => [b.codMpio, b]));
+
   // Atómico: limpiar zonas del incidente que ya no tienen casos + upsert de las actuales.
   await db.$transaction(async (tx) => {
     await tx.zonaVulnerabilidad.deleteMany({
       where: { incidenteId: incidente.id, codMpio: { notIn: codMpios.length ? codMpios : ["__ninguna__"] } },
     });
     for (const f of filas) {
-      // Solo `impactoEvento` tiene dato hoy; las estructurales (ipm/amenaza/exposicion) van en 0
-      // y NO se declaran conocidas → el índice se renormaliza sobre lo que sí sabemos (DEUDA).
-      const capas: CapasZona = { ipm: 0, amenaza: 0, exposicion: 0, impactoEvento: impactoDe(f) };
+      const base = baseDe.get(f.codMpio);
+      // impactoEvento siempre se conoce; ipm/amenaza si hay ZonaBase real; exposición pendiente.
+      const capas: CapasZona = {
+        ipm: base?.ipm ?? 0,
+        amenaza: base?.amenaza ?? 0,
+        exposicion: base?.exposicion ?? 0,
+        impactoEvento: impactoDe(f),
+      };
+      const conocidas: (keyof CapasZona)[] = ["impactoEvento"];
+      if (base?.ipm != null) conocidas.push("ipm");
+      if (base?.amenaza != null) conocidas.push("amenaza");
+      if (base?.exposicion != null) conocidas.push("exposicion");
       const res = calcularIndiceZona(
-        { codMpio: f.codMpio, fase, capas, capasConocidas: ["impactoEvento"], soporteMuestral: n(f.total) },
+        { codMpio: f.codMpio, fase, capas, capasConocidas: conocidas, soporteMuestral: n(f.total) },
         UMBRAL_SMALL_CELL,
       );
       const datos = {

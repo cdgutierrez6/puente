@@ -23,10 +23,11 @@ async function main() {
   if (!activo) {
     const inc = await prisma.incidente.create({
       data: {
-        nombre: "Preparación general",
-        tipo: "OTRO",
+        nombre: "Simulacro — sismo (demostración)",
+        tipo: "SISMO",
         fase: "AGUDA",
-        descripcion: "Incidente base para preparación / pruebas.",
+        esSimulacro: true,
+        descripcion: "Ejercicio/DEMO sin evento real. La UI lo rotula como SIMULACRO (do-no-harm).",
       },
     });
     console.log(`✅ Incidente activo: ${inc.nombre}`);

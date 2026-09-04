@@ -12,7 +12,8 @@
     "prisma:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
-    "seed:geo": "tsx scripts/seed-geografia.ts"
+    "seed:geo": "tsx scripts/seed-geografia.ts",
+    "seed:zonas": "tsx scripts/seed-zona-base.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

@@ -2,11 +2,11 @@ import Link from "next/link";
 
 /**
  * Home de Puente. Orientada a la acción, alto contraste, mobile-first: en una emergencia el
- * camino a "pedir ayuda" debe ser inmediato. Sin dependencias pesadas ni animación bloqueante.
+ * camino a "pedir ayuda" debe ser inmediato. Las bandas de seguridad y el footer los pone el layout.
  */
 export default function Home() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col px-6 py-12">
+    <main className="mx-auto flex max-w-2xl flex-col px-6 py-12">
       <div className="flex flex-1 flex-col justify-center">
         <p className="text-sm font-semibold tracking-wide text-red-600">PUENTE</p>
         <h1 className="mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl">
@@ -33,21 +33,18 @@ export default function Home() {
           </Link>
         </div>
 
-        <p className="mt-6 text-sm text-gray-600">
-          ¿Eres voluntario o coordinas ayuda?{" "}
-          <Link href="/ingresar" className="font-semibold text-red-600 underline">
-            Ingresa al panel
+        <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm text-gray-600">
+          <Link href="/recursos" className="font-semibold text-red-600 underline">
+            Recursos y líneas de emergencia
           </Link>
-          .
-        </p>
+          <Link href="/ayudar" className="font-medium hover:underline">
+            Quiero ayudar
+          </Link>
+          <Link href="/ingresar" className="font-medium hover:underline">
+            Soy coordinador
+          </Link>
+        </div>
       </div>
-
-      <footer className="mt-10 border-t pt-6 text-xs text-gray-500">
-        <p>
-          Tus datos se usan solo para coordinar esta ayuda (Ley 1581 de 2012). El contacto de las
-          víctimas nunca es público. Datos geográficos: DANE. Sismos: SGC.
-        </p>
-      </footer>
     </main>
   );
 }

@@ -45,6 +45,7 @@ model Municipio {
 
   casos              Caso[]
   zonasVulnerabilidad ZonaVulnerabilidad[]
+  zonaBase           ZonaBase?
 
   @@index([codDepto])
   @@index([nombre])
@@ -67,6 +68,9 @@ model Incidente {
   tipo        TipoIncidente
   fase        FaseIncidente  @default(AGUDA)
   descripcion String?
+  // true = ejercicio/DEMO sin evento real detrás. La UI debe rotularlo SIMULACRO (do-no-harm:
+  // nunca presentar una respuesta ficticia como emergencia real).
+  esSimulacro Boolean        @default(false)
   iniciadoEn  DateTime       @default(now())
   cerradoEn   DateTime?
 
@@ -481,6 +485,25 @@ model ZonaVulnerabilidad {
 // ─────────────────────────────────────────────────────────────────────────────
 // IDEMPOTENCIA (dedup de intake en sync offline)
 // ─────────────────────────────────────────────────────────────────────────────
+
+// Capas ESTRUCTURALES por municipio (señales públicas oficiales, agregadas, SIN PII).
+// Alimentan el índice de zona (ipm, amenaza, exposicion). JAMÁS se cruza con la PII de víctimas.
+// Se guardan los valores crudos (*Raw) junto a los normalizados 0..1 para trazabilidad.
+model ZonaBase {
+  codMpio        String   @id @db.Char(5)
+  ipm            Float? // IPM censal DANE (%)/100 — pobreza multidimensional 0..1
+  amenaza        Float? // Aa NSR-10 / 0.40, cap 1.0 — amenaza sísmica 0..1
+  exposicion     Float? // pendiente (población CNPV normalizada) — hoy null
+  ipmPctRaw      Float? // % IPM oficial (crudo, trazabilidad)
+  aaRaw          Float? // coeficiente Aa NSR-10 (crudo)
+  fuenteIpm      String?
+  fuenteAmenaza  String?
+  actualizadoEn  DateTime @default(now())
+
+  municipio Municipio @relation(fields: [codMpio], references: [codDane], onDelete: Cascade)
+
+  @@map("zona_base")
+}
 
 model IdempotencyKey {
   key       String   @id
