@@ -117,6 +117,7 @@ model User {
   sessions       Session[]
   reclamos       Reclamo[]
   revelaciones   RevelacionContacto[]
+  relayMensajes  RelayMessage[]
   casosVerificados Caso[]  @relation("VerificadoPor")
 
   @@index([organizacionId])
@@ -188,6 +189,7 @@ model Organizacion {
   ofertas      OfertaAyuda[]
   reclamos     Reclamo[]
   revelaciones RevelacionContacto[]
+  relaySesiones RelaySession[]
 
   @@index([nivelVerificacion])
   @@map("organizacion")
@@ -236,6 +238,10 @@ model Caso {
   caducaEn           DateTime? // frescura: se marca stale al pasar
   caducaPiiAt        DateTime? // TTL de PII → purga/anonimización programada
   piiPurgadoEn       DateTime?
+  // Credencial de SEGUIMIENTO de la víctima (magic-link emitido en el intake AUTO_REPORTE): sha256
+  // del token; el crudo solo viaja en la URL. Con él la víctima accede a su caso y a los hilos de
+  // relay MEDIADO SIN cuenta. null = sin canal de vuelta (p.ej. reporte de TERCERO).
+  seguimientoTokenHash String?          @unique
   verificadoPorId    String?            @db.Uuid
 
   incidente     Incidente        @relation(fields: [incidenteId], references: [id], onDelete: Restrict)
@@ -245,6 +251,7 @@ model Caso {
   consentimiento Consentimiento? // 1:1 ciclo de vida (null si INTERES_VITAL)
   items         ItemDeAyuda[]
   revelaciones  RevelacionContacto[]
+  relaySesiones RelaySession[]
 
   @@index([incidenteId])
   @@index([codMpio])
@@ -413,6 +420,7 @@ model Reclamo {
   organizacion Organizacion? @relation(fields: [organizacionId], references: [id], onDelete: SetNull)
   usuario      User?         @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
   revelaciones RevelacionContacto[]
+  relaySesiones RelaySession[]
 
   // INVARIANTE: solo 1 reclamo ACTIVO por item → índice único PARCIAL en la migración SQL:
   //   CREATE UNIQUE INDEX uniq_reclamo_activo ON reclamo(item_id) WHERE estado = 'ACTIVO';
@@ -458,6 +466,76 @@ model RevelacionContacto {
 enum TipoRevelacion {
   MEDIADO // contacto vía proxy de la plataforma; no ve el teléfono crudo
   DIRECTO // solo orgs VERIFICADA_ALTA
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RELAY MEDIADO (el "último metro") — conversación proxy org↔víctima, auditada.
+// La org NUNCA ve el teléfono crudo; la víctima entra por un token opaco (magic-link).
+// El TRANSPORTE va detrás del puerto CanalRelay (core/relay): WEB entrega por "pull"
+// (cada parte lee su hilo) y funciona sin proveedor; WHATSAPP/SMS son adaptadores tras flag.
+// ─────────────────────────────────────────────────────────────────────────────
+
+model RelaySession {
+  id               String       @id @default(uuid()) @db.Uuid
+  reclamoId        String       @db.Uuid // ancla de autorización (reclamo ACTIVO de la org)
+  casoId           String       @db.Uuid // denormalizado: scoping/purga/simulacro sin recorrer el item
+  organizacionId   String?      @db.Uuid // lado org (null si voluntario privilegiado sin org)
+  canal            CanalReporte @default(WEB) // REUSA el enum; qué adaptador entrega
+  estado           RelayEstado  @default(ABIERTA) // CACHE denormalizado; la vigencia se RECALCULA server-side
+  esSimulacro      Boolean      @default(false) // copiado del Incidente al abrir; el hard-block usa esta copia CONGELADA (fail-safe)
+  expiraEn         DateTime // tope de vida de la sesión: min(creadaEn+TTL, consentimiento.expiraEn)
+  creadaEn         DateTime     @default(now())
+  cerradaEn        DateTime?
+  motivoCierre     String?
+
+  reclamo      Reclamo       @relation(fields: [reclamoId], references: [id], onDelete: Cascade)
+  caso         Caso          @relation(fields: [casoId], references: [id], onDelete: Cascade)
+  organizacion Organizacion? @relation(fields: [organizacionId], references: [id], onDelete: SetNull)
+  mensajes     RelayMessage[]
+
+  // INVARIANTE: como máximo 1 sesión ABIERTA por reclamo → índice único PARCIAL en la migración SQL:
+  //   CREATE UNIQUE INDEX uniq_relay_abierta ON relay_session(reclamo_id) WHERE estado = 'ABIERTA';
+  @@index([reclamoId])
+  @@index([casoId])
+  @@index([organizacionId])
+  @@index([expiraEn])
+  @@map("relay_session")
+}
+
+model RelayMessage {
+  id              String       @id @default(uuid()) @db.Uuid
+  sessionId       String       @db.Uuid
+  emisor          RelayEmisor
+  emisorUsuarioId String?      @db.Uuid // autor lado org (audit); null en VICTIMA/SISTEMA
+  cuerpo          String // TEXTO LIBRE = PII; se purga con el caso (misma deuda: cifrar en reposo, DEUDA.md)
+  estadoEntrega   RelayEntrega @default(ENTREGADO) // WEB = ENTREGADO inmediato (pull); WhatsApp usa recibos
+  externalId      String? // id de mensaje del proveedor (idempotencia de webhook); null en WEB
+  creadoEn        DateTime     @default(now())
+
+  session       RelaySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  emisorUsuario User?        @relation(fields: [emisorUsuarioId], references: [id], onDelete: SetNull)
+
+  @@index([sessionId, creadoEn])
+  @@index([externalId])
+  @@map("relay_message")
+}
+
+enum RelayEstado {
+  ABIERTA
+  CERRADA
+  EXPIRADA
+}
+
+enum RelayEmisor {
+  ORG
+  VICTIMA
+  SISTEMA
+}
+
+enum RelayEntrega {
+  PENDIENTE
+  ENTREGADO
+  FALLIDO
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

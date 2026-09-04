@@ -1,5 +1,3 @@
-import type { CanalReporte } from "../domain/enums";
-
 /**
  * CONTRATO del módulo core/privacy — la pieza más delicada del sistema.
  *
@@ -23,9 +21,10 @@ export type ResultadoRevelacion =
   | {
       ok: true;
       tipo: "MEDIADO";
-      /** Canal + handle del proxy de la plataforma. El teléfono real NO se incluye. */
-      canalProxy: CanalReporte;
-      handleProxy: string;
+      /** Hilo de relay abierto (org↔víctima por proxy). El teléfono real NO se incluye. */
+      relaySessionId: string;
+      /** Ruta del hilo en el panel del coordinador/org (no la URL de la víctima). */
+      urlHiloPanel: string;
     }
   | {
       ok: true;
@@ -35,7 +34,12 @@ export type ResultadoRevelacion =
     }
   | {
       ok: false;
-      motivo: "SIN_RECLAMO_ACTIVO" | "NIVEL_INSUFICIENTE" | "LIMITE_COSECHA" | "PII_PURGADA";
+      motivo:
+        | "SIN_RECLAMO_ACTIVO"
+        | "NIVEL_INSUFICIENTE"
+        | "LIMITE_COSECHA"
+        | "PII_PURGADA"
+        | "CONSENTIMIENTO_RETIRADO";
     };
 
 /**

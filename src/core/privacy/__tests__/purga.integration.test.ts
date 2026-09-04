@@ -46,8 +46,9 @@ describe("purgarPiiVencida", () => {
     const vencido = await crearCasoConPii(new Date(Date.now() - 1000));
     const vigente = await crearCasoConPii(new Date(Date.now() + 86_400_000));
 
-    const purgados = await purgarPiiVencida(prisma);
-    expect(purgados).toBeGreaterThanOrEqual(1);
+    // NO afirmamos sobre el conteo global (purga barre TODA la DB → flaky en paralelo); las
+    // aserciones específicas por caso de abajo prueban el comportamiento sin importar qué worker purgó.
+    await purgarPiiVencida(prisma);
 
     const cV = await prisma.caso.findUniqueOrThrow({ where: { id: vencido.id }, include: { contacto: true } });
     expect(cV.contacto).toBeNull(); // PII borrada

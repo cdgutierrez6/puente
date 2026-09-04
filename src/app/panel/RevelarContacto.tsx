@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 type Resultado =
-  | { ok: true; tipo: "MEDIADO"; canalProxy: string; handleProxy: string }
+  | { ok: true; tipo: "MEDIADO"; relaySessionId: string; urlHiloPanel: string }
   | { ok: true; tipo: "DIRECTO"; telefono: string; direccionExacta: string | null }
   | { ok: false; motivo: string };
 
@@ -12,6 +12,7 @@ const MOTIVOS: Record<string, string> = {
   NIVEL_INSUFICIENTE: "Tu organización no tiene nivel para ver el contacto directo.",
   LIMITE_COSECHA: "Demasiadas consultas de contacto en poco tiempo. Espera un momento.",
   PII_PURGADA: "El contacto ya no está disponible.",
+  CONSENTIMIENTO_RETIRADO: "La persona retiró su consentimiento; el contacto ya no está disponible.",
 };
 
 /** Botón que revela el contacto vía el endpoint auditado; muestra el resultado inline. */
@@ -44,7 +45,14 @@ export function RevelarContacto({ casoId, reclamoId }: { casoId: string; reclamo
     );
   }
   if (res?.ok && res.tipo === "MEDIADO") {
-    return <span className="text-sm text-gray-600">Contactar por relay: {res.handleProxy}</span>;
+    return (
+      <a
+        href={res.urlHiloPanel}
+        className="rounded bg-emerald-600 px-2 py-1 text-xs font-medium text-white"
+      >
+        💬 Abrir hilo de contacto
+      </a>
+    );
   }
   if (res && !res.ok) {
     return <span className="text-sm text-amber-700">{MOTIVOS[res.motivo] ?? "No disponible"}</span>;
