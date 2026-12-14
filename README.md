@@ -66,4 +66,15 @@ See `PLAN.md` for the full architecture. Setup mirrors the Spanish section above
 Geografía: **DANE — DIVIPOLA** vía Datos Abiertos Colombia (CC BY-SA 4.0). Sismicidad: **SGC**.
 Emergencias / riesgo: **UNGRD**. Fronteras (F3): **geoBoundaries** (CC BY 4.0).
 
-_Licencia del código: por definir._
+---
+
+### Apoya este proyecto / Support
+
+**Puente** es software abierto en fase piloto (ver `docs/DEUDA.md` para los requisitos pendientes antes de operar con víctimas en producción real). Si quieres apoyar el desarrollo, la auditoría de seguridad o los costos de infraestructura (PostgreSQL/PostGIS, WhatsApp Cloud API y hosting):
+
+- **GitHub Sponsors:** [Sponsor `@cdgutierrez6`](https://github.com/sponsors/cdgutierrez6)
+- **Colaboración técnica:** abre un issue o PR revisando `PLAN.md` y `docs/DEUDA.md`.
+
+### Licencia / License
+
+MIT — ver [LICENSE](LICENSE).
