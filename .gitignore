@@ -46,3 +46,10 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /blob-report/
+
+# artefactos de herramientas de calidad (Stryker, reportes, cobertura de CI local)
+/.stryker-tmp/
+/reports/
+coverage/
+playwright-report/
+test-results/

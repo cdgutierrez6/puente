@@ -4,19 +4,27 @@
  *
  * El enlace es un botón-píldora de 44 px de alto: en una emergencia se pulsa con el pulgar y
  * con la mano temblando, no con la precisión de un enlace de texto.
+ *
+ * Es compacta a propósito (una fila en móvil): con el aviso de demo y el de simulacro, tres
+ * bandas fijas empujaban el botón "Pedir ayuda" fuera de la primera pantalla de un celular.
  */
 export function SafetyBanner() {
   return (
     <div
       role="region"
       aria-label="Aviso de seguridad"
-      className="bg-red-700 py-2 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-sm text-white"
+      className="bg-red-700 py-1.5 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-white"
     >
-      <p className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
-        <span>¿Hay riesgo para la vida ahora?</span>
+      {/* En móvil, texto a la izquierda y botón a la derecha en UNA fila (el aviso del 123 no
+          pierde ni una palabra, solo deja de apilarse en tres filas). Desde sm todo en una línea. */}
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 sm:justify-center sm:gap-4">
+        <p className="min-w-0 text-xs leading-snug sm:text-center sm:text-sm">
+          <span className="text-sm font-semibold">¿Hay riesgo para la vida ahora?</span>{" "}
+          <span className="text-red-50">Puente no reemplaza a la línea de emergencias.</span>
+        </p>
         <a
           href="tel:123"
-          className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 font-bold text-red-800 hover:bg-red-50"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-red-800 hover:bg-red-50"
         >
           <svg
             aria-hidden="true"
@@ -32,8 +40,7 @@ export function SafetyBanner() {
           </svg>
           Llama al 123
         </a>
-        <span>Puente no reemplaza a la línea de emergencias.</span>
-      </p>
+      </div>
     </div>
   );
 }

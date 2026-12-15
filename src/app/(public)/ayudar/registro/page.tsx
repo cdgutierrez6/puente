@@ -13,7 +13,7 @@ export const metadata: Metadata = {
  */
 export default function RegistroOrgPage() {
   return (
-    <main className="mx-auto w-full max-w-lg px-4 py-8 sm:px-6 sm:py-10">
+    <main id="contenido" className="mx-auto w-full max-w-lg px-4 py-8 sm:px-6 sm:py-10">
       <RegistroOrganizacion modoDemo={esModoDemo()} />
     </main>
   );

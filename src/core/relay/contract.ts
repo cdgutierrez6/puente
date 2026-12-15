@@ -56,7 +56,9 @@ export type MotivoRelay =
   /** Reporte de TERCERO que ningún humano ha verificado: no se abre hilo (core/privacy/contract). */
   | "CASO_NO_VERIFICADO"
   /** El mensaje de la org contiene enlace externo, datos de pago o un cobro (ver lint-mensaje.ts). */
-  | "MENSAJE_BLOQUEADO";
+  | "MENSAJE_BLOQUEADO"
+  /** DEMO: el texto parece un teléfono, cédula, correo o dirección; no se guarda (ver core/demo/guardias). */
+  | "DATOS_PERSONALES_EN_DEMO";
 
 export interface HiloAbierto {
   ok: true;

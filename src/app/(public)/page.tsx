@@ -25,15 +25,15 @@ export default function Home() {
     <main id="contenido" className="flex-1">
       <section className="relative isolate overflow-hidden border-b border-gray-200 bg-gray-50">
         <Grano />
-        <div className="relative mx-auto grid max-w-5xl gap-10 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center lg:py-20">
+        <div className="relative mx-auto grid max-w-5xl gap-10 px-4 py-6 sm:px-6 sm:py-14 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center lg:py-20">
           <div>
             <p className="text-sm font-semibold tracking-wide text-marca">PUENTE</p>
             <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
               Ayuda que llega a quien la necesita.
             </h1>
-            <p className="mt-5 max-w-prose text-lg leading-relaxed text-gray-800">{RESPUESTA_DIRECTA}</p>
+            <p className="mt-4 max-w-prose text-base leading-relaxed sm:mt-5 sm:text-lg text-gray-800">{RESPUESTA_DIRECTA}</p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
               <Link
                 href="/solicitar"
                 className="rounded-xl bg-red-600 px-6 py-4 text-center text-lg font-semibold text-white shadow-elev-2 hover:bg-red-700"

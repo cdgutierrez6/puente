@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ORIGEN_TILES } from "@/lib/csp";
-import { motivoPlantillaInvalida, origenDeTiles, resolverTiles } from "../tiles";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { ATRIBUCION_OSM, motivoPlantillaInvalida, origenDeTiles, resolverTiles } from "../tiles";
 
 const porDefecto = { plantilla: "https://tile.openstreetmap.org/{z}/{x}/{y}.png", atribucion: "© OpenStreetMap" };
 const resolver = (url: string | undefined, atribucion?: string) => resolverTiles({ url, atribucion, porDefecto });
@@ -42,5 +44,23 @@ describe("motivoPlantillaInvalida / origenDeTiles", () => {
   });
   it("el proveedor por defecto coincide con el origen que autoriza la CSP", () => {
     expect(origenDeTiles(porDefecto.plantilla)).toBe(ORIGEN_TILES);
+  });
+});
+
+describe("ATRIBUCION_OSM (licencia ODbL)", () => {
+  it("acredita a OpenStreetMap con un enlace real a su página de copyright", () => {
+    expect(ATRIBUCION_OSM).toContain('href="https://www.openstreetmap.org/copyright"');
+    expect(ATRIBUCION_OSM).toContain(">OpenStreetMap</a>");
+    expect(ATRIBUCION_OSM).toContain("©");
+  });
+
+  it("el enlace abre fuera y no filtra window.opener", () => {
+    expect(ATRIBUCION_OSM).toContain('target="_blank"');
+    expect(ATRIBUCION_OSM).toContain('rel="noopener noreferrer"');
+  });
+
+  it("la página del mapa usa ESTA atribución para los tiles por defecto (una sola fuente de verdad)", () => {
+    const pagina = readFileSync(join(process.cwd(), "src/app/(public)/mapa/page.tsx"), "utf8");
+    expect(pagina).toMatch(/atribucion:\s*ATRIBUCION_OSM/);
   });
 });

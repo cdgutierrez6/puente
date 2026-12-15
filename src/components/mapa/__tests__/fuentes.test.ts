@@ -46,7 +46,7 @@ describe("estructura del mapa público", () => {
 
   it("la página y su esqueleto usan <main> con w-full (en un flex-col sin él el contenido ensancha la página)", () => {
     for (const archivo of [PAGINA, PAGINA.replace("page.tsx", "loading.tsx")]) {
-      expect(codigo(archivo), archivo).toMatch(/<main className="[^"]*\bw-full\b/);
+      expect(codigo(archivo), archivo).toMatch(/<main (?:id="contenido" )?className="[^"]*\bw-full\b/);
     }
   });
 });

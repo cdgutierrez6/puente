@@ -48,7 +48,7 @@ export const RUTAS_PUBLICAS = [
  * Playwright. `invariantes-demo.spec.ts` comprueba que sigue abriendo un caso real, así que si el
  * valor de src cambia, ese test falla en vez de quedar desfasado en silencio.
  */
-export const TOKEN_SEGUIMIENTO_DEMO = "demo-seguimiento-ejemplo-sin-datos-reales-0001";
+export const TOKEN_SEGUIMIENTO_DEMO = "demo-seguimiento-ejemplo-sin-datos-reales-1";
 export const RUTA_SEGUIMIENTO_DEMO = `/seguimiento/${TOKEN_SEGUIMIENTO_DEMO}`;
 
 /** Mínimo de zonas que el seed demo debe publicar en el mapa (k-anonimato k=5 respetado). */

@@ -65,7 +65,9 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-const svc = crearServicioRelay({ prisma });
+// Modo piloto a propósito: estos tests ejercen cifrado/ownership con texto realista ("calle 5"), que la
+// guarda anti-PII del DEMO rechazaría. La guarda se prueba en servicio.test.ts.
+const svc = crearServicioRelay({ prisma, modo: "piloto" });
 const usuarioBasica = () => ({ id: userBasicaId, rol: "VOLUNTARIO", organizacionId: orgBasicaId });
 
 describe("relay — abrir hilo", () => {

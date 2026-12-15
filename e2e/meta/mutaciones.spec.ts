@@ -108,9 +108,10 @@ test.describe("el detector de teléfonos", () => {
     "57-310-555-1234",
     "310.555.1234",
     "llámame al 3205550000 gracias",
+    "itemId=af398905-0434-4cde-a5a6-38d441517391 llama al 3105551234",
   ];
   // Cifras largas que contienen 10 dígitos seguidos NO son teléfonos (marcas de tiempo, ids).
-  const NO_DEBEN_DETECTARSE = ["1765000000000", "id=12345678901234", "5 niños y 3 adultos", "2026-12-15", "nit 900123456", "123"];
+  const NO_DEBEN_DETECTARSE = ["1765000000000", "id=12345678901234", "5 niños y 3 adultos", "2026-12-15", "nit 900123456", "123", "itemId=af398905-0434-4cde-a5a6-38d441517391"];
 
   for (const texto of DEBEN_DETECTARSE) {
     test(`detecta «${texto}»`, () => {

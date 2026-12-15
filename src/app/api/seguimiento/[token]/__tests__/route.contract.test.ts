@@ -8,6 +8,7 @@ import { servicioRelay } from "@/lib/relay";
 import { casoPorSeguimiento } from "@/core/relay/seguimiento";
 import { _resetLimites, _fijarLimitador } from "@/lib/ratelimit";
 import { CUERPO_MAX } from "@/core/relay/contract";
+import { generarToken } from "@/lib/token";
 
 /**
  * Matriz de contrato de POST /api/seguimiento/[token] (la credencial es el token, sin cuenta).
@@ -28,7 +29,7 @@ function req(cuerpo: unknown = { sesionId: SESION, cuerpo: "hola" }, crudo?: str
     body: crudo ?? JSON.stringify(cuerpo),
   });
 }
-const params = { params: Promise.resolve({ token: "tok" }) };
+const params = { params: Promise.resolve({ token: generarToken() }) };
 
 let salida: string[];
 beforeEach(() => {

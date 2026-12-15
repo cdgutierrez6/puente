@@ -10,8 +10,17 @@ import { expect, type Page, type Response } from "@playwright/test";
  */
 export const RE_TELEFONO_CO = /(?<!\d)(?:\+?57[\s-]?)?3\d{2}[\s.-]?\d{3}[\s.-]?\d{4}(?!\d)/g;
 
+/**
+ * Un UUID aleatorio (ids de caso/ítem en el HTML y en el flujo RSC) puede contener por azar una
+ * secuencia con forma de móvil: «af398905-0434-…» casa como 398905-0434. No es un teléfono y el
+ * falso positivo aparecía en ~1 de cada pocas decenas de corridas, según los ids sembrados. Se
+ * quitan los UUID antes de buscar; un teléfono pegado a un UUID sigue detectándose porque el
+ * UUID se sustituye por un espacio y no se toca el resto del texto.
+ */
+const RE_UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
+
 export function telefonosEn(texto: string): string[] {
-  return texto.match(RE_TELEFONO_CO) ?? [];
+  return texto.replace(RE_UUID, " ").match(RE_TELEFONO_CO) ?? [];
 }
 
 const TIPOS_DE_TEXTO = /json|html|text|javascript|x-component|xml/i;

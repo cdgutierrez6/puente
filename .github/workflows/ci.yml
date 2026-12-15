@@ -43,8 +43,10 @@ jobs:
           cache: npm
       - name: Instalar dependencias
         run: npm ci
+      # Umbral explícito: alto/crítico falla, salvo los avisos NOMBRADOS y con fecha límite en
+      # scripts/auditoria-dependencias.ts (documentados en docs/DEUDA.md). No es `|| true`.
       - name: Auditar dependencias de producción
-        run: npm audit --omit=dev --audit-level=high
+        run: npm run audit:prod
 
   # ---------------------------------------------------------------------------------------------
   # Calidad: lint, tipos, esquema vs migraciones, build real y tests (unit + integración) con
@@ -113,15 +115,17 @@ jobs:
         run: npm run lint
 
       - name: Typecheck
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
-      # Falla en CI el primer error de build, no en Vercel. PUENTE_MODO queda en su default (demo).
-      # `next build` corre con NODE_ENV=production y src/lib/env.ts rechaza ahí una BD en localhost
-      # al importar las rutas. El build NO se conecta a la BD, así que se le da un host no local
-      # inexistente (.invalid, reservado por RFC 2606): valida la config sin tocar la BD de test.
+      # Falla en CI el primer error de build, no en Vercel.
+      # `next build` corre con NODE_ENV=production y ahí src/lib/env.ts rechaza una BD en localhost,
+      # exige PUENTE_MODO explícito y exige que DATABASE_URL sea la POOLED. El build NO se conecta a
+      # la BD, así que se le da un host no local inexistente (.invalid, RFC 2606) con
+      # `pgbouncer=true` (la señal de "pooled" de Prisma): valida la config sin tocar la BD de test.
       - name: Build de producción
         env:
-          DATABASE_URL: postgresql://build:build@db.build.invalid:5432/build
+          PUENTE_MODO: demo
+          DATABASE_URL: postgresql://build:build@db.build.invalid:5432/build?pgbouncer=true
           DIRECT_URL: postgresql://build:build@db.build.invalid:5432/build
         run: npx next build
 
@@ -165,7 +169,11 @@ jobs:
       # `next start` corre con NODE_ENV=production y src/lib/env.ts rechaza ahí un host localhost.
       # El paso "Alias de host" apunta este nombre a 127.0.0.1 para que la validación de
       # producción se ejercite de verdad, en vez de relajarla solo para CI.
-      DATABASE_URL: postgresql://postgres:postgres@db.e2e.internal:5432/puente_e2e?schema=public
+      # Esta BD (puente_e2e) es EXCLUSIVA del E2E: los tests de integración corren en el job
+      # `calidad` contra puente_test. Su equivalente local es DATABASE_URL_E2E (playwright.config.ts).
+      # `pgbouncer=true` solo satisface la regla "DATABASE_URL pooled" de env.ts en producción: este
+      # Postgres de CI no tiene pooler y la bandera solo desactiva los prepared statements.
+      DATABASE_URL: postgresql://postgres:postgres@db.e2e.internal:5432/puente_e2e?schema=public&pgbouncer=true
       DIRECT_URL: postgresql://postgres:postgres@db.e2e.internal:5432/puente_e2e?schema=public
       PUENTE_MODO: demo
       AUTH_URL: http://127.0.0.1:3000

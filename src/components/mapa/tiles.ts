@@ -28,6 +28,19 @@ export interface EntradaTiles {
   porDefecto: { plantilla: string; atribucion: string };
 }
 
+/**
+ * Atribución de los datos de OpenStreetMap. La licencia ODbL exige acreditar a los
+ * colaboradores Y enlazar a su página de copyright; por eso es HTML y no texto plano.
+ * MapLibre inserta la atribución de la fuente como HTML en su control, así que el enlace llega
+ * al mapa tal cual. Vive aquí (y no en mapa/page.tsx) porque ese archivo solo puede contener
+ * URLs del origen de tiles (src/__tests__/headers.test.ts lo exige) y este enlace no es un tile.
+ *
+ * Solo se interpola contenido ESCRITO EN CÓDIGO o en una variable de entorno del dueño del
+ * despliegue (NEXT_PUBLIC_TILES_ATTRIBUTION): nunca datos de usuarios.
+ */
+export const ATRIBUCION_OSM =
+  '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
+
 const PLACEHOLDERS = ["{z}", "{x}", "{y}"] as const;
 
 /** Devuelve el motivo por el que la plantilla no sirve, o null si es válida. */

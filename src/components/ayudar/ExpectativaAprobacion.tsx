@@ -18,7 +18,7 @@ export function ExpectativaAprobacion({ titulo = "Qué pasa después de enviar" 
           garantizado</strong>: depende de cuántas solicitudes haya y de la emergencia en curso.
         </li>
         <li>
-          Hasta que sea aprobada <strong>no podrás reclamar casos ni ver datos de contacto</strong>.
+          Hasta que sea aprobada <strong>no podrás tomar casos («Tomar caso») ni ver datos de contacto</strong>.
           Así protegemos a las víctimas.
         </li>
         <li>Si te aprueban, ingresas al panel con el correo y la contraseña que acabas de crear.</li>

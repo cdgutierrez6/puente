@@ -6,6 +6,7 @@ import {
   errorDeRed,
   interpretarError,
   primerCampoConError,
+  sinErrorDe,
   validarFormulario,
 } from "../validacion";
 
@@ -105,5 +106,33 @@ describe("interpretarError", () => {
     expect(e.general).toBe("No se envió. No perdiste lo escrito.");
     expect(e.reintentable).toBe(true);
     expect(e.renovarClave).toBe(false);
+  });
+});
+
+describe("sinErrorDe (corregir un campo limpia SU error)", () => {
+  it("quita el error del campo editado y conserva los demás", () => {
+    const errores = validarFormulario({ ...valido, texto: "", codMpio: null, consentimiento: false });
+    expect(Object.keys(errores).sort()).toEqual(["consentimiento", "municipio", "texto"]);
+
+    const tras = sinErrorDe(errores, "texto");
+    expect(tras.texto).toBeUndefined();
+    expect(tras.municipio).toBe(MENSAJES.municipio);
+    expect(tras.consentimiento).toBe(MENSAJES.consentimiento);
+  });
+
+  it("no muta el objeto original (React compara por referencia)", () => {
+    const errores = { texto: MENSAJES.textoVacio };
+    sinErrorDe(errores, "texto");
+    expect(errores).toEqual({ texto: MENSAJES.textoVacio });
+  });
+
+  it("si el campo no tenía error devuelve el MISMO objeto: setState no re-renderiza", () => {
+    const errores = { municipio: MENSAJES.municipio };
+    expect(sinErrorDe(errores, "texto")).toBe(errores);
+  });
+
+  it("quita también los errores que vienen del servidor (nombre/teléfono/ubicación)", () => {
+    const tras = sinErrorDe({ telefono: "Teléfono inválido", ubicacion: "Ubicación inválida" }, "telefono");
+    expect(tras).toEqual({ ubicacion: "Ubicación inválida" });
   });
 });

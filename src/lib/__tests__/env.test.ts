@@ -7,6 +7,7 @@ const PII_OK = JSON.stringify({ k1: clave(1), k2: clave(2) });
 /** Entorno de producción mínimo y VÁLIDO en modo demo; cada test rompe UNA regla. */
 const base = {
   NODE_ENV: "production",
+  PUENTE_MODO: "demo", // en producción es obligatoria: sin default silencioso
   DATABASE_URL: "postgresql://u:p@ep-x-pooler.neon.tech/db?sslmode=require",
   AUTH_SECRET: "a".repeat(32),
 };
@@ -28,10 +29,20 @@ const sin = (env: Record<string, string>, ...claves: string[]) => {
 };
 
 describe("validarEnv: defaults y modo demo", () => {
-  it("PUENTE_MODO es demo por defecto y demo no exige PII_ENC_KEYS ni CRON_SECRET", () => {
+  it("demo no exige PII_ENC_KEYS ni CRON_SECRET", () => {
     const env = validarEnv(base);
     expect(env.PUENTE_MODO).toBe("demo");
     expect(env.TRIAGE_IA_AUTORIZADA).toBe(false);
+  });
+
+  it.each(["development", "test"])("fuera de producción PUENTE_MODO ausente cae a demo (%s)", (nodeEnv) => {
+    const env = validarEnv({ ...sin(base, "PUENTE_MODO"), NODE_ENV: nodeEnv, DATABASE_URL: "postgresql://u:p@localhost/db" });
+    expect(env.PUENTE_MODO).toBe("demo");
+  });
+
+  it("en producción PUENTE_MODO ausente o vacío es ERROR (no hay demo silencioso)", () => {
+    expect(() => validarEnv(sin(base, "PUENTE_MODO"))).toThrow(/PUENTE_MODO es obligatoria en producción/);
+    expect(() => validarEnv({ ...base, PUENTE_MODO: "" })).toThrow(/PUENTE_MODO es obligatoria en producción/);
   });
 
   it("en desarrollo AUTH_SECRET vacío cae al default; en producción no", () => {
@@ -49,6 +60,26 @@ describe("validarEnv: defaults y modo demo", () => {
   });
 });
 
+describe("validarEnv: pooler de la BD en producción", () => {
+  it.each([
+    ["host -pooler de Neon", "postgresql://u:p@ep-x-pooler.eu-central-1.aws.neon.tech/db?sslmode=require"],
+    ["pgbouncer=true en otro proveedor", "postgresql://u:p@db.example.com:6543/db?pgbouncer=true"],
+    ["pooler de Supabase", "postgresql://u:p@aws-0-us.pooler.supabase.com:6543/postgres"],
+  ])("acepta: %s", (_n, url) => {
+    expect(() => validarEnv({ ...base, DATABASE_URL: url })).not.toThrow();
+  });
+
+  it("no exige pooler fuera de producción (dev/CI de tests con Postgres local)", () => {
+    expect(() => validarEnv({ ...base, NODE_ENV: "test", DATABASE_URL: "postgresql://u:p@localhost/db" })).not.toThrow();
+  });
+
+  it("el error de pooler no filtra la URL (usuario/contraseña)", () => {
+    expect(() => validarEnv({ ...base, DATABASE_URL: "postgresql://admin:SuperClave123@ep-x.neon.tech/db" })).toThrow(
+      expect.objectContaining({ message: expect.not.stringContaining("SuperClave123") }),
+    );
+  });
+});
+
 describe("validarEnv: matriz de reglas inválidas", () => {
   const casos: Array<[string, Record<string, string>, RegExp]> = [
     ["AUTH_SECRET de 31 caracteres en producción", { ...base, AUTH_SECRET: "a".repeat(31) }, /AUTH_SECRET/],
@@ -60,6 +91,10 @@ describe("validarEnv: matriz de reglas inválidas", () => {
     ["DIRECT_URL localhost en producción", { ...base, DIRECT_URL: "postgresql://u:p@localhost/db" }, /DIRECT_URL.*localhost/],
     ["DATABASE_URL no es URL", { ...base, DATABASE_URL: "no-es-url" }, /DATABASE_URL/],
     ["PUENTE_MODO desconocido", { ...base, PUENTE_MODO: "staging" }, /PUENTE_MODO/],
+    ["DATABASE_URL directa (sin pooler) en producción", { ...base, DATABASE_URL: "postgresql://u:p@ep-x.neon.tech/db" }, /DATABASE_URL.*POOLED/],
+    ["DATABASE_URL pgbouncer=false en producción", { ...base, DATABASE_URL: "postgresql://u:p@db.example.com/db?pgbouncer=false" }, /DATABASE_URL.*POOLED/],
+    ["DIRECT_URL con -pooler en producción", { ...base, DIRECT_URL: "postgresql://u:p@ep-x-pooler.neon.tech/db" }, /DIRECT_URL.*DIRECTA/],
+    ["DIRECT_URL con pgbouncer=true en producción", { ...base, DIRECT_URL: "postgresql://u:p@db.example.com/db?pgbouncer=true" }, /DIRECT_URL.*DIRECTA/],
     ["AUTH_URL no absoluta", { ...base, AUTH_URL: "/relativa" }, /AUTH_URL/],
     ["CRON_SECRET corto", { ...completo, CRON_SECRET: "corto" }, /CRON_SECRET/],
     ["TRIAGE_IA_AUTORIZADA ni true ni false", { ...completo, TRIAGE_IA_AUTORIZADA: "si" }, /TRIAGE_IA_AUTORIZADA/],

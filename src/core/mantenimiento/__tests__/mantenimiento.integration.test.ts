@@ -147,4 +147,54 @@ describe("ejecutarMantenimiento (integración)", () => {
     expect(r.porTarea.rateLimit.procesados).toBeGreaterThanOrEqual(5);
     expect(await prisma.rateLimit.count({ where: { clave: { startsWith: `${prefijo}-lote-` } } })).toBe(0);
   });
+
+  it("barre decenas de miles de rate_limit vencidos por rango, en lotes grandes, sin tocar las vivas", async () => {
+    const ahora = new Date();
+    const TOTAL = 12_000; // > 2 lotes masivos (5 000): obliga a varias rondas de DELETE por rango
+    await prisma.rateLimit.createMany({
+      data: Array.from({ length: TOTAL }, (_, i) => ({
+        clave: `${prefijo}-masa-${i}`,
+        conteo: 1,
+        reinicioEn: new Date(ahora.getTime() - 1000 - i * 10), // fechas distintas: la frontera parte el lote
+      })),
+    });
+    await prisma.rateLimit.create({ data: { clave: `${prefijo}-masa-viva`, conteo: 1, reinicioEn: new Date(ahora.getTime() + 60_000) } });
+
+    const r = await ejecutarMantenimiento(prisma, { ahora });
+
+    expect(r.fallos).toEqual([]);
+    expect(r.porTarea.rateLimit.procesados).toBeGreaterThanOrEqual(TOTAL);
+    expect(await prisma.rateLimit.count({ where: { clave: { startsWith: `${prefijo}-masa-`, not: `${prefijo}-masa-viva` } } })).toBe(0);
+    expect(await prisma.rateLimit.findUnique({ where: { clave: `${prefijo}-masa-viva` } })).not.toBeNull();
+  });
+
+  it("es reanudable: sin presupuesto no borra nada y lo deja reportado; la siguiente corrida termina", async () => {
+    const ahora = new Date();
+    await prisma.rateLimit.createMany({
+      data: Array.from({ length: 30 }, (_, i) => ({ clave: `${prefijo}-reanuda-${i}`, conteo: 1, reinicioEn: new Date(ahora.getTime() - 1000 - i) })),
+    });
+
+    const sinTiempo = await ejecutarMantenimiento(prisma, { ahora, presupuestoMs: 0 });
+    expect(sinTiempo.presupuestoAgotado).toBe(true);
+    expect(sinTiempo.restantes).toBeGreaterThanOrEqual(30);
+    expect(await prisma.rateLimit.count({ where: { clave: { startsWith: `${prefijo}-reanuda-` } } })).toBe(30);
+
+    const conTiempo = await ejecutarMantenimiento(prisma, { ahora });
+    expect(conTiempo.fallos).toEqual([]);
+    expect(await prisma.rateLimit.count({ where: { clave: { startsWith: `${prefijo}-reanuda-` } } })).toBe(0);
+  });
+
+  it("idempotency_key: el barrido por rango borra las viejas (>48 h) en un lote y conserva las recientes", async () => {
+    const ahora = new Date();
+    await prisma.idempotencyKey.createMany({
+      data: [
+        ...Array.from({ length: 200 }, (_, i) => ({ key: `${prefijo}-idem-vieja-${i}`, creadoEn: new Date(ahora.getTime() - 49 * HORA - i * 1000) })),
+        { key: `${prefijo}-idem-nueva`, creadoEn: new Date(ahora.getTime() - HORA) },
+      ],
+    });
+    const r = await ejecutarMantenimiento(prisma, { ahora });
+    expect(r.fallos).toEqual([]);
+    expect(await prisma.idempotencyKey.count({ where: { key: { startsWith: `${prefijo}-idem-vieja-` } } })).toBe(0);
+    expect(await prisma.idempotencyKey.findUnique({ where: { key: `${prefijo}-idem-nueva` } })).not.toBeNull();
+  });
 });

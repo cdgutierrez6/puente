@@ -37,6 +37,22 @@ const esHostLocal = (url: string): boolean => {
   }
 };
 
+/**
+ * ¿La URL pasa por un pooler de conexiones? En serverless cada lambda abre su propia conexión:
+ * sin pooler, unas pocas decenas de invocaciones concurrentes agotan `max_connections` de Postgres
+ * y el sitio cae justo cuando hay tráfico. Se reconoce por el host (`-pooler` de Neon, `pooler.`
+ * de Supabase) o por `pgbouncer=true`, que es la señal explícita que Prisma también necesita
+ * (desactiva los prepared statements, que pgbouncer en modo transacción no soporta).
+ */
+const esUrlPooled = (url: string): boolean => {
+  try {
+    const u = new URL(url);
+    return /-pooler|pooler\./i.test(u.hostname) || u.searchParams.get("pgbouncer") === "true";
+  } catch {
+    return false; // la URL inválida ya la reporta su propio campo
+  }
+};
+
 const BASE64_ESTRICTO = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
 const BASE64URL_ESTRICTO = /^[A-Za-z0-9_-]+$/;
 
@@ -53,7 +69,10 @@ const booleanoDeEnv = z.preprocess((v) => v === "true" || v === "1", z.boolean()
 const serverEnvSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-    PUENTE_MODO: z.enum(MODOS).default("demo"),
+    // Sin `.default()` a propósito: en producción un modo ausente debe ser ERROR, no un "demo"
+    // silencioso (un despliegue real que olvidó la variable se vería sano y no cifraría nada).
+    // El default de desarrollo/test se aplica en el `.transform` final.
+    PUENTE_MODO: z.enum(MODOS).optional(),
 
     DATABASE_URL: z.string().url({ message: "DATABASE_URL debe ser una URL de Postgres válida" }),
     DIRECT_URL: z.string().url({ message: "DIRECT_URL debe ser una URL de Postgres válida" }).optional(),
@@ -83,7 +102,21 @@ const serverEnvSchema = z
   .superRefine((env, ctx) => {
     const falla = (path: string, message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, path: [path], message });
 
+    const modo = env.PUENTE_MODO ?? "demo";
+
     if (env.NODE_ENV === "production") {
+      if (env.PUENTE_MODO === undefined) {
+        falla("PUENTE_MODO", `PUENTE_MODO es obligatoria en producción (${MODOS.join(" | ")}); no hay default silencioso`);
+      }
+      if (!esUrlPooled(env.DATABASE_URL) && !esHostLocal(env.DATABASE_URL)) {
+        falla(
+          "DATABASE_URL",
+          "DATABASE_URL debe ser la conexión POOLED en producción (host con \"-pooler\" de Neon o parámetro pgbouncer=true); la directa va en DIRECT_URL",
+        );
+      }
+      if (env.DIRECT_URL && esUrlPooled(env.DIRECT_URL)) {
+        falla("DIRECT_URL", "DIRECT_URL debe ser la conexión DIRECTA (sin -pooler ni pgbouncer=true): prisma migrate no funciona tras pgbouncer");
+      }
       if (env.AUTH_SECRET.length < MIN_AUTH_SECRET_PROD) {
         falla("AUTH_SECRET", `AUTH_SECRET debe tener al menos ${MIN_AUTH_SECRET_PROD} caracteres en producción`);
       }
@@ -102,7 +135,7 @@ const serverEnvSchema = z
     // formada que "pasa" en demo explotaría al promover a piloto.
     if (env.PII_ENC_KEYS !== undefined) validarClavesPii(env.PII_ENC_KEYS, env.PII_ENC_ACTIVE_KID, falla);
 
-    if (env.PUENTE_MODO !== "demo") {
+    if (modo !== "demo") {
       const exigidas: Array<[string, unknown]> = [
         ["PII_ENC_KEYS", env.PII_ENC_KEYS],
         ["CRON_SECRET", env.CRON_SECRET],
@@ -110,11 +143,11 @@ const serverEnvSchema = z
         ["TRIAGE_IA_AUTORIZADA", env.TRIAGE_IA_AUTORIZADA],
       ];
       for (const [nombre, valor] of exigidas) {
-        if (valor === undefined) falla(nombre, `${nombre} es obligatoria cuando PUENTE_MODO=${env.PUENTE_MODO}`);
+        if (valor === undefined) falla(nombre, `${nombre} es obligatoria cuando PUENTE_MODO=${modo}`);
       }
     }
   })
-  .transform((env) => ({ ...env, TRIAGE_IA_AUTORIZADA: env.TRIAGE_IA_AUTORIZADA === "true" }));
+  .transform((env) => ({ ...env, PUENTE_MODO: env.PUENTE_MODO ?? ("demo" as Modo), TRIAGE_IA_AUTORIZADA: env.TRIAGE_IA_AUTORIZADA === "true" }));
 
 type Falla = (path: string, message: string) => void;
 

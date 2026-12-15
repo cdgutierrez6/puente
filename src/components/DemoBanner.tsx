@@ -2,15 +2,17 @@ import Link from "next/link";
 import { esModoDemo } from "@/lib/modo";
 
 /**
- * Aviso PERSISTENTE de versión de demostración. Se monta en el layout raíz: está en toda ruta,
- * incluidas /seguimiento, /ingresar, /panel y las páginas de error.
+ * Aviso PERSISTENTE de versión de demostración. Se monta en el layout raíz, así que está en toda
+ * ruta que lo use (/seguimiento, /ingresar, /panel, 404 y error.tsx). Excepción: global-error.tsx
+ * reemplaza al layout raíz y no lo incluye.
  *
  * NO consulta la base de datos, a propósito: depende solo de PUENTE_MODO. El banner de BD
  * (SimulacroBanner) falla cerrado hacia "no mostrar nada" cuando la BD cae; este no puede
- * fallar así. Como el layout raíz se prerenderiza, el valor se fija al construir: cambiar de
- * modo exige un nuevo deploy (que de todos modos es lo que pasa al cambiar variables en Vercel).
+ * fallar así. El layout raíz es dinámico (renderiza por petición; ver src/app/layout.tsx), de modo
+ * que el valor se lee de PUENTE_MODO en cada petición, no al construir.
  *
- * Sticky: un visitante que baja por la página sigue viendo que los datos no son reales.
+ * Sticky: un visitante que baja por la página sigue viendo que los datos no son reales. Por eso
+ * es denso (texto xs, poco relleno vertical): ocupa espacio en TODAS las pantallas.
  */
 export function DemoBanner() {
   if (!esModoDemo()) return null;
@@ -19,7 +21,7 @@ export function DemoBanner() {
     <div
       role="region"
       aria-label="Aviso de versión de demostración"
-      className="sticky top-0 z-50 bg-gray-900 py-1.5 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-xs text-white shadow-elev-2 sm:text-sm"
+      className="sticky top-0 z-50 bg-gray-900 py-1 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-xs text-white shadow-elev-2 sm:text-sm"
     >
       {/* Texto en línea (no flex): en 320 px fluye en 3 líneas en vez de apilar 4 bloques. */}
       <p className="mx-auto max-w-5xl text-center leading-snug">

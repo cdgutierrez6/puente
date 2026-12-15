@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 /**
  * Página servidor: lee PUENTE_MODO y se lo pasa al formulario (componente cliente) como prop.
- * El modo se fija al construir, igual que el DemoBanner del layout: cambiarlo exige un deploy.
+ * El modo se lee de PUENTE_MODO en cada petición (el layout raíz es dinámico), igual que el DemoBanner.
  */
 export default function SolicitarPage() {
   return <FormularioSolicitud modoDemo={esModoDemo()} />;

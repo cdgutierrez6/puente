@@ -132,7 +132,8 @@ describe("PII cifrada en reposo (integración)", () => {
 
   it("relay: el cuerpo se guarda cifrado y se lista en claro; un mensaje legado en claro sigue visible", async () => {
     const { casoId, reclamoId } = await nuevoCasoReclamado();
-    const relay = crearServicioRelay({ prisma, cifrador });
+    // piloto: el teléfono del cuerpo es el punto del test (PII cifrada en reposo); en demo se rechazaría.
+    const relay = crearServicioRelay({ prisma, cifrador, modo: "piloto" });
     const hilo = await relay.abrirHilo({ reclamoId });
     if (!hilo.ok) throw new Error(`no se abrió el hilo: ${hilo.motivo}`);
 

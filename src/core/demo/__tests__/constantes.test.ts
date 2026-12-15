@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import fc from "fast-check";
-import { CUPO_TELEFONOS_FICTICIOS, esTelefonoFicticio, idDemo, telefonoFicticio } from "../constantes";
+import { CUPO_TELEFONOS_FICTICIOS, TOKEN_SEGUIMIENTO_DEMO, esTelefonoFicticio, idDemo, telefonoFicticio } from "../constantes";
+import { esTokenSeguimientoValido } from "../../../lib/ratelimit-claves";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -40,5 +41,13 @@ describe("teléfonos ficticios", () => {
     expect(esTelefonoFicticio("3105551234")).toBe(false);
     expect(esTelefonoFicticio("+573000000001")).toBe(false);
     expect(esTelefonoFicticio("")).toBe(false);
+  });
+});
+
+describe("TOKEN_SEGUIMIENTO_DEMO", () => {
+  // Regresión real: con un token de 46 caracteres la página abría pero el POST del hilo daba 404,
+  // porque la ruta valida el formato (43 caracteres base64url) ANTES de buscar el caso.
+  it("cumple el formato que exige la ruta de seguimiento, para que el recorrido pueda responder", () => {
+    expect(esTokenSeguimientoValido(TOKEN_SEGUIMIENTO_DEMO)).toBe(true);
   });
 });

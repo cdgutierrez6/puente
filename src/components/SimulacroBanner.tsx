@@ -33,7 +33,7 @@ export async function SimulacroBanner() {
   return (
     <div
       role="status"
-      className="bg-amber-400 px-4 py-2 text-center text-sm font-medium text-amber-950"
+      className="bg-amber-400 py-1.5 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-center text-xs leading-snug font-medium text-amber-950 sm:text-sm"
     >
       SIMULACRO / DEMOSTRACIÓN — «{incidente.nombre}». Los casos y el mapa son datos de prueba,
       no una emergencia real.

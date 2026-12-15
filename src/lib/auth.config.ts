@@ -26,7 +26,8 @@ export const authConfig = {
   callbacks: {
     // Protección de rutas para el proxy: /panel exige sesión con rol >= VOLUNTARIO (PUBLICO no entra).
     // OJO: aquí (edge) el rol sale del JWT, que puede estar desfasado. Es solo la primera barrera;
-    // la decisión real la toma `usuarioVigente` contra la BD en el layout y en cada acción/ruta.
+    // la decisión real la toma `sesionVigente`/`operadorVigente` contra la BD en el layout, las
+    // páginas, los guards, las acciones y las rutas (lo vigila src/test/invariantes/sesion-panel.test.ts).
     authorized({ auth, request }) {
       if (request.nextUrl.pathname.startsWith("/panel")) {
         const rol = (auth?.user as { rol?: Rol } | undefined)?.rol;

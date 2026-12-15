@@ -26,7 +26,7 @@ export const NOMBRE_INCIDENTE_DEMO = "Simulacro — sismo (demostración)";
  * propósito (el recorrido de 60 s enlaza a él) y solo abre un caso ficticio. En BD solo vive su
  * sha256, igual que un token real.
  */
-export const TOKEN_SEGUIMIENTO_DEMO = "demo-seguimiento-ejemplo-sin-datos-reales-0001";
+export const TOKEN_SEGUIMIENTO_DEMO = "demo-seguimiento-ejemplo-sin-datos-reales-1";
 
 /**
  * Rango de teléfonos FICTICIOS: 3000000000–3000000999. Ningún número sembrado puede salir de aquí;

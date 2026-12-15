@@ -47,6 +47,19 @@ export function validarFormulario(v: ValoresForm): ErroresCampo {
   return errores;
 }
 
+/**
+ * Errores sin el del campo que la persona acaba de editar. Un mensaje de "falta el municipio"
+ * que sigue ahí después de elegirlo es falso y, con lector de pantalla, sigue anunciándose; se
+ * limpia al corregir. No re-valida: lo vuelve a comprobar el siguiente envío. Devuelve el MISMO
+ * objeto si no había error en ese campo, para que setState no provoque un render de más.
+ */
+export function sinErrorDe(errores: ErroresCampo, campo: CampoForm): ErroresCampo {
+  if (errores[campo] === undefined) return errores;
+  const resto = { ...errores };
+  delete resto[campo];
+  return resto;
+}
+
 export function primerCampoConError(errores: ErroresCampo): CampoForm | null {
   return ORDEN_CAMPOS.find((c) => errores[c] !== undefined) ?? null;
 }

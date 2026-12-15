@@ -74,7 +74,11 @@ function dbFalso(opts: { via?: Via; verif?: Verif } = {}) {
 }
 
 const servicio = (db: ReturnType<typeof dbFalso>) =>
-  crearServicioRelay({ prisma: db as unknown as PrismaClient, ahora: AHORA });
+  crearServicioRelay({ prisma: db as unknown as PrismaClient, ahora: AHORA, modo: "piloto" });
+
+/** Mismo servicio en MODO DEMO: aquí vive la guarda anti-PII del texto libre. */
+const servicioDemo = (db: ReturnType<typeof dbFalso>) =>
+  crearServicioRelay({ prisma: db as unknown as PrismaClient, ahora: AHORA, modo: "demo" });
 
 describe("abrirHilo — verificación humana de reportes de TERCERO", () => {
   it.each<[Verif]>([["NO_VERIFICADO"], ["DISPUTADO"]])(
@@ -129,6 +133,65 @@ describe("casoAptoParaContacto (fuente única de la compuerta)", () => {
       typeof casoAptoParaContacto
     >[0];
     expect(casoAptoParaContacto(futuro)).toBe(false);
+  });
+});
+
+describe("relay en MODO DEMO — guarda anti-PII en ambos sentidos", () => {
+  const usuario = { id: "u-1", rol: "VOLUNTARIO", organizacionId: "org-1" };
+  const CON_PII = [
+    ["teléfono", "llámeme al 300 123 4567"],
+    ["cédula", "mi cédula es 1.234.567.890"],
+    ["correo", "escríbame a ana@gov.co"],
+    ["dirección", "estamos en la calle 12 con 5"],
+  ] as const;
+
+  it.each(CON_PII)("la víctima con %s → DATOS_PERSONALES_EN_DEMO y NO se persiste", async (_n, cuerpo) => {
+    const db = dbFalso({ via: "AUTO_REPORTE" });
+    const r = await servicioDemo(db).enviarMensajeVictima({ casoId: "caso-1", sesionId: "ses-1", cuerpo });
+    expect(r).toEqual({ ok: false, motivo: "DATOS_PERSONALES_EN_DEMO" });
+    expect(db.relayMessage.create).not.toHaveBeenCalled();
+  });
+
+  it.each(CON_PII)("la org con %s → DATOS_PERSONALES_EN_DEMO y NO se persiste", async (_n, cuerpo) => {
+    const db = dbFalso({ via: "AUTO_REPORTE" });
+    const r = await servicioDemo(db).enviarMensajeOrg({ sesionId: "ses-1", usuario, cuerpo });
+    expect(r).toEqual({ ok: false, motivo: "DATOS_PERSONALES_EN_DEMO" });
+    expect(db.relayMessage.create).not.toHaveBeenCalled();
+  });
+
+  it("sin `modo` inyectado el servicio asume DEMO (falla cerrado) y acepta un proveedor de modo", async () => {
+    const cuerpo = "llámeme al 300 123 4567";
+    const dbA = dbFalso({ via: "AUTO_REPORTE" });
+    const sinModo = crearServicioRelay({ prisma: dbA as unknown as PrismaClient, ahora: AHORA });
+    expect(await sinModo.enviarMensajeVictima({ casoId: "caso-1", sesionId: "ses-1", cuerpo })).toEqual({ ok: false, motivo: "DATOS_PERSONALES_EN_DEMO" });
+    expect(dbA.relayMessage.create).not.toHaveBeenCalled();
+
+    // El composition root pasa una función (modoActual) para leer PUENTE_MODO en cada llamada.
+    const dbB = dbFalso({ via: "AUTO_REPORTE" });
+    const conProveedor = crearServicioRelay({ prisma: dbB as unknown as PrismaClient, ahora: AHORA, modo: () => "piloto" });
+    expect(await conProveedor.enviarMensajeVictima({ casoId: "caso-1", sesionId: "ses-1", cuerpo })).toEqual({ ok: true, mensajeId: "msg-1" });
+  });
+
+  it("un texto sin datos personales pasa en ambos sentidos", async () => {
+    const db = dbFalso({ via: "AUTO_REPORTE" });
+    expect(await servicioDemo(db).enviarMensajeVictima({ casoId: "caso-1", sesionId: "ses-1", cuerpo: "Seguimos sin techo, somos 5" })).toEqual({ ok: true, mensajeId: "msg-1" });
+    expect(await servicioDemo(db).enviarMensajeOrg({ sesionId: "ses-1", usuario, cuerpo: "Vamos en camino con agua." })).toEqual({ ok: true, mensajeId: "msg-1" });
+  });
+
+  it("no es oráculo: un no-dueño con PII recibe NO_AUTORIZADO, no el motivo de la guarda", async () => {
+    const db = dbFalso({ via: "AUTO_REPORTE" });
+    const r = await servicioDemo(db).enviarMensajeOrg({
+      sesionId: "ses-1",
+      usuario: { id: "u-x", rol: "VOLUNTARIO", organizacionId: "org-ajena" },
+      cuerpo: "llame al 3001234567",
+    });
+    expect(r).toEqual({ ok: false, motivo: "NO_AUTORIZADO" });
+  });
+
+  it("FUERA de demo (piloto) la misma víctima sí puede compartir su contacto: es su dato y su canal", async () => {
+    const db = dbFalso({ via: "AUTO_REPORTE" });
+    const r = await servicio(db).enviarMensajeVictima({ casoId: "caso-1", sesionId: "ses-1", cuerpo: "llámeme al 3001234567" });
+    expect(r.ok).toBe(true);
   });
 });
 

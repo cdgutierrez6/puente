@@ -39,7 +39,7 @@ const DETECTORES_TEXTO: ReadonlyArray<{ patron: RegExp; que: string }> = [
   { patron: RE_DIRECCION, que: "una dirección" },
 ];
 
-function problemasDeTexto(campo: string, valor: string | undefined): ProblemaDemo[] {
+export function problemasDeTexto(campo: string, valor: string | undefined): ProblemaDemo[] {
   if (!valor) return [];
   return DETECTORES_TEXTO.filter((d) => d.patron.test(valor)).map((d) => ({
     campo,

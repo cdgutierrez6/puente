@@ -1,4 +1,5 @@
 import { log } from "./log";
+import { acotarClave } from "./ratelimit-claves";
 
 /**
  * Limitador de tasa de ventana fija detrás de un PUERTO asíncrono.
@@ -122,7 +123,11 @@ async function resolverLimitador(): Promise<LimitadorTasa> {
 const REINTENTO_INDISPONIBLE_MS = 10_000;
 
 export interface OpcionesLimite {
-  /** Identificador del contador. Puede contener PII (IP, email): nunca se registra en logs. */
+  /**
+   * Identificador del contador. Puede contener PII (IP, email): nunca se registra en logs.
+   * Quien llama debe haber VALIDADO el formato de todo valor controlado por el cliente antes de
+   * componerlo aquí (ver ratelimit-claves.ts); `consumirLimite` solo acota longitud/charset.
+   */
   clave: string;
   maximo: number;
   ventanaMs: number;
@@ -141,7 +146,7 @@ export interface OpcionesLimite {
 export async function consumirLimite(opciones: OpcionesLimite): Promise<ResultadoLimite> {
   const { clave, maximo, ventanaMs, alFallar, ambito } = opciones;
   try {
-    return await (await resolverLimitador()).consumir(clave, maximo, ventanaMs);
+    return await (await resolverLimitador()).consumir(acotarClave(clave), maximo, ventanaMs);
   } catch (err) {
     log.error("ratelimit.fallo", { ambito, politica: alFallar, err });
     const reinicioEn = Date.now() + (alFallar === "cerrar" ? REINTENTO_INDISPONIBLE_MS : ventanaMs);

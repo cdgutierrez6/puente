@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { SeedDemoBloqueadoError, exigirEntornoSeedDemo } from "../guardias";
+import { SeedDemoBloqueadoError, exigirEntornoSeedDemo, problemasDeTextoLibreDemo } from "../guardias";
 
 const CLAVE_VALIDA = "una-clave-de-prueba-larga";
 const base = { DEMO_COORD_PASSWORD: CLAVE_VALIDA };
@@ -46,5 +46,24 @@ describe("exigirEntornoSeedDemo", () => {
     } catch (e) {
       expect((e as Error).message).not.toContain("corta-12");
     }
+  });
+});
+
+describe("problemasDeTextoLibreDemo (guarda de mensajes/texto libre en demo)", () => {
+  it.each([
+    ["teléfono", "llámame al 300 123 4567"],
+    ["cédula", "cc 1.234.567.890"],
+    ["correo", "ana@correo.com"],
+    ["dirección", "vivo en la carrera 7 # 12"],
+  ])("detecta %s y nombra el campo sin devolver el valor", (_n, texto) => {
+    const p = problemasDeTextoLibreDemo("cuerpo", texto);
+    expect(p).toHaveLength(1);
+    expect(p[0].campo).toBe("cuerpo");
+    expect(JSON.stringify(p)).not.toContain(texto);
+  });
+
+  it("deja pasar texto útil sin datos personales", () => {
+    expect(problemasDeTextoLibreDemo("cuerpo", "Somos 5, 3 niños; la calle está inundada")).toEqual([]);
+    expect(problemasDeTextoLibreDemo("cuerpo", undefined)).toEqual([]);
   });
 });

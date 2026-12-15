@@ -8,10 +8,16 @@ import { rolSuficiente } from "../core/organizaciones/permisos";
  * La BD manda sobre el JWT.
  *
  * El JWT de Auth.js es válido hasta que vence y no se puede revocar. Si rol, organización o
- * suspensión se leyeran de él, suspender a alguien o degradarlo no surtiría efecto hasta 8-12 h
- * después. Por eso TODO punto que autoriza (acciones del panel, layout de /panel, /api/panel/*)
- * pasa por aquí: el token solo dice QUIÉN es el usuario (`sub`); lo que PUEDE hacer se lee fresco.
- * Es una lectura por clave primaria (~ms) y estas rutas ya tocan la BD.
+ * suspensión se leyeran de él, suspender a alguien o degradarlo no surtiría efecto hasta que venza
+ * el token (hasta 10 h: `SESION_MAX_AGE_SEGUNDOS`). Por eso todo punto que autoriza bajo /panel y
+ * /api/panel (layout, páginas, guards, server actions, route handlers) pasa por aquí: el token solo
+ * dice QUIÉN es el usuario (`sub`); lo que PUEDE hacer se lee fresco. Es una lectura por clave
+ * primaria (~ms) y estas rutas ya tocan la BD.
+ *
+ * La cobertura NO se confía a la memoria: `src/test/invariantes/sesion-panel.test.ts` falla si un
+ * archivo bajo `src/app/panel` o `src/app/api/panel` llama `auth()` fuera de su lista permitida.
+ * Límite conocido: el proxy (edge) sí decide con el JWT, y el logout/suspensión no invalida el
+ * token en sí; ver docs/DEUDA.md.
  */
 
 export interface UsuarioVigente {

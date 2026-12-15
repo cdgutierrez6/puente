@@ -11,6 +11,7 @@ import {
 } from "@prisma/client";
 import { prisma as prismaDefault } from "../../lib/db";
 import { log } from "../../lib/log";
+import { problemasDeTextoLibreDemo } from "../demo/guardias";
 import { esPrivilegiado as rolEsPrivilegiado } from "../organizaciones/permisos";
 import { baseAutorizaPii } from "../privacy/consentimiento";
 import { casoAptoParaContacto } from "../privacy/contract";
@@ -37,6 +38,9 @@ import {
 const DIAS_TTL_DEFECTO = 30;
 const DIA_MS = 86_400_000;
 
+/** Mismos valores que `Modo` de lib/env; se redeclara para que core/ no dependa de lib/. */
+type ModoRelay = "demo" | "piloto" | "produccion";
+
 interface Deps {
   prisma?: PrismaClient;
   canales?: RegistroCanales;
@@ -47,6 +51,12 @@ interface Deps {
   dominiosPermitidos?: readonly string[];
   /** Cifrado de PII en reposo; por defecto el de PUENTE (PII_ENC_KEYS). Inyectable para tests. */
   cifrador?: Cifrador;
+  /**
+   * Modo de operación, o función que lo lee en cada llamada (el composition root pasa
+   * `modoActual` de lib/modo para respetar PUENTE_MODO sin que core/ importe lib/). Si falta,
+   * el servicio asume DEMO: la guarda anti-PII falla CERRADA, nunca abierta.
+   */
+  modo?: ModoRelay | (() => ModoRelay);
 }
 
 /** Valida y normaliza el cuerpo de un mensaje. */
@@ -61,6 +71,21 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
   const canales = deps.canales ?? {};
   const ttlDias = deps.ttlDias ?? DIAS_TTL_DEFECTO;
   const cifrador = deps.cifrador ?? cifradorDeEntorno();
+
+  /**
+   * DEMO: el texto libre de AMBOS sentidos (org→víctima y víctima→org) pasa por la guarda anti-PII
+   * del demo, porque la base demo no está cifrada ni tiene DPA y cualquier visitante puede escribir
+   * en un hilo. Se evalúa por llamada (no al crear el servicio) para respetar el modo vigente.
+   * Devuelve true si el cuerpo es admisible. Nunca registra el cuerpo: solo los campos afectados.
+   */
+  function textoAdmisible(cuerpo: string, sesionId: string): boolean {
+    const modo = typeof deps.modo === "function" ? deps.modo() : (deps.modo ?? "demo");
+    if (modo !== "demo") return true;
+    const problemas = problemasDeTextoLibreDemo("cuerpo", cuerpo);
+    if (problemas.length === 0) return true;
+    log.warn("relay.demo_datos_personales_rechazados", { sesionId, detectores: problemas.length });
+    return false;
+  }
 
   /**
    * Entrega un mensaje por el canal de la sesión. WEB (o canal sin adaptador) = ENTREGADO por pull.
@@ -238,6 +263,9 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
         return { ok: false, motivo: "MENSAJE_BLOQUEADO", razones: lint.razones };
       }
 
+      // Tras autorizar y vigencia (sin oráculo para extraños) y ANTES de persistir: un rechazo no deja rastro.
+      if (!textoAdmisible(cuerpoOk, sesionId)) return { ok: false, motivo: "DATOS_PERSONALES_EN_DEMO" };
+
       const mensajeId = await persistirYEntregar(session, "ORG", usuario.id, "VICTIMA", cuerpoOk);
       return { ok: true, mensajeId };
     },
@@ -254,6 +282,9 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
 
       const v = evaluarVigencia(ctxDeSesion(session), ahora);
       if (!v.vigente) return { ok: false, motivo: v.motivo };
+
+      // Mismo orden que en la org: la víctima ya está autenticada y el hilo es suyo y vigente.
+      if (!textoAdmisible(cuerpoOk, sesionId)) return { ok: false, motivo: "DATOS_PERSONALES_EN_DEMO" };
 
       const mensajeId = await persistirYEntregar(session, "VICTIMA", null, "ORG", cuerpoOk);
       return { ok: true, mensajeId };

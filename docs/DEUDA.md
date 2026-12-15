@@ -15,6 +15,29 @@ código del árbol, no contra un despliegue real (no hay ninguno todavía: ver `
 | Relay: canal WhatsApp | **Pendiente** (F7, fork del dueño); canal WEB operativo | Número CO, cuenta BSP/Meta, DPA de transferencia internacional. `RELAY_WHATSAPP_ENABLED` sigue en `false`. |
 | Operación humana del matching | **Pendiente** (no es código) | Coordinadores reales. |
 
+## Riesgos aceptados de dependencias (`npm audit --omit=dev`, 2026-12-15)
+
+El job `auditoria` de CI ejecuta `npm run audit:prod` (`scripts/auditar-prod.ts`): falla ante
+cualquier aviso **alto o crítico** que no esté nombrado por su GHSA en `RIESGOS_ACEPTADOS`
+(`scripts/auditoria-dependencias.ts`), y también si una aceptación llega a su fecha límite. No se
+silencia nada a ciegas: lo aceptado se imprime en cada corrida.
+
+| Aviso | Paquete | Estado | Plan |
+|---|---|---|---|
+| GHSA-7589-6fvf-x4pw (ReDoS, `Schema.TemplateLiteral`) | `effect` ≤ 3.22.0, vía `prisma` → `@prisma/config` | **Resuelto** sin salto mayor: `overrides.effect = ~3.22.6` en `package.json` (`@prisma/config@6.19.3` lo fija exacto en 3.21.0). Solo lo usa el CLI de Prisma, no el runtime de la app. | Quitar el override cuando Prisma publique un `@prisma/config` con `effect` ≥ 3.22.1. Verificar tras cada `npm ci` que `prisma generate`/`migrate deploy` sigan funcionando. |
+| GHSA-mrhx-c7xc-m3w5 (memoria agotable en `$ZodArray`) | `zod` < 4.6.6 | **Aceptado hasta 2027-02-15.** El aviso describe el código de zod 4.x; Puente usa zod 3.25 con la API v3 y no importa `zod/v4`. npm lo marca igual por rango de versión y el único arreglo es el salto mayor 3→4. Mitigación: los `z.array(...)` de `src/` llevan `.max()` (comprobado por búsqueda, no por test) y Vercel limita el tamaño del cuerpo de las peticiones. | Migrar a zod 4 (cambia mensajes de error, `z.string().email()`, `errorMap`) en una rama aparte con su review; hacerlo antes de 2027-02-15 o renovar la aceptación con fundamento nuevo. |
+
+Las `devDependencies` (vitest 2.x, etc.) no entran en `--omit=dev` y se revisan con Dependabot.
+
+## Hallazgos de la ronda G4 (robustez de entorno / rate-limit) pendientes de otra zona
+
+- `idempotency_key` no tiene índice por `creado_en`: el barrido por rango hace un recorrido
+  completo de la tabla. Aceptable mientras la tabla sea pequeña; añadir `@@index([creadoEn])`
+  (migración aditiva) si crece.
+- `emailNormalizadoSchema` (`core/organizaciones/schema.ts`) no limita la longitud. El limitador
+  ya resume claves largas con SHA-256 (`lib/ratelimit-claves.ts`), pero el email sin `.max(254)`
+  sigue llegando hasta Argon2/consulta. Añadir `.max(254)`.
+
 Nuevo desde la preparación de producción:
 
 - **Despliegue**: `vercel.json` (región `gru1`, cron diario, `maxDuration` de la purga) y
@@ -187,6 +210,7 @@ Tras un RECHAZO del juez (score 3.1/5) se corrigieron en la misma rama:
 - **Retención**: barrido programado que purga/anonimiza al vencer `caducaPiiAt` (job).
 - **`prisma.config.ts`**: migrar la config `package.json#prisma` (deprecada para Prisma 7).
 - **Separación unit/integration** en la suite (proyecto vitest aparte) para no exigir Postgres en runs unitarios.
+- **Sesión: la ventana del JWT sigue abierta (hasta 10 h)**: el rol y la suspensión se leen de la BD en cada decisión bajo `/panel` y `/api/panel` (`usuario-vigente.ts`), pero el token en sí no se revoca: el logout no lo invalida y el proxy (edge) sigue dejando pasar a `/panel` con un JWT robado hasta que venza, aunque la BD luego lo deniegue. Solución de fondo (cambio de schema, decisión aparte): `tokenVersion` en `User` comparado en `usuarioVigente`, o sesiones en BD (Auth.js database strategy).
 
 ## Observabilidad (transversal)
 - Logger estructurado con correlation id + scrubber de PII (hoy `console.*`).

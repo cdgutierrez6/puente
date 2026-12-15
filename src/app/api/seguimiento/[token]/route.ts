@@ -4,7 +4,9 @@ import { casoPorSeguimiento } from "@/core/relay/seguimiento";
 import { consumirLimite, respuestaLimite } from "@/lib/ratelimit";
 import { ipDe } from "@/lib/ip";
 import { hashToken } from "@/lib/token";
+import { esTokenSeguimientoValido } from "@/lib/ratelimit-claves";
 import { CUERPO_MAX } from "@/core/relay/contract";
+import { MENSAJE_TEXTO_LIBRE_EN_DEMO } from "@/core/demo/guardias";
 
 /**
  * POST /api/seguimiento/[token] — la VÍCTIMA (autenticada por su token de seguimiento) responde en
@@ -17,6 +19,11 @@ const schema = z.object({ sesionId: z.string().uuid(), cuerpo: z.string().min(1)
 
 export async function POST(req: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
+
+  // Primero se VALIDA el formato, después se limita: un token mal formado no abre ningún bucket
+  // (si no, rotar basura en la URL sembraría filas en rate_limit). Misma respuesta que un enlace
+  // vencido para no distinguir "mal formado" de "no existe".
+  if (!esTokenSeguimientoValido(token)) return Response.json({ error: "Enlace inválido o vencido" }, { status: 404 });
 
   // Anti-flood grueso por IP (alto: no debe alcanzar a un albergue lleno de víctimas legítimas).
   // Ambos límites fallan CERRADO y responden 429/503 con Retry-After SIN tocar la BD de casos.
@@ -52,6 +59,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   });
   if (r.ok) return Response.json({ ok: true, mensajeId: r.mensajeId }, { status: 200 });
 
+  if (r.motivo === "DATOS_PERSONALES_EN_DEMO") {
+    // `error` es lo que muestra el compositor cuando no conoce el motivo; no incluye el texto recibido.
+    return Response.json({ ok: false, motivo: r.motivo, error: MENSAJE_TEXTO_LIBRE_EN_DEMO }, { status: 422 });
+  }
   const status = r.motivo === "NO_AUTORIZADO" ? 403 : r.motivo === "SIN_SESION" ? 404 : 409;
   return Response.json({ ok: false, motivo: r.motivo }, { status });
 }

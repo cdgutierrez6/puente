@@ -42,7 +42,7 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
     // NO decir "enlace inválido" (no revela existencia/estado del caso ni desanima a la víctima).
     // Una página de servidor no puede fijar 429/Retry-After; el mensaje distingue las dos causas.
     return (
-      <main className="mx-auto max-w-md px-5 py-12">
+      <main id="contenido" className="mx-auto max-w-md px-5 py-12">
         <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6 text-amber-900">
           <h1 className="text-xl font-bold">
             {limite.indisponible ? "No pudimos abrir tu seguimiento ahora" : "Estás recargando muy rápido"}
@@ -63,7 +63,7 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
 
   if (!caso) {
     return (
-      <main className="mx-auto max-w-md px-5 py-12">
+      <main id="contenido" className="mx-auto max-w-md px-5 py-12">
         <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6 text-amber-900">
           <h1 className="text-xl font-bold">Enlace inválido o vencido</h1>
           <p className="mt-2 text-sm">
@@ -83,7 +83,7 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
   const ahoraIso = new Date().toISOString();
 
   return (
-    <main className="mx-auto max-w-md px-5 py-8">
+    <main id="contenido" className="mx-auto max-w-md px-5 py-8">
       <h1 className="text-2xl font-bold">Seguimiento de tu caso</h1>
       <p className="mt-1 text-sm text-gray-600">
         Prioridad: <strong>{PRIORIDAD_HUMANA[caso.prioridadNivel] ?? caso.prioridadNivel}</strong>

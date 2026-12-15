@@ -20,7 +20,9 @@ import {
   errorDeRed,
   interpretarError,
   primerCampoConError,
+  sinErrorDe,
   validarFormulario,
+  type CampoForm,
   type ErrorEnvio,
   type ErroresCampo,
 } from "./validacion";
@@ -93,6 +95,12 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
     return () => clearTimeout(t);
   }, [texto, via, municipio, municipioTexto, listoParaGuardar, resultado]);
 
+  /** Al editar un campo se retira SU error (ver sinErrorDe); los demás siguen visibles. */
+  const corregido = useCallback(
+    (campo: CampoForm) => setErrores((previos) => sinErrorDe(previos, campo)),
+    [],
+  );
+
   function descartarBorrador() {
     borrarBorrador(almacenDelNavegador());
     setTexto("");
@@ -109,7 +117,10 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
       return;
     }
     navigator.geolocation.getCurrentPosition(
-      (pos) => setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      (pos) => {
+        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+        corregido("ubicacion");
+      },
       () => setAvisoUbicacion("No se pudo obtener tu ubicación. Puedes describirla en el mensaje."),
       { enableHighAccuracy: true, timeout: 8000 },
     );
@@ -212,6 +223,7 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
                 type="button"
                 onClick={() => {
                   setTexto((t) => agregarAtajo(t, a));
+                  corregido("texto");
                   textoRef.current?.focus();
                 }}
                 className="min-h-11 rounded-full border border-gray-400 bg-white px-4 text-sm font-medium"
@@ -227,7 +239,10 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
             rows={5}
             maxLength={MAX_TEXTO}
             value={texto}
-            onChange={(e) => setTexto(e.target.value)}
+            onChange={(e) => {
+              setTexto(e.target.value);
+              corregido("texto");
+            }}
             aria-invalid={err("texto") ? true : undefined}
             aria-describedby={descrito("texto", "texto-contador")}
             placeholder="Ej: Somos 3 personas, hay un adulto mayor y no tenemos agua."
@@ -250,7 +265,11 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
             onReintentar={reintentarMunicipios}
             valor={municipioTexto}
             onValor={setMunicipioTexto}
-            onElegir={setMunicipio}
+            // Teclear NO corrige: el error pide ELEGIR de la lista, así que solo una elección lo retira.
+            onElegir={(m) => {
+              setMunicipio(m);
+              if (m) corregido("municipio");
+            }}
             seleccionado={municipio}
             invalido={Boolean(err("municipio"))}
             describedBy={descrito("municipio")}
@@ -289,7 +308,10 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
                   id="nombre"
                   autoComplete="name"
                   value={nombre}
-                  onChange={(e) => setNombre(e.target.value)}
+                  onChange={(e) => {
+                    setNombre(e.target.value);
+                    corregido("nombre");
+                  }}
                   aria-invalid={err("nombre") ? true : undefined}
                   aria-describedby={descrito("nombre")}
                   className={claseCampo(Boolean(err("nombre")))}
@@ -306,7 +328,10 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
                   inputMode="tel"
                   autoComplete="tel"
                   value={telefono}
-                  onChange={(e) => setTelefono(e.target.value)}
+                  onChange={(e) => {
+                    setTelefono(e.target.value);
+                    corregido("telefono");
+                  }}
                   aria-invalid={err("telefono") ? true : undefined}
                   aria-describedby={descrito("telefono")}
                   className={claseCampo(Boolean(err("telefono")))}
@@ -340,7 +365,10 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
                 id="consentimiento"
                 type="checkbox"
                 checked={consentimiento}
-                onChange={(e) => setConsentimiento(e.target.checked)}
+                onChange={(e) => {
+                  setConsentimiento(e.target.checked);
+                  corregido("consentimiento");
+                }}
                 aria-invalid={err("consentimiento") ? true : undefined}
                 aria-describedby={descrito("consentimiento")}
                 className="mt-0.5 h-6 w-6 shrink-0"

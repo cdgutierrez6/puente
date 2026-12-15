@@ -3,6 +3,8 @@ import { registrarOrganizacion, RegistroError } from "@/core/organizaciones/regi
 import { consumirLimite, respuestaLimite } from "@/lib/ratelimit";
 import { log } from "@/lib/log";
 import { ipDe } from "@/lib/ip";
+import { esModoDemo } from "@/lib/modo";
+import { MENSAJE_REGISTRO_ORG_EN_DEMO } from "@/core/demo/guardias";
 
 /**
  * POST /api/organizaciones — registro self-service de una organización. Superficie pública:
@@ -18,6 +20,13 @@ export async function POST(req: Request) {
     ambito: "registro-org",
   });
   if (!limite.permitido) return respuestaLimite(limite, "Demasiados intentos. Intenta más tarde.");
+
+  // DEMO: el registro pide correo y contraseña reales y crea una cuenta; la base demo es pública y no
+  // está cifrada, y quien "entra como demo" vería esa organización en el panel. No hay versión limpia
+  // de este formulario (a diferencia de una solicitud), así que se rechaza ANTES de leer el cuerpo.
+  if (esModoDemo()) {
+    return Response.json({ error: MENSAJE_REGISTRO_ORG_EN_DEMO, codigo: "REGISTRO_NO_DISPONIBLE_EN_DEMO" }, { status: 403 });
+  }
 
   const parsed = registroOrgSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {

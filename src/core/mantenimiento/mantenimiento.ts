@@ -14,7 +14,15 @@ import { purgarPiiVencida } from "../privacy/purga";
  * (la ruta), así core/ no suma violaciones a la frontera core→lib.
  */
 
+/** Lote de las tareas "pesadas" por fila (descifrado/purga de PII, relay, IP): pocas filas por ronda. */
 export const TAMANO_LOTE = 50;
+/**
+ * Lote de las tareas de borrado masivo de filas baratas (rate_limit, idempotency_key). Con 50 por
+ * ronda, un flood que deje 100 000 filas vencidas tardaría semanas en barrerse; el borrado es un
+ * solo DELETE por rango (ver `borrarPorRango`), así que miles de filas caben de sobra en el
+ * presupuesto de tiempo. El cuello de botella real sigue siendo `PRESUPUESTO_MS`, no este número.
+ */
+export const TAMANO_LOTE_MASIVO = 5_000;
 /** Debe quedar por debajo de `maxDuration` de la ruta (lo verifica su test): deja margen al último lote. */
 export const PRESUPUESTO_MS = 45_000;
 export const HORAS_RETENCION_IDEMPOTENCIA = 48;
@@ -27,6 +35,8 @@ export type NombreTarea = "piiVencida" | "idempotencia" | "relayVencido" | "rate
 
 interface Tarea {
   nombre: NombreTarea;
+  /** Lote por defecto de la tarea; `opciones.tamanoLote` lo sobreescribe para todas (tests). */
+  lote: number;
   /** Procesa hasta `lote` filas y devuelve cuántas procesó (< lote ⇒ no queda más). */
   procesarLote(db: PrismaClient, ahora: Date, lote: number): Promise<number>;
   /** Cuántas filas siguen pendientes (para `restantes`). */
@@ -35,20 +45,54 @@ interface Tarea {
 
 const hace = (ahora: Date, ms: number): Date => new Date(ahora.getTime() - ms);
 
+/**
+ * Borra hasta ~`lote` filas VENCIDAS con UN solo `DELETE ... WHERE campo <= frontera` (por rango),
+ * en vez de leer `lote` claves y borrarlas con `IN (...)`.
+ *
+ * Cómo: se busca la fila número `lote` por orden de fecha (la "frontera") y se borra todo lo
+ * vencido hasta ella. Si hay menos de `lote` vencidas no hay frontera y se borra todo lo vencido.
+ * Reanudable: lo que no alcance queda vencido y la siguiente ronda/corrida parte de ahí. Las
+ * fechas iguales a la frontera se borran juntas, así que un lote puede exceder `lote` por empates
+ * (acotado por el ritmo de inserción; irrelevante frente a 5 000).
+ *
+ * La condición de vencimiento viaja en el DELETE (no solo en el SELECT de la frontera): si el
+ * limitador reinició una ventana entre ambas consultas, esa fila ya no cumple y no se borra.
+ */
+async function borrarPorRango(opts: {
+  /** Fecha de la fila `lote`-ésima entre las vencidas (orden ascendente), o null si hay menos. */
+  frontera: () => Promise<Date | null>;
+  borrarHasta: (hasta: Date | null) => Promise<{ count: number }>;
+}): Promise<number> {
+  const hasta = await opts.frontera();
+  const { count } = await opts.borrarHasta(hasta);
+  return count;
+}
+
 const TAREAS: readonly Tarea[] = [
   {
     nombre: "piiVencida",
+    lote: TAMANO_LOTE,
     procesarLote: (db, ahora, lote) => purgarPiiVencida(db, ahora, { limite: lote }),
     pendientes: (db, ahora) => db.caso.count({ where: { caducaPiiAt: { lt: ahora }, piiPurgadoEn: null } }),
   },
   {
     nombre: "idempotencia",
+    lote: TAMANO_LOTE_MASIVO,
     async procesarLote(db, ahora, lote) {
       const corte = hace(ahora, HORAS_RETENCION_IDEMPOTENCIA * MS_HORA);
-      const filas = await db.idempotencyKey.findMany({ where: { creadoEn: { lt: corte } }, select: { key: true }, take: lote });
-      if (filas.length === 0) return 0;
-      const { count } = await db.idempotencyKey.deleteMany({ where: { key: { in: filas.map((f) => f.key) }, creadoEn: { lt: corte } } });
-      return count;
+      return borrarPorRango({
+        frontera: async () => {
+          const [f] = await db.idempotencyKey.findMany({
+            where: { creadoEn: { lt: corte } },
+            orderBy: { creadoEn: "asc" },
+            select: { creadoEn: true },
+            skip: lote - 1,
+            take: 1,
+          });
+          return f?.creadoEn ?? null;
+        },
+        borrarHasta: (hasta) => db.idempotencyKey.deleteMany({ where: { creadoEn: hasta ? { lte: hasta } : { lt: corte } } }),
+      });
     },
     pendientes: (db, ahora) =>
       db.idempotencyKey.count({ where: { creadoEn: { lt: hace(ahora, HORAS_RETENCION_IDEMPOTENCIA * MS_HORA) } } }),
@@ -57,6 +101,7 @@ const TAREAS: readonly Tarea[] = [
     // Se EXPIRA, no se borra: el hilo es auditoría y sus mensajes ya se purgan con la PII del caso.
     // La vigencia se recalcula en el servidor, así que esto es solo orden del estado cacheado.
     nombre: "relayVencido",
+    lote: TAMANO_LOTE,
     async procesarLote(db, ahora, lote) {
       const filas = await db.relaySession.findMany({
         where: { estado: "ABIERTA", expiraEn: { lt: ahora } },
@@ -74,15 +119,23 @@ const TAREAS: readonly Tarea[] = [
   },
   {
     nombre: "rateLimit",
+    lote: TAMANO_LOTE_MASIVO,
     async procesarLote(db, ahora, lote) {
-      const filas = await db.rateLimit.findMany({ where: { reinicioEn: { lt: ahora } }, select: { clave: true }, take: lote });
-      if (filas.length === 0) return 0;
-      // Se repite la condición de vencimiento: si el limitador reinició la ventana entre el SELECT
-      // y el DELETE, esa fila ya está viva y no debe borrarse.
-      const { count } = await db.rateLimit.deleteMany({
-        where: { clave: { in: filas.map((f) => f.clave) }, reinicioEn: { lt: ahora } },
+      return borrarPorRango({
+        frontera: async () => {
+          const [f] = await db.rateLimit.findMany({
+            where: { reinicioEn: { lt: ahora } },
+            orderBy: { reinicioEn: "asc" },
+            select: { reinicioEn: true },
+            skip: lote - 1,
+            take: 1,
+          });
+          return f?.reinicioEn ?? null;
+        },
+        // `lte: hasta` ya implica < ahora (la frontera salió de filas vencidas), pero si una fila
+        // se reinició entre el SELECT y el DELETE su `reinicioEn` pasó a ser futuro y queda fuera.
+        borrarHasta: (hasta) => db.rateLimit.deleteMany({ where: { reinicioEn: hasta ? { lte: hasta } : { lt: ahora } } }),
       });
-      return count;
     },
     pendientes: (db, ahora) => db.rateLimit.count({ where: { reinicioEn: { lt: ahora } } }),
   },
@@ -90,6 +143,7 @@ const TAREAS: readonly Tarea[] = [
     // La IP sirve para auditar abusos recientes; pasados 90 días es un dato personal sin finalidad.
     // Se anonimiza la IP y se CONSERVA la fila (quién/qué/cuándo es la traza de auditoría).
     nombre: "ipRevelaciones",
+    lote: TAMANO_LOTE,
     async procesarLote(db, ahora, lote) {
       const corte = hace(ahora, DIAS_RETENCION_IP_REVELACION * MS_DIA);
       const filas = await db.revelacionContacto.findMany({
@@ -152,7 +206,6 @@ export async function ejecutarMantenimiento(
 ): Promise<ResultadoMantenimiento> {
   const ahora = opciones.ahora ?? new Date();
   const presupuestoMs = opciones.presupuestoMs ?? PRESUPUESTO_MS;
-  const lote = opciones.tamanoLote ?? TAMANO_LOTE;
   const reloj = opciones.reloj ?? Date.now;
   const inicio = reloj();
   const enPresupuesto = () => reloj() - inicio < presupuestoMs;
@@ -170,6 +223,7 @@ export async function ejecutarMantenimiento(
         break;
       }
       try {
+        const lote = opciones.tamanoLote ?? tarea.lote;
         const n = await tarea.procesarLote(db, ahora, lote);
         procesados.set(tarea.nombre, (procesados.get(tarea.nombre) ?? 0) + n);
         if (n >= lote) siguientes.push(tarea); // lote lleno ⇒ probablemente queda más

@@ -16,8 +16,8 @@ Fuente de verdad: `src/lib/env.ts`. Plantilla: `.env.example`. Tabla completa po
 
 | Variable | Demo | Piloto / producción | Notas |
 |---|---|---|---|
-| `PUENTE_MODO` | `demo` | `piloto` o `produccion` | Preview siempre `demo`. La demo **no acepta datos reales**. |
-| `DATABASE_URL` | Neon **pooled** (`-pooler`, `pgbouncer=true`) | igual | Usa la app. No puede ser localhost en producción. |
+| `PUENTE_MODO` | `demo` | `piloto` o `produccion` | **Obligatoria en producción, también en demo**: sin ella el build y el arranque fallan (no hay "demo" silencioso). Debe estar definida también al **construir**, no solo al ejecutar. Preview siempre `demo`. La demo **no acepta datos reales**. |
+| `DATABASE_URL` | Neon **pooled** (`-pooler`, `pgbouncer=true`) | igual | Usa la app. En producción `env.ts` **rechaza** una URL que no sea pooled (host `-pooler` o `?pgbouncer=true`) y una que apunte a localhost. |
 | `DIRECT_URL` | Neon directa | **obligatoria** | La usa `prisma migrate` (pgbouncer rompe sus locks). |
 | `AUTH_SECRET` | 32+ caracteres | 32+ caracteres, distinto por entorno | `openssl rand -base64 32`. |
 | `CRON_SECRET` | recomendable | **obligatoria** (32+) | `openssl rand -hex 32`. Sin ella la purga responde 500. |
@@ -31,7 +31,65 @@ Fuente de verdad: `src/lib/env.ts`. Plantilla: `.env.example`. Tabla completa po
 Las `NEXT_PUBLIC_*` se incrustan **en el build**: cambiarlas exige redesplegar, no solo guardar.
 
 Para CI y pruebas locales (no son de Vercel): `DATABASE_URL_TEST` (BD exclusiva de tests de
-integración; su nombre debe contener `test`, la guarda aborta si no) y `DIRECT_URL`.
+integración; su nombre debe contener `test`, la guarda aborta si no), `DATABASE_URL_E2E` (BD
+exclusiva del E2E; su nombre debe contener `e2e`; ver §4) y `DIRECT_URL`.
+
+### 1.1 Primer despliegue en Vercel: secuencia exacta
+
+Hágalo en este orden; cada paso tiene su verificación y no se pasa al siguiente sin ella. Es el
+camino para el **primer** despliegue sobre una BD vacía (modo `demo`). Nada de esto se ha
+ejecutado contra consolas reales: corrija el documento con lo que encuentre.
+
+1. **Crear Neon y sus ramas.**
+   - Proyecto Neon en la región que coincida con `regions` de `vercel.json` (`gru1` ↔ `aws-sa-east-1`).
+   - Rama `main` (producción, vacía) y rama `preview` (vacía, aparte). Nunca apunte Preview a la de producción.
+   - Copie de cada rama **dos** cadenas: *pooled* (host `-pooler`) y *directa* (sin `-pooler`).
+   - Verificación: `psql "<directa>" -c "select 1"` responde.
+2. **Variables en Vercel** (Settings → Environment Variables; tabla de §1 y `docs/DEPLOY.md` §2).
+   - Production: `PUENTE_MODO=demo`, `DATABASE_URL` (pooled), `DIRECT_URL` (directa), `AUTH_SECRET`,
+     `CRON_SECRET`, `TRIAGE_IA_AUTORIZADA=false`, `RELAY_WHATSAPP_ENABLED=false`, y las
+     `NEXT_PUBLIC_TILES_*` si hay proveedor de teselas (se incrustan en el build).
+   - Preview: lo mismo con las cadenas de la rama `preview`, `AUTH_SECRET` **distinto** y `PUENTE_MODO=demo`.
+   - Verificación: ninguna variable de Production repite valor en Preview; `PUENTE_MODO` existe en
+     ambos (sin ella el build falla a propósito).
+3. **Migrar ANTES de promover.** Con la BD vacía todavía no hay tráfico, así que se hace a mano:
+   `Actions → Deploy DB → Run workflow` (rama `master`) y aprobar el Environment `production`
+   (secreto `DIRECT_URL`). Alternativa desde su equipo, con la conexión **directa** (no la guarde en
+   archivos): `DATABASE_URL=<directa> DIRECT_URL=<directa> npx prisma migrate deploy`.
+   - Verificación: el job termina verde; `select count(*) from _prisma_migrations` devuelve el
+     número de carpetas de `prisma/migrations/`.
+   - Después, una sola vez: `npm run seed:geo` y `npm run seed:zonas` (misma conexión directa en `DATABASE_URL`).
+4. **Sembrar el demo** (solo modo `demo`): con `DATABASE_URL` = la **directa** de Production,
+   `SEED_DEMO=1 DEMO_COORD_PASSWORD=<12+ caracteres> npm run db:seed:demo`. Anote la contraseña
+   en su gestor, no en el repo. Retire `SEED_DEMO` si la dejó en Vercel.
+   - Verificación: el comando imprime `Demo sembrado: N casos...`.
+5. **Desplegar.** Merge a `master` (o *Redeploy* si el proyecto ya está importado). El build
+   corre `npm run vercel-build` con `NODE_ENV=production`: valida el entorno completo.
+   - Verificación: el build termina verde; si falla con "Configuración de entorno inválida", el
+     mensaje nombra la variable (nunca el valor).
+6. **Verificar el despliegue.**
+   - `GET /api/salud` → `200`, `db: ok`, `modo: demo`.
+   - `/` muestra el banner de demo; `/mapa` pinta teselas (si queda en blanco: `NEXT_PUBLIC_TILES_URL`
+     contra `ORIGEN_TILES` de `src/lib/csp.ts`).
+   - Ingresar como coordinador de ejemplo y abrir el panel.
+   - Ejecutar el cron una vez a mano (§ cron de `docs/DEPLOY.md`) y comprobar `fallos: []`.
+
+**La carrera migración/despliegue y cómo cerrarla.** Tras el primer despliegue, un *push* a
+`master` que cambie el esquema dispara a la vez Vercel y `Deploy DB`; Vercel no espera. Hoy se
+mitiga con **dos merges** (migración aditiva primero). Hay dos formas de cerrarla del todo; elegir
+una es decisión del dueño y **ninguna está implementada**:
+
+- *A. Migrar dentro del build, solo en producción.* Cambiar el comando de build a
+  `prisma generate && (if [ "$VERCEL_ENV" = "production" ]; then prisma migrate deploy; fi) && next build`
+  (necesita `DIRECT_URL` disponible en el build de Production). La migración corre antes de que
+  el despliegue nuevo se promueva, y los previews no migran nada. Se pierde la aprobación humana de
+  `Deploy DB`; y siguen siendo obligatorias las migraciones aditivas (el código viejo sigue
+  sirviendo mientras tanto). Exige actualizar `src/__tests__/vercel-config.test.ts`, que hoy
+  impone lo contrario.
+- *B. Job previo con verificación de despliegue.* Mantener `Deploy DB` y activar en Vercel
+  *Deployment Checks* exigiendo ese check de GitHub antes de promover a producción. Conserva la
+  aprobación humana. No verificado: confirmar en la documentación vigente de Vercel que el check
+  soporta workflows disparados por el mismo *push*.
 
 ## 2. Orden de despliegue (la migración va ANTES)
 
@@ -71,6 +129,28 @@ contra una base que haya recibido casos reales: no distingue (por eso piloto usa
 
 `DIRECT_URL` y `DATABASE_URL_TEST` están definidas en el job `calidad` (migrar y tests de
 integración); el job `e2e` solo necesita `DATABASE_URL`/`DIRECT_URL`.
+
+### BD del E2E (separada de la de integración)
+
+Los tests de integración truncan y siembran su BD; el E2E necesita el seed demo intacto. En CI
+ya son bases distintas (servicios Postgres separados: `puente_test` en `calidad`, `puente_e2e` en
+`e2e`). **En local** se separan con `DATABASE_URL_E2E`:
+
+1. Cree la base (el nombre debe contener `e2e`):
+   `docker exec <contenedor-postgres> createdb -U puente puente_e2e` (o `createdb puente_e2e`).
+2. Defina `DATABASE_URL_E2E=postgresql://puente:puente@localhost:5440/puente_e2e?schema=public`.
+3. Prepárela (migrar y sembrar el demo; el seed lee `DATABASE_URL`/`DIRECT_URL`):
+   ```bash
+   DATABASE_URL="$DATABASE_URL_E2E" DIRECT_URL="$DATABASE_URL_E2E" npx prisma migrate deploy
+   DATABASE_URL="$DATABASE_URL_E2E" DIRECT_URL="$DATABASE_URL_E2E" DEMO_COORD_PASSWORD=<12+ caracteres> npm run db:seed:demo
+   ```
+   En PowerShell: `$env:DATABASE_URL=$env:DATABASE_URL_E2E; $env:DIRECT_URL=$env:DATABASE_URL_E2E; ...`.
+4. `npm run build` y `npm run e2e`: `playwright.config.ts` arranca `next start` con esa base. Si
+   `DATABASE_URL_E2E` no está definida se conserva el flujo anterior (usa `DATABASE_URL`).
+   Ojo: `next build` y `next start` corren con `NODE_ENV=production`, así que ahí `env.ts` exige
+   `PUENTE_MODO`, rechaza `localhost` y exige una URL **pooled**. Para una BD local use un alias de
+   host (como `db.e2e.internal` en el job de CI, vía `hosts`) y añada `&pgbouncer=true` a la URL
+   que usa la app (la de migrar/sembrar no lo necesita).
 
 ### Cobertura y mutación: qué mide cada una (y sus límites)
 
