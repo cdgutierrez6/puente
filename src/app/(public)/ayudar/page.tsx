@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function AyudarPage() {
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
+    <main className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
       <h1 className="text-3xl font-bold">Cómo ayudar</h1>
       <p className="mt-2 text-gray-700">
         Gracias por querer aportar. La ayuda mejor coordinada llega más lejos y no estorba a los
@@ -24,16 +24,17 @@ export default function AyudarPage() {
             coordina siempre con Defensa Civil, Bomberos o Cruz Roja.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link href="/ayudar/registro" className="rounded-lg bg-gray-900 px-5 py-3 font-semibold text-white">
+            <Link href="/ayudar/registro" className="inline-flex min-h-12 items-center rounded-lg bg-gray-900 px-5 font-semibold text-white">
               Registrar mi organización
             </Link>
-            <Link href="/ingresar" className="rounded-lg border px-5 py-3 font-semibold">
+            <Link href="/ingresar" className="inline-flex min-h-12 items-center rounded-lg border px-5 font-semibold">
               Ya tengo cuenta
             </Link>
           </div>
           <p className="mt-2 text-xs text-gray-500">
             Tu registro queda pendiente de aprobación por un coordinador antes de poder reclamar
-            casos y ver contactos (así protegemos a las víctimas).
+            casos y ver contactos (así protegemos a las víctimas). La revisión es manual y no
+            podemos garantizar un plazo.
           </p>
         </div>
 

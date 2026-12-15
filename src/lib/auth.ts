@@ -4,29 +4,54 @@ import { z } from "zod";
 import { authConfig } from "./auth.config";
 import { prisma } from "./db";
 import { hashearPassword, verificarPassword } from "./password";
-import { chequearLimite } from "./ratelimit";
+import { emailNormalizadoSchema } from "@/core/organizaciones/schema";
+import { ipDe } from "./ip";
+import { consumirLimite } from "./ratelimit";
 
 /**
  * Instancia COMPLETA de Auth.js (runtime Node): añade el proveedor de credenciales —que usa
  * argon2— sobre la config base edge-safe. Se usa en el route handler y en las server actions.
  */
 const credencialesSchema = z.object({
-  email: z.string().email(),
+  email: emailNormalizadoSchema,
   password: z.string().min(1),
 });
+
+const LOGIN_POR_IP = { maximo: 30, ventanaMs: 5 * 60_000 };
+const LOGIN_POR_EMAIL = { maximo: 10, ventanaMs: 5 * 60_000 };
+
+async function cupoDeLoginDisponible(email: string, request: Request): Promise<boolean> {
+  const porIp = await consumirLimite({
+    ...LOGIN_POR_IP,
+    clave: `login:ip:${ipDe(request)}`,
+    alFallar: "cerrar",
+    ambito: "login-ip",
+  });
+  if (!porIp.permitido) return false;
+
+  const porEmail = await consumirLimite({
+    ...LOGIN_POR_EMAIL,
+    clave: `login:email:${email}`,
+    alFallar: "cerrar",
+    ambito: "login-email",
+  });
+  return porEmail.permitido;
+}
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   providers: [
     Credentials({
       credentials: { email: {}, password: {} },
-      authorize: async (credenciales) => {
+      authorize: async (credenciales, request) => {
         const parsed = credencialesSchema.safeParse(credenciales);
         if (!parsed.success) return null;
 
-        // Rate-limit por email (best-effort, en memoria): frena fuerza bruta / credential stuffing.
-        const limite = chequearLimite(`login:${parsed.data.email.toLowerCase()}`, 10, 5 * 60_000);
-        if (!limite.permitido) return null;
+        // Rate-limit doble y distribuido: por IP (frena a un atacante que prueba muchas cuentas) y
+        // por email (frena a muchos que prueban una cuenta). Falla CERRADO: si el limitador no
+        // responde, nadie inicia sesión; es preferible a dejar la fuerza bruta sin freno.
+        // La IP se consume primero: una IP ya bloqueada no debe seguir gastando el cupo del email.
+        if (!(await cupoDeLoginDisponible(parsed.data.email, request))) return null;
 
         const user = await prisma.user.findUnique({ where: { email: parsed.data.email } });
 

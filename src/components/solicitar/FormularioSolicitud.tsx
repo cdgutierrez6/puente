@@ -1,0 +1,418 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ComboboxMunicipio } from "./ComboboxMunicipio";
+import { Confirmacion, type ResultadoSolicitud } from "./Confirmacion";
+import { MensajeCampo } from "./MensajeCampo";
+import {
+  almacenDelNavegador,
+  borrarBorrador,
+  cargarBorrador,
+  guardarBorrador,
+  type ViaBorrador,
+} from "./borrador";
+import { ATAJOS, MAX_TEXTO } from "./constantes";
+import { CLASE_ETIQUETA, claseCampo } from "./estilos";
+import type { MunicipioElegido } from "./municipios";
+import { agregarAtajo } from "./texto";
+import { useMunicipios } from "./useMunicipios";
+import {
+  errorDeRed,
+  interpretarError,
+  primerCampoConError,
+  validarFormulario,
+  type ErrorEnvio,
+  type ErroresCampo,
+} from "./validacion";
+
+const ESPERA_GUARDADO_MS = 400;
+
+/** useSyncExternalStore exige subscribe aunque no haya nada que escuchar: "hidratado" no cambia después. */
+const suscribirNada = () => () => {};
+
+/**
+ * Formulario de solicitud de ayuda — mobile-first, liviano y accesible.
+ * Pensado para baja conectividad: sin dependencias pesadas, un solo POST, y lo escrito se
+ * conserva en el dispositivo (borrador) hasta que el envío tenga éxito.
+ *
+ * `modoDemo` lo decide el SERVIDOR (PUENTE_MODO) y llega como prop: en demo se ocultan nombre,
+ * teléfono y ubicación exacta porque la API los rechaza (422) y no deben pedirse.
+ */
+export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
+  const { municipios, estado: estadoMunicipios, reintentar: reintentarMunicipios } = useMunicipios();
+  const [texto, setTexto] = useState("");
+  const [municipioTexto, setMunicipioTexto] = useState("");
+  const [municipio, setMunicipio] = useState<MunicipioElegido | null>(null);
+  const [via, setVia] = useState<ViaBorrador>("AUTO_REPORTE");
+  const [nombre, setNombre] = useState("");
+  const [telefono, setTelefono] = useState("");
+  const [consentimiento, setConsentimiento] = useState(false);
+  const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [avisoUbicacion, setAvisoUbicacion] = useState<string | null>(null);
+  const [enviando, setEnviando] = useState(false);
+  const [resultado, setResultado] = useState<ResultadoSolicitud | null>(null);
+  const [errores, setErrores] = useState<ErroresCampo>({});
+  const [errorEnvio, setErrorEnvio] = useState<ErrorEnvio | null>(null);
+  const [borradorRestaurado, setBorradorRestaurado] = useState(false);
+  const [listoParaGuardar, setListoParaGuardar] = useState(false);
+
+  // Clave de idempotencia estable por formulario: un reintento tras un fallo de red NO crea
+  // un segundo caso (se genera una sola vez, se reusa hasta que un envío tenga éxito).
+  const idemKeyRef = useRef<string | null>(null);
+  const textoRef = useRef<HTMLTextAreaElement>(null);
+
+  // Restaurar el borrador DESPUÉS de hidratar: leerlo en el estado inicial haría que servidor y
+  // cliente pintaran cosas distintas (hydration mismatch). `hidratado` es false en el servidor y
+  // en el render de hidratación, y true después; la restauración corre UNA vez (ajuste de estado
+  // durante el render, patrón que React documenta, en vez de un setState dentro de un efecto).
+  // Hasta que corre no se guarda nada, para que el formulario vacío no pise el borrador sin leer.
+  const hidratado = useSyncExternalStore(suscribirNada, () => true, () => false);
+  if (hidratado && !listoParaGuardar) {
+    setListoParaGuardar(true);
+    const b = cargarBorrador(almacenDelNavegador());
+    if (b) {
+      setTexto(b.texto);
+      setVia(b.via);
+      if (b.municipio) {
+        setMunicipioTexto(b.municipio.etiqueta);
+        setMunicipio(b.municipio);
+      }
+      setBorradorRestaurado(true);
+    }
+  }
+
+  useEffect(() => {
+    if (!listoParaGuardar || resultado) return;
+    const t = setTimeout(() => {
+      guardarBorrador(almacenDelNavegador(), {
+        texto,
+        via,
+        municipio: municipio ? { codDane: municipio.codDane, etiqueta: municipioTexto } : null,
+      });
+    }, ESPERA_GUARDADO_MS);
+    return () => clearTimeout(t);
+  }, [texto, via, municipio, municipioTexto, listoParaGuardar, resultado]);
+
+  function descartarBorrador() {
+    borrarBorrador(almacenDelNavegador());
+    setTexto("");
+    setMunicipioTexto("");
+    setMunicipio(null);
+    setBorradorRestaurado(false);
+    textoRef.current?.focus();
+  }
+
+  function capturarUbicacion() {
+    setAvisoUbicacion(null);
+    if (!navigator.geolocation) {
+      setAvisoUbicacion("Tu dispositivo no permite ubicación automática. Descríbela en el mensaje.");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+      () => setAvisoUbicacion("No se pudo obtener tu ubicación. Puedes describirla en el mensaje."),
+      { enableHighAccuracy: true, timeout: 8000 },
+    );
+  }
+
+  const enfocarCampo = useCallback((campo: string) => {
+    // El id del control coincide con el nombre del campo; se espera al repintado para que aria-invalid ya esté puesto.
+    requestAnimationFrame(() => document.getElementById(campo)?.focus());
+  }, []);
+
+  async function enviar(e?: React.FormEvent) {
+    e?.preventDefault();
+    if (enviando) return;
+    setErrorEnvio(null);
+
+    const encontrados = validarFormulario({
+      texto,
+      codMpio: municipio?.codDane ?? null,
+      autoReporte: via === "AUTO_REPORTE",
+      consentimiento,
+    });
+    setErrores(encontrados);
+    const primero = primerCampoConError(encontrados);
+    if (primero) {
+      enfocarCampo(primero);
+      return;
+    }
+
+    setEnviando(true);
+    if (!idemKeyRef.current) idemKeyRef.current = crypto.randomUUID();
+    try {
+      const resp = await fetch("/api/solicitudes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Idempotency-Key": idemKeyRef.current },
+        body: JSON.stringify({
+          texto,
+          codMpio: municipio?.codDane,
+          viaIntake: via,
+          canal: "WEB",
+          consentimiento,
+          contacto:
+            !modoDemo && (nombre || telefono)
+              ? { nombre: nombre || undefined, telefono: telefono || undefined }
+              : undefined,
+          latExacta: modoDemo ? undefined : coords?.lat,
+          lngExacta: modoDemo ? undefined : coords?.lng,
+        }),
+      });
+      const cuerpo: unknown = await resp.json().catch(() => null);
+      if (!resp.ok) {
+        const fallo = interpretarError(resp.status, cuerpo);
+        if (fallo.renovarClave) idemKeyRef.current = null;
+        setErrores(fallo.campos);
+        setErrorEnvio(fallo);
+        const campo = primerCampoConError(fallo.campos);
+        if (campo) enfocarCampo(campo);
+        return;
+      }
+      const datos = (cuerpo as { data: ResultadoSolicitud }).data;
+      guardarCredenciales(datos);
+      borrarBorrador(almacenDelNavegador());
+      setResultado(datos);
+    } catch {
+      // Lo escrito sigue en el estado (y en el borrador): solo hay que volver a intentar.
+      setErrorEnvio(errorDeRed());
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  if (resultado) return <Confirmacion resultado={resultado} modoDemo={modoDemo} />;
+
+  const err = (campo: keyof ErroresCampo) => errores[campo];
+  const descrito = (campo: keyof ErroresCampo, ...otros: string[]) =>
+    [err(campo) ? `${campo}-error` : null, ...otros].filter(Boolean).join(" ") || undefined;
+
+  return (
+    <main id="contenido" className="mx-auto max-w-md px-5 py-8">
+      <h1 className="text-2xl font-bold tracking-tight">Pedir ayuda</h1>
+      <p className="mt-1 text-sm text-gray-700">Cuéntanos qué necesitas. Es rápido y funciona con poca señal.</p>
+
+      {borradorRestaurado && (
+        <div role="status" className="mt-4 flex flex-wrap items-center gap-2 rounded-lg bg-sky-50 p-3 text-sm text-sky-900">
+          <span>Recuperamos lo que habías escrito.</span>
+          <button type="button" onClick={descartarBorrador} className="min-h-11 rounded-lg px-3 font-semibold underline">
+            Empezar de nuevo
+          </button>
+        </div>
+      )}
+
+      <form onSubmit={enviar} className="mt-6 space-y-5" noValidate aria-busy={enviando}>
+        <div>
+          <label htmlFor="texto" className={CLASE_ETIQUETA}>
+            ¿Qué necesitas? <span className="text-red-700">*</span>
+          </label>
+          <div role="group" aria-label="Atajos para empezar a escribir" className="mt-2 flex flex-wrap gap-2">
+            {ATAJOS.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                onClick={() => {
+                  setTexto((t) => agregarAtajo(t, a));
+                  textoRef.current?.focus();
+                }}
+                className="min-h-11 rounded-full border border-gray-400 bg-white px-4 text-sm font-medium"
+              >
+                {a.etiqueta}
+              </button>
+            ))}
+          </div>
+          <textarea
+            id="texto"
+            ref={textoRef}
+            required
+            rows={5}
+            maxLength={MAX_TEXTO}
+            value={texto}
+            onChange={(e) => setTexto(e.target.value)}
+            aria-invalid={err("texto") ? true : undefined}
+            aria-describedby={descrito("texto", "texto-contador")}
+            placeholder="Ej: Somos 3 personas, hay un adulto mayor y no tenemos agua."
+            className={claseCampo(Boolean(err("texto")))}
+          />
+          <p id="texto-contador" className="mt-1 text-right text-xs text-gray-700">
+            {texto.length}/{MAX_TEXTO}
+          </p>
+          <MensajeCampo id="texto-error" mensaje={err("texto")} />
+        </div>
+
+        <div>
+          <label htmlFor="municipio" className={CLASE_ETIQUETA}>
+            Municipio <span className="text-red-700">*</span>
+          </label>
+          <ComboboxMunicipio
+            id="municipio"
+            municipios={municipios}
+            estado={estadoMunicipios}
+            onReintentar={reintentarMunicipios}
+            valor={municipioTexto}
+            onValor={setMunicipioTexto}
+            onElegir={setMunicipio}
+            seleccionado={municipio}
+            invalido={Boolean(err("municipio"))}
+            describedBy={descrito("municipio")}
+          />
+          <MensajeCampo id="municipio-error" mensaje={err("municipio")} />
+        </div>
+
+        <fieldset>
+          <legend className="text-sm font-medium">¿Para quién es la ayuda?</legend>
+          <div className="mt-1 space-y-1">
+            <OpcionRadio checked={via === "AUTO_REPORTE"} onSelect={() => setVia("AUTO_REPORTE")}>
+              Para mí / mi familia
+            </OpcionRadio>
+            <OpcionRadio checked={via === "TERCERO"} onSelect={() => setVia("TERCERO")}>
+              Reporto por otra persona
+            </OpcionRadio>
+          </div>
+        </fieldset>
+
+        {modoDemo ? (
+          <div role="note" className="rounded-lg border border-amber-500 bg-amber-50 p-3 text-sm text-amber-950">
+            <p className="font-semibold">Demostración: no ingreses datos reales.</p>
+            <p className="mt-1">
+              Por eso no te pedimos nombre, teléfono, dirección ni ubicación. Tampoco los escribas en el
+              mensaje.
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="nombre" className={CLASE_ETIQUETA}>
+                  Nombre <span className="text-gray-700">(opcional)</span>
+                </label>
+                <input
+                  id="nombre"
+                  autoComplete="name"
+                  value={nombre}
+                  onChange={(e) => setNombre(e.target.value)}
+                  aria-invalid={err("nombre") ? true : undefined}
+                  aria-describedby={descrito("nombre")}
+                  className={claseCampo(Boolean(err("nombre")))}
+                />
+                <MensajeCampo id="nombre-error" mensaje={err("nombre")} />
+              </div>
+              <div>
+                <label htmlFor="telefono" className={CLASE_ETIQUETA}>
+                  Teléfono <span className="text-gray-700">(opcional)</span>
+                </label>
+                <input
+                  id="telefono"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  value={telefono}
+                  onChange={(e) => setTelefono(e.target.value)}
+                  aria-invalid={err("telefono") ? true : undefined}
+                  aria-describedby={descrito("telefono")}
+                  className={claseCampo(Boolean(err("telefono")))}
+                />
+                <MensajeCampo id="telefono-error" mensaje={err("telefono")} />
+              </div>
+            </div>
+
+            <div>
+              <button
+                id="ubicacion"
+                type="button"
+                onClick={capturarUbicacion}
+                aria-describedby={descrito("ubicacion", "ubicacion-aviso")}
+                className="min-h-11 w-full rounded-lg border border-gray-400 bg-white p-3 text-sm font-medium"
+              >
+                {coords ? "📍 Ubicación capturada" : "📍 Usar mi ubicación (opcional)"}
+              </button>
+              <p id="ubicacion-aviso" role="status" className="mt-1 text-sm text-gray-800">
+                {avisoUbicacion}
+              </p>
+              <MensajeCampo id="ubicacion-error" mensaje={err("ubicacion")} />
+            </div>
+          </>
+        )}
+
+        {via === "AUTO_REPORTE" && (
+          <div>
+            <label className="flex min-h-11 items-start gap-3 py-1 text-sm text-gray-800">
+              <input
+                id="consentimiento"
+                type="checkbox"
+                checked={consentimiento}
+                onChange={(e) => setConsentimiento(e.target.checked)}
+                aria-invalid={err("consentimiento") ? true : undefined}
+                aria-describedby={descrito("consentimiento")}
+                className="mt-0.5 h-6 w-6 shrink-0"
+              />
+              <span>
+                {modoDemo
+                  ? "Entiendo que es una demostración y que no estoy enviando datos reales."
+                  : "Autorizo el uso de mis datos únicamente para coordinar esta ayuda, incluido su procesamiento por un servicio automatizado (IA) para clasificar la solicitud (Ley 1581 de 2012)."}
+              </span>
+            </label>
+            <MensajeCampo id="consentimiento-error" mensaje={err("consentimiento")} />
+          </div>
+        )}
+
+        {errorEnvio && (
+          <div role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-900">
+            <p className="font-semibold">{errorEnvio.general}</p>
+            {errorEnvio.reintentable && (
+              <button
+                type="button"
+                onClick={() => void enviar()}
+                disabled={enviando}
+                className="mt-2 min-h-11 rounded-lg border border-red-700 bg-white px-4 font-semibold text-red-900"
+              >
+                Reintentar
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Sticky en móvil: el botón principal siempre al alcance del pulgar, respetando la barra del sistema (safe-area). */}
+        <div className="sticky bottom-0 -mx-5 bg-white/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pb-0">
+          <button
+            type="submit"
+            disabled={enviando}
+            className="min-h-14 w-full rounded-lg bg-red-700 p-4 text-base font-semibold text-white disabled:opacity-70"
+          >
+            {enviando ? "Enviando…" : "Enviar solicitud"}
+          </button>
+          <p role="status" aria-live="polite" className="sr-only">
+            {enviando ? "Enviando tu solicitud…" : ""}
+          </p>
+        </div>
+      </form>
+    </main>
+  );
+}
+
+/** Radio con toda la fila como área táctil (≥ 44 px). */
+function OpcionRadio({
+  checked,
+  onSelect,
+  children,
+}: {
+  checked: boolean;
+  onSelect: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="flex min-h-11 items-center gap-3 text-sm">
+      <input type="radio" name="via" checked={checked} onChange={onSelect} className="h-6 w-6 shrink-0" />
+      {children}
+    </label>
+  );
+}
+
+/** El token de seguimiento es la credencial para volver al caso y hablar con quien lo ayude. */
+function guardarCredenciales(datos: ResultadoSolicitud): void {
+  try {
+    localStorage.setItem("puente:ultimo-caso", datos.casoId);
+    if (datos.seguimientoToken) localStorage.setItem("puente:seguimiento", datos.seguimientoToken);
+  } catch {
+    /* almacenamiento no disponible: no es crítico */
+  }
+}

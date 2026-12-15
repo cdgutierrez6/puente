@@ -1,5 +1,40 @@
 # Deuda técnica y hallazgos diferidos
 
+## Estado al 2026-12-15 (rama `feat/puente-produccion`) — léase primero
+
+Resumen de lo cerrado y lo pendiente respecto de los bloqueantes de abajo. El texto original de
+cada bloqueante se conserva como historial; esta tabla manda cuando difieren. Verificado contra el
+código del árbol, no contra un despliegue real (no hay ninguno todavía: ver `docs/DEPLOY.md`).
+
+| Bloqueante | Estado | Qué falta |
+|---|---|---|
+| Purga de PII sin cron | **Código cerrado**: `core/mantenimiento` + `GET /api/cron/purga` (Bearer `CRON_SECRET`, lotes reanudables), agendado en `vercel.json` (diario) | Definir `CRON_SECRET` en Vercel (Production), desplegar y ejecutarlo a mano una vez; alertar sobre su 500. Un caso "venenoso" bloquea el lote en cada corrida (el 500 es la señal; mejora: aislar el error por caso). |
+| Rate-limit distribuido | **Cerrado con otra solución**: contador atómico en Postgres (`lib/ratelimit-pg.ts`), no Redis; la tabla `rate_limit` se limpia en el mismo cron | Nada bloqueante. Revisar el coste de consultas si el tráfico crece. |
+| Cifrado de PII en reposo | **Pendiente**: el formato de claves ya se valida (`PII_ENC_KEYS` en `lib/env.ts`) pero `core/privacy/cifrado.ts` no existe en el árbol | Implementarlo y aplicarlo a `CasoContacto` y `RelayMessage.cuerpo`; herramienta de re-cifrado para poder retirar claves (hoy retirar un kid destruye datos: ver `DEPLOY.md` §6). |
+| DPA con Anthropic + minimización | **Pendiente (decisión del dueño)**. Mitigado: la IA solo corre con `TRIAGE_IA_AUTORIZADA=true` **y** modo distinto de demo | Firmar el DPA y minimizar PII enviada al modelo antes de poner `true`. |
+| Relay: canal WhatsApp | **Pendiente** (F7, fork del dueño); canal WEB operativo | Número CO, cuenta BSP/Meta, DPA de transferencia internacional. `RELAY_WHATSAPP_ENABLED` sigue en `false`. |
+| Operación humana del matching | **Pendiente** (no es código) | Coordinadores reales. |
+
+Nuevo desde la preparación de producción:
+
+- **Despliegue**: `vercel.json` (región `gru1`, cron diario, `maxDuration` de la purga) y
+  `docs/DEPLOY.md`. La región debe coincidir con la de Neon; confirmarla es una decisión abierta.
+- **Carrera migración/despliegue**: Vercel y `deploy-db.yml` arrancan con el mismo *push*; no hay
+  forma de que el primero espere al segundo. Se mitiga entregando los cambios de esquema en dos
+  merges (migración aditiva primero). Solución de fondo: desplegar a producción desde Actions
+  (`vercel deploy --prebuilt`) después de migrar, o un *deployment check*.
+- **Plan de Vercel**: Hobby cubre el cron diario pero es de uso no comercial y sin acuerdo de
+  tratamiento de datos; decidir el plan antes del piloto con datos reales.
+- **Preview con BD aparte**: crear la rama de Neon `preview` y limitar allí las variables de
+  Preview (no se ha hecho; es configuración de consola).
+- **Script `db:seed:demo`**: el job E2E de `ci.yml` lo invoca y `package.json` no lo define
+  (el seed existe en `prisma/seed-demo.ts`); mientras falte, ese job falla a propósito.
+- **E2E**: `npm run e2e` existe pero no hay `playwright.config` ni carpeta `e2e/` en el árbol.
+
+---
+
+## Historial: bloqueantes del despliegue inicial (2026-09)
+
 > **Bloqueantes para un despliegue público REAL con víctimas** (no resueltos en F0–F5). Los
 > hallazgos del juez HOLÍSTICO de sistema van primero:
 > - 🔴 **Relay MEDIADO — canal WEB CONSTRUIDO; falta el canal externo (WhatsApp).** El "último metro"

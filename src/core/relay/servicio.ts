@@ -10,8 +10,12 @@ import {
   type Rol,
 } from "@prisma/client";
 import { prisma as prismaDefault } from "../../lib/db";
+import { log } from "../../lib/log";
 import { esPrivilegiado as rolEsPrivilegiado } from "../organizaciones/permisos";
 import { baseAutorizaPii } from "../privacy/consentimiento";
+import { casoAptoParaContacto } from "../privacy/contract";
+import { aadPii, cifradorDeEntorno, type Cifrador } from "../privacy/cifrado";
+import { evaluarMensajeOrg } from "./lint-mensaje";
 import { evaluarVigencia, type ContextoVigencia } from "./vigencia";
 import {
   CUERPO_MAX,
@@ -39,6 +43,10 @@ interface Deps {
   ahora?: Date;
   /** Tope de vida de una sesión en días (cap adicional al consentimiento). */
   ttlDias?: number;
+  /** Dominios que una org puede enlazar en un mensaje (ver lint-mensaje.ts). */
+  dominiosPermitidos?: readonly string[];
+  /** Cifrado de PII en reposo; por defecto el de PUENTE (PII_ENC_KEYS). Inyectable para tests. */
+  cifrador?: Cifrador;
 }
 
 /** Valida y normaliza el cuerpo de un mensaje. */
@@ -52,6 +60,7 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
   const db = deps.prisma ?? prismaDefault;
   const canales = deps.canales ?? {};
   const ttlDias = deps.ttlDias ?? DIAS_TTL_DEFECTO;
+  const cifrador = deps.cifrador ?? cifradorDeEntorno();
 
   /**
    * Entrega un mensaje por el canal de la sesión. WEB (o canal sin adaptador) = ENTREGADO por pull.
@@ -67,7 +76,7 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
     if (!adapter || !adapter.esExterno) return; // WEB/pull: el mensaje persistido YA está disponible (ENTREGADO).
     if (session.esSimulacro) {
       await db.relayMessage.update({ where: { id: mensajeId }, data: { estadoEntrega: "FALLIDO" } });
-      console.warn(`[relay] SIMULACRO: entrega externa bloqueada (canal=${session.canal}, sesion=${session.id})`);
+      log.warn("relay.simulacro_entrega_bloqueada", { canal: session.canal, sesionId: session.id });
       return;
     }
     try {
@@ -78,7 +87,7 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
       });
     } catch (err) {
       await db.relayMessage.update({ where: { id: mensajeId }, data: { estadoEntrega: "FALLIDO" } });
-      console.error(`[relay] fallo de entrega (canal=${session.canal}):`, err instanceof Error ? err.message : "desconocido");
+      log.error("relay.entrega_fallida", { canal: session.canal, sesionId: session.id, err });
     }
   }
 
@@ -93,7 +102,14 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
     const adapter = canales[session.canal];
     const estadoInicial = adapter?.esExterno ? "PENDIENTE" : "ENTREGADO";
     const msg = await db.relayMessage.create({
-      data: { sessionId: session.id, emisor, emisorUsuarioId, cuerpo, estadoEntrega: estadoInicial },
+      data: {
+        sessionId: session.id,
+        emisor,
+        emisorUsuarioId,
+        // El AAD usa la sesión (el mensaje no guarda casoId): un cuerpo copiado a otro hilo no descifra.
+        cuerpo: cifrador.cifrar(cuerpo, aadPii("relay_message", "cuerpo", session.id)),
+        estadoEntrega: estadoInicial,
+      },
       select: { id: true },
     });
     await entregar(session, destino, cuerpo, msg.id);
@@ -101,9 +117,12 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
   }
 
   return {
-    async abrirHilo({ reclamoId, ahora: ahoraIn }): Promise<HiloAbierto | Rechazo> {
+    async abrirHilo({ reclamoId, ahora: ahoraIn, cliente }): Promise<HiloAbierto | Rechazo> {
       const ahora = ahoraIn ?? deps.ahora ?? new Date();
-      const reclamo = await db.reclamo.findUnique({
+      // Con `cliente` (la transacción de quien llama) todo ocurre en UNA conexión: abrir una segunda
+      // con la transacción en curso se bloquea cuando el pool serverless es de tamaño 1.
+      const q: Prisma.TransactionClient = cliente ?? db;
+      const reclamo = await q.reclamo.findUnique({
         where: { id: reclamoId },
         select: {
           id: true,
@@ -117,6 +136,8 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
                   id: true,
                   piiPurgadoEn: true,
                   baseLicitud: true,
+                  viaIntake: true,
+                  estadoVerificacion: true,
                   incidente: { select: { esSimulacro: true } },
                   consentimiento: { select: { otorgadoEn: true, revocadoEn: true, expiraEn: true } },
                 },
@@ -140,6 +161,10 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
       const v = evaluarVigencia(ctx, ahora);
       if (!v.vigente) return { ok: false, motivo: v.motivo };
 
+      // Verificación humana: un TERCERO sin verificar no recibe hilo. Se decide ANTES de crear la
+      // sesión: un rechazo posterior dejaría una conversación abierta que nadie debía tener.
+      if (!casoAptoParaContacto(caso)) return { ok: false, motivo: "CASO_NO_VERIFICADO" };
+
       // Tope de vida de la sesión: min(ahora + TTL, consentimiento.expiraEn).
       const topeTtl = new Date(ahora.getTime() + ttlDias * DIA_MS);
       const expiraEn =
@@ -147,8 +172,19 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
           ? caso.consentimiento.expiraEn
           : topeTtl;
 
+      // Dentro de una transacción un P2002 la aborta (no se puede seguir consultando), así que ahí se
+      // busca primero la sesión abierta. Quien llama ya serializa por actor; si aun así otra
+      // transacción ganara la carrera, el P2002 se propaga y la transacción entera se revierte.
+      if (cliente) {
+        const abierta = await q.relaySession.findFirst({
+          where: { reclamoId: reclamo.id, estado: "ABIERTA" },
+          select: { id: true, canal: true, estado: true },
+        });
+        if (abierta) return { ok: true, sesionId: abierta.id, canal: abierta.canal, estado: abierta.estado };
+      }
+
       try {
-        const sesion = await db.relaySession.create({
+        const sesion = await q.relaySession.create({
           data: {
             reclamoId: reclamo.id,
             casoId: caso.id,
@@ -164,7 +200,7 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
       } catch (err) {
         // El índice único parcial (uniq_relay_abierta) rechaza una 2ª sesión ABIERTA concurrente:
         // ya hay un hilo abierto para este reclamo → reusarlo (idempotente).
-        if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
+        if (!cliente && err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2002") {
           const existente = await db.relaySession.findFirst({
             where: { reclamoId: reclamo.id, estado: "ABIERTA" },
             select: { id: true, canal: true, estado: true },
@@ -192,6 +228,15 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
 
       const v = evaluarVigencia(ctxDeSesion(session), ahora);
       if (!v.vigente) return { ok: false, motivo: v.motivo };
+
+      // Anti-estafa: se evalúa DESPUÉS de autorizar y de la vigencia para no darle a un extraño un
+      // oráculo del lint, y ANTES de persistir: un mensaje bloqueado no queda ni en la BD.
+      const lint = evaluarMensajeOrg(cuerpoOk, { dominiosPermitidos: deps.dominiosPermitidos });
+      if (!lint.ok) {
+        // Solo el motivo y las razones: el cuerpo es texto libre de la org y puede incluir datos de pago.
+        log.warn("relay.mensaje_bloqueado", { sesionId, usuarioId: usuario.id, razones: lint.razones });
+        return { ok: false, motivo: "MENSAJE_BLOQUEADO", razones: lint.razones };
+      }
 
       const mensajeId = await persistirYEntregar(session, "ORG", usuario.id, "VICTIMA", cuerpoOk);
       return { ok: true, mensajeId };
@@ -226,7 +271,7 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
       // o un consentimiento expirado ya NO deben poder leer el historial de PII (texto libre).
       const v = evaluarVigencia(ctxDeSesion(session), deps.ahora ?? new Date());
       if (!v.vigente) return { ok: false, motivo: v.motivo };
-      const mensajes = await mensajesDe(db, sesionId);
+      const mensajes = await mensajesDe(db, cifrador, sesionId);
       return { ok: true, mensajes };
     },
 
@@ -262,7 +307,7 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
           sesionId: s.id,
           estado: s.estado,
           organizacion: s.organizacion?.nombre ?? null,
-          mensajes: await mensajesDe(db, s.id),
+          mensajes: await mensajesDe(db, cifrador, s.id),
         });
       }
       return out;
@@ -343,7 +388,7 @@ function ctxDeSesion(s: SesionCargada): ContextoVigencia {
   };
 }
 
-async function mensajesDe(db: PrismaClient, sesionId: string): Promise<MensajeRelay[]> {
+async function mensajesDe(db: PrismaClient, cifrador: Cifrador, sesionId: string): Promise<MensajeRelay[]> {
   const filas = await db.relayMessage.findMany({
     where: { sessionId: sesionId },
     orderBy: { creadoEn: "asc" },
@@ -352,7 +397,7 @@ async function mensajesDe(db: PrismaClient, sesionId: string): Promise<MensajeRe
   return filas.map((m) => ({
     id: m.id,
     emisor: m.emisor,
-    cuerpo: m.cuerpo,
+    cuerpo: cifrador.descifrar(m.cuerpo, aadPii("relay_message", "cuerpo", sesionId)),
     estadoEntrega: m.estadoEntrega,
     creadoEn: m.creadoEn,
   }));

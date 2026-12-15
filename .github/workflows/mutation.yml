@@ -1,0 +1,106 @@
+name: Mutation testing
+
+# Mide si los tests REALMENTE detectan cambios en el código (mutantes), no solo si lo ejecutan.
+# Lento y caro: por eso es nocturno/manual y no bloquea PRs. Alcance = los módulos donde un
+# bug es un incidente de privacidad o de seguridad.
+on:
+  schedule:
+    - cron: "0 7 * * *" # 02:00 hora de Colombia
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation
+  cancel-in-progress: true
+
+jobs:
+  stryker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: puente_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/puente_test?schema=public
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/puente_test?schema=public
+      DATABASE_URL_TEST: postgresql://postgres:postgres@localhost:5432/puente_test?schema=public
+      AUTH_SECRET: ci-secret-para-tests-0000-0000-0000
+      # Versión fija de Stryker: se ejecuta con npx (sin devDependency, decisión del plan) y una
+      # versión flotante haría la corrida no reproducible. El runner de vitest va en la misma versión.
+      STRYKER_VERSION: 10.1.1
+      # Umbral inicial. `break` hace fallar el job por debajo de este puntaje; subirlo a medida
+      # que los tests lo permitan, nunca bajarlo para "ponerlo en verde".
+      UMBRAL_MUTACION: 60
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Aplicar migraciones (BD de test)
+        run: npx prisma migrate deploy
+
+      # La config se genera aquí (no se commitea un stryker.config) para mantener Stryker fuera
+      # del árbol del proyecto. Se excluyen los tests del conjunto a mutar.
+      - name: Generar configuración de Stryker
+        run: |
+          cat > "$RUNNER_TEMP/stryker.config.json" <<JSON
+          {
+            "testRunner": "vitest",
+            "coverageAnalysis": "perTest",
+            "mutate": [
+              "src/core/privacy/**/*.ts",
+              "src/core/relay/**/*.ts",
+              "src/core/organizaciones/permisos.ts",
+              "!src/**/*.test.ts",
+              "!src/**/__tests__/**",
+              "!src/core/privacy/contract.ts",
+              "!src/core/relay/contract.ts"
+            ],
+            "thresholds": { "high": 80, "low": ${UMBRAL_MUTACION}, "break": ${UMBRAL_MUTACION} },
+            "reporters": ["clear-text", "html", "json"],
+            "htmlReporter": { "fileName": "reports/mutation/index.html" },
+            "jsonReporter": { "fileName": "reports/mutation/mutation.json" },
+            "tempDirName": ".stryker-tmp",
+            "cleanTempDir": true
+          }
+          JSON
+
+      - name: Ejecutar Stryker
+        run: >-
+          npx --yes
+          --package "@stryker-mutator/core@${STRYKER_VERSION}"
+          --package "@stryker-mutator/vitest-runner@${STRYKER_VERSION}"
+          stryker run "$RUNNER_TEMP/stryker.config.json"
+
+      - name: Subir reporte de mutación
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reporte-mutacion
+          path: reports/mutation/
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,6 +1,7 @@
 import { registroOrgSchema } from "@/core/organizaciones/schema";
 import { registrarOrganizacion, RegistroError } from "@/core/organizaciones/registro";
-import { chequearLimite } from "@/lib/ratelimit";
+import { consumirLimite, respuestaLimite } from "@/lib/ratelimit";
+import { log } from "@/lib/log";
 import { ipDe } from "@/lib/ip";
 
 /**
@@ -8,10 +9,15 @@ import { ipDe } from "@/lib/ip";
  * rate-limit, validación estricta, errores genéricos. La org queda pendiente de aprobación.
  */
 export async function POST(req: Request) {
-  const limite = chequearLimite(`registro-org:${ipDe(req)}`, 8, 10 * 60_000);
-  if (!limite.permitido) {
-    return Response.json({ error: "Demasiados intentos. Intenta más tarde." }, { status: 429 });
-  }
+  // Falla cerrado: el registro hashea con argon2 (caro) y crea cuentas; sin límite es un vector de abuso.
+  const limite = await consumirLimite({
+    clave: `registro-org:${ipDe(req)}`,
+    maximo: 8,
+    ventanaMs: 10 * 60_000,
+    alFallar: "cerrar",
+    ambito: "registro-org",
+  });
+  if (!limite.permitido) return respuestaLimite(limite, "Demasiados intentos. Intenta más tarde.");
 
   const parsed = registroOrgSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
@@ -26,7 +32,7 @@ export async function POST(req: Request) {
     if (err instanceof RegistroError) {
       return Response.json({ error: err.message, codigo: err.codigo }, { status: 409 });
     }
-    console.error("[POST /api/organizaciones] error:", err instanceof Error ? err.message : "desconocido");
+    log.conPeticion(req).error("organizaciones.registro_error", { err });
     return Response.json({ error: "No se pudo completar el registro." }, { status: 500 });
   }
 }

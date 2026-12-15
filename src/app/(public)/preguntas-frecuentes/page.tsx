@@ -8,12 +8,12 @@ export const metadata: Metadata = {
 
 export default function FaqPage() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-10">
+    <main id="contenido" className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-bold">Preguntas frecuentes</h1>
       <div className="mt-6 space-y-3">
         {FAQ.map((f, i) => (
           <details key={i} className="rounded-lg border p-4">
-            <summary className="cursor-pointer font-semibold">{f.q}</summary>
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{f.q}</summary>
             <p className="mt-2 text-gray-700">{f.a}</p>
           </details>
         ))}

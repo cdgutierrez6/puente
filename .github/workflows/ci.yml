@@ -1,14 +1,58 @@
 name: CI
 
+# Corre en master/develop, en toda rama feat/* (el objetivo es enterarse en la rama, no en el PR)
+# y en los PR hacia master/develop. Una rama con PR abierto dispara las dos (push y pull_request):
+# es el precio de cubrir ramas sin PR; la concurrencia de abajo evita que se acumulen.
 on:
   push:
-    branches: [master, develop]
+    branches: [master, develop, "feat/**"]
   pull_request:
     branches: [master, develop]
 
+# Mínimo privilegio: ningún job de CI escribe en el repo. Si uno necesita más, lo declara él.
+permissions:
+  contents: read
+
+# Un push nuevo cancela la corrida anterior de la misma rama. master/develop NO se cancelan:
+# cada commit integrado debe quedar con su propio resultado verde o rojo.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/develop' }}
+
+# Las acciones van fijadas por SHA de commit (un tag es movible; un SHA no). El comentario dice
+# la versión para que Dependabot (github-actions) las actualice con su PR.
+env:
+  NODE_VERSION: 24
+
 jobs:
-  build:
+  # ---------------------------------------------------------------------------------------------
+  # Dependencias de producción: falla si hay una vulnerabilidad alta o crítica. Va aparte (sin
+  # BD) para dar el aviso en segundos. Se excluyen las devDependencies porque no llegan a Vercel;
+  # sus avisos (vitest 2.x) están documentados como deuda y se revisan con Dependabot.
+  # ---------------------------------------------------------------------------------------------
+  auditoria:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Auditar dependencias de producción
+        run: npm audit --omit=dev --audit-level=high
+
+  # ---------------------------------------------------------------------------------------------
+  # Calidad: lint, tipos, esquema vs migraciones, build real y tests (unit + integración) con
+  # cobertura. Los umbrales de cobertura viven en vitest.config.ts: aquí solo se ejecutan.
+  # ---------------------------------------------------------------------------------------------
+  calidad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     services:
       postgres:
@@ -27,14 +71,20 @@ jobs:
 
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/puente_test?schema=public
-      AUTH_SECRET: ci-secret-para-tests-0000
+      # El schema declara directUrl: sin DIRECT_URL, `prisma migrate` aborta. En CI no hay pgbouncer.
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/puente_test?schema=public
+      # La guarda de src/test/setup.ts prefiere esta variable; el nombre de la BD debe contener "test".
+      DATABASE_URL_TEST: postgresql://postgres:postgres@localhost:5432/puente_test?schema=public
+      AUTH_SECRET: ci-secret-para-tests-0000-0000-0000
 
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 24
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
 
       - name: Instalar dependencias
@@ -46,8 +96,18 @@ jobs:
       - name: Generar tipos de rutas de Next
         run: npx next typegen
 
-      - name: Aplicar migraciones (DB de test)
+      - name: Aplicar migraciones (BD de test)
         run: npx prisma migrate deploy
+
+      # Detecta un cambio en schema.prisma sin su migración: compara la BD ya migrada contra el
+      # schema y sale con código 2 si difieren. Sin esto el deploy-db aplicaría un estado distinto
+      # al que el código espera.
+      - name: Verificar que schema.prisma coincide con las migraciones
+        run: >-
+          npx prisma migrate diff
+          --from-url "$DIRECT_URL"
+          --to-schema-datamodel prisma/schema.prisma
+          --exit-code
 
       - name: Lint
         run: npm run lint
@@ -55,5 +115,145 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
 
-      - name: Tests
-        run: npm run test:run
+      # Falla en CI el primer error de build, no en Vercel. PUENTE_MODO queda en su default (demo).
+      # `next build` corre con NODE_ENV=production y src/lib/env.ts rechaza ahí una BD en localhost
+      # al importar las rutas. El build NO se conecta a la BD, así que se le da un host no local
+      # inexistente (.invalid, reservado por RFC 2606): valida la config sin tocar la BD de test.
+      - name: Build de producción
+        env:
+          DATABASE_URL: postgresql://build:build@db.build.invalid:5432/build
+          DIRECT_URL: postgresql://build:build@db.build.invalid:5432/build
+        run: npx next build
+
+      - name: Tests con cobertura (unit + integración)
+        run: npm run test:coverage
+
+      - name: Subir cobertura
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cobertura
+          path: coverage/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------------------------
+  # E2E: Playwright contra el build REAL (`next build` + `next start`), no contra `next dev`.
+  # Modo demo, BD con el seed demo, y SIN ANTHROPIC_API_KEY: el recorrido completo debe
+  # funcionar sin IA externa (invariante del modo demo).
+  # ---------------------------------------------------------------------------------------------
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: puente_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # `next start` corre con NODE_ENV=production y src/lib/env.ts rechaza ahí un host localhost.
+      # El paso "Alias de host" apunta este nombre a 127.0.0.1 para que la validación de
+      # producción se ejercite de verdad, en vez de relajarla solo para CI.
+      DATABASE_URL: postgresql://postgres:postgres@db.e2e.internal:5432/puente_e2e?schema=public
+      DIRECT_URL: postgresql://postgres:postgres@db.e2e.internal:5432/puente_e2e?schema=public
+      PUENTE_MODO: demo
+      AUTH_URL: http://127.0.0.1:3000
+      AUTH_TRUST_HOST: "true"
+      PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Alias de host para la BD (ver nota en env)
+        run: echo "127.0.0.1 db.e2e.internal" | sudo tee -a /etc/hosts
+
+      # Secretos efímeros por corrida: nada fijo en el repo. ::add-mask:: los oculta en el log.
+      - name: Generar secretos efímeros
+        run: |
+          auth_secret="$(openssl rand -base64 48 | tr -d '\n')"
+          demo_password="$(openssl rand -base64 24 | tr -d '\n=+/')"
+          echo "::add-mask::$auth_secret"
+          echo "::add-mask::$demo_password"
+          echo "AUTH_SECRET=$auth_secret" >> "$GITHUB_ENV"
+          echo "DEMO_COORD_PASSWORD=$demo_password" >> "$GITHUB_ENV"
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Generar tipos de rutas de Next
+        run: npx next typegen
+
+      - name: Aplicar migraciones
+        run: npx prisma migrate deploy
+
+      # Requiere el script `db:seed:demo` de la tarea del seed demo. Si no existe, este paso falla
+      # a propósito: un E2E sin datos de ejemplo daría un verde engañoso.
+      - name: Sembrar datos de demostración
+        run: npm run db:seed:demo
+
+      - name: Build de producción
+        run: npx next build
+
+      - name: Arrancar la app
+        run: |
+          nohup npx next start --hostname 127.0.0.1 --port 3000 > next-start.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl --silent --fail --output /dev/null http://127.0.0.1:3000/; then
+              echo "App lista tras ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "La app no respondió en 60 s. Log:"
+          cat next-start.log
+          exit 1
+
+      - name: Caché de navegadores de Playwright
+        id: cache-playwright
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Instalar Chromium de Playwright
+        run: |
+          if [ "${{ steps.cache-playwright.outputs.cache-hit }}" = "true" ]; then
+            npx playwright install-deps chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
+
+      - name: Ejecutar E2E
+        run: npm run e2e
+
+      # El trace (DOM + red + capturas paso a paso) es lo que permite diagnosticar un fallo de CI
+      # sin reproducirlo en local. Solo se sube si algo falló.
+      - name: Subir trace y reporte de Playwright
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-trace
+          path: |
+            test-results/
+            playwright-report/
+            next-start.log
+          if-no-files-found: ignore
+          retention-days: 7

@@ -2,7 +2,8 @@
 
 > **Nombre de trabajo:** SUMA (suma esfuerzos) · alternativas: Puente, Malla, Colibrí, RedApoyo
 > **Tipo:** T2 (proyecto nuevo, datos sensibles, despliegue real posible)
-> **Estado:** PLAN para aprobación — nada de código de producción escrito aún
+> **Estado:** *(histórico, 2026-09-03)* PLAN para aprobación — nada de código de producción escrito aún.
+> **Actualización 2026-12-15:** F0–F5 construidas y relay mediado (canal web) en la rama `feat/puente-produccion`; en preparación para su primer despliegue en modo demo. Pendientes reales en `docs/DEUDA.md`; despliegue en `docs/DEPLOY.md`.
 > **Fecha:** 2026-09-03
 > **Origen:** Reel de @organico.studio (sismo Pereira) — "backend con Claude que conecte solicitudes de ayuda con quien puede resolverlas"
 
@@ -31,12 +32,12 @@
 ## 2. Arquitectura (alto nivel)
 
 **Stack**
-- **Next.js 14 (App Router) + TypeScript + Tailwind** — un solo repo, SSR + PWA.
+- **Next.js 16 (App Router) + TypeScript + Tailwind** *(corregido 2026-12-15: el plan original decía Next 14; el proyecto corre Next 16.5 + React 19)* — un solo repo, SSR + PWA.
 - **PostgreSQL + PostGIS** (geo), **Prisma** (con SQL crudo para PostGIS donde Prisma no llega).
 - **Auth.js** (roles: público / voluntario / colectivo / coordinador / admin).
 - **Claude Haiku** vía **tool use forzado** (JSON garantizado) para triage; **fallback determinista por reglas** si la API cae.
 - **MapLibre GL + OpenStreetMap** (sin API keys de pago). Geometría vía **geoBoundaries** (CC BY 4.0); códigos **DIVIPOLA** vía API Datos Abiertos.
-- **Deploy:** Vercel + Neon/Supabase (Postgres gestionado con PostGIS).
+- **Deploy:** Vercel + Neon/Supabase (Postgres gestionado con PostGIS). *(Actualizado 2026-12-15: decidido Vercel + Neon, conexión pooled + directa, migraciones en GitHub Actions, purga por Vercel Cron; ver `docs/DEPLOY.md`.)*
 
 **Capas**
 ```

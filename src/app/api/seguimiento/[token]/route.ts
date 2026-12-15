@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { servicioRelay } from "@/lib/relay";
 import { casoPorSeguimiento } from "@/core/relay/seguimiento";
-import { chequearLimite } from "@/lib/ratelimit";
+import { consumirLimite, respuestaLimite } from "@/lib/ratelimit";
 import { ipDe } from "@/lib/ip";
 import { hashToken } from "@/lib/token";
 import { CUERPO_MAX } from "@/core/relay/contract";
@@ -19,13 +19,25 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   const { token } = await params;
 
   // Anti-flood grueso por IP (alto: no debe alcanzar a un albergue lleno de víctimas legítimas).
-  if (!chequearLimite(`relay-ip:${ipDe(req)}`, 300, 10 * 60_000).permitido) {
-    return Response.json({ error: "Demasiados intentos. Espera un momento." }, { status: 429 });
-  }
+  // Ambos límites fallan CERRADO y responden 429/503 con Retry-After SIN tocar la BD de casos.
+  const porIp = await consumirLimite({
+    clave: `relay-ip:${ipDe(req)}`,
+    maximo: 300,
+    ventanaMs: 10 * 60_000,
+    alFallar: "cerrar",
+    ambito: "seguimiento-ip",
+  });
+  if (!porIp.permitido) return respuestaLimite(porIp, "Demasiados intentos. Espera un momento.");
+
   // Límite JUSTO por conversación (el bucket es del token de esta víctima, no de la IP compartida).
-  if (!chequearLimite(`relay-tok:${hashToken(token)}`, 30, 10 * 60_000).permitido) {
-    return Response.json({ error: "Demasiados mensajes. Espera un momento." }, { status: 429 });
-  }
+  const porToken = await consumirLimite({
+    clave: `relay-tok:${hashToken(token)}`,
+    maximo: 30,
+    ventanaMs: 10 * 60_000,
+    alFallar: "cerrar",
+    ambito: "seguimiento-token",
+  });
+  if (!porToken.permitido) return respuestaLimite(porToken, "Demasiados mensajes. Espera un momento.");
 
   const caso = await casoPorSeguimiento(token);
   if (!caso) return Response.json({ error: "Enlace inválido o vencido" }, { status: 404 });

@@ -10,6 +10,25 @@ import { cerrarSesionesDeOrg } from "../relay/cierre";
 interface Ctx {
   prisma?: PrismaClient;
   ahora?: Date;
+  /**
+   * Quién ejecuta la acción. Opcional por compatibilidad con los llamadores previos: sin él la
+   * decisión se aplica igual pero queda SIN autor (aprobadoPorId/revocadoPorId = null). Los
+   * llamadores nuevos (panel) deben pasarlo: es lo que permite responder "quién aprobó a esta org".
+   */
+  actorId?: string;
+}
+
+export type MotivoAprobacionRechazada = "ACTOR_NO_ENCONTRADO" | "AUTO_APROBACION";
+
+/** La aprobación se rechazó por una regla de separación de funciones, no por un fallo técnico. */
+export class AprobacionError extends Error {
+  constructor(
+    readonly motivo: MotivoAprobacionRechazada,
+    mensaje: string,
+  ) {
+    super(mensaje);
+    this.name = "AprobacionError";
+  }
 }
 
 export type NivelAprobado = Extract<NivelVerificacionOrg, "BASICA" | "VERIFICADA_ALTA">;
@@ -32,7 +51,29 @@ export async function aprobarOrganizacion(
   ctx: Ctx = {},
 ): Promise<void> {
   const db = ctx.prisma ?? prismaDefault;
-  await db.organizacion.update({ where: { id: organizacionId }, data: { nivelVerificacion: nivel } });
+  const ahora = ctx.ahora ?? new Date();
+  if (ctx.actorId) await exigirAprobadorAjeno(db, ctx.actorId, organizacionId);
+  await db.organizacion.update({
+    where: { id: organizacionId },
+    data: {
+      nivelVerificacion: nivel,
+      aprobadoPorId: ctx.actorId ?? null,
+      aprobadoEn: ahora,
+    },
+  });
+}
+
+/**
+ * Separación de funciones: quien aprueba a una org no puede ser miembro de ella. Si no, una cuenta
+ * de una org recién registrada con rol de coordinador se aprobaría a sí misma y obtendría acceso a
+ * contacto de víctimas. Falla CERRADO ante un actor inexistente (id manipulado o usuario borrado).
+ */
+async function exigirAprobadorAjeno(db: PrismaClient, actorId: string, organizacionId: string): Promise<void> {
+  const actor = await db.user.findUnique({ where: { id: actorId }, select: { organizacionId: true } });
+  if (!actor) throw new AprobacionError("ACTOR_NO_ENCONTRADO", "El usuario que aprueba no existe.");
+  if (actor.organizacionId === organizacionId) {
+    throw new AprobacionError("AUTO_APROBACION", "Una organización no puede aprobarse a sí misma.");
+  }
 }
 
 /**
@@ -47,7 +88,11 @@ export async function revocarOrganizacion(organizacionId: string, ctx: Ctx = {})
   await db.$transaction(async (tx) => {
     await tx.organizacion.update({
       where: { id: organizacionId },
-      data: { nivelVerificacion: "NO_VERIFICADA" },
+      data: {
+        nivelVerificacion: "NO_VERIFICADA",
+        revocadoPorId: ctx.actorId ?? null,
+        revocadoEn: ahora,
+      },
     });
     // Cierra sus hilos de relay abiertos (además de liberar sus reclamos, abajo).
     await cerrarSesionesDeOrg(tx, organizacionId, "organización revocada", ahora);

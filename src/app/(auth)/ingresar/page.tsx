@@ -1,6 +1,9 @@
 import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
 import { signIn } from "@/lib/auth";
+import { esModoDemo } from "@/lib/modo";
+import { BOTON, CAMPO } from "@/components/panel/estilos";
+import { EntrarComoDemo } from "@/components/panel/EntrarComoDemo";
 
 /**
  * Ingreso de coordinadores / organizaciones. Server action que llama a Auth.js.
@@ -28,13 +31,15 @@ export default async function IngresarPage({
     }
   }
 
+  // flex-1 y no min-h-screen: las bandas de arriba (demo, 123) ya ocupan alto y con min-h-screen
+  // la página siempre desbordaría la ventana. El body del layout raíz es flex-col.
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center px-6">
+    <main id="contenido" className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center px-6 py-8">
       <h1 className="text-2xl font-bold">Ingresar</h1>
-      <p className="mt-1 text-sm text-gray-500">Panel de coordinación de Puente.</p>
+      <p className="mt-1 text-sm text-gray-600">Panel de coordinación de Puente.</p>
 
       {sp.error && (
-        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">
+        <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-800">
           Credenciales incorrectas.
         </p>
       )}
@@ -50,7 +55,7 @@ export default async function IngresarPage({
             type="email"
             required
             autoComplete="email"
-            className="mt-1 w-full rounded-lg border border-gray-300 p-3"
+            className={CAMPO}
           />
         </div>
         <div>
@@ -63,16 +68,15 @@ export default async function IngresarPage({
             type="password"
             required
             autoComplete="current-password"
-            className="mt-1 w-full rounded-lg border border-gray-300 p-3"
+            className={CAMPO}
           />
         </div>
-        <button
-          type="submit"
-          className="w-full rounded-lg bg-gray-900 p-3 font-semibold text-white"
-        >
+        <button type="submit" className={`${BOTON.primario} w-full`}>
           Entrar
         </button>
       </form>
+
+      {esModoDemo() && <EntrarComoDemo />}
     </main>
   );
 }

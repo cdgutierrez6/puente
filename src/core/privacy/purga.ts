@@ -7,18 +7,40 @@ import { purgarRelayDeCaso } from "../relay/cierre";
  *
  * Anonimización = BORRAR `CasoContacto` (teléfono, dirección, texto crudo) y marcar
  * `caso.piiPurgadoEn`. El caso queda como dato AGREGADO (sin PII) para estadísticas; el reveal
- * ya rechaza casos con `piiPurgadoEn`. La ejecución periódica (cron/job) es infra pendiente
- * (docs/DEUDA.md), pero la lógica es real y testeada.
+ * ya rechaza casos con `piiPurgadoEn`. La ejecución periódica la dispara Vercel Cron vía
+ * `core/mantenimiento` (GET /api/cron/purga).
  */
 
-/** Purga la PII de todos los casos cuyo TTL (`caducaPiiAt`) ya venció y no se han purgado. */
+/**
+ * Acota qué casos barre `purgarPiiVencida`. Sin alcance se barren TODOS los vencidos (el
+ * comportamiento de siempre); el alcance existe para tests aislados y para que el cron procese
+ * lotes reanudables sin pasar su presupuesto de tiempo.
+ */
+export interface AlcancePurga {
+  /** Solo estos casos (siguen sujetos a estar vencidos y sin purgar). */
+  casoIds?: string[];
+  /** Solo los casos de este incidente. */
+  incidenteId?: string;
+  /** Máximo de casos a purgar en esta llamada (los más antiguos primero). */
+  limite?: number;
+}
+
+/** Purga la PII de los casos cuyo TTL (`caducaPiiAt`) ya venció y no se han purgado. */
 export async function purgarPiiVencida(
   db: PrismaClient = prismaDefault,
   ahora: Date = new Date(),
+  alcance: AlcancePurga = {},
 ): Promise<number> {
   const vencidos = await db.caso.findMany({
-    where: { caducaPiiAt: { lt: ahora }, piiPurgadoEn: null },
+    where: {
+      caducaPiiAt: { lt: ahora },
+      piiPurgadoEn: null,
+      ...(alcance.casoIds ? { id: { in: alcance.casoIds } } : {}),
+      ...(alcance.incidenteId ? { incidenteId: alcance.incidenteId } : {}),
+    },
     select: { id: true },
+    orderBy: { caducaPiiAt: "asc" },
+    ...(alcance.limite ? { take: alcance.limite } : {}),
   });
 
   let purgados = 0;

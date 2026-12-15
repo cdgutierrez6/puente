@@ -1,13 +1,18 @@
 import { vi, describe, it, expect, beforeEach } from "vitest";
 
 vi.mock("@/core/incidentes/activo", () => ({ getIncidenteActivo: vi.fn() }));
+// unstable_cache necesita el runtime de Next; aquí se prueba la lógica del componente, no la caché.
+vi.mock("next/cache", () => ({ unstable_cache: <T extends (...a: never[]) => unknown>(fn: T) => fn }));
 
 import { SimulacroBanner } from "@/components/SimulacroBanner";
 import { getIncidenteActivo } from "@/core/incidentes/activo";
 
 const mock = vi.mocked(getIncidenteActivo);
 
-beforeEach(() => mock.mockReset());
+beforeEach(() => {
+  mock.mockReset();
+  vi.spyOn(console, "warn").mockImplementation(() => undefined);
+});
 
 describe("SimulacroBanner", () => {
   it("renderiza el aviso cuando el incidente activo es SIMULACRO", async () => {
@@ -26,9 +31,13 @@ describe("SimulacroBanner", () => {
     expect(await SimulacroBanner()).toBeNull();
   });
 
-  // FAIL-SAFE (DB caída → null): el componente envuelve getIncidenteActivo en try/catch y
-  // devuelve null ante un error, para nunca bloquear el contenido de vida (123, /recursos).
-  // No se prueba aquí con un mock que rechaza porque el detector de rejecciones de vitest v2 la
-  // marca como error del test aunque el componente la capture (verificado: el catch corre y
-  // devuelve null). La lógica es un try/catch trivial y explícito en SimulacroBanner.tsx.
+  // FAIL-SAFE: la BD caída no debe derribar el contenido de vida (123, /recursos). `mockImplementation`
+  // con función async (en vez de mockRejectedValue) crea la promesa rechazada al llamarla, ya dentro
+  // del try/catch del componente: no queda una rechazada huérfana que vitest marque como error.
+  it("si la BD lanza, devuelve null en vez de propagar el error", async () => {
+    mock.mockImplementation(async () => {
+      throw new Error("connection refused");
+    });
+    await expect(SimulacroBanner()).resolves.toBeNull();
+  });
 });

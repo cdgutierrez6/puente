@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { auth } from "@/lib/auth";
+import { consumirLimite, respuestaLimite } from "@/lib/ratelimit";
 import { servicioRelay } from "@/lib/relay";
 import { CUERPO_MAX } from "@/core/relay/contract";
 
@@ -15,6 +16,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ sesionI
   if (!session?.user?.id || session.user.rol === "PUBLICO") {
     return Response.json({ error: "No autorizado" }, { status: 401 });
   }
+  // Tope por usuario, antes de validar o tocar la BD. Falla cerrado.
+  const limite = await consumirLimite({
+    clave: `relay-org:${session.user.id}`,
+    maximo: 60,
+    ventanaMs: 5 * 60_000,
+    alFallar: "cerrar",
+    ambito: "relay-org",
+  });
+  if (!limite.permitido) return respuestaLimite(limite, "Demasiados mensajes. Espera un momento.");
+
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return Response.json({ error: "Mensaje inválido" }, { status: 400 });
 

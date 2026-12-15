@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
+import { sesionVigente } from "@/lib/usuario-vigente";
 import { SimulacroBanner } from "@/components/SimulacroBanner";
 
 /**
@@ -11,8 +11,9 @@ import { SimulacroBanner } from "@/components/SimulacroBanner";
 const ROLES_PANEL = new Set(["VOLUNTARIO", "COORDINADOR", "ADMIN"]);
 
 export default async function PanelLayout({ children }: { children: ReactNode }) {
-  const session = await auth();
-  if (!session?.user || !ROLES_PANEL.has(session.user.rol)) redirect("/ingresar");
+  // Rol y suspensión salen de la BD, no del JWT: una cuenta suspendida o degradada sale al instante.
+  const user = await sesionVigente();
+  if (!user || !ROLES_PANEL.has(user.rol)) redirect("/ingresar");
   return (
     <>
       <Suspense fallback={null}>

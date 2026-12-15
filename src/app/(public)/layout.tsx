@@ -1,23 +1,22 @@
-import { Suspense, type ReactNode } from "react";
-import { SafetyBanner } from "@/components/SafetyBanner";
-import { SimulacroBanner } from "@/components/SimulacroBanner";
+import type { ReactNode } from "react";
+import { BandasPublicas } from "@/components/BandasPublicas";
 import { Footer } from "@/components/Footer";
 
-// El aviso de SIMULACRO refleja el estado del incidente ACTUAL: se renderiza por petición.
-export const dynamic = "force-dynamic";
-
 /**
- * Envuelve las superficies PÚBLICAS con la banda 123-first (estática, SIN DB), el aviso de
- * simulacro (aislado en Suspense + fail-safe → una DB lenta/caída nunca bloquea el 123 ni el
- * contenido de la página) y el footer.
+ * Las páginas informativas son ESTÁTICAS (ISR). Solo la capa de BD del aviso de simulacro es
+ * dinámica, y está cacheada 60 s (ver SimulacroBanner): `revalidate` hace que cada página se
+ * regenere como máximo una vez por minuto, sin renderizar por petición como hacía force-dynamic.
+ *
+ * Las páginas que dependen de la petición (p. ej. con cookies o searchParams) pasan a dinámicas
+ * por sí solas; no hace falta forzarlo aquí.
  */
+export const revalidate = 60;
+
+/** Envuelve las superficies PÚBLICAS con las bandas de seguridad y el footer. */
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <SafetyBanner />
-      <Suspense fallback={null}>
-        <SimulacroBanner />
-      </Suspense>
+      <BandasPublicas />
       {children}
       <Footer />
     </>

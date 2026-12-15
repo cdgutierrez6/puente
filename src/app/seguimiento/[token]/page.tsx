@@ -2,8 +2,12 @@ import type { Metadata } from "next";
 import { servicioRelay } from "@/lib/relay";
 import { casoPorSeguimiento } from "@/core/relay/seguimiento";
 import { RelayComposer } from "@/components/RelayComposer";
-import { chequearLimite } from "@/lib/ratelimit";
+import { consumirLimite } from "@/lib/ratelimit";
 import { hashToken } from "@/lib/token";
+import { LineaEstado } from "@/components/seguimiento/LineaEstado";
+import { HoraRelativa } from "@/components/seguimiento/HoraRelativa";
+import { ActualizarSeguimiento } from "@/components/seguimiento/ActualizarSeguimiento";
+import { AvisoSinNotificaciones } from "@/components/seguimiento/AvisoSinNotificaciones";
 
 export const dynamic = "force-dynamic";
 
@@ -26,14 +30,31 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
   const { token } = await params;
 
   // Rate-limit por token (no por IP → no castiga a víctimas que comparten wifi en un albergue).
-  const dentroDelLimite = chequearLimite(`relay-view:${hashToken(token)}`, 120, 60_000).permitido;
-  if (!dentroDelLimite) {
-    // 429: NO decir "enlace inválido" (no revela existencia/estado del caso ni desanima a la víctima).
+  // Falla CERRADO (si el limitador no responde tampoco se consulta el caso).
+  const limite = await consumirLimite({
+    clave: `relay-view:${hashToken(token)}`,
+    maximo: 120,
+    ventanaMs: 60_000,
+    alFallar: "cerrar",
+    ambito: "seguimiento-vista",
+  });
+  if (!limite.permitido) {
+    // NO decir "enlace inválido" (no revela existencia/estado del caso ni desanima a la víctima).
+    // Una página de servidor no puede fijar 429/Retry-After; el mensaje distingue las dos causas.
     return (
       <main className="mx-auto max-w-md px-5 py-12">
         <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6 text-amber-900">
-          <h1 className="text-xl font-bold">Estás recargando muy rápido</h1>
-          <p className="mt-2 text-sm">Espera un momento y vuelve a abrir tu enlace. Tu caso sigue guardado.</p>
+          <h1 className="text-xl font-bold">
+            {limite.indisponible ? "No pudimos abrir tu seguimiento ahora" : "Estás recargando muy rápido"}
+          </h1>
+          <p className="mt-2 text-sm">
+            Espera un momento y vuelve a abrir tu enlace. Tu caso sigue guardado. Si el peligro es ahora,
+            llama al{" "}
+            <a href="tel:123" className="font-semibold underline">
+              123
+            </a>
+            .
+          </p>
         </div>
       </main>
     );
@@ -58,6 +79,8 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
   }
 
   const hilos = await servicioRelay.listarHilosVictima({ casoId: caso.id });
+  // Reloj del servidor: HoraRelativa lo usa para su primer render y así coincide al hidratar.
+  const ahoraIso = new Date().toISOString();
 
   return (
     <main className="mx-auto max-w-md px-5 py-8">
@@ -66,6 +89,12 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
         Prioridad: <strong>{PRIORIDAD_HUMANA[caso.prioridadNivel] ?? caso.prioridadNivel}</strong>
         {caso.estadoVerificacion === "VERIFICADO" ? " · verificado por un coordinador" : ""}
       </p>
+
+      <LineaEstado estadoVerificacion={caso.estadoVerificacion} cantidadHilos={hilos.length} />
+      <AvisoSinNotificaciones />
+      <div className="mt-4">
+        <ActualizarSeguimiento />
+      </div>
 
       <section className="mt-6 space-y-6">
         {hilos.length === 0 && (
@@ -92,8 +121,10 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
                       }`}
                     >
                       <p className="whitespace-pre-wrap break-words">{m.cuerpo}</p>
-                      <p className={`mt-1 text-[10px] ${mio ? "text-gray-300" : "text-gray-500"}`}>
+                      <p className={`mt-1 text-xs ${mio ? "text-gray-300" : "text-gray-600"}`}>
                         {mio ? "Tú" : m.emisor === "ORG" ? h.organizacion ?? "El equipo" : "Sistema"}
+                        {" · "}
+                        <HoraRelativa fechaIso={m.creadoEn.toISOString()} ahoraIso={ahoraIso} />
                       </p>
                     </div>
                   </li>

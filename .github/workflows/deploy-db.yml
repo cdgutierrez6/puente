@@ -1,0 +1,67 @@
+name: Deploy DB
+
+# Migraciones de producción. Viven AQUÍ y no en el build de Vercel por dos razones:
+#  1. Un preview de Vercel que migrara tocaría la base de producción.
+#  2. Aquí la migración corre una sola vez, con aprobación, y su fallo detiene el pipeline en
+#     vez de dejar un deploy a medias.
+# Solo desde master (el código ya pasó CI y revisión) y con el Environment `production`, que debe
+# tener reviewers requeridos y la restricción "solo rama master" configurados en GitHub.
+on:
+  push:
+    branches: [master]
+    paths:
+      - "prisma/migrations/**"
+      - "prisma/schema.prisma"
+      - ".github/workflows/deploy-db.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Nunca dos migraciones a la vez ni cancelar una a mitad: cancelar `migrate deploy` en medio
+# deja la tabla _prisma_migrations en estado que exige intervención manual.
+concurrency:
+  group: deploy-db-production
+  cancel-in-progress: false
+
+jobs:
+  migrar:
+    # Defensa en profundidad: la restricción de rama del Environment es la barrera real, esto
+    # impide además que un workflow_dispatch lanzado desde otra rama llegue siquiera a pedir el secreto.
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      # El secreto NO se expone a `npm ci` (scripts de terceros): solo al paso de migrar.
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Aplicar migraciones pendientes
+        env:
+          # Conexión DIRECTA (sin pgbouncer): `migrate` usa locks de sesión que el pooler no soporta.
+          # Prisma exige también DATABASE_URL porque el datasource la declara; aquí es la misma.
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          DATABASE_URL: ${{ secrets.DIRECT_URL }}
+        run: |
+          if [ -z "$DIRECT_URL" ]; then
+            echo "::error::Falta el secreto DIRECT_URL en el Environment 'production'."
+            exit 1
+          fi
+          npx prisma migrate deploy
+
+      - name: Verificar que no quedan migraciones pendientes
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          DATABASE_URL: ${{ secrets.DIRECT_URL }}
+        run: npx prisma migrate status

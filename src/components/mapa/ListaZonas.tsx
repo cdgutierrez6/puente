@@ -1,0 +1,59 @@
+import { MuestraMarcador } from "./MarcadorZona";
+import { NIVELES, nivelDeZona, ordenarPorCriticidad, type ZonaMapa } from "./zonas";
+
+/**
+ * Equivalente accesible del mapa: el lienzo de MapLibre no es navegable con lector de pantalla,
+ * así que la MISMA información se ofrece como tabla ordenada por criticidad. Es también la vista
+ * útil cuando los tiles no cargan o en conexiones lentas.
+ */
+export function ListaZonas({ zonas }: { zonas: readonly ZonaMapa[] }) {
+  const ordenadas = ordenarPorCriticidad(zonas);
+  return (
+    <section aria-labelledby="lista-zonas">
+      <h2 id="lista-zonas" className="text-lg font-bold">
+        Zonas con solicitudes activas
+      </h2>
+      {/* Región desplazable enfocable: sin tabIndex un usuario de teclado no puede ver columnas ocultas en 320 px. */}
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Tabla de zonas, desplazable"
+        className="mt-3 overflow-x-auto rounded-tarjeta border border-gray-200"
+      >
+        <table className="w-full min-w-[30rem] border-collapse text-left text-sm">
+          <caption className="sr-only">
+            Zonas ordenadas de la más crítica a la menos crítica, con su total de solicitudes activas.
+          </caption>
+          <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-600">
+            <tr>
+              <th scope="col" className="px-3 py-2 font-semibold">Zona</th>
+              <th scope="col" className="px-3 py-2 font-semibold">Nivel</th>
+              <th scope="col" className="px-3 py-2 text-right font-semibold">Solicitudes</th>
+              <th scope="col" className="px-3 py-2 text-right font-semibold">Críticas</th>
+              <th scope="col" className="px-3 py-2 text-right font-semibold">Desactualizadas</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ordenadas.map((z) => {
+              const nivel = nivelDeZona(z);
+              return (
+                <tr key={z.codMpio} className="border-t border-gray-200">
+                  <th scope="row" className="px-3 py-2 font-semibold">{z.nombre}</th>
+                  <td className="px-3 py-2">
+                    <span className="inline-flex items-center gap-2">
+                      <MuestraMarcador nivel={nivel} />
+                      {NIVELES[nivel].etiqueta}
+                    </span>
+                  </td>
+                  <td className="px-3 py-2 text-right tabular-nums">{z.total}</td>
+                  <td className="px-3 py-2 text-right tabular-nums">{z.criticos}</td>
+                  <td className="px-3 py-2 text-right tabular-nums">{z.desactualizados}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function RecursosPage() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-10">
+    <main id="contenido" className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-bold">Recursos y emergencias</h1>
       <p className="mt-2 text-gray-700">
         Si hay riesgo para la vida, llama <strong>primero</strong> a una línea de{" "}
@@ -21,6 +21,7 @@ export default function RecursosPage() {
           .map((l) => (
             <a
               key={l.numero}
+              aria-label={`Llamar a ${l.nombre}, ${l.numero}`}
               href={`tel:${l.numero}`}
               className={`block rounded-xl border p-4 hover:bg-gray-50 ${l.esEmergencia ? "border-red-300" : "border-gray-300"}`}
             >
@@ -31,7 +32,7 @@ export default function RecursosPage() {
                 </span>
               </div>
               <span
-                className={`mt-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-bold uppercase ${l.esEmergencia ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-600"}`}
+                className={`mt-1 inline-block rounded px-1.5 py-0.5 text-xs font-bold uppercase ${l.esEmergencia ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-600"}`}
               >
                 {l.esEmergencia ? "Emergencia" : "Información"}
               </span>
@@ -44,7 +45,7 @@ export default function RecursosPage() {
       <div className="mt-4 space-y-4">
         {RECURSOS.map((r) => (
           <details key={r.titulo} className="rounded-lg border p-4">
-            <summary className="cursor-pointer font-semibold">{r.titulo}</summary>
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{r.titulo}</summary>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-700">
               {r.items.map((i, k) => (
                 <li key={k}>{i}</li>
@@ -59,7 +60,7 @@ export default function RecursosPage() {
       <div className="mt-4 space-y-4">
         {GUIA_SEGURIDAD.map((g) => (
           <details key={g.categoria} className="rounded-lg border p-4">
-            <summary className="cursor-pointer font-semibold">{g.categoria}</summary>
+            <summary className="flex min-h-11 cursor-pointer items-center font-semibold">{g.categoria}</summary>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-gray-700">
               {g.consejos.map((c, k) => (
                 <li key={k}>{c}</li>
