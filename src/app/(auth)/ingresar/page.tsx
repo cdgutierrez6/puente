@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
 import { signIn } from "@/lib/auth";
+import { sesionVigente } from "@/lib/usuario-vigente";
+import { puedeEntrarAlPanel } from "@/app/panel/roles";
 import { esModoDemo } from "@/lib/modo";
 import { BOTON, CAMPO } from "@/components/panel/estilos";
 import { EntrarComoDemo } from "@/components/panel/EntrarComoDemo";
@@ -16,6 +18,12 @@ export default async function IngresarPage({
 }) {
   const sp = await searchParams;
   const destino = sp.redirigir && sp.redirigir.startsWith("/panel") ? sp.redirigir : "/panel";
+
+  // Quien ya tiene sesión vigente no necesita el formulario: va a donde iba (o a /panel). Se pregunta
+  // a la BD (sesionVigente) y no al JWT: una cuenta suspendida conserva un token firmado, y
+  // redirigirla a /panel solo provocaría el rebote /panel -> /ingresar en bucle.
+  const sesion = await sesionVigente();
+  if (sesion && puedeEntrarAlPanel(sesion.rol)) redirect(destino);
 
   async function ingresar(formData: FormData) {
     "use server";

@@ -28,7 +28,7 @@ export default function MapaPage() {
   if (tiles.advertencia) console.warn(`[mapa] ${tiles.advertencia}; se usa el proveedor por defecto.`);
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-6">
+    <main className="mx-auto w-full max-w-6xl px-4 py-6">
       <header className="mb-4">
         <h1 className="text-2xl font-bold">Mapa de estado</h1>
         <p className="mt-1 text-sm text-gray-600">

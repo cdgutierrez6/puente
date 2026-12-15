@@ -24,7 +24,7 @@ describe("PanelNav", () => {
   it("en móvil el menú arranca colapsado tras un botón con aria-expanded", () => {
     expect(out).toMatch(/aria-expanded="false"/);
     expect(out).toMatch(/aria-controls="[^"]+"/);
-    expect(out).toMatch(/<ul[^>]*class="[^"]*\bhidden\b[^"]*md:flex/);
+    expect(out).toMatch(/<ul[^>]*class="[^"]*\bhidden\b[^"]*lg:flex/);
   });
 
   it("marca la página actual y conserva 'Salir'", () => {

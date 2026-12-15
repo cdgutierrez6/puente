@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { BandasPublicas } from "@/components/BandasPublicas";
 
@@ -15,7 +16,9 @@ export const metadata: Metadata = {
   openGraph: null,
 };
 
-export default function SeguimientoLayout({ children }: { children: ReactNode }) {
+export default async function SeguimientoLayout({ children }: { children: ReactNode }) {
+  // Sin esto el layout intenta prerenderizar sus bandas (y su lectura de BD) durante `next build`.
+  await connection();
   return (
     <>
       <BandasPublicas />

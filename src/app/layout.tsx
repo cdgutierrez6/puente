@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { Geist, Geist_Mono } from "next/font/google";
 import { DemoBanner } from "@/components/DemoBanner";
 import {
@@ -56,7 +57,17 @@ export const viewport: Viewport = {
   themeColor: COLOR_MARCA,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+/**
+ * TODA la app se renderiza por petición (no se prerenderiza HTML). Motivo: la CSP lleva un nonce
+ * nuevo por petición (src/proxy.ts) y Next solo puede estamparlo en los <script> de páginas
+ * renderizadas por petición; en HTML prerenderizado los scripts no llevan nonce y con
+ * 'strict-dynamic' quedarían bloqueados al pasar la CSP a enforce. `connection()` marca la
+ * ruta como dinámica desde el layout raíz, así que ninguna página nueva puede olvidarlo.
+ * Efecto añadido: `next build` ya no ejecuta páginas ni toca la BD. El coste (SSR por visita)
+ * es bajo: la única lectura de BD de las páginas públicas está cacheada 60 s (SimulacroBanner).
+ */
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  await connection();
   return (
     <html
       lang="es-CO"

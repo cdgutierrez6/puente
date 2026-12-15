@@ -41,9 +41,9 @@ describe("TarjetaCaso", () => {
     expect(formas.size).toBe(4); // cuatro formas distintas
   });
 
-  it("necesidad nueva: 'Reclamar' visible y 'Ya no necesario' dentro del menú", () => {
+  it("necesidad nueva: 'Tomar caso' visible y 'Ya no necesario' dentro del menú", () => {
     const out = html(caso());
-    expect(out).toContain("Reclamar");
+    expect(out).toContain("Tomar caso");
     const menu = out.slice(out.indexOf("<details"));
     expect(menu).toContain("Ya no necesario");
     expect(out.slice(0, out.indexOf("<details"))).not.toContain("Ya no necesario");
@@ -86,7 +86,7 @@ describe("TarjetaCaso", () => {
 
   it("sin permiso de operar no hay botones de acción sobre los ítems", () => {
     const out = html(caso(), { ...permisos, puedeOperar: false });
-    expect(out).not.toContain("Reclamar");
+    expect(out).not.toContain("Tomar caso");
     expect(out).not.toContain("<details");
   });
 

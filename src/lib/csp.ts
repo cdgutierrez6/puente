@@ -11,13 +11,19 @@
 export const ORIGEN_TILES = "https://tile.openstreetmap.org";
 
 /**
- * Interruptor de la CSP. Se despliega en "report-only" (el navegador reporta en consola pero no
- * bloquea nada) hasta verificarla con un navegador real sobre /mapa, /panel y el flujo completo.
- * Pasar a "enforce" es UNA línea, pero antes hay que comprobar dos cosas:
- *  1. Las páginas prerenderizadas estáticamente NO reciben nonce (el nonce se genera por petición);
- *     con 'strict-dynamic' sus scripts quedarían bloqueados. Las páginas deben ser dinámicas
- *     (p. ej. leer headers()) o hay que migrar a CSP basada en hashes.
- *  2. Cero violaciones en consola con la CSP en report-only.
+ * INTERRUPTOR de la CSP: cambiar este valor a "enforce" es el ÚNICO cambio de código necesario.
+ *
+ * Por qué hoy sigue en "report-only" (el navegador reporta en consola pero no bloquea):
+ *  - YA RESUELTO: el nonce. Todas las páginas se renderizan por petición (el layout raíz llama a
+ *    `connection()`, ver src/app/layout.tsx), así que Next estampa el nonce en el 100 % de los
+ *    <script>; verificado con `next start` + curl en /, /mapa, /solicitar, /seguimiento/x,
+ *    /ingresar y 404. Un test (headers.test.ts) impide volver a prerenderizar sin darse cuenta.
+ *  - PENDIENTE (verificación, no código): comprobar en un navegador real, con BD sembrada y un
+ *    mapa con zonas visibles, que MapLibre carga (tiles, worker blob:) con CERO violaciones en
+ *    consola. Sin zonas el mapa ni se monta, así que esa prueba exige datos.
+ * Pasos: poner "enforce", desplegar, recorrer /mapa, /solicitar, /panel y /ingresar con la
+ * consola abierta; si algo se bloquea, volver a "report-only" y ajustar la directiva.
+ * (headers.test.ts fija el valor actual a propósito: al cambiarlo, actualiza ese test.)
  */
 export const CSP_MODO: "report-only" | "enforce" = "report-only";
 

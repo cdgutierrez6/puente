@@ -44,3 +44,36 @@ export function estiloMarcador(nivel: NivelZona, diametro: number): Estilo {
 export function estiloContenido(nivel: NivelZona): Estilo {
   return { transform: NIVELES[nivel].forma === "rombo" ? "rotate(-45deg)" : "none" };
 }
+
+/** Diámetro del marcador de grupo; <= RADIO_AGRUPACION_PX para que dos grupos nunca se solapen. */
+export const DIAMETRO_GRUPO = 48;
+const DIAMETRO_INSIGNIA = 20;
+
+/**
+ * Grupo de zonas cercanas: círculo oscuro con el número de zonas. Es deliberadamente distinto de
+ * los tres niveles (fondo casi negro, aro doble) para que nadie lo lea como "zona activa".
+ */
+export function estiloGrupo(): Estilo {
+  return {
+    ...estiloMarcador("activa", DIAMETRO_GRUPO),
+    background: "#0f172a",
+    color: "#ffffff",
+    position: "relative",
+    // Aro doble: separa visualmente el grupo de un marcador de zona aun en escala de grises.
+    boxShadow: "0 0 0 3px #0f172a, 0 2px 6px rgb(10 10 10 / 0.5)",
+    font: "700 16px/1 var(--font-geist-sans), Arial, sans-serif",
+  };
+}
+
+/** Insignia con la forma del nivel más urgente del grupo; va en la esquina del marcador de grupo. */
+export function estiloInsignia(nivel: NivelZona): Estilo {
+  return {
+    ...estiloMarcador(nivel, DIAMETRO_INSIGNIA),
+    position: "absolute",
+    top: "-8px",
+    right: "-8px",
+    cursor: "inherit",
+    pointerEvents: "none",
+    boxShadow: "none",
+  };
+}

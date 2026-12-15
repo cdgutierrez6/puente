@@ -82,7 +82,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
 
   return (
     <main id="contenido" className="mx-auto max-w-4xl px-4 py-6">
-      <header className="flex flex-col gap-4 border-b border-gray-300 pb-4 md:flex-row md:items-center md:justify-between">
+      <header className="flex flex-col gap-4 border-b border-gray-300 pb-4">
         <div>
           <h1 className="text-xl font-bold">Coordinación · Puente</h1>
           {session?.user?.email && <p className="text-sm text-gray-600">{session.user.email}</p>}
@@ -94,7 +94,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
 
       {orgPendiente && (
         <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-950">
-          ⏳ Tu organización está <strong>pendiente de aprobación</strong>. Podrás reclamar casos y ver contactos cuando un
+          ⏳ Tu organización está <strong>pendiente de aprobación</strong>. Podrás tomar casos y ver contactos cuando un
           coordinador la apruebe.
         </p>
       )}

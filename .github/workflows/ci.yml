@@ -204,8 +204,8 @@ jobs:
       - name: Aplicar migraciones
         run: npx prisma migrate deploy
 
-      # Requiere el script `db:seed:demo` de la tarea del seed demo. Si no existe, este paso falla
-      # a propósito: un E2E sin datos de ejemplo daría un verde engañoso.
+      # `db:seed:demo` (prisma/seed-demo.ts) lee DEMO_COORD_PASSWORD, generada arriba. Si el seed
+      # falla, el job falla a propósito: un E2E sin datos de ejemplo daría un verde engañoso.
       - name: Sembrar datos de demostración
         run: npm run db:seed:demo
 

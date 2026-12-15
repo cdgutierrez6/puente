@@ -125,6 +125,25 @@ describe("CSP", () => {
   });
 });
 
+describe("CSP: nonce exige renderizado por petición", () => {
+  const leerFuente = (ruta: string) => readFileSync(join(process.cwd(), ruta), "utf8");
+
+  // Si el layout raíz dejara de ser dinámico, Next prerenderizaría HTML sin nonce y, con
+  // 'strict-dynamic', la CSP en enforce bloquearía todos sus scripts.
+  it("el layout raíz es dinámico (connection) y no declara revalidate/force-static", () => {
+    const raiz = leerFuente("src/app/layout.tsx");
+    expect(raiz).toMatch(/await connection\(\)/);
+    for (const ruta of ["src/app/layout.tsx", "src/app/(public)/layout.tsx"]) {
+      expect(leerFuente(ruta), ruta).not.toMatch(/export const (revalidate|dynamic)\s*=\s*(\d+|"force-static")/);
+    }
+  });
+
+  it("las páginas públicas no vuelven a ser estáticas", () => {
+    expect(leerFuente("src/app/(public)/layout.tsx")).toMatch(/await connection\(\)/);
+    expect(leerFuente("src/app/seguimiento/layout.tsx")).toMatch(/await connection\(\)/);
+  });
+});
+
 describe("proxy", () => {
   function patronesMatcher(): RegExp[] {
     return (proxyConfig.matcher as string[]).map(

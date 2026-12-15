@@ -2,7 +2,7 @@ import { Skeleton, EstadoCargando } from "@/components/Skeleton";
 import { UMBRAL_K_ANONIMATO } from "./zonas";
 
 /** Altura del lienzo en dvh (no vh): en móvil la barra del navegador no debe cortar el mapa. */
-export const ALTO_LIENZO = "h-[65dvh] min-h-72";
+export const ALTO_LIENZO = "h-[65dvh] min-h-72 max-h-[44rem]";
 
 export function CargandoZonas() {
   return (

@@ -1,5 +1,6 @@
 import type { EstadoItem, EstadoVerificacion, NivelPrioridad } from "@prisma/client";
 import { RevelarContacto } from "@/app/panel/RevelarContacto";
+import { TERMINOS } from "@/content/glosario";
 import { estaDesactualizado } from "@/core/coordinacion/frescura";
 import type { ResultadoAccion } from "@/app/panel/acciones";
 import { decidirAcciones, type AccionItem } from "./acciones-item";
@@ -86,7 +87,7 @@ function BotonItem({
   switch (accion) {
     case "RECLAMAR":
       return (
-        <FormularioAccion accion={acciones.reclamar} campos={{ itemId: item.id }} etiqueta="Reclamar" mensajeExito="Necesidad reclamada. Ahora es tuya." className={estilo("primario", "menu")} />
+        <FormularioAccion accion={acciones.reclamar} campos={{ itemId: item.id }} etiqueta={TERMINOS.tomarCaso} mensajeExito="Necesidad tomada. Ahora es tuya." className={estilo("primario", "menu")} />
       );
     case "EN_PROGRESO":
       return (
@@ -107,7 +108,7 @@ function BotonItem({
           className={BOTON.menuPeligro}
           confirmar={{
             titulo: "¿Liberar esta necesidad?",
-            descripcion: "Dejarás de ser responsable y quedará disponible para que otro equipo la tome. Podrás reclamarla de nuevo si sigue libre.",
+            descripcion: "Dejarás de ser responsable y quedará disponible para que otro equipo la tome. Podrás tomarla de nuevo si sigue libre.",
             textoConfirmar: "Sí, liberar",
           }}
         />

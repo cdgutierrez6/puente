@@ -7,6 +7,9 @@ import { BOTON } from "@/components/panel/estilos";
 import { etiquetaCategoria } from "@/components/panel/etiquetas";
 import { InsigniaPrioridad } from "@/components/panel/InsigniaPrioridad";
 
+/** Lee BD en cada visita: nunca debe ejecutarse durante `next build`. */
+export const dynamic = "force-dynamic";
+
 /** Columnas del tablero de coordinación (estados operativos principales). */
 const COLUMNAS: { estado: EstadoItem; titulo: string }[] = [
   { estado: "NUEVO", titulo: "Entrada" },

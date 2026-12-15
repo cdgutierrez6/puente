@@ -1,5 +1,5 @@
 import { createElement, type ReactNode } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
 import { vi, describe, it, expect } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
@@ -7,6 +7,8 @@ import { join, relative, sep } from "node:path";
 // El aviso de BD es async (Server Component) y se prueba aparte; aquí es un hueco sin efecto.
 vi.mock("@/components/SimulacroBanner", () => ({ SimulacroBanner: () => null }));
 vi.mock("next/font/google", () => ({ Geist: () => ({ variable: "f1" }), Geist_Mono: () => ({ variable: "f2" }) }));
+// connection() solo existe dentro de una petición de Next; aquí se resuelve al instante.
+vi.mock("next/server", () => ({ connection: async () => undefined }));
 const modo = vi.hoisted(() => ({ esModoDemo: vi.fn(() => true) }));
 vi.mock("@/lib/modo", () => modo);
 
@@ -22,11 +24,19 @@ import { RUTAS_INDEXABLES, RUTAS_PUBLICAS_NO_INDEXABLES } from "@/lib/sitio";
 const DIR_APP = join(process.cwd(), "src", "app");
 const cuerpo = createElement("main", null, "contenido");
 
-/** Renderiza la cadena raíz -> layout público -> página, como lo hace Next. */
-const renderRuta = (layout: (p: { children: ReactNode }) => ReactNode): string =>
-  renderToStaticMarkup(
-    createElement(RootLayout as unknown as (p: { children: ReactNode }) => ReactNode, null, layout({ children: cuerpo })),
+/**
+ * Renderiza la cadena raíz -> layout público -> página, como lo hace Next. Los layouts son async
+ * (await connection(), para que sean dinámicos y reciban el nonce de la CSP), así que se usa el
+ * renderer por streaming y se espera a que todo termine.
+ */
+const renderRuta = async (layout: (p: { children: ReactNode }) => ReactNode): Promise<string> => {
+  const raiz = RootLayout as unknown as (p: { children: ReactNode }) => ReactNode;
+  const flujo = await renderToReadableStream(
+    createElement(raiz, null, createElement(layout as never, null, cuerpo)),
   );
+  await flujo.allReady;
+  return new Response(flujo).text();
+};
 
 describe("toda superficie pública lleva el 123 y el aviso de demo", () => {
   const casos: Array<[string, (p: { children: ReactNode }) => ReactNode]> = [
@@ -35,8 +45,8 @@ describe("toda superficie pública lleva el 123 y el aviso de demo", () => {
     ["/ingresar", AuthLayout],
   ];
 
-  it.each(casos)("%s", (_nombre, layout) => {
-    const out = renderRuta(layout);
+  it.each(casos)("%s", async (_nombre, layout) => {
+    const out = await renderRuta(layout);
     expect(out).toContain('href="tel:123"');
     expect(out).toContain("Llama al 123");
     expect(out).toContain("Versión de demostración con datos de ejemplo");
@@ -58,9 +68,9 @@ describe("toda superficie pública lleva el 123 y el aviso de demo", () => {
     expect(out).toContain("<html");
   });
 
-  it("fuera de demo el layout raíz no muestra el aviso de demo, pero el 123 sigue", () => {
+  it("fuera de demo el layout raíz no muestra el aviso de demo, pero el 123 sigue", async () => {
     modo.esModoDemo.mockReturnValueOnce(false);
-    const out = renderRuta(PublicLayout);
+    const out = await renderRuta(PublicLayout);
     expect(out).not.toContain("Versión de demostración");
     expect(out).toContain('href="tel:123"');
   });

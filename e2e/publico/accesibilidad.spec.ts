@@ -15,11 +15,6 @@ for (const vista of [VISTA_MOVIL, VISTA_ESCRITORIO]) {
 
     for (const ruta of RUTAS) {
       test(ruta, async ({ page }, info) => {
-        // Defecto conocido de B4, reproducible en móvil y escritorio una vez el mapa deja de moverse:
-        // el botón del marcador nº 4 incumple WCAG 2.5.8 (target-size: objetivo < 24 px sin espacio
-        // libre, por solaparse con el de una zona vecina). Candado: al corregirlo (agrupar o
-        // separar marcadores) este test "pasará" y `test.fail` obligará a quitar la marca.
-        test.fail(ruta === "/mapa", "target-size de marcadores solapados en /mapa (followup de B4).");
         await irA(page, ruta);
         if (ruta === "/mapa") await esperarMapaEstable(page);
         await expectAccesible(page, info);

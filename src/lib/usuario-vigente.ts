@@ -2,6 +2,7 @@ import type { PrismaClient, Rol } from "@prisma/client";
 import { auth } from "./auth";
 import { prisma as prismaDefault } from "./db";
 import { log } from "./log";
+import { rolSuficiente } from "../core/organizaciones/permisos";
 
 /**
  * La BD manda sobre el JWT.
@@ -57,4 +58,15 @@ export async function sesionVigente(
     log.error("auth.usuario_vigente_fallo", { err });
     return null;
   }
+}
+
+/**
+ * Operador del panel (rol >= VOLUNTARIO) con estado fresco de la BD, o `null`. Es el guard de los
+ * route handlers `/api/panel/*`: una sola definición de "quién puede entrar", para que ninguna
+ * ruta nueva vuelva a leer el rol del JWT (un suspendido o degradado seguiría operando hasta
+ * que venza el token). Falla CERRADO: anónimo, suspendido, borrado, PUBLICO o BD caída → `null`.
+ */
+export async function operadorVigente(deps?: Dependencias): Promise<UsuarioVigente | null> {
+  const usuario = await sesionVigente(deps);
+  return usuario && rolSuficiente(usuario.rol, "VOLUNTARIO") ? usuario : null;
 }

@@ -7,13 +7,13 @@ import { RUTA_SEGUIMIENTO_DEMO } from "../support/matriz";
  *  - La cabecera existe, lleva un nonce NUEVO por petición y no bloquea (todavía).
  *  - Pasar a "enforce" no rompería el sitio: ninguna ruta reporta violaciones en consola.
  *
- * La segunda hoy NO se cumple en las páginas prerenderizadas (estáticas): el nonce se genera por
- * petición en el proxy, pero una página estática se construyó antes, así que sus scripts no lo
- * llevan y 'strict-dynamic' los habría bloqueado. Esas rutas se marcan `test.fail`: el test sigue
- * ejecutándose y, el día que alguien arregle la CSP, falla con "esperaba fallar" y obliga a
- * quitar la marca. Es un candado, no un silencio. No se baja el listón ni se oculta la violación.
+ * La segunda se cumple en TODAS las rutas: los layouts leen `connection()` y se renderizan por
+ * petición, así que cada documento lleva el nonce de SU petición y 'strict-dynamic' puede confiar
+ * en sus scripts. (Antes las páginas prerenderizadas se construían sin nonce y violaban la
+ * política; esa marca `test.fail` se retiró cuando el test empezó a pasar, tal como estaba previsto.)
  */
 
+/** Antes prerenderizadas; hoy se renderizan por petición (nonce de CSP). Se conserva la lista: son las que lo habrían roto. */
 const RUTAS_PRERENDERIZADAS = ["/", "/mapa", "/solicitar", "/demo", "/confianza"];
 const RUTAS_DINAMICAS = ["/ingresar", RUTA_SEGUIMIENTO_DEMO];
 
@@ -53,7 +53,6 @@ test.describe("sin violaciones en consola", () => {
 
   for (const ruta of RUTAS_PRERENDERIZADAS) {
     test(`${ruta} (prerenderizada)`, async ({ page }) => {
-      test.fail(true, "Defecto conocido: páginas estáticas sin nonce + 'strict-dynamic'. Ver followups de A11/B1.");
       expect(await violacionesDe(page, ruta)).toEqual([]);
     });
   }

@@ -1,19 +1,16 @@
+import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { BandasPublicas } from "@/components/BandasPublicas";
 import { Footer } from "@/components/Footer";
 
 /**
- * Las páginas informativas son ESTÁTICAS (ISR). Solo la capa de BD del aviso de simulacro es
- * dinámica, y está cacheada 60 s (ver SimulacroBanner): `revalidate` hace que cada página se
- * regenere como máximo una vez por minuto, sin renderizar por petición como hacía force-dynamic.
- *
- * Las páginas que dependen de la petición (p. ej. con cookies o searchParams) pasan a dinámicas
- * por sí solas; no hace falta forzarlo aquí.
+ * Las páginas públicas se renderizan por petición porque el layout raíz es dinámico (nonce de
+ * la CSP; ver src/app/layout.tsx). No se declara `revalidate`: sería ignorado y engañaría.
+ * La única consulta a BD (aviso de simulacro) sigue cacheada 60 s en SimulacroBanner.
  */
-export const revalidate = 60;
-
 /** Envuelve las superficies PÚBLICAS con las bandas de seguridad y el footer. */
-export default function PublicLayout({ children }: { children: ReactNode }) {
+export default async function PublicLayout({ children }: { children: ReactNode }) {
+  await connection();
   return (
     <>
       <BandasPublicas />

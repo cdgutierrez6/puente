@@ -16,7 +16,7 @@ test.describe.configure({ mode: "serial" });
 const RE_ABRIR_HILO = /^\/panel\/relay\/[0-9a-f-]{36}$/;
 
 /** El botón con el que se toma un caso. El glosario del producto lo llama «Tomar caso». */
-const TOMAR_CASO = /Reclamar|Tomar caso/;
+const TOMAR_CASO = "Tomar caso";
 
 test("el panel muestra los casos de ejemplo y deja claro que son ficticios", async ({ page }) => {
   await page.goto("/panel");
@@ -29,10 +29,8 @@ test("el panel muestra los casos de ejemplo y deja claro que son ficticios", asy
 });
 
 test("el botón que el recorrido manda a pulsar existe con ese nombre en el panel", async ({ page }) => {
-  // Hoy el recorrido (y el glosario) dicen «Tomar caso» y el panel dice «Reclamar»: un visitante que
-  // sigue el paso 4 no encuentra el botón. Candado: al unificar la etiqueta este test "pasa" y
-  // `test.fail` obliga a quitar la marca.
-  test.fail(true, "Panel dice «Reclamar»; el recorrido y el glosario dicen «Tomar caso» (followup B2/B6).");
+  // El recorrido, el glosario y el panel usan la misma etiqueta («Tomar caso», TERMINOS.tomarCaso):
+  // un visitante que sigue el paso 4 tiene que encontrar ese botón con ese nombre.
   await page.goto("/demo#paso-4");
   await expect(page.getByText("«Tomar caso»")).toBeVisible();
   await page.goto("/panel");
@@ -67,7 +65,7 @@ test("tomar un caso verificado, abrir el hilo mediado sin ver teléfono y devolv
 
   await mio.getByRole("button", { name: TOMAR_CASO }).first().click();
   try {
-    await expect(page.getByRole("status").filter({ hasText: "Necesidad reclamada. Ahora es tuya." })).toBeVisible();
+    await expect(page.getByRole("status").filter({ hasText: "Necesidad tomada. Ahora es tuya." })).toBeVisible();
     await expect(fila).toHaveCount(1);
 
     await abrirMenuAcciones(fila);
@@ -103,6 +101,21 @@ test("tomar un caso verificado, abrir el hilo mediado sin ver teléfono y devolv
   }
 });
 
+/**
+ * Escribe en «Mensaje» y envía. Escribir antes de que React hidrate deja «Enviar» deshabilitado (el
+ * estado no vio el texto); bajo carga paralela pasa. Se reintenta hasta que el componente responde,
+ * que es lo que haría una persona. Mismo patrón que el test del enlace externo.
+ */
+async function escribirYEnviar(page: import("@playwright/test").Page, texto: string): Promise<void> {
+  const caja = page.getByRole("textbox", { name: "Mensaje" });
+  const enviar = page.getByRole("button", { name: "Enviar" });
+  await expect(async () => {
+    await caja.fill(texto);
+    await expect(enviar).toBeEnabled({ timeout: 1_000 });
+  }).toPass({ timeout: 10_000 });
+  await enviar.click();
+}
+
 test("conversar en el caso de ejemplo y verlo desde el seguimiento de la víctima", async ({ page, browser, baseURL }) => {
   const red = registrarRespuestas(page);
   await page.goto("/panel");
@@ -118,8 +131,7 @@ test("conversar en el caso de ejemplo y verlo desde el seguimiento de la víctim
 
   const marca = Date.now().toString(36);
   const deLaOrg = `Hola, somos el equipo de ejemplo (${marca}). ¿Siguen sin techo?`;
-  await page.getByRole("textbox", { name: "Mensaje" }).fill(deLaOrg);
-  await page.getByRole("button", { name: "Enviar" }).click();
+  await escribirYEnviar(page, deLaOrg);
   await expect(page.getByText(deLaOrg)).toBeVisible();
   await expect(page.getByText(deLaOrg).locator("xpath=following-sibling::p")).toContainText("Tú");
 
@@ -131,8 +143,7 @@ test("conversar en el caso de ejemplo y verlo desde el seguimiento de la víctim
   await expect(paginaVictima.getByText(deLaOrg)).toBeVisible();
 
   const respuesta = `Gracias, seguimos sin techo (${marca}).`;
-  await paginaVictima.getByRole("textbox", { name: "Mensaje" }).fill(respuesta);
-  await paginaVictima.getByRole("button", { name: "Enviar" }).click();
+  await escribirYEnviar(paginaVictima, respuesta);
   await expect(paginaVictima.getByText(respuesta)).toBeVisible();
   await expectSinTelefonos(paginaVictima, redVictima);
   await victima.close();

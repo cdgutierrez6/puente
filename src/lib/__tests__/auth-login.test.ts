@@ -25,7 +25,7 @@ import { _resetLimites, _fijarLimitador } from "../ratelimit";
 const findUnique = vi.mocked(prisma.user.findUnique);
 const verificar = vi.mocked(verificarPassword);
 
-const usuario = { id: "u1", email: "foo@x.com", nombre: "Foo", rol: "VOLUNTARIO", organizacionId: null, passwordHash: "hash" };
+const usuario = { id: "u1", email: "foo@x.com", nombre: "Foo", rol: "VOLUNTARIO", organizacionId: null, passwordHash: "hash", suspendidoEn: null };
 
 function peticion(ip: string) {
   return new Request("http://localhost/api/auth/callback/credentials", { method: "POST", headers: { "x-real-ip": ip } });
@@ -96,5 +96,22 @@ describe("login: doble clave", () => {
   it("credenciales mal formadas se rechazan sin consumir cupo ni consultar la BD", async () => {
     expect(await login("no-es-correo")).toBeNull();
     expect(findUnique).not.toHaveBeenCalled();
+  });
+});
+
+describe("login: cuenta suspendida", () => {
+  it("no emite sesión aunque la clave sea correcta", async () => {
+    findUnique.mockResolvedValue({ ...usuario, suspendidoEn: new Date() } as never);
+    expect(await login("foo@x.com")).toBeNull();
+  });
+
+  it("verifica la clave igual (misma latencia que una clave errónea: no filtra el estado)", async () => {
+    findUnique.mockResolvedValue({ ...usuario, suspendidoEn: new Date() } as never);
+    await login("foo@x.com");
+    expect(verificar).toHaveBeenCalledTimes(1);
+  });
+
+  it("usuario activo sigue entrando", async () => {
+    expect(await login("foo@x.com")).toMatchObject({ id: "u1" });
   });
 });

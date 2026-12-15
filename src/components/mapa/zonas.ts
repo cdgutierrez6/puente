@@ -73,12 +73,17 @@ export function ordenarPorCriticidad(zonas: readonly ZonaMapa[]): ZonaMapa[] {
 
 const plural = (n: number, singular: string, pluralTxt: string) => `${n} ${n === 1 ? singular : pluralTxt}`;
 
-/** Frase única que leen lectores de pantalla en el marcador y que resume la fila de la lista. */
-export function resumenZona(z: ZonaMapa): string {
-  const partes = [`${z.nombre}: ${NIVELES[nivelDeZona(z)].etiqueta}`, plural(z.total, "solicitud activa", "solicitudes activas")];
+/** Conteos de una zona en texto ("5 solicitudes activas", "2 críticas"...); los comparten el popup y el nombre accesible. */
+export function conteosZona(z: ZonaMapa): string[] {
+  const partes = [plural(z.total, "solicitud activa", "solicitudes activas")];
   if (z.criticos > 0) partes.push(plural(z.criticos, "crítica", "críticas"));
   if (z.desactualizados > 0) partes.push(plural(z.desactualizados, "desactualizada", "desactualizadas"));
-  return partes.join(", ");
+  return partes;
+}
+
+/** Frase única que leen lectores de pantalla en el marcador y que resume la fila de la lista. */
+export function resumenZona(z: ZonaMapa): string {
+  return [`${z.nombre}: ${NIVELES[nivelDeZona(z)].etiqueta}`, ...conteosZona(z)].join(", ");
 }
 
 /** El proveedor/contrato devolvió algo que no es la forma esperada. */
@@ -116,4 +121,11 @@ export function leerZonas(json: unknown): ZonaMapa[] {
     throw new RespuestaMapaInvalida("falta el arreglo data");
   }
   return ((json as { data: unknown[] }).data).map(leerZona);
+}
+
+/** Cuántas zonas hay en cada nivel; alimenta la leyenda con cifras. Siempre trae los tres niveles. */
+export function contarPorNivel(zonas: readonly Pick<ZonaMapa, "total" | "criticos">[]): Record<NivelZona, number> {
+  const cuentas: Record<NivelZona, number> = { critico: 0, alta: 0, activa: 0 };
+  for (const z of zonas) cuentas[nivelDeZona(z)] += 1;
+  return cuentas;
 }

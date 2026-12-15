@@ -26,16 +26,19 @@ export function MapaPublico({ tiles }: { tiles: Pick<ConfigTiles, "plantilla" | 
 
   return (
     <div className="space-y-6">
-      <div>
-        {tilesFallaron && <AvisoTilesFallidos />}
-        <section
-          aria-label="Mapa de zonas. La tabla que sigue contiene la misma información."
-          className={`${ALTO_LIENZO} overflow-hidden rounded-tarjeta border border-gray-200`}
-        >
-          <MapaZonas zonas={estado.zonas} tiles={tiles} onFalloTiles={() => setTilesFallaron(true)} />
-        </section>
+      {/* En escritorio el mapa manda (columna ancha) y la leyenda queda a su lado, a la vista. */}
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
+        <div className="min-w-0">
+          {tilesFallaron && <AvisoTilesFallidos />}
+          <section
+            aria-label="Mapa de zonas. La tabla que sigue contiene la misma información."
+            className={`${ALTO_LIENZO} overflow-hidden rounded-tarjeta border border-gray-300 shadow-sm`}
+          >
+            <MapaZonas zonas={estado.zonas} tiles={tiles} onFalloTiles={() => setTilesFallaron(true)} />
+          </section>
+        </div>
+        <LeyendaMapa zonas={estado.zonas} />
       </div>
-      <LeyendaMapa />
       <ListaZonas zonas={estado.zonas} />
     </div>
   );

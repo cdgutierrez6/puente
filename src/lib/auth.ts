@@ -65,6 +65,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const ok = await verificarPassword(user.passwordHash, parsed.data.password);
         if (!ok) return null;
 
+        // Cuenta suspendida: no se emite token nuevo. Se comprueba DESPUÉS de verificar la clave
+        // para que quien no la conoce no pueda distinguir "suspendida" de "clave errónea" (ni por
+        // respuesta ni por latencia). Los tokens ya emitidos los frena `usuarioVigente` en cada uso.
+        if (user.suspendidoEn) return null;
+
         return {
           id: user.id,
           email: user.email,

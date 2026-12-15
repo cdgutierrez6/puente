@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth";
+import { operadorVigente } from "@/lib/usuario-vigente";
 import { servicioRevelacion } from "@/core/privacy/reveal";
 import { z } from "zod";
 import { consumirLimite, respuestaLimite } from "@/lib/ratelimit";
@@ -6,7 +6,8 @@ import { ipDe, IP_DESCONOCIDA } from "@/lib/ip";
 
 /**
  * POST /api/panel/revelar — revela el contacto de un caso al equipo que lo reclamó.
- * Falla cerrado: exige sesión con rol >= VOLUNTARIO. La lógica de gate + auditoría vive en core.
+ * Falla cerrado: exige operador VIGENTE (rol >= VOLUNTARIO leído de la BD, no del JWT: un suspendido
+ * o degradado pierde acceso en la misma petición). La lógica de gate + auditoría vive en core.
  */
 const schema = z.object({
   casoId: z.string().uuid(),
@@ -26,15 +27,15 @@ function ipAuditoria(req: Request): string | null {
 const LIMITE_REVELAR = { maximo: 30, ventanaMs: 5 * 60_000 };
 
 export async function POST(req: Request) {
-  const session = await auth();
-  if (!session?.user?.id || session.user.rol === "PUBLICO") {
+  const usuario = await operadorVigente();
+  if (!usuario) {
     return Response.json({ error: "No autorizado" }, { status: 401 });
   }
 
   // Después de autenticar (el cupo es del usuario) y antes de validar o tocar la BD. Falla cerrado.
   const limite = await consumirLimite({
     ...LIMITE_REVELAR,
-    clave: `revelar:${session.user.id}`,
+    clave: `revelar:${usuario.id}`,
     alFallar: "cerrar",
     ambito: "revelar",
   });
@@ -48,8 +49,8 @@ export async function POST(req: Request) {
   const resultado = await servicioRevelacion.revelarContacto({
     casoId: parsed.data.casoId,
     reclamoId: parsed.data.reclamoId,
-    usuarioId: session.user.id,
-    organizacionId: session.user.organizacionId,
+    usuarioId: usuario.id,
+    organizacionId: usuario.organizacionId,
     ip: ipAuditoria(req),
   });
 

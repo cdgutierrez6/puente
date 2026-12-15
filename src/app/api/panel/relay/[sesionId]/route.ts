@@ -1,24 +1,24 @@
 import { z } from "zod";
-import { auth } from "@/lib/auth";
+import { operadorVigente } from "@/lib/usuario-vigente";
 import { consumirLimite, respuestaLimite } from "@/lib/ratelimit";
 import { servicioRelay } from "@/lib/relay";
 import { CUERPO_MAX } from "@/core/relay/contract";
 
 /**
  * POST /api/panel/relay/[sesionId] — la ORG dueña del hilo envía un mensaje a la víctima.
- * Falla cerrado: exige sesión (rol >= VOLUNTARIO). El gate de ownership + vigencia vive en el servicio.
+ * Falla cerrado: exige operador VIGENTE (rol y suspensión leídos de la BD, no del JWT). El gate de ownership + vigencia vive en el servicio.
  */
 const schema = z.object({ cuerpo: z.string().min(1).max(CUERPO_MAX) });
 
 export async function POST(req: Request, { params }: { params: Promise<{ sesionId: string }> }) {
   const { sesionId } = await params;
-  const session = await auth();
-  if (!session?.user?.id || session.user.rol === "PUBLICO") {
+  const usuario = await operadorVigente();
+  if (!usuario) {
     return Response.json({ error: "No autorizado" }, { status: 401 });
   }
   // Tope por usuario, antes de validar o tocar la BD. Falla cerrado.
   const limite = await consumirLimite({
-    clave: `relay-org:${session.user.id}`,
+    clave: `relay-org:${usuario.id}`,
     maximo: 60,
     ventanaMs: 5 * 60_000,
     alFallar: "cerrar",
@@ -31,7 +31,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ sesionI
 
   const r = await servicioRelay.enviarMensajeOrg({
     sesionId,
-    usuario: { id: session.user.id, rol: session.user.rol, organizacionId: session.user.organizacionId },
+    usuario: { id: usuario.id, rol: usuario.rol, organizacionId: usuario.organizacionId },
     cuerpo: parsed.data.cuerpo,
   });
   if (r.ok) return Response.json({ ok: true, mensajeId: r.mensajeId }, { status: 200 });

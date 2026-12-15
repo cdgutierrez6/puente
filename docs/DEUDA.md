@@ -31,6 +31,48 @@ Nuevo desde la preparación de producción:
   (el seed existe en `prisma/seed-demo.ts`); mientras falte, ese job falla a propósito.
 - **E2E**: `npm run e2e` existe pero no hay `playwright.config` ni carpeta `e2e/` en el árbol.
 
+### Actualización F5 (calidad de pruebas y operación) — 2026-12-15
+
+Correcciones al estado de arriba (verificadas en el árbol; la tabla anterior queda como estaba):
+
+- **Cifrado de PII en reposo: implementado** (`core/privacy/cifrado.ts`, usado por `intake`,
+  `reveal` y `relay`, con `cifrado.test.ts` y `cifrado.integration.test.ts`). Sigue pendiente la
+  herramienta de re-cifrado para retirar claves y verificarlo sobre filas reales de un despliegue.
+- **`db:seed:demo` y `db:reset:demo` existen** en `package.json`; **E2E existe** (`playwright.config.ts`
+  + `e2e/`). Las dos líneas "Nuevo desde la preparación" que decían lo contrario están obsoletas.
+- **Operación**: runbook en `docs/OPERACION.md`.
+
+Calidad de pruebas, medida (no estimada):
+
+- 104 archivos / 1001 tests unit verdes. **Cobertura solo-unit: 62,9 % de líneas, 89,4 % de ramas**;
+  falla los umbrales de líneas (70 % global, 90 % privacy/relay) **a propósito de medición**: los
+  servicios que usan Postgres solo los cubre integración. Los umbrales aplican a
+  `npm run test:coverage` (unit + integración, como en CI); esa corrida combinada **no se ejecutó
+  en esta fase** (no se corren tests de BD aquí), así que no hay cifra combinada verificada.
+- Superficie con cobertura unit baja (la cubre integración o E2E, no verificado aquí):
+  `core/coordinacion/servicio` (0 %), `core/matching/sugerencias` (0 %), `core/zones/computo`
+  (7 %), `core/organizaciones/{aprobacion,registro}` (8-12 %), `core/privacy/purga` (2,5 %),
+  `core/relay/{cierre,seguimiento}` (0-4 %), `lib/ratelimit-pg` (0 %), `app/api/auth` (0 %,
+  re-export de Auth.js). `lib/password.ts` pasó de 9 % a cubierto con `password.test.ts` (nuevo).
+- **Mutation testing**: el job `mutation.yml` original **no funcionaba** (dos fallos reales):
+  (1) `npx --package ...` aísla el entorno y Stryker aborta sin `typescript`; (2) el runner de
+  Stryker no filtra proyectos de `vitest.workspace.ts` y arrastraba los tests de integración, que
+  abortan sin BD. Arreglado con `stryker.config.json`, `vitest.mutation.config.ts` y
+  `vitest.mutation.workspace.ts` + instalación `--no-save` en CI. Resultado medido sobre
+  `src/core/triage`: **57,5 % de puntaje** (290 muertos, 195 sobrevivientes, 20 sin cobertura de
+  506); `schema.ts` 6 % (el JSON-schema del tool no se asevera en detalle), `reglas.ts` 58 %,
+  `prioridad.ts` 95 %. Es deuda de **calidad de aserciones**, no de cobertura: líneas ejecutadas
+  pero cambios que ningún test detecta. Sobre `privacy`/`relay`/`permisos` (config
+  final, solo tests unit, sin los módulos que solo cubre integración): **75 %** (392 muertos, 111
+  sobrevivientes, 20 sin cobertura de 523). Por archivo: `consentimiento`/`geo` 100 %,
+  `vigencia` 98 %, `lint-mensaje` 86 %, `permisos` 80 %, `cifrado` 73 %, **`reveal` 57 %** (el
+  más débil: 58 sobrevivientes en el módulo que decide quién ve un teléfono). Con los módulos de
+  BD incluidos y solo tests unit el puntaje es 48 %, por eso se excluyeron (`purga`, `relay/cierre`,
+  `relay/seguimiento`, `relay/servicio`): **quedan sin medir por mutación**. Umbral `break` = 65.
+- **Pendiente**: `.gitignore` no ignora `.stryker-tmp/` ni `reports/` (fuera de la zona de F5);
+  `tsc` no tiene script npm (CI usa `npx tsc --noEmit`); el workflow `ci.yml` nunca se ha
+  ejecutado en GitHub Actions (solo validado como YAML).
+
 ---
 
 ## Historial: bloqueantes del despliegue inicial (2026-09)

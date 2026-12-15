@@ -38,4 +38,15 @@ describe("estructura del mapa público", () => {
     const origenes = [...codigo(PAGINA).matchAll(/https:\/\/[^/"'\s]+/g)].map((m) => m[0]);
     expect(new Set(origenes)).toEqual(new Set(["https://tile.openstreetmap.org"]));
   });
+
+  it("MapaZonas fija la URL del worker de MapLibre (Turbopack rompe la que calcula solo)", () => {
+    const mapa = fuentes.find(({ f }) => f === "MapaZonas.tsx")!.src;
+    expect(mapa).toMatch(/setWorkerUrl\(new URL\([^)]*maplibre-gl-worker\.mjs[^)]*import\.meta\.url\)/);
+  });
+
+  it("la página y su esqueleto usan <main> con w-full (en un flex-col sin él el contenido ensancha la página)", () => {
+    for (const archivo of [PAGINA, PAGINA.replace("page.tsx", "loading.tsx")]) {
+      expect(codigo(archivo), archivo).toMatch(/<main className="[^"]*\bw-full\b/);
+    }
+  });
 });

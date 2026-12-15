@@ -6,7 +6,7 @@ import type { PrismaClient } from "@prisma/client";
 vi.mock("../auth", () => ({ auth: vi.fn() }));
 vi.mock("../db", () => ({ prisma: {} }));
 
-import { usuarioVigente, sesionVigente } from "../usuario-vigente";
+import { usuarioVigente, sesionVigente, operadorVigente } from "../usuario-vigente";
 
 function dbCon(fila: unknown): Pick<PrismaClient, "user"> {
   return { user: { findUnique: vi.fn().mockResolvedValue(fila) } } as never;
@@ -65,5 +65,28 @@ describe("sesionVigente", () => {
     const db = { user: { findUnique: vi.fn().mockRejectedValue(new Error("db caída")) } } as never;
     expect(await sesionVigente({ sesion: sesionDe("u1"), db })).toBeNull();
     consola.mockRestore();
+  });
+});
+
+describe("operadorVigente: guard de las rutas /api/panel", () => {
+  const sesion = (id?: string) => async () => (id ? { user: { id } } : null);
+
+  it.each(["VOLUNTARIO", "COORDINADOR", "ADMIN"])("%s activo -> usuario", async (rol) => {
+    const r = await operadorVigente({ sesion: sesion("u1"), db: dbCon({ ...ACTIVO, rol }) });
+    expect(r).toEqual({ id: "u1", rol, organizacionId: "o1" });
+  });
+
+  it("PUBLICO no opera el panel", async () => {
+    expect(await operadorVigente({ sesion: sesion("u1"), db: dbCon({ ...ACTIVO, rol: "PUBLICO" }) })).toBeNull();
+  });
+
+  it("suspendido, borrado o anónimo -> null", async () => {
+    expect(await operadorVigente({ sesion: sesion("u1"), db: dbCon({ ...ACTIVO, suspendidoEn: new Date() }) })).toBeNull();
+    expect(await operadorVigente({ sesion: sesion("u1"), db: dbCon(null) })).toBeNull();
+    expect(await operadorVigente({ sesion: sesion(), db: dbCon(ACTIVO) })).toBeNull();
+  });
+
+  it("rol desconocido en la BD (dato corrupto) -> null, fail-closed", async () => {
+    expect(await operadorVigente({ sesion: sesion("u1"), db: dbCon({ ...ACTIVO, rol: "SUPERUSUARIO" }) })).toBeNull();
   });
 });

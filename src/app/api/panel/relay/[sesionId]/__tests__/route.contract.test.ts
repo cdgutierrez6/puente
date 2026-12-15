@@ -1,10 +1,13 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 
 vi.mock("@/lib/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/db", () => ({ prisma: { user: { findUnique: vi.fn() } } }));
 vi.mock("@/lib/relay", () => ({ servicioRelay: { enviarMensajeOrg: vi.fn() } }));
 
 import { POST } from "../route";
 import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/db";
+import { crearSesionPanel } from "@/test/helpers/sesion-panel";
 import { servicioRelay } from "@/lib/relay";
 import { _resetLimites, _fijarLimitador } from "@/lib/ratelimit";
 import { CUERPO_MAX } from "@/core/relay/contract";
@@ -16,6 +19,8 @@ import { CUERPO_MAX } from "@/core/relay/contract";
  */
 
 const authMock = auth as unknown as ReturnType<typeof vi.fn>;
+const findUnique = prisma.user.findUnique as unknown as ReturnType<typeof vi.fn>;
+const { sesionComo } = crearSesionPanel(authMock, findUnique);
 const enviar = vi.mocked(servicioRelay.enviarMensajeOrg);
 const TELEFONO = "3001234567";
 const VOLUNTARIO = { user: { id: "u1", rol: "VOLUNTARIO", organizacionId: "o1" } };
@@ -34,8 +39,9 @@ beforeEach(() => {
   _resetLimites();
   _fijarLimitador(null);
   authMock.mockReset();
+  findUnique.mockReset();
   enviar.mockReset();
-  authMock.mockResolvedValue(VOLUNTARIO);
+  sesionComo(VOLUNTARIO);
   enviar.mockResolvedValue({ ok: true, mensajeId: "m1" } as never);
   salida = [];
   for (const nivel of ["log", "info", "warn", "error"] as const) {
@@ -53,14 +59,14 @@ describe("POST /api/panel/relay/[sesionId]: autenticación", () => {
     ["sesión sin id", { user: { rol: "VOLUNTARIO" } }],
     ["rol PUBLICO", { user: { id: "u1", rol: "PUBLICO", organizacionId: null } }],
   ])("401 %s, sin tocar limitador ni servicio", async (_n, sesion) => {
-    authMock.mockResolvedValue(sesion);
+    sesionComo(sesion);
     const res = await POST(req(), params);
     expect(res.status).toBe(401);
     expect(enviar).not.toHaveBeenCalled();
   });
 
   it.each(["VOLUNTARIO", "COORDINADOR", "ADMIN"])("rol %s puede enviar", async (rol) => {
-    authMock.mockResolvedValue({ user: { id: "u1", rol, organizacionId: "o1" } });
+    sesionComo({ user: { id: "u1", rol, organizacionId: "o1" } });
     expect((await POST(req(), params)).status).toBe(200);
   });
 });

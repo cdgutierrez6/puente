@@ -91,14 +91,36 @@ describe("TC-AUTH-NAV 3: logout", () => {
 });
 
 describe("TC-AUTH-NAV 1: autenticado visita /ingresar", () => {
-  // BRECHA DE PRODUCTO CONOCIDA: IngresarPage no consulta la sesión, así que un usuario ya
-  // autenticado ve el formulario en vez de ir a su panel. `it.fails` pasa mientras la brecha
-  // exista y se pone ROJO cuando alguien la arregle: ese día se cambia por `it` normal.
-  it.fails("redirige a /panel si ya hay sesión vigente", async () => {
+  it("redirige a /panel si ya hay sesión vigente", async () => {
     mocks.sesionVigente.mockResolvedValue({ id: "u1", rol: "VOLUNTARIO", organizacionId: null });
     mocks.auth.mockResolvedValue({ user: { id: "u1", rol: "VOLUNTARIO" } });
     const { default: IngresarPage } = await import("@/app/(auth)/ingresar/page");
     const destino = await destinoDe(IngresarPage({ searchParams: Promise.resolve({}) }) as unknown as Promise<unknown>);
     expect(destino).toBe("/panel");
+  });
+
+  async function ingresar(searchParams: Record<string, string> = {}) {
+    const { default: IngresarPage } = await import("@/app/(auth)/ingresar/page");
+    return destinoDe(IngresarPage({ searchParams: Promise.resolve(searchParams) }) as unknown as Promise<unknown>);
+  }
+
+  it("respeta ?redirigir= dentro de /panel", async () => {
+    mocks.sesionVigente.mockResolvedValue({ id: "u1", rol: "COORDINADOR", organizacionId: null });
+    expect(await ingresar({ redirigir: "/panel/tablero" })).toBe("/panel/tablero");
+  });
+
+  it("ignora un ?redirigir= fuera de /panel (open redirect)", async () => {
+    mocks.sesionVigente.mockResolvedValue({ id: "u1", rol: "COORDINADOR", organizacionId: null });
+    expect(await ingresar({ redirigir: "https://malo.example" })).toBe("/panel");
+  });
+
+  it("sin sesión vigente (suspendida/borrada) NO redirige: muestra el formulario", async () => {
+    mocks.sesionVigente.mockResolvedValue(null);
+    expect(await ingresar()).toBeNull();
+  });
+
+  it("rol sin acceso al panel (PUBLICO) NO redirige: evita el bucle /ingresar <-> /panel", async () => {
+    mocks.sesionVigente.mockResolvedValue({ id: "u1", rol: "PUBLICO", organizacionId: null });
+    expect(await ingresar()).toBeNull();
   });
 });
