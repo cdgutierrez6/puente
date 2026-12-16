@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { enlaceSeguimiento } from "./texto";
 
@@ -13,7 +14,7 @@ export interface ResultadoSolicitud {
 
 const PRIORIDAD_HUMANA: Record<string, string> = {
   CRITICO: "Crítica — la marcamos como riesgo para la vida.",
-  ALTO: "Alta — se atenderá lo antes posible.",
+  ALTO: "Alta — se revisa antes que otras. No podemos asegurar cuándo recibirás respuesta.",
   MEDIO: "Media.",
   INFORMATIVO: "Informativa.",
 };
@@ -77,9 +78,9 @@ export function Confirmacion({ resultado, modoDemo }: { resultado: ResultadoSoli
           <li>Si puedes, ahorra batería y usa mensajes de texto.</li>
           <li>
             Consulta la{" "}
-            <a href="/recursos" className="underline">
+            <Link href="/recursos" className="underline">
               guía de seguridad y las líneas de emergencia
-            </a>
+            </Link>
             .
           </li>
         </ul>

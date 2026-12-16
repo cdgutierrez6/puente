@@ -1,0 +1,120 @@
+import type { Page } from "@playwright/test";
+import { expect, test } from "../support/fixtures";
+import { expectAccesible } from "../support/axe";
+import { expect123Visible, expectSinScrollHorizontal } from "../support/invariantes";
+import { irA } from "../support/navegacion";
+import { SELECTOR_UI_V2 } from "../support/ui-version";
+
+/**
+ * Portada-vitrina (T2.1; E2E pendiente de la Ronda 2, cerrado en T10.26). Corre solo en el proyecto
+ * `v2` y en los móviles (iPhone 13 WebKit / Pixel 7): la vitrina sale únicamente con
+ * PUENTE_MODO=demo y PUENTE_UI=v2, que es como se levanta el servidor de estas corridas.
+ *
+ * NO VERIFICADO al escribirlo: necesita BD + `next build` (no hay Docker en la máquina del autor).
+ * Se verifica en CI; hasta entonces es código escrito, no resultado.
+ *
+ * Qué defiende:
+ *  - el 123 de la portada se ve SIN desplazarse en 320x568 (vertical) y 844x390 (horizontal);
+ *  - el 123 aparece en el documento ANTES de cualquier botón de la vitrina (probar, apoyar,
+ *    empresas): el orden de lectura y de foco es el de importancia;
+ *  - axe sin violaciones serias;
+ *  - esas verificaciones pueden fallar: se rompe la página a propósito y se exige que fallen
+ *    (mutation test a nivel de página, igual que e2e/meta/mutaciones.spec.ts).
+ */
+
+const VISTAS = [
+  { nombre: "320x568 vertical", ancho: 320, alto: 568 },
+  { nombre: "844x390 horizontal", ancho: 844, alto: 390 },
+] as const;
+
+/** El 123 propio de la portada (el de la barra del shell es otro componente y no cuenta aquí). */
+const ENLACE_123_PORTADA = 'main a[href="tel:123"]';
+
+/** Texto de los botones de la vitrina (src/components/vitrina/contenido.ts: ACCIONES_HEROE). */
+const ACCIONES = [/Probar la demo/, /Apoyar en GitHub Sponsors/, /Para empresas/];
+
+/** El 123 de la portada está dentro del área visible, sin hacer scroll. */
+async function expect123EnPrimeraPantalla(page: Page): Promise<void> {
+  const enlace = page.locator(ENLACE_123_PORTADA).first();
+  await expect(enlace, "la portada no tiene su propio enlace tel:123").toBeAttached();
+  await expect(enlace, "el 123 de la portada no cabe en la primera pantalla").toBeInViewport({ ratio: 1 });
+}
+
+/** El 123 va antes en el documento que cada botón de acción de la vitrina. */
+async function expect123AntesQueLasAcciones(page: Page): Promise<void> {
+  const resultado = await page.evaluate(
+    ({ selector, patrones }) => {
+      const tel = document.querySelector(selector);
+      if (!tel) return { hay123: false, despues: [] as string[] };
+      const despues: string[] = [];
+      for (const patron of patrones) {
+        const re = new RegExp(patron);
+        const accion = [...document.querySelectorAll("main a")].find((a) => re.test(a.textContent ?? ""));
+        if (!accion) {
+          despues.push(`${patron} (no existe)`);
+        } else if (!(tel.compareDocumentPosition(accion) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+          despues.push(patron);
+        }
+      }
+      return { hay123: true, despues };
+    },
+    { selector: ENLACE_123_PORTADA, patrones: ACCIONES.map((r) => r.source) },
+  );
+  expect(resultado.hay123, "no hay 123 dentro de main").toBe(true);
+  expect(resultado.despues, "acciones que quedaron ANTES del 123 (o no existen)").toEqual([]);
+}
+
+test("es la vitrina de la v2 y no la portada de persona afectada", async ({ page }) => {
+  await irA(page, "/");
+  await expect(page.locator(SELECTOR_UI_V2), "el servidor no está en PUENTE_UI=v2").toBeAttached();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Conectamos a quien necesita ayuda");
+  await expect(page.getByRole("link", { name: /Probar la demo/ })).toBeVisible();
+});
+
+for (const vista of VISTAS) {
+  test.describe(vista.nombre, () => {
+    test.use({ viewport: { width: vista.ancho, height: vista.alto } });
+
+    test("el 123 se ve sin desplazarse, va antes que las acciones y no hay desborde lateral", async ({ page }) => {
+      await irA(page, "/");
+      await expect123Visible(page);
+      await expect123EnPrimeraPantalla(page);
+      await expect123AntesQueLasAcciones(page);
+      await expectSinScrollHorizontal(page);
+    });
+
+    test("axe sin violaciones serias", async ({ page }, info) => {
+      await irA(page, "/");
+      await expectAccesible(page, info);
+    });
+  });
+}
+
+test.describe("mutation test: los chequeos de la portada pueden fallar", () => {
+  test.use({ viewport: { width: 320, height: 568 } });
+
+  test("el 123 empujado fuera de la primera pantalla", async ({ page }) => {
+    await irA(page, "/");
+    await expect123EnPrimeraPantalla(page); // control: la portada sana pasa
+    await page.addStyleTag({ content: `${ENLACE_123_PORTADA} { position: relative; top: 2000px; }` });
+    await expect(expect123EnPrimeraPantalla(page)).rejects.toThrow();
+  });
+
+  test("el 123 oculto", async ({ page }) => {
+    await irA(page, "/");
+    await page.addStyleTag({ content: `${ENLACE_123_PORTADA} { display: none !important; }` });
+    await expect(expect123EnPrimeraPantalla(page)).rejects.toThrow();
+  });
+
+  test("el orden: el 123 movido DESPUÉS de los botones de la vitrina", async ({ page }) => {
+    await irA(page, "/");
+    await expect123AntesQueLasAcciones(page); // control: el orden sano pasa
+    await page.evaluate((selector) => {
+      const tel = document.querySelector(selector);
+      // Se mueve el párrafo que contiene el 123 al final de <main>: lo que haría una regresión de JSX.
+      const bloque = tel?.closest("p") ?? tel;
+      if (bloque) document.querySelector("main")?.append(bloque);
+    }, ENLACE_123_PORTADA);
+    await expect(expect123AntesQueLasAcciones(page)).rejects.toThrow();
+  });
+});

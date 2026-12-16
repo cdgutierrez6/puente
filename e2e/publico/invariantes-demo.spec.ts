@@ -59,60 +59,56 @@ test.describe("ninguna página de demo se indexa", () => {
   }
 });
 
-test.describe("POST /api/solicitudes en demo rechaza datos personales con 422", () => {
-  /** Cada caso es un dato personal que un visitante podría escribir por costumbre. */
-  const CASOS_RECHAZADOS: ReadonlyArray<{ nombre: string; cambios: Record<string, unknown>; campo: string }> = [
-    { nombre: "teléfono en el contacto", cambios: { contacto: { telefono: "3105551234" } }, campo: "contacto.telefono" },
-    { nombre: "nombre en el contacto", cambios: { contacto: { nombre: "María Pérez" } }, campo: "contacto.nombre" },
-    { nombre: "dirección exacta", cambios: { contacto: { direccionExacta: "Calle 12 # 3-45" } }, campo: "contacto.direccionExacta" },
-    { nombre: "coordenadas exactas", cambios: { latExacta: 4.8133, lngExacta: -75.6961 }, campo: "latExacta" },
-    { nombre: "teléfono escrito en el texto libre", cambios: { texto: "Llámenme al 310 555 1234 por favor" }, campo: "texto" },
-    { nombre: "teléfono con indicativo y guiones", cambios: { texto: "Mi celular es +57 310-555-1234" }, campo: "texto" },
-    { nombre: "cédula en el texto libre", cambios: { texto: "Mi cédula es 1.234.567.890 y necesito agua" }, campo: "texto" },
-    { nombre: "correo en el texto libre", cambios: { texto: "Escríbanme a maria@correo.com" }, campo: "texto" },
-    { nombre: "dirección en el texto libre", cambios: { texto: "Vivimos en la carrera 7 # 12-34" }, campo: "texto" },
+test.describe("POST /api/solicitudes en demo no crea nada (invariante 1, R3.0)", () => {
+  /** Cada caso es lo que un visitante podría escribir por costumbre: ninguno debe leerse ni devolverse. */
+  const CUERPOS: ReadonlyArray<{ nombre: string; cambios: Record<string, unknown> }> = [
+    { nombre: "teléfono en el contacto", cambios: { contacto: { telefono: "3105551234" } } },
+    { nombre: "nombre en el contacto", cambios: { contacto: { nombre: "María Pérez" } } },
+    { nombre: "coordenadas exactas", cambios: { latExacta: 4.8133, lngExacta: -75.6961 } },
+    { nombre: "teléfono escrito en el texto libre", cambios: { texto: "Llámenme al 310 555 1234 por favor" } },
+    { nombre: "correo en el texto libre", cambios: { texto: "Escríbanme a maria@correo.com" } },
+    { nombre: "cédula en el texto libre", cambios: { texto: "Mi cédula es 1.234.567.890 y necesito agua" } },
+    { nombre: "una solicitud válida y sin datos personales", cambios: {} },
   ];
 
-  for (const caso of CASOS_RECHAZADOS) {
+  for (const caso of CUERPOS) {
     test(caso.nombre, async ({ request }) => {
       const resp = await request.post("/api/solicitudes", {
         data: { ...SOLICITUD_VALIDA, ...caso.cambios },
         headers: { "Idempotency-Key": CLAVE_IDEMPOTENCIA() },
       });
-      expect(resp.status()).toBe(422);
+      expect(resp.status()).toBe(403);
 
       const cuerpo = await resp.text();
-      const json = JSON.parse(cuerpo) as { codigo: string; errores?: Array<{ campo: string }> };
-      expect(json.codigo).toBe("DATOS_PERSONALES_EN_DEMO");
-      expect(json.errores?.map((e) => e.campo)).toContain(caso.campo);
-      // El error nunca debe devolver el dato que el visitante acaba de escribir.
+      const json = JSON.parse(cuerpo) as { codigo: string; data?: unknown };
+      expect(json.codigo).toBe("SOLICITUD_NO_DISPONIBLE_EN_DEMO");
+      // No se crea caso ni token de seguimiento, y nunca se devuelve lo que el visitante escribió.
+      expect(json.data).toBeUndefined();
+      expect(cuerpo).not.toContain("seguimientoToken");
       expect(telefonosEn(cuerpo)).toEqual([]);
       expect(cuerpo).not.toContain("maria@correo.com");
       expect(cuerpo).not.toContain("1.234.567.890");
     });
   }
 
-  test("un mensaje sin datos personales sí se acepta y se triagea por reglas, sin IA", async ({ request }) => {
-    const resp = await request.post("/api/solicitudes", {
+  test("tras enviar en demo, el mapa no cuenta ninguna solicitud nueva", async ({ request }) => {
+    // Prueba por efecto: las cifras de solicitudes que muestra /mapa no cambian tras el POST.
+    const antes = await (await request.get("/mapa")).text();
+    await request.post("/api/solicitudes", {
       data: SOLICITUD_VALIDA,
       headers: { "Idempotency-Key": CLAVE_IDEMPOTENCIA() },
     });
-    expect(resp.status()).toBe(201);
-
-    const { data } = (await resp.json()) as {
-      data: { casoId: string; fuenteTriage: string; seguimientoToken?: string };
-    };
-    // Es el invariante que importa aunque el entorno tenga ANTHROPIC_API_KEY: en demo la IA no se llama.
-    expect(data.fuenteTriage).toBe("REGLAS");
-    expect(data.seguimientoToken).toBeTruthy();
+    const despues = await (await request.get("/mapa")).text();
+    const cifras = (h: string) => (h.match(/\d+\s+solicitudes?/gi) ?? []).join("|");
+    expect(cifras(despues)).toBe(cifras(antes));
   });
 
-  test("sin clave de idempotencia válida se rechaza (el token de seguimiento depende de ella)", async ({ request }) => {
+  test("aunque la clave de idempotencia sea inválida, en demo gana el 403 (se rechaza antes de leer nada)", async ({ request }) => {
     const resp = await request.post("/api/solicitudes", {
       data: SOLICITUD_VALIDA,
       headers: { "Idempotency-Key": "corta" },
     });
-    expect(resp.status()).toBe(400);
+    expect(resp.status()).toBe(403);
   });
 });
 

@@ -25,6 +25,8 @@ export const MATRIZ: readonly VistaMatriz[] = [
 export const VISTA_MOVIL: VistaMatriz = MATRIZ[2];
 export const VISTA_ESCRITORIO: VistaMatriz = MATRIZ[5];
 
+import { EJEMPLOS_RUTAS_DINAMICAS, RUTAS_NUEVAS_R2, RUTAS_NUEVAS_R3 } from "./navegacion";
+
 /**
  * Rutas públicas que la matriz y los invariantes recorren. Cada una debe renderizar el aviso de
  * demo y el 123. `/seguimiento/<token>` va aparte porque su token es el del caso de ejemplo.
@@ -40,6 +42,11 @@ export const RUTAS_PUBLICAS = [
   "/preguntas-frecuentes",
   "/confianza",
   "/ingresar",
+  // Rondas 2 y 3: vienen de navegacion.ts (única lista), así una ruta nueva entra a la matriz
+  // sin editar dos sitios. Todas llevan el aviso de demo y el 123 (lo dan los layouts públicos).
+  ...RUTAS_NUEVAS_R2,
+  ...RUTAS_NUEVAS_R3,
+  ...EJEMPLOS_RUTAS_DINAMICAS,
 ] as const;
 
 /**

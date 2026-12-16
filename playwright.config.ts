@@ -41,6 +41,46 @@ const enCI = Boolean(process.env.CI);
  */
 const chromiumLocal = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
 
+/**
+ * Proyecto E2E de la interfaz v2 (bandera PUENTE_UI). Es OPT-IN (`PUENTE_E2E_V2=1`) para no
+ * tocar la corrida existente: sin la variable, la configuración es la de siempre y no se levanta
+ * ningún servidor extra. v1 y v2 necesitan servidores distintos porque PUENTE_UI se lee al
+ * arrancar el proceso (fail-fast en env.ts): no se puede alternar dentro de una misma corrida.
+ * Mismo build (`next build`), otro puerto, otra bandera.
+ */
+const PUERTO_V2_POR_DEFECTO = 3100;
+const incluirV2 = ["1", "true"].includes(process.env.PUENTE_E2E_V2 ?? "");
+/**
+ * WebKit (proyecto `v2-iphone-13`) es opt-in APARTE y viene apagado: CI solo instala Chromium, y un
+ * proyecto sin su navegador falla con "Executable doesn't exist". Para activarlo (solo con v2 activa):
+ *   npx playwright install --with-deps webkit
+ *   PUENTE_E2E_V2=1 PUENTE_E2E_WEBKIT=1 npx playwright test --project=v2-iphone-13
+ * En CI, activarlo exige añadir `webkit` al paso "Instalar ... de Playwright" de .github/workflows/ci.yml
+ * y definir ambas variables en el paso "Ejecutar E2E"; hoy CI no define ninguna, así que no corre v2.
+ * `v2-pixel-7` usa Chromium (ya instalado en CI) y solo depende de PUENTE_E2E_V2.
+ */
+const incluirWebkit = incluirV2 && ["1", "true"].includes(process.env.PUENTE_E2E_WEBKIT ?? "");
+const baseURLV2 = process.env.PLAYWRIGHT_BASE_URL_V2 ?? `http://127.0.0.1:${PUERTO_V2_POR_DEFECTO}`;
+const urlV2 = new URL(baseURLV2);
+const esLocalV2 = ["127.0.0.1", "localhost"].includes(urlV2.hostname);
+
+/**
+ * Specs de v2 que tienen sentido en un teléfono real: lo que usa una persona en peligro o la
+ * primera pantalla de la vitrina. Una sola lista para los dos proyectos móviles.
+ */
+const ARCHIVOS_V2_MOVIL = [
+  "v2/sos.spec.ts",
+  "v2/atrapado.spec.ts",
+  "v2/cerca.spec.ts",
+  "v2/recursos-amenaza.spec.ts",
+  "v2/vitrina.spec.ts",
+  "v2/pais-shell.spec.ts",
+];
+
+/** Entorno del proceso actual sin valores indefinidos, para extenderlo con la bandera del servidor. */
+const entornoActual = (): Record<string, string> =>
+  Object.fromEntries(Object.entries(process.env).filter((par): par is [string, string] => par[1] !== undefined));
+
 export default defineConfig({
   testDir: "./e2e",
   outputDir: "test-results",
@@ -85,15 +125,61 @@ export default defineConfig({
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"], storageState: ARCHIVO_SESION },
     },
+    ...(incluirV2
+      ? [
+          {
+            name: "v2",
+            testMatch: "v2/**/*.spec.ts",
+            use: { ...devices["Desktop Chrome"], baseURL: baseURLV2 },
+          },
+          // Móviles (T10.26; pendiente de la Ronda 2): los mismos specs de persona afectada contra el
+          // servidor v2, en Safari de iPhone (WebKit, donde `tel:` y la geolocalización se comportan
+          // distinto) y en Chrome de Android. Solo los specs que importan en un teléfono: el resto de v2
+          // ya corre en escritorio. El proyecto de iPhone solo se activa con PUENTE_E2E_WEBKIT=1
+          // (requiere `npx playwright install webkit`); CI instala solo Chromium y lo deja apagado.
+          ...(incluirWebkit
+            ? [
+                {
+                  name: "v2-iphone-13",
+                  testMatch: ARCHIVOS_V2_MOVIL,
+                  use: { ...devices["iPhone 13"], baseURL: baseURLV2 },
+                },
+              ]
+            : []),
+          {
+            name: "v2-pixel-7",
+            testMatch: ARCHIVOS_V2_MOVIL,
+            use: { ...devices["Pixel 7"], baseURL: baseURLV2 },
+          },
+        ]
+      : []),
   ],
 
-  webServer: esLocal
-    ? {
-        command: `npx next start --hostname ${url.hostname} --port ${url.port || PUERTO_POR_DEFECTO}`,
-        url: baseURL,
-        // En CI y en local con servidor ya arriba se reutiliza; solo arranca uno si no hay ninguno.
-        reuseExistingServer: true,
-        timeout: 60_000,
-      }
-    : undefined,
+  webServer: [
+    ...(esLocal
+      ? [
+          {
+            command: `npx next start --hostname ${url.hostname} --port ${url.port || PUERTO_POR_DEFECTO}`,
+            url: baseURL,
+            // En CI y en local con servidor ya arriba se reutiliza; solo arranca uno si no hay ninguno.
+            reuseExistingServer: true,
+            timeout: 60_000,
+            // Fija v1 explícitamente: una PUENTE_UI=v2 olvidada en la shell no debe convertir
+            // los E2E existentes en pruebas de la v2.
+            env: { ...entornoActual(), PUENTE_UI: "v1" },
+          },
+        ]
+      : []),
+    ...(incluirV2 && esLocalV2
+      ? [
+          {
+            command: `npx next start --hostname ${urlV2.hostname} --port ${urlV2.port || PUERTO_V2_POR_DEFECTO}`,
+            url: baseURLV2,
+            reuseExistingServer: true,
+            timeout: 60_000,
+            env: { ...entornoActual(), PUENTE_UI: "v2" },
+          },
+        ]
+      : []),
+  ],
 });

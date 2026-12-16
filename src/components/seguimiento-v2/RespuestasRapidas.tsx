@@ -1,0 +1,46 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Boton } from "@/components/ui";
+import { enviarRespuestaRapida } from "./enviarRespuesta";
+import { RESPUESTAS_RAPIDAS, TEXTO_RESPUESTAS_RAPIDAS } from "./textos";
+
+type Estado = "reposo" | "enviando" | "enviado" | "error";
+
+/**
+ * Botones de respuesta rápida para quien no puede o no quiere teclear (batería, nervios, señal).
+ * Solo se pinta en conversaciones ABIERTAS: el servidor rechazaría las demás.
+ */
+export function RespuestasRapidas({ endpoint, sesionId }: { endpoint: string; sesionId: string }) {
+  const router = useRouter();
+  const [estado, setEstado] = useState<Estado>("reposo");
+
+  async function responder(indice: number) {
+    setEstado("enviando");
+    const r = await enviarRespuestaRapida(endpoint, sesionId, RESPUESTAS_RAPIDAS[indice]);
+    setEstado(r.ok ? "enviado" : "error");
+    if (r.ok) router.refresh(); // vuelve a pedir el hilo para que se vea el mensaje nuevo
+  }
+
+  return (
+    <div className="mt-3">
+      <p className="text-sm font-semibold">{TEXTO_RESPUESTAS_RAPIDAS.titulo}</p>
+      <p className="text-sm text-gray-700">{TEXTO_RESPUESTAS_RAPIDAS.ayuda}</p>
+      <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        {RESPUESTAS_RAPIDAS.map((r, i) => (
+          <Boton key={r.id} variante="secundario" cargando={estado === "enviando"} onClick={() => responder(i)}>
+            {r.etiqueta}
+          </Boton>
+        ))}
+      </div>
+      {/* role=status y role=alert viven siempre en el DOM vacíos para que el lector anuncie el cambio. */}
+      <p role="status" className="mt-2 text-sm">
+        {estado === "enviado" ? TEXTO_RESPUESTAS_RAPIDAS.enviado : ""}
+      </p>
+      <p role="alert" className="text-sm font-semibold">
+        {estado === "error" ? TEXTO_RESPUESTAS_RAPIDAS.error : ""}
+      </p>
+    </div>
+  );
+}

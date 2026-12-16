@@ -10,10 +10,29 @@ código del árbol, no contra un despliegue real (no hay ninguno todavía: ver `
 |---|---|---|
 | Purga de PII sin cron | **Código cerrado**: `core/mantenimiento` + `GET /api/cron/purga` (Bearer `CRON_SECRET`, lotes reanudables), agendado en `vercel.json` (diario) | Definir `CRON_SECRET` en Vercel (Production), desplegar y ejecutarlo a mano una vez; alertar sobre su 500. Un caso "venenoso" bloquea el lote en cada corrida (el 500 es la señal; mejora: aislar el error por caso). |
 | Rate-limit distribuido | **Cerrado con otra solución**: contador atómico en Postgres (`lib/ratelimit-pg.ts`), no Redis; la tabla `rate_limit` se limpia en el mismo cron | Nada bloqueante. Revisar el coste de consultas si el tráfico crece. |
-| Cifrado de PII en reposo | **Pendiente**: el formato de claves ya se valida (`PII_ENC_KEYS` en `lib/env.ts`) pero `core/privacy/cifrado.ts` no existe en el árbol | Implementarlo y aplicarlo a `CasoContacto` y `RelayMessage.cuerpo`; herramienta de re-cifrado para poder retirar claves (hoy retirar un kid destruye datos: ver `DEPLOY.md` §6). |
+| Cifrado de PII en reposo | **Código cerrado para escrituras nuevas** (verificado en `core/privacy/cifrado.ts`: AES-256-GCM, sobre `v1.<kid>.<iv>.<tag>.<ct>`, AAD `tabla.columna.<idDueño>`; lo usan `intake`, `reveal` y `relay`). Cifra `CasoContacto.{nombre,telefono,direccionExacta,textoOriginal,ubicacionCifrada}` y `RelayMessage.cuerpo`. Sin `PII_ENC_KEYS` (demo) cifrar es identidad. **Límites reales, ver "Reconciliación T0.4" abajo.** | (1) `latExacta`/`lngExacta` (Float) se siguen guardando en claro junto a `ubicacionCifrada`: retirarlos es decisión del dueño. (2) Filas legadas en claro siguen así hasta reescribirse (no hay migración de datos). (3) Herramienta de re-cifrado para poder retirar un kid (hoy retirarlo deja ilegibles sus sobres: `DEPLOY.md` §6). (4) Respaldo de las claves fuera de Vercel y prueba sobre filas reales de un despliegue. |
 | DPA con Anthropic + minimización | **Pendiente (decisión del dueño)**. Mitigado: la IA solo corre con `TRIAGE_IA_AUTORIZADA=true` **y** modo distinto de demo | Firmar el DPA y minimizar PII enviada al modelo antes de poner `true`. |
 | Relay: canal WhatsApp | **Pendiente** (F7, fork del dueño); canal WEB operativo | Número CO, cuenta BSP/Meta, DPA de transferencia internacional. `RELAY_WHATSAPP_ENABLED` sigue en `false`. |
 | Operación humana del matching | **Pendiente** (no es código) | Coordinadores reales. |
+
+## Reconciliación T0.4 (2026-12-15): una sola afirmación sobre el cifrado
+
+Este documento decía a la vez "pendiente: `cifrado.ts` no existe" (tabla de arriba, escrita antes)
+y "implementado" (Actualización F5). Se contrastó con el código; la afirmación vigente es esta:
+
+| Hecho | Evidencia en el árbol |
+|---|---|
+| `core/privacy/cifrado.ts` **existe**: AES-256-GCM, IV aleatorio nuevo por cifrado, AAD ligado a tabla/columna/fila (un sobre copiado a otra fila no descifra), claves por `kid`. | `cifrado.ts`; pruebas `cifrado.test.ts` (roundtrip, alteración, AAD, kid desconocido, rotación) y `cifrado.integration.test.ts`. |
+| Se aplica al **escribir**: `CasoContacto.{nombre,telefono,direccionExacta,textoOriginal,ubicacionCifrada}` y `RelayMessage.cuerpo`. Se descifra solo en `reveal` (tras auditar) y en el hilo del relay. | `core/intake/servicio.ts`, `core/privacy/reveal.ts`, `core/relay/servicio.ts`. |
+| Sin `PII_ENC_KEYS` el cifrador es identidad (modo demo). Con claves mal formadas falla al arrancar. | `crearCifrador`, `configDesdeValores`; validación en `lib/env.ts`. |
+| **NO cubierto**: (a) `latExacta`/`lngExacta` en claro (el código dice "no se retiran sin decisión del dueño"); (b) filas anteriores al cifrado, devueltas tal cual (migración perezosa, sin barrido); (c) no existe herramienta de re-cifrado (no hay código que lo haga: búsqueda sin resultados fuera de `cifrado.ts` y su prueba); (d) protege volcados y lectura por SQL, **no** el compromiso del proyecto de Vercel (quien lee las variables lee la clave). | Lectura de `intake/servicio.ts` y búsqueda en `src` y `scripts`. |
+
+Decisión pendiente del dueño (retirar o no los Float en claro): no se toca nada. Esta sección
+**corrige** el estado; no elimina ningún texto histórico. Los ADR 0003 a 0005 (estado
+*Propuesto*) recogen las decisiones de arquitectura del plan 2026-12.
+
+Lo que esta reconciliación NO verificó: que un despliegue real tenga las claves puestas ni que sus
+filas estén cifradas (no hay despliegue; ver `docs/DEPLOY.md`).
 
 ## Riesgos aceptados de dependencias (`npm audit --omit=dev`, 2026-12-15)
 
@@ -61,6 +80,8 @@ Correcciones al estado de arriba (verificadas en el árbol; la tabla anterior qu
 - **Cifrado de PII en reposo: implementado** (`core/privacy/cifrado.ts`, usado por `intake`,
   `reveal` y `relay`, con `cifrado.test.ts` y `cifrado.integration.test.ts`). Sigue pendiente la
   herramienta de re-cifrado para retirar claves y verificarlo sobre filas reales de un despliegue.
+  *(Matiz T0.4: "implementado" significa escrituras nuevas; los Float `latExacta`/`lngExacta` y las
+  filas legadas siguen en claro. Ver "Reconciliación T0.4".)*
 - **`db:seed:demo` y `db:reset:demo` existen** en `package.json`; **E2E existe** (`playwright.config.ts`
   + `e2e/`). Las dos líneas "Nuevo desde la preparación" que decían lo contrario están obsoletas.
 - **Operación**: runbook en `docs/OPERACION.md`.
@@ -112,7 +133,7 @@ Calidad de pruebas, medida (no estimada):
 > - 🔴 **Purga de PII: lógica hecha, falta el CRON.** `core/privacy/purga.ts` (purgarPiiVencida +
 >   revocarConsentimiento) implementa y testea la retención/revocación (Ley 1581 Art. 8), pero
 >   NADIE la dispara periódicamente — falta el job/cron. Hasta cablearlo, la PII vencida no se borra sola.
-> - 🔴 **Cifrado de PII en reposo** (`CasoContacto.telefono/textoOriginal`, y `RelayMessage.cuerpo` = texto libre).
+> - 🔴 **Cifrado de PII en reposo** (`CasoContacto.telefono/textoOriginal`, y `RelayMessage.cuerpo` = texto libre). *[Nota T0.4: ya implementado para escrituras nuevas en `core/privacy/cifrado.ts`; ver la sección "Reconciliación T0.4" al inicio del documento para lo que sigue abierto. Se conserva el texto como historial.]*
 > - 🔴 **Rate-limit distribuido (Redis)** — el actual es en memoria por proceso, nulo en serverless.
 > - 🔴 **DPA con Anthropic + minimización de PII** enviada al modelo (transferencia internacional, Ley 1581).
 > - 🔴 **Operación humana** del matching (sin coordinadores reales, la app frustra).
@@ -214,3 +235,7 @@ Tras un RECHAZO del juez (score 3.1/5) se corrigieron en la misma rama:
 
 ## Observabilidad (transversal)
 - Logger estructurado con correlation id + scrubber de PII (hoy `console.*`).
+
+## E2E v2 en CI (2026-12-16)
+- CI corre solo `e2e/v2/pais-shell.spec.ts` (proyectos `v2` y `v2-pixel-7`, Chromium) contra un segundo `next start` con `PUENTE_UI=v2` en el puerto 3100. Esa parte NO se ha podido ejecutar en un runner real desde esta sesión: la primera corrida del PR es su verificación.
+- **Deuda**: el resto de specs de `e2e/v2/` y el proyecto WebKit (`v2-iphone-13`) siguen sin CI (WebKit exige instalarlo en el workflow). Un fallo del flujo de persona en peligro en v2 hoy solo se ve corriendo `PUENTE_E2E_V2=1` en local.

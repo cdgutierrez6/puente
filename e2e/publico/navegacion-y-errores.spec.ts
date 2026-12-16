@@ -26,7 +26,7 @@ test("la cabecera lleva a Inicio desde una página interna", async ({ page }) =>
 
 test("pedir ayuda: el error de un campo desaparece al corregirlo y los demás se conservan", async ({ page }) => {
   await irA(page, "/solicitar");
-  await page.getByRole("button", { name: "Enviar solicitud" }).click();
+  await page.getByRole("button", { name: "Probar la demo" }).click();
   const errorTexto = page.locator("#texto-error");
   const errorMunicipio = page.locator("#municipio-error");
   await expect(errorTexto).toBeVisible();

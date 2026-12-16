@@ -1,4 +1,14 @@
 import type { EntradaSolicitud } from "./schema";
+// Frase fija "no se registró nada": una sola fuente de verdad con /sos (invariante 4 del juez).
+import { TEXTO_NO_REGISTRADA } from "@/components/sos/textos";
+
+/**
+ * El servidor NO conoce el país de quien lee estos mensajes (un visitante de la demo puede estar en
+ * cualquier lugar) y el 123 solo es el número local en Colombia. Por eso los mensajes de este archivo
+ * no llevan número: dicen "número local" y la pantalla compone el número correcto con
+ * src/content/emergencia. Lo fija demo.test.ts (prohíbe el literal "123").
+ */
+const LLAMA_AL_NUMERO_LOCAL = "Si es una emergencia real, llama al número local de emergencias.";
 
 /**
  * Guardia del intake en MODO DEMO (lógica pura, sin IO).
@@ -73,4 +83,18 @@ export function problemasDeSolicitudDemo(input: EntradaSolicitud): ProblemaDemo[
 
 export const MENSAJE_DATOS_EN_DEMO =
   "Esta es una versión de demostración: no se aceptan datos personales (nombre, teléfono, dirección, " +
-  "coordenadas exactas, cédula ni correo). Quítalos y vuelve a enviar. Si es una emergencia real, llama al 123.";
+  "coordenadas exactas, cédula ni correo). Quítalos y vuelve a enviar. " +
+  LLAMA_AL_NUMERO_LOCAL;
+
+/**
+ * Decisión de Cristian (R3.0): en demo NO se crea ninguna solicitud, ni por el formulario v1 ni por un
+ * POST directo. Un visitante que "pide ayuda" en una demo pública no debe dejar rastro ni creer que
+ * alguien lo atenderá. Código estable (mismo estilo que REGISTRO_NO_DISPONIBLE_EN_DEMO) para que el
+ * cliente y los tests no dependan del texto.
+ */
+export const CODIGO_SOLICITUD_NO_DISPONIBLE_EN_DEMO = "SOLICITUD_NO_DISPONIBLE_EN_DEMO";
+
+export const MENSAJE_SOLICITUD_NO_DISPONIBLE_EN_DEMO =
+  "Esto es una demo: no se guarda nada y nadie va a atender esta solicitud. " +
+  `${TEXTO_NO_REGISTRADA} ` +
+  LLAMA_AL_NUMERO_LOCAL;

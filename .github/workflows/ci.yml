@@ -103,13 +103,11 @@ jobs:
 
       # Detecta un cambio en schema.prisma sin su migración: compara la BD ya migrada contra el
       # schema y sale con código 2 si difieren. Sin esto el deploy-db aplicaría un estado distinto
-      # al que el código espera.
+      # al que el código espera. El script descarta un único falso positivo conocido de Prisma
+      # (índice `raw(text_pattern_ops)` de geo_unidad.ruta) y verifica ese índice en la BD; ver
+      # el encabezado de scripts/verificar-drift-schema.ts.
       - name: Verificar que schema.prisma coincide con las migraciones
-        run: >-
-          npx prisma migrate diff
-          --from-url "$DIRECT_URL"
-          --to-schema-datamodel prisma/schema.prisma
-          --exit-code
+        run: npx tsx scripts/verificar-drift-schema.ts
 
       - name: Lint
         run: npm run lint
@@ -249,8 +247,35 @@ jobs:
             npx playwright install --with-deps chromium
           fi
 
+      # Este paso solo corre v1 (publico/panel/meta): PUENTE_E2E_V2 no se define aquí. v2 corre solo
+      # `pais-shell.spec.ts` en los pasos de abajo; el resto de v2 sigue sin CI (deuda en docs/DEUDA.md). Activar v2-iphone-13 (WebKit) requiere además instalar webkit arriba y
+      # PUENTE_E2E_V2=1 PUENTE_E2E_WEBKIT=1 en este paso (ver playwright.config.ts).
       - name: Ejecutar E2E
         run: npm run e2e
+
+      # Vigilancia del invariante do-no-harm del país en el shell (barra roja, aviso DEMO, "Llamar"):
+      # los tests unitarios no ven un fallo de `useSearchParams` tras `replaceState`; solo un navegador
+      # real. Mismo build, otro proceso porque PUENTE_UI se lee al arrancar. Solo este spec (escritorio y
+      # Pixel 7, ambos Chromium): el resto de v2 sigue opt-in local (ver playwright.config.ts).
+      - name: Arrancar la app v2 (puerto 3100)
+        run: |
+          PUENTE_UI=v2 nohup npx next start --hostname 127.0.0.1 --port 3100 > next-start-v2.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl --silent --fail --output /dev/null http://127.0.0.1:3100/; then
+              echo "App v2 lista tras ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "La app v2 no respondió en 60 s. Log:"
+          cat next-start-v2.log
+          exit 1
+
+      - name: Ejecutar E2E v2 (país en el shell)
+        env:
+          PUENTE_E2E_V2: "1"
+          PLAYWRIGHT_BASE_URL_V2: http://127.0.0.1:3100
+        run: npx playwright test e2e/v2/pais-shell.spec.ts --project=v2 --project=v2-pixel-7
 
       # El trace (DOM + red + capturas paso a paso) es lo que permite diagnosticar un fallo de CI
       # sin reproducirlo en local. Solo se sube si algo falló.
@@ -263,5 +288,81 @@ jobs:
             test-results/
             playwright-report/
             next-start.log
+            next-start-v2.log
           if-no-files-found: ignore
           retention-days: 7
+
+  # ---------------------------------------------------------------------------------------------
+  # Revisión de dependencias del PR: bloquea un PR que AÑADE una dependencia con vulnerabilidad
+  # alta o crítica. Complementa a `auditoria` (que mira lo ya instalado) mirando el DIFF del
+  # lockfile. Solo en PR: el action compara base contra head.
+  # ---------------------------------------------------------------------------------------------
+  revision-dependencias:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+
+  # ---------------------------------------------------------------------------------------------
+  # SonarCloud. Se omite SIN fallar mientras no exista el secreto SONAR_TOKEN (decisión D15) y en
+  # PR desde forks (GitHub no les pasa secretos). El token solo lo lee el escáner, nunca un `run`.
+  # Reutiliza el lcov del job `calidad`: no vuelve a correr los tests.
+  # ---------------------------------------------------------------------------------------------
+  sonar:
+    needs: calidad
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - name: Avisar si Sonar está desactivado
+        if: env.SONAR_TOKEN == ''
+        run: echo "::notice::SonarCloud omitido, falta el secreto SONAR_TOKEN (decisión D15)."
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.SONAR_TOKEN != ''
+        with:
+          persist-credentials: false
+          # Sonar atribuye código nuevo con el historial: un clon superficial lo falsea.
+          fetch-depth: 0
+
+      - name: Descargar cobertura
+        if: env.SONAR_TOKEN != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cobertura
+          path: coverage/
+
+      - name: Analizar con SonarCloud
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+
+  # ---------------------------------------------------------------------------------------------
+  # Resultado único para la protección de ramas: se marca ESTE check como requerido en vez de
+  # cada job, así añadir o renombrar un job no obliga a tocar la configuración del repo.
+  # `sonar` queda fuera a propósito: es informativo y puede estar desactivado.
+  # ---------------------------------------------------------------------------------------------
+  ci-ok:
+    if: always()
+    needs: [auditoria, calidad, e2e, revision-dependencias]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # `revision-dependencias` se omite (skipped) fuera de un PR: eso es válido. Cualquier otro
+      # resultado distinto de success es un fallo real.
+      - name: Exigir que los jobs obligatorios pasaron
+        env:
+          RESULTADOS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for r in $RESULTADOS; do
+            if [ "$r" != "success" ] && [ "$r" != "skipped" ]; then
+              echo "Un job obligatorio terminó en '$r'."
+              exit 1
+            fi
+          done

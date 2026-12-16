@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { LINEAS_EMERGENCIA, RECURSOS, GUIA_SEGURIDAD } from "@/content/informacion";
+import { SelectorAmenaza } from "@/components/guias/SelectorAmenaza";
+import { esUiV2 } from "@/lib/ui-version";
 
 export const metadata: Metadata = {
   title: "Recursos y emergencias · Puente",
@@ -7,6 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function RecursosPage() {
+  // REGLA #6.0: lo añadido en la Ronda 3 (selector de amenazas y su ancla) es visible SOLO con
+  // PUENTE_UI=v2. Con v1 la página es la de antes; lo fija __tests__/ui-version.test.ts.
+  const v2 = esUiV2();
   return (
     <main id="contenido" className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-bold">Recursos y emergencias</h1>
@@ -21,18 +26,22 @@ export default function RecursosPage() {
           .map((l) => (
             <a
               key={l.numero}
-              aria-label={`Llamar a ${l.nombre}, ${l.numero}`}
               href={`tel:${l.numero}`}
               className={`block rounded-xl border p-4 hover:bg-gray-50 ${l.esEmergencia ? "border-red-300" : "border-gray-300"}`}
             >
               <div className="flex items-baseline justify-between gap-2">
-                <span className="font-semibold">{l.nombre}</span>
-                <span className={`font-mono text-lg font-bold ${l.esEmergencia ? "text-red-600" : "text-gray-700"}`}>
+                {/* "Llamar a" va como texto, no como aria-label: el nombre accesible debe CONTENER todo el
+                    texto visible de la tarjeta (WCAG 2.5.3), y un aria-label lo reemplaza entero. */}
+                <span className="font-semibold">
+                  <span className="sr-only">Llamar a </span>
+                  {l.nombre}
+                </span>
+                <span className={`font-mono text-lg font-bold ${l.esEmergencia ? (v2 ? "text-emergencia-texto" : "text-red-600") : "text-gray-700"}`}>
                   {l.numero}
                 </span>
               </div>
               <span
-                className={`mt-1 inline-block rounded px-1.5 py-0.5 text-xs font-bold uppercase ${l.esEmergencia ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-600"}`}
+                className={`mt-1 inline-block rounded px-1.5 py-0.5 text-xs font-bold uppercase ${l.esEmergencia ? "bg-red-100 text-red-700" : (v2 ? "bg-gray-100 text-gray-900" : "bg-gray-100 text-gray-600")}`}
               >
                 {l.esEmergencia ? "Emergencia" : "Información"}
               </span>
@@ -40,6 +49,10 @@ export default function RecursosPage() {
             </a>
           ))}
       </section>
+
+      {/* SLOT T10.19: aquí entra la franja de /alertas. T10.15 solo reserva el sitio. */}
+
+      {v2 && <SelectorAmenaza />}
 
       <h2 className="mt-10 text-xl font-bold">Qué hace cada entidad</h2>
       <div className="mt-4 space-y-4">
@@ -55,7 +68,7 @@ export default function RecursosPage() {
         ))}
       </div>
 
-      <h2 className="mt-10 text-xl font-bold">Guía de seguridad ante un sismo</h2>
+      <h2 id={v2 ? "guia-sismo" : undefined} className="mt-10 text-xl font-bold">Guía de seguridad ante un sismo</h2>
       <p className="mt-1 text-sm text-gray-600">Qué hacer mientras llega la ayuda.</p>
       <div className="mt-4 space-y-4">
         {GUIA_SEGURIDAD.map((g) => (

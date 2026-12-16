@@ -26,7 +26,7 @@ export default defineWorkspace([
     test: {
       ...comun,
       name: "unit",
-      include: ["src/**/*.test.ts"],
+      include: ["src/**/*.test.ts", "scripts/geo/**/*.test.ts", "scripts/*.test.ts"],
       exclude: [...INTEGRACION, "node_modules/**", "e2e/**"],
       env: { PUENTE_TEST_PROJECT: "unit" },
     },

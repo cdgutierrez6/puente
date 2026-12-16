@@ -127,6 +127,11 @@ const INVENTARIO: Record<string, Entrada> = {
     patron: /if \(!esModoDemo\(\)\) return/,
     porque: "puerta exclusiva del demo, sin parámetros: solo inicia sesión con la cuenta de ejemplo",
   },
+  "src/components/shell-v2/acciones.ts": {
+    clase: "EXENTA",
+    patron: /leerApariencia\(/,
+    porque: "solo guarda la preferencia visual (tema/contraste) en una cookie con valor de lista cerrada; no persiste nada del visitante en la base",
+  },
   "src/app/(auth)/ingresar/page.tsx": {
     clase: "EXENTA",
     patron: /signIn\(/,

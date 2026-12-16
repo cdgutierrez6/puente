@@ -1,0 +1,127 @@
+# Puente — despliegue autoalojado (app + Postgres). Guía paso a paso: docs/AUTOALOJAMIENTO.md
+#
+#   docker compose -f docker-compose.prod.yml --env-file .env.produccion up -d --build
+#
+# Se usa --env-file explícito (y no el .env por defecto de Compose) para no mezclar por accidente
+# el .env de desarrollo con el de producción. `.env.produccion` queda fuera de git (.gitignore: .env*).
+#
+# SIN SECRETOS EN ESTE ARCHIVO: todo valor sensible llega por interpolación `${VAR:?...}`; si
+# falta, Compose se niega a arrancar y dice cuál. La app valida además el entorno completo al
+# arrancar (src/lib/env.ts) y NO levanta con una configuración insegura.
+#
+# NO es un despliegue "listo para recibir casos reales": ver docs/AUTOALOJAMIENTO.md ("Antes de
+# usarlo con personas reales"). Por defecto arranca en PUENTE_MODO=demo.
+
+name: puente
+
+x-endurecimiento: &endurecimiento
+  # Mínimos privilegios: sin capacidades de Linux, sin escalada, y el sistema de archivos del
+  # contenedor de la app es de solo lectura (lo escribible va a tmpfs/volúmenes explícitos).
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: postgis/postgis:16-3.4 # misma imagen que el desarrollo (docker-compose.yml)
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: puente
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env.produccion}
+      POSTGRES_DB: puente
+    volumes:
+      - puente_pgdata:/var/lib/postgresql/data
+    # Sin `ports:` a propósito: la base solo es alcanzable desde la red interna de Compose.
+    networks: [interna]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U puente -d puente"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  # Trabajo de una sola ejecución: aplica las migraciones y termina. La app no arranca hasta que
+  # termina bien. Conecta DIRECTO a Postgres (prisma migrate no funciona tras un pooler).
+  migrar:
+    build:
+      context: .
+      target: migrator
+    <<: *endurecimiento
+    restart: "no"
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: &url_directa postgresql://puente:${POSTGRES_PASSWORD}@db:5432/puente?schema=public
+      DIRECT_URL: *url_directa
+    networks: [interna]
+
+  app:
+    build:
+      context: .
+      target: runner
+      args:
+        # PÚBLICAS (se incrustan en el JS del navegador). Opcionales; ver .env.example.
+        NEXT_PUBLIC_TILES_URL: ${NEXT_PUBLIC_TILES_URL:-}
+        NEXT_PUBLIC_TILES_ATTRIBUTION: ${NEXT_PUBLIC_TILES_ATTRIBUTION:-}
+    image: puente-app:local
+    <<: *endurecimiento
+    restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
+      migrar: { condition: service_completed_successfully }
+    read_only: true
+    tmpfs:
+      - /tmp
+      # Caché de ejecución de Next, propiedad de `node` (uid/gid 1000).
+      - /app/.next/cache:uid=1000,gid=1000
+    ports:
+      # Solo loopback: se publica detrás de un proxy inverso con TLS (Caddy/Traefik/nginx).
+      # HSTS ya lo envía la app; sin HTTPS delante, el login no es seguro.
+      - "${PUENTE_BIND:-127.0.0.1}:${PUENTE_PUERTO:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PUENTE_MODO: ${PUENTE_MODO:-demo}
+      # Pooled/direct: en producción el schema de entorno exige que DATABASE_URL sea "pooled".
+      # `pgbouncer=true` es la señal que la app y Prisma reconocen; contra Postgres plano solo
+      # desactiva los prepared statements (más lento, correcto). Si pones un pooler real, cambia
+      # solo el host. DIRECT_URL va sin esa marca y es la que usan las migraciones.
+      DATABASE_URL: postgresql://puente:${POSTGRES_PASSWORD}@db:5432/puente?schema=public&pgbouncer=true
+      DIRECT_URL: postgresql://puente:${POSTGRES_PASSWORD}@db:5432/puente?schema=public
+      AUTH_SECRET: ${AUTH_SECRET:?define AUTH_SECRET (32+ caracteres; openssl rand -base64 32)}
+      AUTH_URL: ${AUTH_URL:?define AUTH_URL, la URL pública https://tu-dominio}
+      AUTH_TRUST_HOST: "true" # detrás de nuestro proxy; el acceso directo al puerto está en loopback
+      CRON_SECRET: ${CRON_SECRET:-}
+      PII_ENC_KEYS: ${PII_ENC_KEYS:-}
+      PII_ENC_ACTIVE_KID: ${PII_ENC_ACTIVE_KID:-}
+      TRIAGE_IA_AUTORIZADA: ${TRIAGE_IA_AUTORIZADA:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      RELAY_WHATSAPP_ENABLED: ${RELAY_WHATSAPP_ENABLED:-}
+    networks: [interna]
+    # El HEALTHCHECK vive en el Dockerfile (GET /api/salud, que también prueba la BD).
+
+  # Siembra los datos de EJEMPLO. Solo bajo demanda y solo con PUENTE_MODO=demo (la guarda de
+  # prisma/seed-demo.ts lo impone):
+  #   docker compose -f docker-compose.prod.yml --env-file .env.produccion --profile demo run --rm sembrar-demo
+  sembrar-demo:
+    profiles: ["demo"]
+    build:
+      context: .
+      target: migrator
+    <<: *endurecimiento
+    restart: "no"
+    depends_on:
+      migrar: { condition: service_completed_successfully }
+    command: ["npx", "tsx", "prisma/seed-demo.ts"]
+    environment:
+      NODE_ENV: production
+      SEED_DEMO: "1"
+      PUENTE_MODO: demo
+      DATABASE_URL: *url_directa
+      DIRECT_URL: *url_directa
+      # Obligatoria (12+ caracteres): si falta, el seed aborta con su propio mensaje.
+      DEMO_COORD_PASSWORD: ${DEMO_COORD_PASSWORD:-}
+    networks: [interna]
+
+networks:
+  interna:
+
+volumes:
+  puente_pgdata:

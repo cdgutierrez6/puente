@@ -19,7 +19,7 @@ export default function Error({
   }, [error]);
 
   return (
-    <main className="mx-auto flex min-h-[70vh] max-w-md flex-1 flex-col items-center justify-center px-6 py-12 text-center">
+    <main id="contenido" className="mx-auto flex min-h-[70vh] max-w-md flex-1 flex-col items-center justify-center px-6 py-12 text-center">
       <h1 className="text-2xl font-bold">Algo salió mal</h1>
       <p className="mt-2 text-gray-700">
         Ocurrió un error inesperado. Puedes intentar de nuevo; si el problema persiste, vuelve más tarde.

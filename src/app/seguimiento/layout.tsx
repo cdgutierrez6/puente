@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import type { ReactNode } from "react";
 import { BandasPublicas } from "@/components/BandasPublicas";
+import { BarraInferior, ShellV2 } from "@/components/shell-v2";
+import { esUiV2 } from "@/lib/ui-version";
 
 /**
  * /seguimiento/<token> es la vista de la víctima: el token es una credencial en la URL.
@@ -19,10 +21,14 @@ export const metadata: Metadata = {
 export default async function SeguimientoLayout({ children }: { children: ReactNode }) {
   // Sin esto el layout intenta prerenderizar sus bandas (y su lectura de BD) durante `next build`.
   await connection();
+  const v2 = esUiV2();
+  // v2: mismas bandas que el resto de superficies públicas + barra inferior móvil (Ayuda · Mapa ·
+  // Mi caso · Llamar). Sin footer: aquí no hay patrocinio ni nada ajeno al caso de la persona.
   return (
     <>
-      <BandasPublicas />
+      {v2 ? <ShellV2 /> : <BandasPublicas />}
       {children}
+      {v2 ? <BarraInferior /> : null}
     </>
   );
 }

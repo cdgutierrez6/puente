@@ -65,6 +65,111 @@ enum TipoMunicipio {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// GEOGRAFÍA MUNDIAL (migración M1, ADITIVA — ADR-0004)
+//
+// Convive con Departamento/Municipio: NINGUNA de esas tablas ni `Caso.codMpio` se modifica.
+// Para Colombia manda DANE: cada Municipio tiene exactamente una GeoUnidad (legacyCodDane) y
+// ese invariante lo prueba src/core/geo/__tests__ (build roja si se rompe).
+// Reglas de integridad que Prisma no expresa viven como CHECK en la migración M1
+// (nivel 0..3, forma de `ruta`, legacyCodDane solo en CO nivel 2).
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum GeoFuente {
+  GEONAMES
+  DANE_DIVIPOLA
+  MANUAL
+}
+
+/// Procedencia y licencia de cada carga. Una fila por (fuente, versión).
+model GeoFuenteRelease {
+  id         String    @id @default(uuid()) @db.Uuid
+  fuente     GeoFuente
+  version    String // fecha del snapshot o huella de la carga
+  licencia   String // SPDX en texto ("CC-BY-SA-4.0"); no se infiere
+  atribucion String
+  urlFuente  String
+  sha256     String // del archivo crudo, o de las filas de entrada si la carga es derivada de la BD
+  obtenidoEn DateTime
+
+  unidadesCreadas GeoUnidad[] @relation("CreadaEn")
+  unidadesVistas  GeoUnidad[] @relation("VistaEn")
+
+  @@unique([fuente, version])
+  @@map("geo_fuente_release")
+}
+
+/// Unidad administrativa de país (nivel 0) a ADM3. Id estable que JAMÁS se reutiliza: una unidad
+/// que desaparece de su fuente se MARCA con `validoHasta`, no se borra (los Caso antiguos siguen
+/// apuntando a una fila que existe).
+model GeoUnidad {
+  id                String    @id @default(uuid()) @db.Uuid
+  paisIso2          String    @db.Char(2)
+  nivel             Int       @db.SmallInt // 0 país · 1 ADM1 · 2 ADM2 · 3 ADM3
+  parentId          String?   @db.Uuid
+  ruta              String // "CO/05/05001": ancestros, para el roll-up del K-anonimato y prefijos
+  fuente            GeoFuente
+  fuenteId          String // id en la FUENTE (geonameid, codDane)
+  codigoLocal       String?
+  nombre            String
+  nombreAscii       String?
+  lat               Float? // centroide; Float, igual que Municipio
+  lng               Float?
+  poblacion         Int?
+  legacyCodDane     String?   @unique @db.Char(5) // 1:1 con Municipio.codDane (solo CO nivel 2)
+  validoDesde       DateTime  @default(now())
+  validoHasta       DateTime?
+  reemplazadaPorId  String?   @db.Uuid
+  creadaEnReleaseId String    @db.Uuid
+  vistaEnReleaseId  String    @db.Uuid // último release donde aún aparece
+
+  parent       GeoUnidad?        @relation("Jerarquia", fields: [parentId], references: [id], onDelete: Restrict)
+  hijos        GeoUnidad[]       @relation("Jerarquia")
+  reemplazadaPor GeoUnidad?      @relation("Reemplazo", fields: [reemplazadaPorId], references: [id], onDelete: Restrict)
+  reemplaza    GeoUnidad[]       @relation("Reemplazo")
+  creadaEn     GeoFuenteRelease  @relation("CreadaEn", fields: [creadaEnReleaseId], references: [id], onDelete: Restrict)
+  vistaEn      GeoFuenteRelease  @relation("VistaEn", fields: [vistaEnReleaseId], references: [id], onDelete: Restrict)
+  nombres      GeoUnidadNombre[]
+  casos        Caso[]
+  coberturas   OrganizacionCobertura[]
+
+  @@unique([fuente, fuenteId])
+  @@index([paisIso2, nivel])
+  @@index([parentId])
+  @@index([ruta(ops: raw("text_pattern_ops"))]) // prefijos: WHERE ruta LIKE 'CO/05/%'
+  @@index([reemplazadaPorId])
+  @@index([creadaEnReleaseId])
+  @@index([vistaEnReleaseId])
+  @@map("geo_unidad")
+}
+
+/// Nombres alternos por idioma (GeoNames alternateNames).
+model GeoUnidadNombre {
+  unidadId  String  @db.Uuid
+  idioma    String  @db.VarChar(8)
+  nombre    String
+  preferido Boolean @default(false)
+
+  unidad GeoUnidad @relation(fields: [unidadId], references: [id], onDelete: Cascade)
+
+  @@id([unidadId, idioma, nombre])
+  @@map("geo_unidad_nombre")
+}
+
+/// Cobertura de una organización por unidad geográfica. Reemplaza, en uso futuro, a
+/// `Organizacion.zonaCoberturaCodMpio[]`, que se conserva intacto.
+model OrganizacionCobertura {
+  organizacionId String @db.Uuid
+  geoUnidadId    String @db.Uuid
+
+  organizacion Organizacion @relation(fields: [organizacionId], references: [id], onDelete: Cascade)
+  geoUnidad    GeoUnidad    @relation(fields: [geoUnidadId], references: [id], onDelete: Restrict)
+
+  @@id([organizacionId, geoUnidadId])
+  @@index([geoUnidadId])
+  @@map("organizacion_cobertura")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // INCIDENTE (evento de emergencia) — define la fase que pondera el índice de zona
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -207,6 +312,7 @@ model Organizacion {
   reclamos     Reclamo[]
   revelaciones RevelacionContacto[]
   relaySesiones RelaySession[]
+  coberturas   OrganizacionCobertura[] // M1: cobertura por unidad geográfica (ver GeoUnidad)
 
   @@index([nivelVerificacion])
   @@index([aprobadoPorId])
@@ -244,6 +350,9 @@ model Caso {
   incidenteId        String             @db.Uuid
   codMpio            String             @db.Char(5)
   geoCoarse          String? // celda de cuadrícula / geohash (público, nunca pin exacto)
+  // M1: unidad geográfica mundial. Nullable y ADITIVA: `codMpio` sigue NOT NULL (decisión D8:
+  // Caso es solo-Colombia en el piloto). Hoy se rellena desde GeoUnidad.legacyCodDane.
+  geoUnidadId        String?            @db.Uuid
   viaIntake          ViaIntake
   baseLicitud        BaseLicitud
   canal              CanalReporte       @default(WEB)
@@ -266,6 +375,7 @@ model Caso {
   incidente     Incidente        @relation(fields: [incidenteId], references: [id], onDelete: Restrict)
   municipio     Municipio        @relation(fields: [codMpio], references: [codDane], onDelete: Restrict)
   verificadoPor User?            @relation("VerificadoPor", fields: [verificadoPorId], references: [id], onDelete: SetNull)
+  geoUnidad     GeoUnidad?       @relation(fields: [geoUnidadId], references: [id], onDelete: SetNull)
   contacto      CasoContacto? // 1:1 PII segregada
   consentimiento Consentimiento? // 1:1 ciclo de vida (null si INTERES_VITAL)
   items         ItemDeAyuda[]
@@ -274,6 +384,7 @@ model Caso {
 
   @@index([incidenteId])
   @@index([codMpio])
+  @@index([geoUnidadId])
   @@index([estadoVerificacion])
   @@index([incidenteId, prioridad(sort: Desc)])
   @@index([caducaPiiAt]) // barrido de purga

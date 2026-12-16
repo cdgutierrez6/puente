@@ -73,9 +73,11 @@ describe("enlaces tel: de las páginas públicas", () => {
     ["confianza", ConfianzaPage],
     ["preguntas", FaqPage],
     ["recursos", RecursosPage],
-  ] as const)("%s: todo enlace tel: lleva aria-label", (_n, pagina) => {
-    const anclas = render(pagina).match(/<a [^>]*href="tel:[^"]*"[^>]*>/g) ?? [];
-    for (const a of anclas) expect(a).toContain("aria-label=");
+  ] as const)("%s: todo enlace tel: tiene nombre accesible que dice que es una llamada", (_n, pagina) => {
+    const anclas = render(pagina).match(/<a [^>]*href="tel:[^"]*"[^>]*>[\s\S]*?<\/a>/g) ?? [];
+    // Dos formas válidas: aria-label, o texto "Llamar" dentro del enlace (sr-only). Esta última es la que
+    // exige WCAG 2.5.3 en /recursos: un aria-label reemplazaría el texto visible y dejaría de contenerlo.
+    for (const a of anclas) expect(a).toMatch(/aria-label=|Llamar/);
   });
 
   it("recursos: hay al menos un tel: (la prueba no es vacía)", () => {

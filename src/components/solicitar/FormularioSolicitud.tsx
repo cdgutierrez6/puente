@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { CLAVE_SEGUIMIENTO, CLAVE_ULTIMO_CASO } from "@/lib/almacen-seguimiento";
+import { ConfirmacionDemo } from "../solicitar-v2/ConfirmacionDemo";
 import { ComboboxMunicipio } from "./ComboboxMunicipio";
 import { Confirmacion, type ResultadoSolicitud } from "./Confirmacion";
 import { MensajeCampo } from "./MensajeCampo";
@@ -39,8 +41,30 @@ const suscribirNada = () => () => {};
  *
  * `modoDemo` lo decide el SERVIDOR (PUENTE_MODO) y llega como prop: en demo se ocultan nombre,
  * teléfono y ubicación exacta porque la API los rechaza (422) y no deben pedirse.
+ *
+ * `sinGuardar` (aditivo; por defecto false, así la v1 no cambia) lo activa la página con
+ * PUENTE_UI=v2 en demo: el formulario NO hace POST ni lee/escribe el borrador del navegador. En la
+ * v1 en demo solo se bloquea el POST (el borrador local se conserva, como siempre). Al
+ * enviar muestra la pantalla de demostración. Es la misma garantía del asistente (invariante 1);
+ * sin ella, "Escribir en vez de elegir" sería una puerta lateral que sí crea un caso de ejemplo.
+ * Lo fija el test `sin-guardar.test.ts`.
  */
-export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
+export function FormularioSolicitud({
+  modoDemo,
+  sinGuardar: sinGuardarPedido = false,
+}: {
+  modoDemo: boolean;
+  sinGuardar?: boolean;
+}) {
+  // Dos garantías distintas, a propósito:
+  //  - `bloqueaEnvio`: en demo NUNCA se crea nada en el servidor (R3.0). El servidor también lo
+  //    rechaza con 403; esto evita ni intentarlo.
+  //  - `sinBorrador`: no tocar el borrador del navegador. Solo lo pide la v2 (`sinGuardar`). En
+  //    la v1 el borrador se conserva también en demo: vive solo en el dispositivo de quien
+  //    escribe, no es una escritura en Puente, y quitarlo sería perder algo que ya funcionaba.
+  const bloqueaEnvio = sinGuardarPedido || modoDemo;
+  const sinBorrador = sinGuardarPedido;
+  const [soloDemostracion, setSoloDemostracion] = useState(false);
   const { municipios, estado: estadoMunicipios, reintentar: reintentarMunicipios } = useMunicipios();
   const [texto, setTexto] = useState("");
   const [municipioTexto, setMunicipioTexto] = useState("");
@@ -71,7 +95,7 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
   const hidratado = useSyncExternalStore(suscribirNada, () => true, () => false);
   if (hidratado && !listoParaGuardar) {
     setListoParaGuardar(true);
-    const b = cargarBorrador(almacenDelNavegador());
+    const b = sinBorrador ? null : cargarBorrador(almacenDelNavegador());
     if (b) {
       setTexto(b.texto);
       setVia(b.via);
@@ -84,7 +108,7 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
   }
 
   useEffect(() => {
-    if (!listoParaGuardar || resultado) return;
+    if (sinBorrador || !listoParaGuardar || resultado) return;
     const t = setTimeout(() => {
       guardarBorrador(almacenDelNavegador(), {
         texto,
@@ -93,7 +117,7 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
       });
     }, ESPERA_GUARDADO_MS);
     return () => clearTimeout(t);
-  }, [texto, via, municipio, municipioTexto, listoParaGuardar, resultado]);
+  }, [texto, via, municipio, municipioTexto, listoParaGuardar, resultado, sinBorrador]);
 
   /** Al editar un campo se retira SU error (ver sinErrorDe); los demás siguen visibles. */
   const corregido = useCallback(
@@ -149,6 +173,11 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
       return;
     }
 
+    if (bloqueaEnvio) {
+      setSoloDemostracion(true);
+      return;
+    }
+
     setEnviando(true);
     if (!idemKeyRef.current) idemKeyRef.current = crypto.randomUUID();
     try {
@@ -191,6 +220,7 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
     }
   }
 
+  if (soloDemostracion) return <ConfirmacionDemo onReiniciar={() => setSoloDemostracion(false)} />;
   if (resultado) return <Confirmacion resultado={resultado} modoDemo={modoDemo} />;
 
   const err = (campo: keyof ErroresCampo) => errores[campo];
@@ -291,7 +321,9 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
 
         {modoDemo ? (
           <div role="note" className="rounded-lg border border-amber-500 bg-amber-50 p-3 text-sm text-amber-950">
-            <p className="font-semibold">Demostración: no ingreses datos reales.</p>
+            <p className="font-semibold">Esto es una demo: no se guarda nada.</p>
+            <p className="mt-1">Nadie va a atender lo que escribas. Si es una emergencia real, llama al 123.</p>
+            <p className="mt-1 font-semibold">Demostración: no ingreses datos reales.</p>
             <p className="mt-1">
               Por eso no te pedimos nombre, teléfono, dirección ni ubicación. Tampoco los escribas en el
               mensaje.
@@ -406,7 +438,7 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
             disabled={enviando}
             className="min-h-14 w-full rounded-lg bg-red-700 p-4 text-base font-semibold text-white disabled:opacity-70"
           >
-            {enviando ? "Enviando…" : "Enviar solicitud"}
+            {enviando ? "Enviando…" : modoDemo ? "Probar la demo" : "Enviar solicitud"}
           </button>
           <p role="status" aria-live="polite" className="sr-only">
             {enviando ? "Enviando tu solicitud…" : ""}
@@ -438,8 +470,8 @@ function OpcionRadio({
 /** El token de seguimiento es la credencial para volver al caso y hablar con quien lo ayude. */
 function guardarCredenciales(datos: ResultadoSolicitud): void {
   try {
-    localStorage.setItem("puente:ultimo-caso", datos.casoId);
-    if (datos.seguimientoToken) localStorage.setItem("puente:seguimiento", datos.seguimientoToken);
+    localStorage.setItem(CLAVE_ULTIMO_CASO, datos.casoId);
+    if (datos.seguimientoToken) localStorage.setItem(CLAVE_SEGUIMIENTO, datos.seguimientoToken);
   } catch {
     /* almacenamiento no disponible: no es crítico */
   }

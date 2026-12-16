@@ -24,7 +24,7 @@ export default async function HiloRelayOrgPage({ params }: { params: Promise<{ s
     // se muestra un aviso, no un redirect mudo.
     if (res.motivo === "NO_AUTORIZADO" || res.motivo === "SIN_SESION") redirect("/panel");
     return (
-      <main className="mx-auto max-w-2xl px-4 py-10">
+      <main id="contenido" className="mx-auto max-w-2xl px-4 py-10">
         <div className="rounded-xl border p-6 text-sm text-gray-700">
           <h1 className="text-lg font-bold">Conversación no disponible</h1>
           <p className="mt-2">
@@ -40,7 +40,7 @@ export default async function HiloRelayOrgPage({ params }: { params: Promise<{ s
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-2xl flex-col px-4 py-6">
+    <main id="contenido" className="mx-auto flex min-h-screen max-w-2xl flex-col px-4 py-6">
       <header className="flex items-center justify-between border-b pb-4">
         <div>
           <h1 className="text-lg font-bold">Contacto con la persona</h1>

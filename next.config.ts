@@ -25,7 +25,33 @@ export const securityHeaders = [
 /** Respuestas con datos de casos o de seguimiento: ni caché del navegador ni de intermediarios. */
 export const rutasSinCache = ["/api/panel/:path*", "/api/solicitudes", "/api/seguimiento/:path*"];
 
+/**
+ * /api/geo lee `public/geo/` con fs. En Vercel `public/` lo sirve el CDN y NO viaja dentro de la
+ * función, así que sin esta inclusión el endpoint respondería 503 y el asistente de solicitud
+ * (PUENTE_UI=v2) no tendría municipios. Hay un test que fija esta relación.
+ */
+export const archivosTrazadosGeo = {
+  "/api/geo": ["./public/geo/**/*"],
+  "/api/geo/**": ["./public/geo/**/*"],
+};
+
+/**
+ * /apoyar lee data/fondos.csv con fs (libro.ts, ruta relativa a process.cwd()). Hoy la página se
+ * prerenderiza en el build y no lo necesita, pero si pasa a render dinámico (p. ej. por añadir
+ * cookies() o un revalidate corto) en Vercel `data/` no viajaría en la función y la página
+ * rompería sin avisar. Incluirlo cuesta pocos KB y evita ese fallo. Un test fija la relación.
+ */
+export const archivosTrazadosLibro = {
+  "/apoyar": ["./data/fondos.csv"],
+};
+
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: { ...archivosTrazadosGeo, ...archivosTrazadosLibro },
+  // Salida `standalone` (respaldada por node_modules/next/dist/docs/app/api-reference/config/
+  // next-config-js/output.md): server.js mínimo con solo los archivos trazados, para la imagen
+  // Docker. Es opt-in por variable de build (la fija el Dockerfile) para no alterar el build de
+  // Vercel ni el `next start` local: sin PUENTE_OUTPUT el comportamiento es el de siempre.
+  ...(process.env.PUENTE_OUTPUT === "standalone" ? { output: "standalone" as const } : {}),
   // No anunciar el framework: quita un dato gratuito para quien busca versiones vulnerables.
   poweredByHeader: false,
   async headers() {

@@ -1,0 +1,490 @@
+[
+  {
+    "ruta": "/",
+    "js": {
+      "archivos": 10,
+      "crudos": 476233,
+      "gzip": 143647
+    },
+    "css": {
+      "archivos": 1,
+      "crudos": 42396,
+      "gzip": 9412
+    },
+    "fuentes": {
+      "archivos": 2,
+      "bytes": 52396
+    },
+    "imagenes": {
+      "archivos": 1,
+      "bytes": 1016
+    },
+    "documentoGzip": 10542,
+    "lcpMs": 188,
+    "cls": 0,
+    "recursos": [
+      {
+        "url": "/",
+        "categoria": "documento",
+        "bytesCrudos": 52108,
+        "bytesGzip": 10542
+      },
+      {
+        "url": "/_next/static/chunks/2kpqcoe03eizx.css",
+        "categoria": "css",
+        "bytesCrudos": 42396,
+        "bytesGzip": 9412
+      },
+      {
+        "url": "/_next/static/chunks/0f2hu_0gqegei.js",
+        "categoria": "js",
+        "bytesCrudos": 23723,
+        "bytesGzip": 5086
+      },
+      {
+        "url": "/_next/static/chunks/2gx6z-13u-zx0.js",
+        "categoria": "js",
+        "bytesCrudos": 5275,
+        "bytesGzip": 2000
+      },
+      {
+        "url": "/_next/static/chunks/turbopack-27u243h3tbor7.js",
+        "categoria": "js",
+        "bytesCrudos": 11776,
+        "bytesGzip": 4611
+      },
+      {
+        "url": "/_next/static/chunks/2-ue40fbvxqhl.js",
+        "categoria": "js",
+        "bytesCrudos": 7871,
+        "bytesGzip": 3358
+      },
+      {
+        "url": "/_next/static/chunks/11ymh8e5htgmc.js",
+        "categoria": "js",
+        "bytesCrudos": 1505,
+        "bytesGzip": 783
+      },
+      {
+        "url": "/_next/static/chunks/2zhk3g5fyt3cp.js",
+        "categoria": "js",
+        "bytesCrudos": 1516,
+        "bytesGzip": 840
+      },
+      {
+        "url": "/_next/static/chunks/12zzghlqdi8c5.js",
+        "categoria": "js",
+        "bytesCrudos": 13756,
+        "bytesGzip": 3516
+      },
+      {
+        "url": "/_next/static/chunks/28n5w2lq_qs01.js",
+        "categoria": "js",
+        "bytesCrudos": 42536,
+        "bytesGzip": 13271
+      },
+      {
+        "url": "/_next/static/chunks/2_md-lsxxqbeh.js",
+        "categoria": "js",
+        "bytesCrudos": 133518,
+        "bytesGzip": 36539
+      },
+      {
+        "url": "/_next/static/chunks/2dmw69hv50z9a.js",
+        "categoria": "js",
+        "bytesCrudos": 234757,
+        "bytesGzip": 73643
+      },
+      {
+        "url": "/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2",
+        "categoria": "fuente",
+        "bytesCrudos": 23108,
+        "bytesGzip": 23136
+      },
+      {
+        "url": "/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2",
+        "categoria": "fuente",
+        "bytesCrudos": 29288,
+        "bytesGzip": 29316
+      },
+      {
+        "url": "/favicon.ico",
+        "categoria": "imagen",
+        "bytesCrudos": 1016,
+        "bytesGzip": 991
+      },
+      {
+        "url": "/recursos",
+        "categoria": "otro",
+        "bytesCrudos": 274,
+        "bytesGzip": 195
+      },
+      {
+        "url": "/solicitar",
+        "categoria": "otro",
+        "bytesCrudos": 3502,
+        "bytesGzip": 1196
+      }
+    ]
+  },
+  {
+    "ruta": "/solicitar",
+    "js": {
+      "archivos": 10,
+      "crudos": 491063,
+      "gzip": 148847
+    },
+    "css": {
+      "archivos": 1,
+      "crudos": 42396,
+      "gzip": 9412
+    },
+    "fuentes": {
+      "archivos": 2,
+      "bytes": 52396
+    },
+    "imagenes": {
+      "archivos": 1,
+      "bytes": 1016
+    },
+    "documentoGzip": 6051,
+    "lcpMs": 164,
+    "cls": 0,
+    "recursos": [
+      {
+        "url": "/_next/static/chunks/2kpqcoe03eizx.css",
+        "categoria": "css",
+        "bytesCrudos": 42396,
+        "bytesGzip": 9412
+      },
+      {
+        "url": "/solicitar",
+        "categoria": "documento",
+        "bytesCrudos": 26175,
+        "bytesGzip": 6051
+      },
+      {
+        "url": "/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2",
+        "categoria": "fuente",
+        "bytesCrudos": 23108,
+        "bytesGzip": 23136
+      },
+      {
+        "url": "/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2",
+        "categoria": "fuente",
+        "bytesCrudos": 29288,
+        "bytesGzip": 29316
+      },
+      {
+        "url": "/_next/static/chunks/0f2hu_0gqegei.js",
+        "categoria": "js",
+        "bytesCrudos": 23723,
+        "bytesGzip": 5086
+      },
+      {
+        "url": "/_next/static/chunks/28n5w2lq_qs01.js",
+        "categoria": "js",
+        "bytesCrudos": 42536,
+        "bytesGzip": 13271
+      },
+      {
+        "url": "/_next/static/chunks/12zzghlqdi8c5.js",
+        "categoria": "js",
+        "bytesCrudos": 13756,
+        "bytesGzip": 3516
+      },
+      {
+        "url": "/_next/static/chunks/turbopack-27u243h3tbor7.js",
+        "categoria": "js",
+        "bytesCrudos": 11776,
+        "bytesGzip": 4611
+      },
+      {
+        "url": "/_next/static/chunks/11ymh8e5htgmc.js",
+        "categoria": "js",
+        "bytesCrudos": 1505,
+        "bytesGzip": 783
+      },
+      {
+        "url": "/_next/static/chunks/2zhk3g5fyt3cp.js",
+        "categoria": "js",
+        "bytesCrudos": 1516,
+        "bytesGzip": 840
+      },
+      {
+        "url": "/_next/static/chunks/2hu1zbdkg90pf.js",
+        "categoria": "js",
+        "bytesCrudos": 20105,
+        "bytesGzip": 7200
+      },
+      {
+        "url": "/_next/static/chunks/2-ue40fbvxqhl.js",
+        "categoria": "js",
+        "bytesCrudos": 7871,
+        "bytesGzip": 3358
+      },
+      {
+        "url": "/_next/static/chunks/2_md-lsxxqbeh.js",
+        "categoria": "js",
+        "bytesCrudos": 133518,
+        "bytesGzip": 36539
+      },
+      {
+        "url": "/_next/static/chunks/2dmw69hv50z9a.js",
+        "categoria": "js",
+        "bytesCrudos": 234757,
+        "bytesGzip": 73643
+      },
+      {
+        "url": "/favicon.ico",
+        "categoria": "imagen",
+        "bytesCrudos": 1016,
+        "bytesGzip": 991
+      },
+      {
+        "url": "/",
+        "categoria": "otro",
+        "bytesCrudos": 230,
+        "bytesGzip": 183
+      }
+    ]
+  },
+  {
+    "ruta": "/mapa",
+    "js": {
+      "archivos": 10,
+      "crudos": 486581,
+      "gzip": 147134
+    },
+    "css": {
+      "archivos": 1,
+      "crudos": 42396,
+      "gzip": 9412
+    },
+    "fuentes": {
+      "archivos": 2,
+      "bytes": 52396
+    },
+    "imagenes": {
+      "archivos": 1,
+      "bytes": 1016
+    },
+    "documentoGzip": 5373,
+    "lcpMs": 92,
+    "cls": 0,
+    "recursos": [
+      {
+        "url": "/_next/static/chunks/2kpqcoe03eizx.css",
+        "categoria": "css",
+        "bytesCrudos": 42396,
+        "bytesGzip": 9412
+      },
+      {
+        "url": "/mapa",
+        "categoria": "documento",
+        "bytesCrudos": 24542,
+        "bytesGzip": 5373
+      },
+      {
+        "url": "/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2",
+        "categoria": "fuente",
+        "bytesCrudos": 23108,
+        "bytesGzip": 23136
+      },
+      {
+        "url": "/_next/static/chunks/0f2hu_0gqegei.js",
+        "categoria": "js",
+        "bytesCrudos": 23723,
+        "bytesGzip": 5086
+      },
+      {
+        "url": "/_next/static/chunks/turbopack-27u243h3tbor7.js",
+        "categoria": "js",
+        "bytesCrudos": 11776,
+        "bytesGzip": 4611
+      },
+      {
+        "url": "/_next/static/chunks/12zzghlqdi8c5.js",
+        "categoria": "js",
+        "bytesCrudos": 13756,
+        "bytesGzip": 3516
+      },
+      {
+        "url": "/_next/static/chunks/2-ue40fbvxqhl.js",
+        "categoria": "js",
+        "bytesCrudos": 7871,
+        "bytesGzip": 3358
+      },
+      {
+        "url": "/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2",
+        "categoria": "fuente",
+        "bytesCrudos": 29288,
+        "bytesGzip": 29316
+      },
+      {
+        "url": "/_next/static/chunks/28n5w2lq_qs01.js",
+        "categoria": "js",
+        "bytesCrudos": 42536,
+        "bytesGzip": 13271
+      },
+      {
+        "url": "/_next/static/chunks/1tfx8v2qlppe4.js",
+        "categoria": "js",
+        "bytesCrudos": 15623,
+        "bytesGzip": 5487
+      },
+      {
+        "url": "/_next/static/chunks/2zhk3g5fyt3cp.js",
+        "categoria": "js",
+        "bytesCrudos": 1516,
+        "bytesGzip": 840
+      },
+      {
+        "url": "/_next/static/chunks/11ymh8e5htgmc.js",
+        "categoria": "js",
+        "bytesCrudos": 1505,
+        "bytesGzip": 783
+      },
+      {
+        "url": "/_next/static/chunks/2_md-lsxxqbeh.js",
+        "categoria": "js",
+        "bytesCrudos": 133518,
+        "bytesGzip": 36539
+      },
+      {
+        "url": "/_next/static/chunks/2dmw69hv50z9a.js",
+        "categoria": "js",
+        "bytesCrudos": 234757,
+        "bytesGzip": 73643
+      },
+      {
+        "url": "/favicon.ico",
+        "categoria": "imagen",
+        "bytesCrudos": 1016,
+        "bytesGzip": 991
+      }
+    ]
+  },
+  {
+    "ruta": "/recursos",
+    "js": {
+      "archivos": 9,
+      "crudos": 470958,
+      "gzip": 141647
+    },
+    "css": {
+      "archivos": 1,
+      "crudos": 42396,
+      "gzip": 9412
+    },
+    "fuentes": {
+      "archivos": 2,
+      "bytes": 52396
+    },
+    "imagenes": {
+      "archivos": 1,
+      "bytes": 1016
+    },
+    "documentoGzip": 10604,
+    "lcpMs": 164,
+    "cls": 0,
+    "recursos": [
+      {
+        "url": "/_next/static/chunks/2kpqcoe03eizx.css",
+        "categoria": "css",
+        "bytesCrudos": 42396,
+        "bytesGzip": 9412
+      },
+      {
+        "url": "/recursos",
+        "categoria": "documento",
+        "bytesCrudos": 55363,
+        "bytesGzip": 10604
+      },
+      {
+        "url": "/_next/static/chunks/0f2hu_0gqegei.js",
+        "categoria": "js",
+        "bytesCrudos": 23723,
+        "bytesGzip": 5086
+      },
+      {
+        "url": "/_next/static/chunks/turbopack-27u243h3tbor7.js",
+        "categoria": "js",
+        "bytesCrudos": 11776,
+        "bytesGzip": 4611
+      },
+      {
+        "url": "/_next/static/chunks/2zhk3g5fyt3cp.js",
+        "categoria": "js",
+        "bytesCrudos": 1516,
+        "bytesGzip": 840
+      },
+      {
+        "url": "/_next/static/chunks/11ymh8e5htgmc.js",
+        "categoria": "js",
+        "bytesCrudos": 1505,
+        "bytesGzip": 783
+      },
+      {
+        "url": "/_next/static/chunks/2-ue40fbvxqhl.js",
+        "categoria": "js",
+        "bytesCrudos": 7871,
+        "bytesGzip": 3358
+      },
+      {
+        "url": "/_next/static/chunks/12zzghlqdi8c5.js",
+        "categoria": "js",
+        "bytesCrudos": 13756,
+        "bytesGzip": 3516
+      },
+      {
+        "url": "/_next/static/chunks/28n5w2lq_qs01.js",
+        "categoria": "js",
+        "bytesCrudos": 42536,
+        "bytesGzip": 13271
+      },
+      {
+        "url": "/_next/static/chunks/2_md-lsxxqbeh.js",
+        "categoria": "js",
+        "bytesCrudos": 133518,
+        "bytesGzip": 36539
+      },
+      {
+        "url": "/_next/static/chunks/2dmw69hv50z9a.js",
+        "categoria": "js",
+        "bytesCrudos": 234757,
+        "bytesGzip": 73643
+      },
+      {
+        "url": "/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2",
+        "categoria": "fuente",
+        "bytesCrudos": 23108,
+        "bytesGzip": 23136
+      },
+      {
+        "url": "/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2",
+        "categoria": "fuente",
+        "bytesCrudos": 29288,
+        "bytesGzip": 29316
+      },
+      {
+        "url": "/favicon.ico",
+        "categoria": "imagen",
+        "bytesCrudos": 1016,
+        "bytesGzip": 991
+      },
+      {
+        "url": "/",
+        "categoria": "otro",
+        "bytesCrudos": 230,
+        "bytesGzip": 183
+      },
+      {
+        "url": "/",
+        "categoria": "otro",
+        "bytesCrudos": 3533,
+        "bytesGzip": 1121
+      }
+    ]
+  }
+]

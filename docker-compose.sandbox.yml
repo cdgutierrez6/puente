@@ -1,0 +1,119 @@
+# Puente — SANDBOX para empresas: instancia efímera con datos SINTÉTICOS. Guía: docs/SANDBOX.md
+#
+#   npx tsx scripts/sandbox.ts iniciar        # recomendado: genera secretos de un solo uso
+#
+# Qué garantiza este archivo (y `npx tsx scripts/sandbox.ts verificar` lo comprueba en texto):
+#  1. DATOS SINTÉTICOS: el único dato es el seed del demo ("[Ejemplo]", teléfonos 3000000xxx,
+#     correos .invalid). Sin PII y sin IA (no se pasa ANTHROPIC_API_KEY; la IA queda apagada).
+#  2. NO PUEDE CONECTAR A LA BASE REAL: DATABASE_URL/DIRECT_URL están ESCRITAS AQUÍ y apuntan al
+#     servicio `db` de este mismo compose. No se interpolan desde el entorno ni desde un .env, así
+#     que una DATABASE_URL del shell o de `.env` jamás llega al contenedor. Además la base vive en
+#     una red `internal` (sin salida a Internet ni al host).
+#  3. REINICIO LIMPIO: la base está en tmpfs (sin volumen). Cada `up` migra y vuelve a sembrar con
+#     `--reset`; `down` no deja nada atrás.
+#  4. MODO FIJO: PUENTE_MODO=demo está escrito aquí. No se puede elegir piloto/produccion desde fuera.
+#
+# Es un compose APARTE de docker-compose.prod.yml a propósito: otro `name`, otra red, otra base y
+# otro puerto, para que no puedan mezclarse volúmenes ni secretos con un despliegue real.
+
+name: puente-sandbox
+
+x-endurecimiento: &endurecimiento
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  db:
+    image: postgis/postgis:16-3.4 # misma imagen que desarrollo y producción
+    <<: *endurecimiento
+    # Postgres necesita estas capacidades para arrancar como usuario `postgres` (chown/setuid).
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    restart: "no" # efímero: si cae, se reinicia el sandbox entero, no se "repara"
+    environment:
+      POSTGRES_USER: sandbox
+      POSTGRES_PASSWORD: ${SANDBOX_DB_PASSWORD:?usa "npx tsx scripts/sandbox.ts iniciar": genera los secretos del sandbox}
+      POSTGRES_DB: sandbox
+    # tmpfs y NO volumen: al bajar el contenedor los datos desaparecen. Es el "reinicio limpio".
+    tmpfs:
+      - /var/lib/postgresql/data
+    # Sin `ports:` y red interna: la base solo es alcanzable desde los servicios de este compose.
+    networks: [datos]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sandbox -d sandbox"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  migrar:
+    build:
+      context: .
+      target: migrator
+    <<: *endurecimiento
+    restart: "no"
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: &url_directa postgresql://sandbox:${SANDBOX_DB_PASSWORD}@db:5432/sandbox?schema=public
+      DIRECT_URL: *url_directa
+    networks: [datos]
+
+  # Siembra el simulacro en CADA arranque. `--reset` borra lo que haya de visitantes y resiembra,
+  # así que el estado inicial es siempre el mismo. La guarda de prisma/seed-demo.ts además se
+  # niega si PUENTE_MODO no es demo o si hay un incidente real activo.
+  sembrar:
+    build:
+      context: .
+      target: migrator
+    <<: *endurecimiento
+    restart: "no"
+    depends_on:
+      migrar: { condition: service_completed_successfully }
+    command: ["npx", "tsx", "prisma/seed-demo.ts", "--reset"]
+    environment:
+      NODE_ENV: production
+      SEED_DEMO: "1"
+      PUENTE_MODO: demo
+      DATABASE_URL: *url_directa
+      DIRECT_URL: *url_directa
+      DEMO_COORD_PASSWORD: ${SANDBOX_COORD_PASSWORD:?usa "npx tsx scripts/sandbox.ts iniciar": genera los secretos del sandbox}
+    networks: [datos]
+
+  app:
+    build:
+      context: .
+      target: runner
+    image: puente-app:sandbox
+    <<: *endurecimiento
+    restart: "no"
+    depends_on:
+      db: { condition: service_healthy }
+      sembrar: { condition: service_completed_successfully }
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1000,gid=1000
+    ports:
+      # Solo loopback por defecto. Para que un evaluador remoto lo vea, ponlo detrás de TLS.
+      - "${SANDBOX_BIND:-127.0.0.1}:${SANDBOX_PUERTO:-3100}:3000"
+    environment:
+      NODE_ENV: production
+      PUENTE_MODO: demo # fijo: no es una variable de entorno que se pueda sobrescribir desde fuera
+      # Base del sandbox, escrita a mano (ver garantía 2). `pgbouncer=true` es la señal que el
+      # schema de entorno exige en producción; contra Postgres plano solo desactiva prepared statements.
+      DATABASE_URL: postgresql://sandbox:${SANDBOX_DB_PASSWORD}@db:5432/sandbox?schema=public&pgbouncer=true
+      DIRECT_URL: postgresql://sandbox:${SANDBOX_DB_PASSWORD}@db:5432/sandbox?schema=public
+      AUTH_SECRET: ${SANDBOX_AUTH_SECRET:?usa "npx tsx scripts/sandbox.ts iniciar": genera los secretos del sandbox}
+      AUTH_URL: ${SANDBOX_URL:-http://localhost:3100}
+      AUTH_TRUST_HOST: "true"
+      # IA y canales externos APAGADOS. No se pasa ANTHROPIC_API_KEY: sin clave el triage degrada
+      # a reglas locales (src/lib/env.ts) y ningún texto sale hacia un proveedor.
+      TRIAGE_IA_AUTORIZADA: "false"
+      RELAY_WHATSAPP_ENABLED: "false"
+    # `datos` (interna) para llegar a la base; `web` solo para publicar el puerto en el host.
+    networks: [datos, web]
+
+networks:
+  # internal: los contenedores conectados solo aquí no tienen ruta hacia Internet ni hacia el host.
+  datos:
+    internal: true
+  web:

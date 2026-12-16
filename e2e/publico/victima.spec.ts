@@ -1,7 +1,7 @@
 import { expect, test } from "../support/fixtures";
 import { expectBannerDemo, expect123Visible } from "../support/invariantes";
 import { irA } from "../support/navegacion";
-import { VISTA_MOVIL } from "../support/matriz";
+import { RUTA_SEGUIMIENTO_DEMO, VISTA_MOVIL } from "../support/matriz";
 import { expectSinTelefonos, registrarRespuestas } from "../support/telefonos";
 
 /**
@@ -22,8 +22,13 @@ async function elegirMunicipio(page: import("@playwright/test").Page, consulta: 
   await expect(combo).toHaveValue(new RegExp(opcion));
 }
 
-test("pedir ayuda, recibir confirmación y abrir el seguimiento", async ({ page }) => {
+test("probar la demo: no se envía nada, se explica que no se guardó y el seguimiento de ejemplo abre", async ({ page }) => {
   const red = registrarRespuestas(page);
+  // Invariante 1 (R3.0): en demo la pantalla NO llama a la API; ningún POST a /api/solicitudes.
+  const envios: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith("/api/solicitudes") && r.method() === "POST") envios.push(r.url());
+  });
 
   await irA(page, "/solicitar");
   await expectBannerDemo(page);
@@ -40,27 +45,20 @@ test("pedir ayuda, recibir confirmación y abrir el seguimiento", async ({ page 
 
   await elegirMunicipio(page, "Perei", "Pereira");
   await page.getByRole("checkbox", { name: /Entiendo que es una demostración/ }).check();
+  await page.getByRole("button", { name: "Probar la demo" }).click();
 
-  const envio = page.waitForResponse((r) => r.url().endsWith("/api/solicitudes") && r.request().method() === "POST");
-  await page.getByRole("button", { name: "Enviar solicitud" }).click();
-  const resp = await envio;
-  expect(resp.status()).toBe(201);
-  const { data } = (await resp.json()) as { data: { fuenteTriage: string; seguimientoToken: string } };
-  expect(data.fuenteTriage).toBe("REGLAS");
-
-  // Confirmación: título enfocado (lector de pantalla), aviso de demo y enlace privado.
-  const titulo = page.getByRole("heading", { level: 1, name: /Recibimos tu solicitud/ });
+  // Pantalla final de demo: título enfocado (lector de pantalla), dice que no se guardó nada.
+  const titulo = page.getByRole("heading", { level: 1, name: "Así se vería tu solicitud" });
   await expect(titulo).toBeVisible();
   await expect(titulo).toBeFocused();
-  await expect(page.getByText("tu caso es de ejemplo, nadie irá a ayudarte")).toBeVisible();
+  await expect(page.getByText("No se guardó nada")).toBeVisible();
+  await expect(page.getByText("Nadie irá a ayudarte")).toBeVisible();
+  expect(envios).toEqual([]);
 
-  await page.getByRole("link", { name: "Abrir mi seguimiento" }).click();
-  await expect(page).toHaveURL(new RegExp(`/seguimiento/${data.seguimientoToken}$`));
-
-  // Seguimiento de la víctima: estado, ninguna conversación todavía, 123 y aviso de demo presentes.
+  // El seguimiento de ejemplo (sembrado) sigue siendo navegable: estado, 123 y aviso de demo presentes.
+  await page.goto(RUTA_SEGUIMIENTO_DEMO);
   await expect(page.getByRole("heading", { level: 1, name: "Seguimiento de tu caso" })).toBeVisible();
-  await expect(page.getByRole("list", { name: "Estado de tu caso" })).toContainText("Recibido");
-  await expect(page.getByText("Todavía ninguna organización ha abierto una conversación contigo")).toBeVisible();
+  await expect(page.getByRole("list", { name: "Estado de tu caso" })).toBeVisible();
   await expectBannerDemo(page);
   await expect123Visible(page);
 
@@ -69,7 +67,7 @@ test("pedir ayuda, recibir confirmación y abrir el seguimiento", async ({ page 
 
 test("enviar vacío marca los errores y lleva el foco al primero", async ({ page }) => {
   await irA(page, "/solicitar");
-  await page.getByRole("button", { name: "Enviar solicitud" }).click();
+  await page.getByRole("button", { name: "Probar la demo" }).click();
 
   const texto = page.locator("#texto");
   await expect(texto).toHaveAttribute("aria-invalid", "true");
@@ -78,21 +76,19 @@ test("enviar vacío marca los errores y lleva el foco al primero", async ({ page
   await expect(page.locator("#municipio-error")).toBeVisible();
 });
 
-test("escribir un teléfono en el mensaje lo rechaza y no lo repite", async ({ page, vigilante }) => {
-  vigilante.permitirConsola(/422/); // el rechazo ES el comportamiento bajo prueba
+test("escribir un teléfono en el mensaje en demo no sale del navegador: no hay envío", async ({ page }) => {
+  const envios: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().endsWith("/api/solicitudes")) envios.push(r.method());
+  });
   await irA(page, "/solicitar");
   await page.locator("#texto").fill("Necesitamos agua. Mi número es 310 555 1234");
   await elegirMunicipio(page, "Perei", "Pereira");
   await page.getByRole("checkbox", { name: /Entiendo que es una demostración/ }).check();
+  await page.getByRole("button", { name: "Probar la demo" }).click();
 
-  const envio = page.waitForResponse((r) => r.url().endsWith("/api/solicitudes") && r.request().method() === "POST");
-  await page.getByRole("button", { name: "Enviar solicitud" }).click();
-  expect((await envio).status()).toBe(422);
-
-  // Se queda en el formulario, con el aviso, y lo escrito sigue ahí para corregirlo.
-  await expect(page.getByRole("alert").filter({ hasText: /demostración|datos personales/i }).first()).toBeVisible();
-  await expect(page.locator("#texto")).toHaveValue(/310 555 1234/);
-  await expect(page).toHaveURL(/\/solicitar$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Así se vería tu solicitud" })).toBeVisible();
+  expect(envios).toEqual([]);
 });
 
 test("el borrador sobrevive a una recarga y se puede descartar", async ({ page }) => {

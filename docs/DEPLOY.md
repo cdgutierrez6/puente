@@ -217,3 +217,16 @@ El arranque lo hace cumplir: con `PUENTE_MODO=piloto|produccion`, faltar `PII_EN
 | El cron no aparece en Vercel | Solo se agenda en despliegues de Production; revise *Settings → Cron Jobs*. |
 | `prisma migrate` se cuelga | Está usando la URL *pooled*; use `DIRECT_URL`. |
 | Cada consulta es lenta | Región de Vercel distinta de la de Neon (§1). |
+
+## 10. Despliegue en un clic y límites del plan Hobby
+
+Para evaluar Puente en una cuenta propia, en modo demo, hay una guía corta con el botón *Deploy
+with Vercel*: `docs/DEPLOY-EN-UN-CLIC.md`. Recordatorios que valen para esta guía completa:
+
+- **Vercel Hobby es solo para uso no comercial** y no ofrece acuerdo de tratamiento de datos:
+  úselo únicamente con `PUENTE_MODO=demo`. Si las donaciones de GitHub Sponsors cuentan como uso
+  comercial **no está verificado** (decisión D5 del plan maestro); lea los Términos vigentes de
+  Vercel antes de depender de Hobby para una vitrina pública con patrocinio.
+- Las variables que pide el botón son un subconjunto de §2 (`PUENTE_MODO`, `DATABASE_URL`,
+  `DIRECT_URL`, `AUTH_SECRET`); el contrato sigue siendo `src/lib/env.ts` y su plantilla
+  `.env.example`, que un test mantiene sincronizadas.

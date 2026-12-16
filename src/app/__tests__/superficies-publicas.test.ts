@@ -6,7 +6,7 @@ import { join, relative, sep } from "node:path";
 
 // El aviso de BD es async (Server Component) y se prueba aparte; aquí es un hueco sin efecto.
 vi.mock("@/components/SimulacroBanner", () => ({ SimulacroBanner: () => null }));
-vi.mock("next/font/google", () => ({ Geist: () => ({ variable: "f1" }), Geist_Mono: () => ({ variable: "f2" }) }));
+vi.mock("next/font/google", () => ({ Geist: () => ({ variable: "f1" }), Geist_Mono: () => ({ variable: "f2" }), Lexend: () => ({ variable: "f3" }), Source_Sans_3: () => ({ variable: "f4" }) }));
 // connection() solo existe dentro de una petición de Next; aquí se resuelve al instante.
 vi.mock("next/server", () => ({ connection: async () => undefined }));
 const modo = vi.hoisted(() => ({ esModoDemo: vi.fn(() => true) }));

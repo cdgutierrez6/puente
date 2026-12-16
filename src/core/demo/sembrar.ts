@@ -294,6 +294,9 @@ export async function resetearDemo(db: PrismaClient): Promise<{ casosEliminados:
 
 /** Reseteo + siembra: deja el demo como recién instalado, sin rastro de los visitantes. */
 export async function restablecerDemo(db: PrismaClient, opciones: OpcionesSembrado): Promise<ResumenDemo & { casosEliminados: number }> {
+  // Antes de borrar: si hay un incidente real, `sembrarDemo` se negaría DESPUÉS de vaciar el demo
+  // (un reinicio nocturno desatendido lo dejaría vacío). Se falla primero y sin tocar nada.
+  await exigirSinIncidenteRealActivo(db);
   const { casosEliminados } = await resetearDemo(db);
   const resumen = await sembrarDemo(db, opciones);
   return { ...resumen, casosEliminados };

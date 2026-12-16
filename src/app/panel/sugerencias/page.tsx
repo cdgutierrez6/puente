@@ -10,7 +10,7 @@ export default async function SugerenciasPage() {
   const sugerencias = await sugerenciasDePanel();
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-6">
+    <main id="contenido" className="mx-auto max-w-3xl px-4 py-6">
       <header className="flex items-center justify-between border-b pb-4">
         <div>
           <h1 className="text-xl font-bold">Sugerencias de match · Puente</h1>

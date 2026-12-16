@@ -1,5 +1,9 @@
 import { vi, describe, it, expect, beforeEach } from "vitest";
 
+// R3.0: en demo la ruta rechaza con 403; estas pruebas cubren el comportamiento de piloto/producción,
+// que NO cambia. Se simula "no demo" en vez de fijar el entorno: piloto exige otras variables (DPA, etc.).
+vi.mock("@/lib/modo", () => ({ esModoDemo: () => false }));
+
 // Mockeamos el servicio pero conservamos IntakeError real (la ruta hace instanceof).
 vi.mock("@/core/intake/servicio", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/core/intake/servicio")>();
