@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LINEAS_EMERGENCIA, RECURSOS, GUIA_SEGURIDAD } from "@/content/informacion";
+import { SelectorAmenaza } from "@/components/guias/SelectorAmenaza";
 
 export const metadata: Metadata = {
   title: "Recursos y emergencias · Puente",
@@ -41,6 +42,10 @@ export default function RecursosPage() {
           ))}
       </section>
 
+      {/* SLOT T10.19: aquí entra la franja de /alertas. T10.15 solo reserva el sitio. */}
+
+      <SelectorAmenaza />
+
       <h2 className="mt-10 text-xl font-bold">Qué hace cada entidad</h2>
       <div className="mt-4 space-y-4">
         {RECURSOS.map((r) => (
@@ -55,7 +60,7 @@ export default function RecursosPage() {
         ))}
       </div>
 
-      <h2 className="mt-10 text-xl font-bold">Guía de seguridad ante un sismo</h2>
+      <h2 id="guia-sismo" className="mt-10 text-xl font-bold">Guía de seguridad ante un sismo</h2>
       <p className="mt-1 text-sm text-gray-600">Qué hacer mientras llega la ayuda.</p>
       <div className="mt-4 space-y-4">
         {GUIA_SEGURIDAD.map((g) => (

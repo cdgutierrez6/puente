@@ -9,13 +9,13 @@
  *    sea `null` la página no dibuja barra de meta.
  *  - Los totales de la página salen del CSV versionado; no se escriben a mano en ningún sitio.
  */
+import { URL_REPOSITORIO, URL_SPONSORS, urlEnRepo } from "./enlaces-proyecto";
 
-/** Único enlace de dinero de todo el sitio. Cambiarlo aquí lo cambia en la página y en los tests. */
-export const URL_SPONSORS = "https://github.com/sponsors/cdgutierrez6";
+/** Enlaces: viven en enlaces-proyecto.ts (una sola fuente); se reexportan para no romper imports. */
+export { URL_REPOSITORIO, URL_SPONSORS };
 
-/** Código del proyecto y archivo del libro, para que cualquiera pueda auditar los números. */
-export const URL_REPOSITORIO = "https://github.com/cdgutierrez6/puente";
-export const URL_LIBRO_EN_GITHUB = `${URL_REPOSITORIO}/blob/master/data/fondos.csv`;
+/** Archivo del libro de fondos, para que cualquiera pueda auditar los números. */
+export const URL_LIBRO_EN_GITHUB = urlEnRepo("data/fondos.csv");
 
 /** Montos existentes en el perfil de Sponsors. NO quitar ni cambiar: reducirlos sería borrar oferta. */
 export const MONTOS_SPONSORS_USD = [3, 10, 25] as const;

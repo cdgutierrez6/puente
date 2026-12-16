@@ -50,9 +50,23 @@ const chromiumLocal = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
  */
 const PUERTO_V2_POR_DEFECTO = 3100;
 const incluirV2 = ["1", "true"].includes(process.env.PUENTE_E2E_V2 ?? "");
+/** WebKit (iPhone) es opt-in aparte: CI solo instala Chromium, y un proyecto sin su navegador falla con "Executable doesn't exist". */
+const incluirWebkit = incluirV2 && ["1", "true"].includes(process.env.PUENTE_E2E_WEBKIT ?? "");
 const baseURLV2 = process.env.PLAYWRIGHT_BASE_URL_V2 ?? `http://127.0.0.1:${PUERTO_V2_POR_DEFECTO}`;
 const urlV2 = new URL(baseURLV2);
 const esLocalV2 = ["127.0.0.1", "localhost"].includes(urlV2.hostname);
+
+/**
+ * Specs de v2 que tienen sentido en un teléfono real: lo que usa una persona en peligro o la
+ * primera pantalla de la vitrina. Una sola lista para los dos proyectos móviles.
+ */
+const ARCHIVOS_V2_MOVIL = [
+  "v2/sos.spec.ts",
+  "v2/atrapado.spec.ts",
+  "v2/cerca.spec.ts",
+  "v2/recursos-amenaza.spec.ts",
+  "v2/vitrina.spec.ts",
+];
 
 /** Entorno del proceso actual sin valores indefinidos, para extenderlo con la bandera del servidor. */
 const entornoActual = (): Record<string, string> =>
@@ -108,6 +122,25 @@ export default defineConfig({
             name: "v2",
             testMatch: "v2/**/*.spec.ts",
             use: { ...devices["Desktop Chrome"], baseURL: baseURLV2 },
+          },
+          // Móviles (T10.26; pendiente de la Ronda 2): los mismos specs de persona afectada contra el
+          // servidor v2, en Safari de iPhone (WebKit, donde `tel:` y la geolocalización se comportan
+          // distinto) y en Chrome de Android. Solo los specs que importan en un teléfono: el resto de v2
+          // ya corre en escritorio. El proyecto de iPhone solo se activa con PUENTE_E2E_WEBKIT=1
+          // (requiere `npx playwright install webkit`); CI instala solo Chromium y lo deja apagado.
+          ...(incluirWebkit
+            ? [
+                {
+                  name: "v2-iphone-13",
+                  testMatch: ARCHIVOS_V2_MOVIL,
+                  use: { ...devices["iPhone 13"], baseURL: baseURLV2 },
+                },
+              ]
+            : []),
+          {
+            name: "v2-pixel-7",
+            testMatch: ARCHIVOS_V2_MOVIL,
+            use: { ...devices["Pixel 7"], baseURL: baseURLV2 },
           },
         ]
       : []),

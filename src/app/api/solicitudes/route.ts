@@ -3,6 +3,11 @@ import { registrarSolicitud, IntakeError, type CodigoIntake } from "@/core/intak
 import { consumirLimite, respuestaLimite } from "@/lib/ratelimit";
 import { log } from "@/lib/log";
 import { ipDe } from "@/lib/ip";
+import { esModoDemo } from "@/lib/modo";
+import {
+  CODIGO_SOLICITUD_NO_DISPONIBLE_EN_DEMO,
+  MENSAJE_SOLICITUD_NO_DISPONIBLE_EN_DEMO,
+} from "@/core/intake/demo";
 
 /**
  * POST /api/solicitudes — recibe una solicitud de ayuda, la clasifica y la persiste.
@@ -28,6 +33,15 @@ const STATUS_POR_CODIGO: Record<CodigoIntake, number> = {
 };
 
 export async function POST(req: Request) {
+  // DEMO: no se crea nada (decisión R3.0). Va PRIMERO —antes del límite, del cuerpo y de la base— para
+  // que ni siquiera se lea lo que escribió el visitante. Lo fija route.demo.test.ts.
+  if (esModoDemo()) {
+    return Response.json(
+      { error: MENSAJE_SOLICITUD_NO_DISPONIBLE_EN_DEMO, codigo: CODIGO_SOLICITUD_NO_DISPONIBLE_EN_DEMO },
+      { status: 403 },
+    );
+  }
+
   const ip = ipDe(req);
 
   const limite = await consumirLimite({

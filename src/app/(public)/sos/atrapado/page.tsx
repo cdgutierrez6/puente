@@ -1,0 +1,73 @@
+import type { Metadata } from "next";
+import { HazEstoAhora } from "@/components/sos-atrapado/HazEstoAhora";
+import { LlamarPrimero } from "@/components/sos-atrapado/LlamarPrimero";
+import { prepararGuiaAtrapado } from "@/components/sos-atrapado/guia-atrapado";
+import { rutaConPais } from "@/components/sos-atrapado/rutas";
+import {
+  AYUDA_LLAMAR,
+  BOTON_DICTAR,
+  BOTON_ENVIAR_UBICACION,
+  RUTAS_ATRAPADO,
+  TEXTO_APOYO_NO_PRINCIPAL,
+  TEXTO_SIN_RED,
+  TEXTOS_AVISO_HONESTO,
+  TITULO_A1,
+  TITULO_AVISO_HONESTO,
+} from "@/components/sos-atrapado/textos";
+import { paisDesdeParametro } from "@/components/sos/compartir";
+import { TEXTO_NADA_SE_GUARDA } from "@/components/sos/textos";
+import { clasesBoton } from "@/components/ui";
+import { PIE_TARJETA } from "@/content/atrapado/tarjeta-5-lineas";
+import { resolverNumerosEmergencia } from "@/content/emergencia";
+
+export const metadata: Metadata = {
+  title: "Estoy atrapado/a: llama primero",
+  description: "Qué hacer si estás atrapado/a o encerrado/a, y cómo mandar tu ubicación por mensaje de texto.",
+  // Paso de una emergencia o contenido aún sin revisar: no es para el buscador (ver RUTAS_PUBLICAS_NO_INDEXABLES).
+  robots: { index: false, follow: false },
+};
+
+/**
+ * A1 (T10.10). Solo páginas y mensajes del teléfono: NO crea casos, NO escribe en la base de datos,
+ * NO hace peticiones y NO guarda nada. La llamada y la tarjeta mínima son HTML puro: se ven aunque
+ * el JavaScript tarde o falle. Elegir "¿dónde estás?" necesita JavaScript pero no red.
+ */
+export default async function AtrapadoPage({ searchParams }: { searchParams: Promise<{ pais?: string | string[] }> }) {
+  const pais = paisDesdeParametro((await searchParams).pais);
+  const numeros = resolverNumerosEmergencia(pais);
+  const hoy = new Date().toISOString().slice(0, 10);
+  const guia = prepararGuiaAtrapado({ pais, idioma: "es", hoy }, numeros);
+
+  return (
+    <main id="contenido" className="mx-auto w-full max-w-xl flex-1 space-y-8 px-4 py-8 sm:px-6">
+      <div className="space-y-4">
+        <h1 className="text-3xl font-bold">{TITULO_A1}</h1>
+        {/* La llamada va ANTES de todo lo demás: es lo primero que se puede enfocar y tocar. */}
+        <LlamarPrimero numeros={numeros} ayuda={AYUDA_LLAMAR} />
+        <a href={rutaConPais(RUTAS_ATRAPADO.ubicacion, pais)} className={clasesBoton("primario", "grande", true)}>
+          {BOTON_ENVIAR_UBICACION}
+        </a>
+        <a href={rutaConPais(RUTAS_ATRAPADO.dictar, pais)} className={clasesBoton("secundario", "grande", true)}>
+          {BOTON_DICTAR}
+        </a>
+        {/* A3 "Ayudar a que me encuentren" (T10.11): se añade aquí cuando exista su ruta y su bandera. */}
+      </div>
+
+      <HazEstoAhora guia={guia} />
+
+      <section aria-labelledby="titulo-honesto" className="space-y-2">
+        <h2 id="titulo-honesto" className="text-xl font-bold">
+          {TITULO_AVISO_HONESTO}
+        </h2>
+        <p className="text-base">
+          <strong>{TEXTOS_AVISO_HONESTO[0]}</strong> {TEXTOS_AVISO_HONESTO.slice(1).join(" ")}
+        </p>
+        <p className="text-base">{TEXTO_APOYO_NO_PRINCIPAL}</p>
+        <p className="text-base">{TEXTO_SIN_RED}</p>
+        <p className="text-base">{TEXTO_NADA_SE_GUARDA}</p>
+      </section>
+
+      <p className="text-base font-semibold">{PIE_TARJETA}</p>
+    </main>
+  );
+}

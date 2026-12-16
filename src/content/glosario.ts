@@ -182,6 +182,25 @@ export const PROMESAS_PROHIBIDAS: readonly string[] = [
   "garantizamos",
   "te rescatamos",
   "ayuda en camino",
+  // Variantes que un redactor con prisa escribiría. Todas prometen respuesta o tiempo que Puente
+  // no controla; el test de superficies las busca en todo el texto visible.
+  "se atendera lo antes posible",
+  "lo antes posible",
+  "ya vamos",
+  "ya vamos para alla",
+  "vamos para alla",
+  "llegaremos",
+  "te rescataremos",
+  "te vamos a rescatar",
+  "rescataremos",
+  "van en camino",
+  "va en camino",
+  "estamos en camino",
+  "pronto estaras a salvo",
+  "ayuda llegara",
+  "la ayuda llega",
+  "te sacaremos",
+  "te garantizamos",
 ];
 
 const quitarTildes = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();

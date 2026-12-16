@@ -22,6 +22,14 @@ export const TEXTO_NADA_SE_GUARDA =
 export const TEXTO_NO_REGISTRADA =
   "Puente no registró ninguna solicitud: aquí no se crea ningún caso.";
 
+/**
+ * Aviso para quien comparte su ubicación: el mensaje sale de Puente (SMS, WhatsApp u otra app) y
+ * desde ese momento Puente no controla quién lo ve ni dónde se guarda. Debe mostrarse junto a los
+ * botones de compartir (pendiente de cablear en CompartirUbicacion.tsx).
+ */
+export const TEXTO_ENLACE_SALE_DE_PUENTE =
+  "Al enviar el mensaje, sale de Puente. Puente no controla quién más lo ve ni cuánto tiempo queda guardado. Envíalo solo a personas de confianza.";
+
 export const TEXTO_OTRA_NECESIDAD = "¿No es una emergencia, sino que necesitas agua, comida o un lugar donde quedarte?";
 export const ENLACE_OTRA_NECESIDAD = { href: "/solicitar", texto: "Pedir ayuda a Puente" } as const;
 
@@ -44,6 +52,7 @@ export const TODOS_LOS_TEXTOS_SOS: readonly string[] = [
   TEXTO_SIN_AVISOS,
   TEXTO_NADA_SE_GUARDA,
   TEXTO_NO_REGISTRADA,
+  TEXTO_ENLACE_SALE_DE_PUENTE,
   TEXTO_OTRA_NECESIDAD,
   ENLACE_OTRA_NECESIDAD.texto,
   TEXTO_FUERA_DE_COLOMBIA,

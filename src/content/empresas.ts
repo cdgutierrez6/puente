@@ -11,10 +11,11 @@
  *  - El patrocinio no compra acceso a casos ni influencia sobre la atención.
  *  - Sin promesas de rescate, tiempos ni "ayuda en camino".
  */
+import { URL_REPOSITORIO, urlEnRepo } from "./enlaces-proyecto";
 
-/** Repositorio público. Se usa `HEAD` para no depender del nombre de la rama principal. */
-export const URL_REPOSITORIO = "https://github.com/cdgutierrez6/puente";
-const enRepo = (ruta: string) => `${URL_REPOSITORIO}/blob/HEAD/${ruta}`;
+/** Repositorio público: una sola fuente en enlaces-proyecto.ts (se reexporta para no romper imports). */
+export { URL_REPOSITORIO };
+const enRepo = urlEnRepo;
 
 /* ------------------------------------------------------------------------------------------
  * Encabezado y aclaraciones de entrada

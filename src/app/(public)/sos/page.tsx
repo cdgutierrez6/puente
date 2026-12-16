@@ -11,6 +11,7 @@ import {
   TEXTO_SIN_RESPUESTA_ASEGURADA,
   TITULO_SOS,
 } from "@/components/sos/textos";
+import { EntradasAtrapado } from "@/components/sos-atrapado/EntradasAtrapado";
 import { Boton } from "@/components/ui";
 import { resolverNumerosEmergencia } from "@/content/emergencia";
 
@@ -48,6 +49,9 @@ export default async function SosPage({ searchParams }: { searchParams: Promise<
       <CompartirUbicacion numeroEmergencia={numeroParaCompartir} />
 
       <p className="text-base">{TEXTO_NADA_SE_GUARDA}</p>
+
+      {/* T10.10: entradas del modo atrapado. Van DESPUÉS de la llamada: no mueven el primer foco. */}
+      <EntradasAtrapado pais={pais} />
 
       <section aria-labelledby="titulo-otra-necesidad" className="space-y-3">
         <h2 id="titulo-otra-necesidad" className="text-xl font-bold">

@@ -35,8 +35,18 @@ export const archivosTrazadosGeo = {
   "/api/geo/**": ["./public/geo/**/*"],
 };
 
+/**
+ * /apoyar lee data/fondos.csv con fs (libro.ts, ruta relativa a process.cwd()). Hoy la página se
+ * prerenderiza en el build y no lo necesita, pero si pasa a render dinámico (p. ej. por añadir
+ * cookies() o un revalidate corto) en Vercel `data/` no viajaría en la función y la página
+ * rompería sin avisar. Incluirlo cuesta pocos KB y evita ese fallo. Un test fija la relación.
+ */
+export const archivosTrazadosLibro = {
+  "/apoyar": ["./data/fondos.csv"],
+};
+
 const nextConfig: NextConfig = {
-  outputFileTracingIncludes: archivosTrazadosGeo,
+  outputFileTracingIncludes: { ...archivosTrazadosGeo, ...archivosTrazadosLibro },
   // Salida `standalone` (respaldada por node_modules/next/dist/docs/app/api-reference/config/
   // next-config-js/output.md): server.js mínimo con solo los archivos trazados, para la imagen
   // Docker. Es opt-in por variable de build (la fija el Dockerfile) para no alterar el build de

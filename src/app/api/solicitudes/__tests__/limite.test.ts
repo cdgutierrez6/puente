@@ -1,5 +1,8 @@
 import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 
+// R3.0: en demo la ruta corta con 403 antes del limitador; esta política se prueba fuera de demo.
+vi.mock("@/lib/modo", () => ({ esModoDemo: () => false }));
+
 vi.mock("@/core/intake/servicio", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/core/intake/servicio")>();
   return { ...actual, registrarSolicitud: vi.fn() };

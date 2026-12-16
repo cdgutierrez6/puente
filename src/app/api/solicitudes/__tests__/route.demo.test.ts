@@ -1,40 +1,53 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
 
-// El servicio REAL: en demo la guardia rechaza antes de cualquier acceso a la base, así que este
-// test prueba el 422 de punta a punta (ruta + servicio) sin Postgres. Si la guardia se moviera
-// después de un acceso a BD, el unit project fallaría aquí (BD inerte) en vez de dar 422.
-// El modo demo es el default de PUENTE_MODO; se fija explícito para no depender del .env.
+// R3.0 (decisión de Cristian): en demo la ruta rechaza TODO con 403 antes de limitar, leer el cuerpo o
+// tocar la base. Antes este archivo afirmaba 422 por datos personales (la demo aún creaba casos de
+// ejemplo); esa guardia de texto sigue viva en el servicio como segunda capa, pero la ruta ya no llega.
 vi.stubEnv("PUENTE_MODO", "demo");
 
+vi.mock("@/core/intake/servicio", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/core/intake/servicio")>();
+  return { ...actual, registrarSolicitud: vi.fn() };
+});
+
 import { POST } from "../route";
+import { registrarSolicitud } from "@/core/intake/servicio";
 import { _resetLimites } from "@/lib/ratelimit";
 
 function req(body: unknown) {
   return new Request("http://localhost/api/solicitudes", {
     method: "POST",
     headers: { "content-type": "application/json" },
-    body: JSON.stringify(body),
+    body: typeof body === "string" ? body : JSON.stringify(body),
   });
 }
 const base = { texto: "necesitamos agua", codMpio: "66001", viaIntake: "TERCERO" };
 
-beforeEach(() => _resetLimites());
+beforeEach(() => {
+  _resetLimites();
+  vi.mocked(registrarSolicitud).mockReset();
+});
 
 describe("POST /api/solicitudes en modo demo", () => {
   it.each([
-    ["teléfono", { ...base, contacto: { telefono: "3001234567" } }, "contacto.telefono"],
-    ["nombre", { ...base, contacto: { nombre: "Ana Pérez" } }, "contacto.nombre"],
-    ["dirección", { ...base, contacto: { direccionExacta: "algo" } }, "contacto.direccionExacta"],
-    ["teléfono en texto libre", { ...base, texto: "llamen al 300 123 4567" }, "texto"],
-    ["cédula en texto libre", { ...base, texto: "mi cédula es 1.234.567.890" }, "texto"],
-    ["correo en texto libre", { ...base, texto: "escribanme a ana@correo.com" }, "texto"],
-  ])("422 con %s y mensaje claro", async (_n, cuerpo, campo) => {
+    ["solicitud válida y limpia", base],
+    ["con teléfono", { ...base, contacto: { telefono: "3001234567" } }],
+    ["JSON roto", "{no-json"],
+    ["cuerpo vacío", {}],
+  ])("403 SOLICITUD_NO_DISPONIBLE_EN_DEMO con %s, sin tocar el servicio", async (_n, cuerpo) => {
     const res = await POST(req(cuerpo));
-    expect(res.status).toBe(422);
+    expect(res.status).toBe(403);
     const j = await res.json();
-    expect(j.codigo).toBe("DATOS_PERSONALES_EN_DEMO");
-    expect(j.error).toMatch(/demostración/);
-    expect(j.errores.map((e: { campo: string }) => e.campo)).toContain(campo);
-    expect(JSON.stringify(j)).not.toMatch(/3001234567|1\.234\.567\.890|ana@correo/);
+    expect(j.codigo).toBe("SOLICITUD_NO_DISPONIBLE_EN_DEMO");
+    expect(j.error).toMatch(/demo: no se guarda nada/);
+    expect(j.error).toMatch(/123/);
+    expect(registrarSolicitud).not.toHaveBeenCalled();
+    expect(JSON.stringify(j)).not.toMatch(/3001234567/);
+  });
+
+  it("no promete ayuda ni confirma recibo", async () => {
+    const j = await (await POST(req(base))).json();
+    expect(j.error).not.toMatch(/recibimos|en camino|registrad[ao]/i);
+    expect(j.data).toBeUndefined();
   });
 });

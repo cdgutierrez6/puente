@@ -27,6 +27,30 @@ export const RUTAS_NUEVAS_R2 = [
   "/demo/panel",
 ] as const;
 
+/**
+ * Rutas públicas añadidas en la Ronda 3 (multiamenaza y persona atrapada). Misma garantía que
+ * RUTAS_NUEVAS_R2: sitio.test.ts exige que cada una esté declarada en src/lib/sitio.ts.
+ * `/recursos/[amenaza]` no está aquí porque es dinámica: su ejemplo concreto vive en
+ * EJEMPLOS_RUTAS_DINAMICAS.
+ */
+export const RUTAS_NUEVAS_R3 = [
+  "/sos/atrapado",
+  "/sos/atrapado/dictar",
+  "/sos/atrapado/ubicacion",
+  "/sos/cerca",
+  "/recursos/prepara-tu-telefono",
+  "/buscar-persona",
+] as const;
+
+/** Una URL real por cada ruta dinámica pública, para que la matriz recorra su plantilla. */
+export const EJEMPLOS_RUTAS_DINAMICAS = ["/recursos/sismo"] as const;
+
+/**
+ * Rutas de ayuda: donde una persona puede estar en riesgo. Ahí el patrocinio no puede aparecer
+ * (decisión del juez: nada de /apoyar, Sponsors ni donaciones). Los specs lo recorren.
+ */
+export const RUTAS_DE_AYUDA = ["/solicitar", "/sos", ...RUTAS_NUEVAS_R3, ...EJEMPLOS_RUTAS_DINAMICAS] as const;
+
 /** Navega y espera a que el contenido principal (o la señal propia de la ruta) esté visible. */
 export async function irA(page: Page, ruta: string): Promise<void> {
   await page.goto(ruta);

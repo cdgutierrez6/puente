@@ -19,6 +19,10 @@ export const PUEDEN_USAR_EMERGENCIA: Readonly<Record<string, string>> = {
   "src/components/ui/Aviso.tsx": "variantes `emergencia` y `error` (error crítico)",
   "src/components/ui/Campo.tsx": "borde de campo con error de validación",
   "src/components/shell-v2/BarraEmergencia.tsx": "barra del 123 siempre visible",
+  "src/components/sos/LineaEmergencia.tsx": "botón de la llamada principal al número local de emergencia",
+  "src/components/sos-atrapado/LlamarPrimero.tsx": "botón de la llamada al número local de emergencia en /sos/atrapado (misma función que LineaEmergencia)",
+  "src/components/lugar/ComboboxLugar.tsx": "borde de campo con error de validación (igual que Campo.tsx)",
+  "src/components/lugar/SelectNativoLugar.tsx": "borde de campo con error de validación (igual que Campo.tsx)",
   "src/components/solicitar-v2/AvisoPeligro.tsx": "aviso 'Si hay peligro ahora' con el número local: es riesgo para la vida",
 };
 
@@ -60,6 +64,39 @@ describe("rojo solo en emergencia (componentes v2)", () => {
   it("el mismo código SÍ pasa en un archivo autorizado, y el fallback del token no cuenta como rojo suelto", () => {
     const boton = `<button className="bg-[var(--color-emergencia,#b42318)] text-white" />`;
     expect(auditarRojo("Boton.tsx", boton, true)).toEqual([]);
+  });
+
+  // Formatos que antes se escapaban: #fff/#c00 cortos, rgb() y hsl().
+  it.each([
+    ["#c00", true],
+    ["#f00", true],
+    ["#fff", false],
+    ["#000", false],
+    ["rgb(220, 38, 38)", true],
+    ["rgb(220 38 38 / 0.5)", true],
+    ["rgba(0, 0, 0, 0.4)", false],
+    ["rgb(11, 85, 99)", false],
+    ["hsl(0, 80%, 45%)", true],
+    ["hsl(5 70% 40%)", true],
+    ["hsl(190 80% 20%)", false],
+    ["hsla(355, 90%, 50%, 0.8)", true],
+  ])("esRojo(%s) = %s", (color, esperado) => {
+    expect(esRojo(color)).toBe(esperado);
+  });
+
+  it("esRojo falla en voz alta ante un color que no sabe leer (no lo deja pasar)", () => {
+    expect(() => esRojo("tomato")).toThrow(/no soportado/i);
+  });
+
+  it.each([`const c = "#c00";`, `style={{ color: "rgb(200, 0, 0)" }}`, `const c = "hsl(0 90% 40%)";`])(
+    "NEGATIVO: auditarRojo atrapa el rojo suelto en %s",
+    (codigo) => {
+      expect(auditarRojo("X.tsx", codigo, true)).not.toEqual([]);
+    },
+  );
+
+  it("auditarRojo no da falso positivo con blanco, negro ni anclas de página", () => {
+    expect(auditarRojo("X.tsx", `const a = "#fff"; const b = "#000"; <a href="#recorrido" />`, false)).toEqual([]);
   });
 
   it("ignora el rojo mencionado en comentarios", () => {

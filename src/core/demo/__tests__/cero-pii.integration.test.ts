@@ -28,6 +28,23 @@ afterAll(async () => {
 });
 
 describe("base de demo tras el reinicio", () => {
+  // R3.0 (escrito, NO ejecutado: requiere Postgres/Docker). En demo la ruta rechaza con 403 antes de
+  // la base, así que un POST de visitante no puede aumentar el número de casos.
+  it("un POST a /api/solicitudes en demo no crea ningún caso", async () => {
+    process.env.PUENTE_MODO = "demo";
+    const { POST } = await import("../../../app/api/solicitudes/route");
+    const antes = await prisma.caso.count({ where: { incidenteId: ID_INCIDENTE_DEMO } });
+    const res = await POST(
+      new Request("http://localhost/api/solicitudes", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ texto: "necesitamos agua", codMpio: "66001", viaIntake: "TERCERO" }),
+      }),
+    );
+    expect(res.status).toBe(403);
+    expect(await prisma.caso.count({ where: { incidenteId: ID_INCIDENTE_DEMO } })).toBe(antes);
+  });
+
   it("todos los teléfonos guardados son del rango ficticio", async () => {
     const contactos = await prisma.casoContacto.findMany({
       where: { caso: { incidenteId: ID_INCIDENTE_DEMO } },

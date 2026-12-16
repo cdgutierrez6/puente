@@ -74,3 +74,15 @@ export function problemasDeSolicitudDemo(input: EntradaSolicitud): ProblemaDemo[
 export const MENSAJE_DATOS_EN_DEMO =
   "Esta es una versión de demostración: no se aceptan datos personales (nombre, teléfono, dirección, " +
   "coordenadas exactas, cédula ni correo). Quítalos y vuelve a enviar. Si es una emergencia real, llama al 123.";
+
+/**
+ * Decisión de Cristian (R3.0): en demo NO se crea ninguna solicitud, ni por el formulario v1 ni por un
+ * POST directo. Un visitante que "pide ayuda" en una demo pública no debe dejar rastro ni creer que
+ * alguien lo atenderá. Código estable (mismo estilo que REGISTRO_NO_DISPONIBLE_EN_DEMO) para que el
+ * cliente y los tests no dependan del texto.
+ */
+export const CODIGO_SOLICITUD_NO_DISPONIBLE_EN_DEMO = "SOLICITUD_NO_DISPONIBLE_EN_DEMO";
+
+export const MENSAJE_SOLICITUD_NO_DISPONIBLE_EN_DEMO =
+  "Esto es una demo: no se guarda nada y nadie va a atender esta solicitud. " +
+  "Si es una emergencia real, llama al 123.";

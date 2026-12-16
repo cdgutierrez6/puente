@@ -169,13 +169,51 @@ export function matiz(hex: string): number {
   return (h * 60 + 360) % 360;
 }
 
-export const esRojo = (hex: string) => {
-  // Un gris o el blanco/negro no tienen matiz (matiz() devuelve 0): no son rojo.
-  const [r, g, b] = hexARgb(hex);
+/** Convierte hsl() a RGB (0-255). Fórmula estándar CSS; h en grados, s y l en 0-1. */
+function hslARgb(h: number, s: number, l: number): [number, number, number] {
+  const k = (n: number) => (n + h / 30) % 12;
+  const a = s * Math.min(l, 1 - l);
+  const f = (n: number) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return [f(0), f(8), f(4)].map((v) => Math.round(v * 255)) as [number, number, number];
+}
+
+/**
+ * Lee un color CSS en cualquiera de las formas que alguien podría escribir: #rgb, #rrggbb,
+ * rgb()/rgba() y hsl()/hsla() (con comas o espacios). Devuelve null si no es un color que
+ * sepamos leer: el llamador decide si eso es un error.
+ */
+export function colorARgb(valor: string): [number, number, number] | null {
+  const v = valor.trim().toLowerCase();
+  const hex = v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
+  if (hex) {
+    const h = hex[1].length === 3 ? [...hex[1]].map((c) => c + c).join("") : hex[1];
+    return hexARgb(`#${h}`);
+  }
+  const num = String.raw`(-?\d+(?:\.\d+)?)`;
+  const rgb = v.match(new RegExp(String.raw`^rgba?\(\s*${num}\s*[, ]\s*${num}\s*[, ]\s*${num}\s*(?:[,/]\s*[\d.%]+\s*)?\)$`));
+  if (rgb) return [rgb[1], rgb[2], rgb[3]].map((n) => Math.min(255, Math.max(0, Math.round(Number(n))))) as [number, number, number];
+  const hsl = v.match(new RegExp(String.raw`^hsla?\(\s*${num}(?:deg)?\s*[, ]\s*${num}%\s*[, ]\s*${num}%\s*(?:[,/]\s*[\d.%]+\s*)?\)$`));
+  if (hsl) return hslARgb(((Number(hsl[1]) % 360) + 360) % 360, Number(hsl[2]) / 100, Number(hsl[3]) / 100);
+  return null;
+}
+
+/**
+ * ¿Es un tono rojo? Acepta los formatos de colorARgb. Los grises, el blanco y el negro (#fff,
+ * #000, rgb(0,0,0)...) NO son rojo: no tienen matiz. Un color que no sabemos leer lanza error
+ * (mejor romper el test que dejar pasar un rojo escrito de una forma nueva).
+ */
+export const esRojo = (color: string) => {
+  const rgb = colorARgb(color);
+  if (!rgb) throw new Error(`Color no soportado: ${color}`);
+  const [r, g, b] = rgb;
   if (r === g && g === b) return false;
-  const h = matiz(hex);
+  const h = matiz(`#${rgb.map((c) => c.toString(16).padStart(2, "0")).join("")}`);
+  // Solo se mide el matiz (criterio conservador: un rojo oscuro o apagado cuenta como rojo).
   return h <= 15 || h >= 345;
 };
+
+/** Colores literales dentro de un código: #rgb, #rrggbb, rgb()/rgba() y hsl()/hsla(). */
+export const COLORES_LITERALES = /#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b|\b(?:rgba?|hsla?)\([^)]*\)/g;
 
 /* ------------------------------------------------------------------------------------------
  * globals.css
@@ -223,8 +261,8 @@ export function auditarRojo(nombre: string, codigo: string, puedeUsarEmergencia:
   const violaciones: string[] = [];
   const paleta = sinFallbacks.match(PALETA_ROJA);
   if (paleta) violaciones.push(`${nombre}: usa rojo de paleta/marca v1 («${paleta[0]}»); el rojo es solo el token emergencia`);
-  for (const m of sinFallbacks.matchAll(/#[0-9a-fA-F]{6}\b/g)) {
-    if (esRojo(m[0])) violaciones.push(`${nombre}: hex rojo suelto ${m[0]} fuera del token emergencia`);
+  for (const m of sinFallbacks.matchAll(COLORES_LITERALES)) {
+    if (colorARgb(m[0]) && esRojo(m[0])) violaciones.push(`${nombre}: color rojo suelto ${m[0]} fuera del token emergencia`);
   }
   if (!puedeUsarEmergencia && TOKEN_EMERGENCIA.test(limpio)) {
     violaciones.push(`${nombre}: usa el token emergencia sin ser una superficie de emergencia/error`);

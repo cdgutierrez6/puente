@@ -47,7 +47,16 @@ const suscribirNada = () => () => {};
  * sin ella, "Escribir en vez de elegir" sería una puerta lateral que sí crea un caso de ejemplo.
  * Lo fija el test `sin-guardar.test.ts`.
  */
-export function FormularioSolicitud({ modoDemo, sinGuardar = false }: { modoDemo: boolean; sinGuardar?: boolean }) {
+export function FormularioSolicitud({
+  modoDemo,
+  sinGuardar: sinGuardarPedido = false,
+}: {
+  modoDemo: boolean;
+  sinGuardar?: boolean;
+}) {
+  // En demo NUNCA se guarda (R3.0): el servidor también lo rechaza con 403, esto evita ni intentarlo.
+  // Fuera de demo, `sinGuardarPedido` sigue siendo false por defecto: la v1 no cambia.
+  const sinGuardar = sinGuardarPedido || modoDemo;
   const [soloDemostracion, setSoloDemostracion] = useState(false);
   const { municipios, estado: estadoMunicipios, reintentar: reintentarMunicipios } = useMunicipios();
   const [texto, setTexto] = useState("");
@@ -305,7 +314,9 @@ export function FormularioSolicitud({ modoDemo, sinGuardar = false }: { modoDemo
 
         {modoDemo ? (
           <div role="note" className="rounded-lg border border-amber-500 bg-amber-50 p-3 text-sm text-amber-950">
-            <p className="font-semibold">Demostración: no ingreses datos reales.</p>
+            <p className="font-semibold">Esto es una demo: no se guarda nada.</p>
+            <p className="mt-1">Nadie va a atender lo que escribas. Si es una emergencia real, llama al 123.</p>
+            <p className="mt-1 font-semibold">Demostración: no ingreses datos reales.</p>
             <p className="mt-1">
               Por eso no te pedimos nombre, teléfono, dirección ni ubicación. Tampoco los escribas en el
               mensaje.
@@ -420,7 +431,7 @@ export function FormularioSolicitud({ modoDemo, sinGuardar = false }: { modoDemo
             disabled={enviando}
             className="min-h-14 w-full rounded-lg bg-red-700 p-4 text-base font-semibold text-white disabled:opacity-70"
           >
-            {enviando ? "Enviando…" : "Enviar solicitud"}
+            {enviando ? "Enviando…" : modoDemo ? "Probar la demo" : "Enviar solicitud"}
           </button>
           <p role="status" aria-live="polite" className="sr-only">
             {enviando ? "Enviando tu solicitud…" : ""}

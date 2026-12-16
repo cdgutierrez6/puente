@@ -14,6 +14,12 @@ export const SUPERFICIES_PERSONA_AFECTADA = [
   "src/components/solicitar",
   "src/components/solicitar-v2",
   "src/components/seguimiento",
+  "src/components/seguimiento-v2",
+  "src/components/sos",
+  "src/components/sos-atrapado",
+  "src/components/sos-cerca",
+  "src/components/lugar",
+  "src/components/vitrina",
   "src/components/SafetyBanner.tsx",
   "src/components/ui",
   "src/components/shell-v2/BarraEmergencia.tsx",
@@ -24,6 +30,10 @@ export const SUPERFICIES_PERSONA_AFECTADA = [
 export const PAGINAS_DE_EMERGENCIA = [
   join(SRC, "app/(public)/solicitar/page.tsx"),
   join(SRC, "app/(public)/sos/page.tsx"),
+  join(SRC, "app/(public)/sos/atrapado/page.tsx"),
+  join(SRC, "app/(public)/sos/atrapado/ubicacion/page.tsx"),
+  join(SRC, "app/(public)/sos/atrapado/dictar/page.tsx"),
+  join(SRC, "app/(public)/sos/cerca/page.tsx"),
   join(SRC, "app/seguimiento/[token]/page.tsx"),
 ];
 
@@ -31,4 +41,14 @@ export const PAGINAS_DE_EMERGENCIA = [
 export const LAYOUTS_ENVOLVENTES = [join(SRC, "app/layout.tsx"), join(SRC, "app/(public)/layout.tsx")];
 
 /** Carpetas de componentes de la interfaz v2 (el rojo se audita aquí). */
-export const CARPETAS_V2 = ["src/components/ui", "src/components/solicitar-v2", "src/components/shell-v2"] as const;
+export const CARPETAS_V2 = [
+  "src/components/ui",
+  "src/components/solicitar-v2",
+  "src/components/shell-v2",
+  "src/components/sos",
+  "src/components/sos-atrapado",
+  "src/components/sos-cerca",
+  "src/components/lugar",
+  "src/components/seguimiento-v2",
+  "src/components/vitrina",
+] as const;

@@ -34,8 +34,32 @@ export const RUTAS_INDEXABLES = [
   "/transparencia",
 ] as const;
 
-/** Públicas pero sin valor de búsqueda (formularios de gestión, login). */
-export const RUTAS_PUBLICAS_NO_INDEXABLES = ["/ayudar/registro", "/ingresar", "/demo", "/demo/panel"] as const;
+/**
+ * Públicas pero sin valor de búsqueda, o que todavía NO deben indexarse (formularios de gestión,
+ * login, y contenido de la Ronda 3 pendiente de revisión humana). Mover una ruta a
+ * RUTAS_INDEXABLES es una decisión de producto, no de estilo: exige que su contenido tenga
+ * fuente y firma. Mientras tanto, estar aquí la deja fuera del sitemap.
+ */
+export const RUTAS_PUBLICAS_NO_INDEXABLES = [
+  "/ayudar/registro",
+  "/ingresar",
+  "/demo",
+  "/demo/panel",
+  // Enlaces a servicios de terceros aún sin abrir ni verificar (ver src/content/buscar-persona.ts):
+  // no se indexa hasta que alguien los confirme y la ruta pase a RUTAS_INDEXABLES.
+  "/buscar-persona",
+  // Flujos de persona atrapada o testigo cercano (R3): son pasos de una emergencia, no páginas
+  // para el buscador. Alguien que llega por Google a un paso intermedio sin contexto es riesgo, no ayuda.
+  "/sos/atrapado",
+  "/sos/atrapado/dictar",
+  "/sos/atrapado/ubicacion",
+  "/sos/cerca",
+  // Guías por amenaza: los consejos siguen en BORRADOR (sin fuente primaria ni firma de experto)
+  // y la ruta es dinámica. Se declara con el literal de carpeta porque así la nombra el inventario
+  // de src/app; el sitemap nunca lista rutas dinámicas. Pasar a indexable cuando haya consejos publicados.
+  "/recursos/[amenaza]",
+  "/recursos/prepara-tu-telefono",
+] as const;
 
 /**
  * Prefijos que los rastreadores no deben visitar: datos de casos, sesión y el enlace-credencial

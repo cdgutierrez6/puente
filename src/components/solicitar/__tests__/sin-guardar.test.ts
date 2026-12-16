@@ -24,8 +24,15 @@ describe("FormularioSolicitud con sinGuardar", () => {
     expect(formulario).toContain("if (sinGuardar || !listoParaGuardar || resultado) return;");
   });
 
-  it("la v1 no cambia: sinGuardar es false por defecto", () => {
-    expect(formulario).toContain("sinGuardar = false");
+  it("la v1 fuera de demo no cambia: el pedido es false por defecto y solo demo lo fuerza", () => {
+    expect(formulario).toContain("sinGuardar: sinGuardarPedido = false");
+    expect(formulario).toContain("const sinGuardar = sinGuardarPedido || modoDemo;");
+  });
+
+  // R3.0 (decisión de Cristian): antes este test afirmaba que la v1 en demo SÍ creaba un caso de
+  // ejemplo (solo v2 lo cortaba). Ya no: en demo ninguna interfaz guarda, y el servidor rechaza igual.
+  it("en demo el formulario no guarda aunque la página no pase sinGuardar (v1)", () => {
+    expect(formulario).toMatch(/sinGuardarPedido \|\| modoDemo/);
   });
 
   it("la página solo lo activa con v2 en demo", () => {

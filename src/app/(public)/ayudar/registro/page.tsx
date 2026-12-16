@@ -5,6 +5,7 @@ import { esModoDemo } from "@/lib/modo";
 export const metadata: Metadata = {
   title: "Registrar mi organización · Puente",
   description: "Registro de organizaciones y colectivos en tres pasos. Un coordinador revisa cada registro antes de que pueda operar.",
+  robots: { index: false, follow: false },
 };
 
 /**

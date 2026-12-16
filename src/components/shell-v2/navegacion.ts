@@ -25,6 +25,9 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
       { href: "/solicitar", etiqueta: "Pedir ayuda" },
       { href: "/mapa", etiqueta: "Mapa de zonas" },
       { href: "/recursos", etiqueta: "Recursos y emergencias" },
+      { href: "/sos", etiqueta: "Emergencia: qué hacer ahora" },
+      { href: "/sos/atrapado", etiqueta: "Alguien está atrapado" },
+      { href: "/buscar-persona", etiqueta: "Buscar a una persona" },
       { href: "/preguntas-frecuentes", etiqueta: "Preguntas frecuentes" },
     ],
   },
@@ -47,6 +50,9 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
     enlaces: [
       { href: "/demo", etiqueta: "Probar la demo" },
       { href: "/confianza", etiqueta: "Privacidad y confianza" },
+      { href: "/para-empresas", etiqueta: "Para empresas" },
+      { href: "/hoja-de-ruta", etiqueta: "Hoja de ruta" },
+      { href: "/transparencia", etiqueta: "Transparencia" },
     ],
   },
 ];
