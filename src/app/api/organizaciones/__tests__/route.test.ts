@@ -6,6 +6,9 @@ vi.mock("@/core/organizaciones/registro", async (importOriginal) => {
   return { ...actual, registrarOrganizacion: vi.fn() };
 });
 
+// Estos tests ejercen el registro de un despliegue REAL; el modo demo (que lo rechaza) tiene su test aparte.
+vi.mock("@/lib/modo", () => ({ esModoDemo: () => false }));
+
 import { POST } from "../route";
 import { registrarOrganizacion, RegistroError } from "@/core/organizaciones/registro";
 import { _resetLimites } from "@/lib/ratelimit";

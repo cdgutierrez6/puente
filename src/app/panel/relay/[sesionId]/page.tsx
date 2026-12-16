@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { auth } from "@/lib/auth";
+import { operadorVigente } from "@/lib/usuario-vigente";
 import { servicioRelay } from "@/lib/relay";
 import { RelayComposer } from "@/components/RelayComposer";
 
@@ -9,12 +9,14 @@ export const dynamic = "force-dynamic";
 /** Hilo de relay MEDIADO visto por la ORG: lee/escribe sin ver nunca el teléfono de la víctima. */
 export default async function HiloRelayOrgPage({ params }: { params: Promise<{ sesionId: string }> }) {
   const { sesionId } = await params;
-  const session = await auth();
-  if (!session?.user?.id || session.user.rol === "PUBLICO") redirect("/ingresar");
+  // Rol y organización salen de la BD, no del JWT: un operador degradado o suspendido con token
+  // vivo no debe poder leer hilos de víctimas (misma fuente que la ruta /api/panel/relay).
+  const usuario = await operadorVigente();
+  if (!usuario) redirect("/ingresar");
 
   const res = await servicioRelay.listarMensajesOrg({
     sesionId,
-    usuario: { id: session.user.id, rol: session.user.rol, organizacionId: session.user.organizacionId },
+    usuario: { id: usuario.id, rol: usuario.rol, organizacionId: usuario.organizacionId },
   });
   if (!res.ok) {
     // Ownership/inexistencia → fuera sin revelar nada. Cualquier motivo de NO-vigencia (reclamo cerrado,

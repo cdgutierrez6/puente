@@ -53,3 +53,14 @@ describe("tienePii", () => {
     expect(tienePii({})).toBe(false);
   });
 });
+
+describe("derivar — tiempos de vida en demo", () => {
+  it("frescura y vencimiento caen a las 24 h (no 72 h / 180 días)", async () => {
+    const { calcularTiemposVidaDemo, CASO_DEMO_TTL_HORAS } = await import("../derivar");
+    const ahora = new Date("2026-09-03T00:00:00Z");
+    const t = calcularTiemposVidaDemo(ahora);
+    expect(CASO_DEMO_TTL_HORAS).toBe(24);
+    expect(t.caducaEn.getTime()).toBe(ahora.getTime() + 24 * 3_600_000);
+    expect(t.caducaPiiAt.getTime()).toBe(t.caducaEn.getTime());
+  });
+});

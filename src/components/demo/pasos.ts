@@ -1,0 +1,66 @@
+import { TOKEN_SEGUIMIENTO_DEMO } from "@/core/demo/constantes";
+import { TERMINOS } from "@/content/glosario";
+
+/**
+ * Los 5 pasos del recorrido de 60 s. Se calculan en el SERVIDOR y se pasan al componente cliente
+ * como datos: así el token de seguimiento de ejemplo y `node:crypto` (que arrastra constantes.ts)
+ * nunca entran al bundle del navegador.
+ */
+
+export type ClavePaso = "pedir" | "mapa" | "entrar" | "tomar" | "seguimiento";
+
+export interface PasoRecorrido {
+  clave: ClavePaso;
+  titulo: string;
+  descripcion: string;
+  /** Destino del paso. `entrar` no navega: invoca la server action de entrada de ejemplo. */
+  href: string;
+  etiquetaAccion: string;
+}
+
+export interface OpcionesRecorrido {
+  /** true solo con PUENTE_MODO=demo: el paso 3 (entrada de ejemplo) no existe en otro modo. */
+  entradaDemoDisponible: boolean;
+}
+
+const TODOS: readonly PasoRecorrido[] = [
+  {
+    clave: "pedir",
+    titulo: "Pide ayuda",
+    descripcion: "Mira el formulario que llenaría una persona afectada. En la demostración solo acepta texto y municipio: nada de teléfonos ni direcciones.",
+    href: "/solicitar",
+    etiquetaAccion: "Abrir el formulario",
+  },
+  {
+    clave: "mapa",
+    titulo: "Mira el mapa",
+    descripcion: "Las zonas con casos aparecen agrupadas y sin señalar a nadie. Así ve la situación cualquier persona, sin cuenta.",
+    href: "/mapa",
+    etiquetaAccion: "Abrir el mapa",
+  },
+  {
+    clave: "entrar",
+    titulo: "Entra como coordinador de ejemplo",
+    descripcion: "Con un clic entras al panel con una cuenta ficticia. No necesitas contraseña ni datos tuyos.",
+    href: "/ingresar",
+    etiquetaAccion: "Entrar como coordinador de ejemplo",
+  },
+  {
+    clave: "tomar",
+    titulo: `${TERMINOS.tomarCaso} y abre el hilo`,
+    descripcion: `Dentro del panel, usa «${TERMINOS.tomarCaso}» en un caso de ejemplo y abre el hilo mediado: así se habla con quien pidió ayuda sin ver su teléfono.`,
+    href: "/panel",
+    etiquetaAccion: "Ir al panel",
+  },
+  {
+    clave: "seguimiento",
+    titulo: "Míralo como quien pidió ayuda",
+    descripcion: "Este es el enlace privado que recibe la persona: el estado de su caso y la conversación con quien la atiende.",
+    href: `/seguimiento/${TOKEN_SEGUIMIENTO_DEMO}`,
+    etiquetaAccion: "Ver el seguimiento",
+  },
+];
+
+export function pasosRecorrido({ entradaDemoDisponible }: OpcionesRecorrido): PasoRecorrido[] {
+  return TODOS.filter((p) => entradaDemoDisponible || p.clave !== "entrar");
+}

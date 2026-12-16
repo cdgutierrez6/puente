@@ -1,10 +1,12 @@
 import { z } from "zod";
 import { servicioRelay } from "@/lib/relay";
 import { casoPorSeguimiento } from "@/core/relay/seguimiento";
-import { chequearLimite } from "@/lib/ratelimit";
+import { consumirLimite, respuestaLimite } from "@/lib/ratelimit";
 import { ipDe } from "@/lib/ip";
 import { hashToken } from "@/lib/token";
+import { esTokenSeguimientoValido } from "@/lib/ratelimit-claves";
 import { CUERPO_MAX } from "@/core/relay/contract";
+import { MENSAJE_TEXTO_LIBRE_EN_DEMO } from "@/core/demo/guardias";
 
 /**
  * POST /api/seguimiento/[token] — la VÍCTIMA (autenticada por su token de seguimiento) responde en
@@ -18,14 +20,31 @@ const schema = z.object({ sesionId: z.string().uuid(), cuerpo: z.string().min(1)
 export async function POST(req: Request, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
 
+  // Primero se VALIDA el formato, después se limita: un token mal formado no abre ningún bucket
+  // (si no, rotar basura en la URL sembraría filas en rate_limit). Misma respuesta que un enlace
+  // vencido para no distinguir "mal formado" de "no existe".
+  if (!esTokenSeguimientoValido(token)) return Response.json({ error: "Enlace inválido o vencido" }, { status: 404 });
+
   // Anti-flood grueso por IP (alto: no debe alcanzar a un albergue lleno de víctimas legítimas).
-  if (!chequearLimite(`relay-ip:${ipDe(req)}`, 300, 10 * 60_000).permitido) {
-    return Response.json({ error: "Demasiados intentos. Espera un momento." }, { status: 429 });
-  }
+  // Ambos límites fallan CERRADO y responden 429/503 con Retry-After SIN tocar la BD de casos.
+  const porIp = await consumirLimite({
+    clave: `relay-ip:${ipDe(req)}`,
+    maximo: 300,
+    ventanaMs: 10 * 60_000,
+    alFallar: "cerrar",
+    ambito: "seguimiento-ip",
+  });
+  if (!porIp.permitido) return respuestaLimite(porIp, "Demasiados intentos. Espera un momento.");
+
   // Límite JUSTO por conversación (el bucket es del token de esta víctima, no de la IP compartida).
-  if (!chequearLimite(`relay-tok:${hashToken(token)}`, 30, 10 * 60_000).permitido) {
-    return Response.json({ error: "Demasiados mensajes. Espera un momento." }, { status: 429 });
-  }
+  const porToken = await consumirLimite({
+    clave: `relay-tok:${hashToken(token)}`,
+    maximo: 30,
+    ventanaMs: 10 * 60_000,
+    alFallar: "cerrar",
+    ambito: "seguimiento-token",
+  });
+  if (!porToken.permitido) return respuestaLimite(porToken, "Demasiados mensajes. Espera un momento.");
 
   const caso = await casoPorSeguimiento(token);
   if (!caso) return Response.json({ error: "Enlace inválido o vencido" }, { status: 404 });
@@ -40,6 +59,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   });
   if (r.ok) return Response.json({ ok: true, mensajeId: r.mensajeId }, { status: 200 });
 
+  if (r.motivo === "DATOS_PERSONALES_EN_DEMO") {
+    // `error` es lo que muestra el compositor cuando no conoce el motivo; no incluye el texto recibido.
+    return Response.json({ ok: false, motivo: r.motivo, error: MENSAJE_TEXTO_LIBRE_EN_DEMO }, { status: 422 });
+  }
   const status = r.motivo === "NO_AUTORIZADO" ? 403 : r.motivo === "SIN_SESION" ? 404 : 409;
   return Response.json({ ok: false, motivo: r.motivo }, { status });
 }

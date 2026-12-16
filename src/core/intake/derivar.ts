@@ -72,3 +72,15 @@ export function tienePii(input: {
     c?.nombre || c?.telefono || c?.direccionExacta || input.latExacta != null || input.texto,
   );
 }
+
+/** Vida de un caso creado en modo demo: los datos de ejemplo de visitantes no deben acumularse. */
+export const CASO_DEMO_TTL_HORAS = 24;
+
+/**
+ * Tiempos de vida en demo: tanto la frescura como el vencimiento (`caducaPiiAt`, la columna que
+ * barre el cron) caen a las 24 h, en vez de 72 h / 180 días.
+ */
+export function calcularTiemposVidaDemo(ahora: Date): TiemposVida {
+  const vence = new Date(ahora.getTime() + CASO_DEMO_TTL_HORAS * 3_600_000);
+  return { caducaEn: vence, caducaPiiAt: vence };
+}

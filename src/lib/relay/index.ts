@@ -1,6 +1,7 @@
 import type { RegistroCanales } from "@/core/relay/contract";
 import { crearServicioRelay } from "@/core/relay/servicio";
 import { relayWhatsappHabilitado } from "@/lib/env";
+import { modoActual } from "@/lib/modo";
 import { canalRelayWeb } from "./canal-web";
 import { canalRelayWhatsapp } from "./canal-whatsapp";
 
@@ -17,4 +18,4 @@ export function registroCanales(): RegistroCanales {
 }
 
 /** Servicio de relay listo para las superficies (rutas/acciones), con los canales configurados. */
-export const servicioRelay = crearServicioRelay({ canales: registroCanales() });
+export const servicioRelay = crearServicioRelay({ canales: registroCanales(), modo: modoActual });

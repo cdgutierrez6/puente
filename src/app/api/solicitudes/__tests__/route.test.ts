@@ -64,6 +64,25 @@ describe("POST /api/solicitudes", () => {
     expect(res.status).toBe(400);
   });
 
+  it("la Idempotency-Key exige 22+ caracteres (de ella se deriva el token de seguimiento)", async () => {
+    okMock.mockResolvedValue(okResp);
+    const corta = await POST(req(bodyValido, { "Idempotency-Key": "a".repeat(21) }));
+    expect(corta.status).toBe(400);
+    const justa = await POST(req(bodyValido, { "Idempotency-Key": "a".repeat(22) }));
+    expect(justa.status).toBe(201);
+  });
+
+  it("422 con detalle por campo cuando el servicio rechaza datos personales en demo", async () => {
+    okMock.mockRejectedValue(
+      new IntakeError("DATOS_PERSONALES_EN_DEMO", "no datos", [{ campo: "contacto.telefono", mensaje: "no" }]),
+    );
+    const res = await POST(req(bodyValido));
+    expect(res.status).toBe(422);
+    const j = await res.json();
+    expect(j.codigo).toBe("DATOS_PERSONALES_EN_DEMO");
+    expect(j.errores).toEqual([{ campo: "contacto.telefono", mensaje: "no" }]);
+  });
+
   it("422 municipio inválido", async () => {
     okMock.mockRejectedValue(new IntakeError("MUNICIPIO_INVALIDO", "no existe"));
     expect((await POST(req(bodyValido))).status).toBe(422);
@@ -76,7 +95,7 @@ describe("POST /api/solicitudes", () => {
 
   it("409 clave reusada", async () => {
     okMock.mockRejectedValue(new IntakeError("CLAVE_REUSADA", "reuso"));
-    const res = await POST(req(bodyValido, { "Idempotency-Key": "clave-valida-123" }));
+    const res = await POST(req(bodyValido, { "Idempotency-Key": "clave-valida-1234567890" }));
     expect(res.status).toBe(409);
   });
 

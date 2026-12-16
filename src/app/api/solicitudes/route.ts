@@ -1,32 +1,44 @@
 import { solicitudSchema } from "@/core/intake/schema";
-import { registrarSolicitud, IntakeError } from "@/core/intake/servicio";
-import { chequearLimite } from "@/lib/ratelimit";
+import { registrarSolicitud, IntakeError, type CodigoIntake } from "@/core/intake/servicio";
+import { consumirLimite, respuestaLimite } from "@/lib/ratelimit";
+import { log } from "@/lib/log";
 import { ipDe } from "@/lib/ip";
 
 /**
  * POST /api/solicitudes — recibe una solicitud de ayuda, la clasifica y la persiste.
- * Superficie PÚBLICA: rate-limit best-effort, validación estricta en el borde, errores
+ * Superficie PÚBLICA: rate-limit distribuido (falla cerrado), validación estricta en el borde, errores
  * genéricos al cliente (detalle solo en logs, sin PII). Nunca serializa PII.
  */
 
 const LIMITE_MAX = 20;
 const LIMITE_VENTANA_MS = 5 * 60_000;
 
-/** Clave de idempotencia: opaca y acotada (evita claves gigantes que inflen la tabla). */
-const RE_IDEMPOTENCY = /^[A-Za-z0-9._:-]{8,128}$/;
+/**
+ * Clave de idempotencia: opaca y acotada (evita claves gigantes que inflen la tabla). El mínimo de
+ * 22 caracteres (~128 bits en base64url; un UUID tiene 36) importa porque de la clave se DERIVA el
+ * token de seguimiento: una clave corta o predecible haría adivinable el enlace de la víctima.
+ */
+const RE_IDEMPOTENCY = /^[A-Za-z0-9._:-]{22,128}$/;
+
+const STATUS_POR_CODIGO: Record<CodigoIntake, number> = {
+  MUNICIPIO_INVALIDO: 422,
+  DATOS_PERSONALES_EN_DEMO: 422,
+  CLAVE_REUSADA: 409,
+  NO_INCIDENTE_ACTIVO: 503,
+};
 
 export async function POST(req: Request) {
   const ip = ipDe(req);
 
-  const limite = chequearLimite(`intake:${ip}`, LIMITE_MAX, LIMITE_VENTANA_MS);
+  const limite = await consumirLimite({
+    clave: `intake:${ip}`,
+    maximo: LIMITE_MAX,
+    ventanaMs: LIMITE_VENTANA_MS,
+    alFallar: "cerrar",
+    ambito: "solicitudes",
+  });
   if (!limite.permitido) {
-    return Response.json(
-      { error: "Demasiadas solicitudes. Intenta de nuevo en unos minutos." },
-      {
-        status: 429,
-        headers: { "Retry-After": String(Math.ceil((limite.reinicioEn - Date.now()) / 1000)) },
-      },
-    );
+    return respuestaLimite(limite, "Demasiadas solicitudes. Intenta de nuevo en unos minutos.");
   }
 
   let cuerpo: unknown;
@@ -53,15 +65,15 @@ export async function POST(req: Request) {
     return Response.json({ data: resultado }, { status: resultado.idempotente ? 200 : 201 });
   } catch (err) {
     if (err instanceof IntakeError) {
-      const status =
-        err.codigo === "MUNICIPIO_INVALIDO" ? 422 : err.codigo === "CLAVE_REUSADA" ? 409 : 503;
-      return Response.json({ error: err.message, codigo: err.codigo }, { status });
+      const status = STATUS_POR_CODIGO[err.codigo];
+      // `campos` solo trae nombre de campo y motivo (nunca el valor recibido): es seguro devolverlo.
+      const cuerpo = err.campos.length
+        ? { error: err.message, codigo: err.codigo, errores: err.campos }
+        : { error: err.message, codigo: err.codigo };
+      return Response.json(cuerpo, { status });
     }
-    // Error inesperado: log SOLO del mensaje (nunca el objeto crudo → puede traer PII de filas).
-    console.error(
-      "[POST /api/solicitudes] error inesperado:",
-      err instanceof Error ? err.message : "desconocido",
-    );
+    // Error inesperado: el logger reduce el error a {name, code} (nunca message → puede traer PII).
+    log.conPeticion(req).error("solicitudes.error_inesperado", { err });
     return Response.json({ error: "Error interno al registrar la solicitud." }, { status: 500 });
   }
 }

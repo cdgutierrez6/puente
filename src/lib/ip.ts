@@ -1,19 +1,33 @@
+import { isIP } from "node:net";
+
 /**
- * IP del cliente para rate-limit/auditoría — FUENTE ÚNICA (la usan todas las superficies públicas).
+ * IP del cliente para rate-limit/auditoría — FUENTE ÚNICA (la usan todas las superficies públicas
+ * y la auditoría de reveal).
  *
- * NO es un control de seguridad fuerte: los headers `x-real-ip`/`x-forwarded-for` sólo son
- * confiables si NUESTRO edge (Vercel/proxy) los fija y descarta los que envíe el cliente.
- * Preferimos `x-real-ip` (lo pone el edge) y, si sólo hay XFF, tomamos el hop MÁS A LA DERECHA
- * (el más cercano a nosotros), no el del cliente. El control robusto (Redis + IP del edge) es
- * deuda F5 (ver docs/DEUDA.md).
+ * Orden de confianza:
+ *  1. `x-vercel-forwarded-for`: lo fija el edge de Vercel y SOBRESCRIBE lo que mande el cliente.
+ *  2. `x-real-ip`: lo fija el edge/proxy en otros despliegues.
+ *  3. `x-forwarded-for`: sus hops los AÑADE cada proxy por la derecha, así que el único confiable
+ *     es el último (el que vio nuestro proxy); lo que el cliente escriba queda a la izquierda.
+ *
+ * Fuera de Vercel o sin proxy de confianza estos headers son falsificables: esto limita abuso
+ * casual, no es un control contra un atacante que elige su IP. Un valor que no sea una IP válida
+ * se descarta (si no, rotar basura en el header daría un contador nuevo en cada petición).
  */
+export const IP_DESCONOCIDA = "desconocida";
+
+/** Último hop de una lista separada por comas (el más cercano a nosotros). */
+function ultimoHop(valor: string): string {
+  const hops = valor.split(",").map((s) => s.trim()).filter(Boolean);
+  return hops[hops.length - 1] ?? "";
+}
+
 export function ipDe(req: Request): string {
-  const real = req.headers.get("x-real-ip");
-  if (real) return real.trim();
-  const fwd = req.headers.get("x-forwarded-for");
-  if (fwd) {
-    const hops = fwd.split(",").map((s) => s.trim()).filter(Boolean);
-    if (hops.length) return hops[hops.length - 1]!;
+  for (const nombre of ["x-vercel-forwarded-for", "x-real-ip", "x-forwarded-for"]) {
+    const valor = req.headers.get(nombre);
+    if (!valor) continue;
+    const candidata = ultimoHop(valor);
+    if (isIP(candidata) !== 0) return candidata;
   }
-  return "desconocida";
+  return IP_DESCONOCIDA;
 }

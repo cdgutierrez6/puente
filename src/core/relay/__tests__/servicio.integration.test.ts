@@ -13,12 +13,15 @@ let orgBasicaId: string;
 let orgPendId: string;
 let userBasicaId: string;
 let userOtraId: string;
+/** Incidentes creados por ESTE archivo: el cleanup borra solo estos, nunca por municipio. */
+const incidentesCreados: string[] = [];
 
 /** Crea un caso AUTO_REPORTE (consentimiento vigente) con un item reclamado por `orgId`. */
 async function crearReclamado(orgId: string, opts: { simulacro?: boolean } = {}) {
   const inc = await prisma.incidente.create({
     data: { nombre: `relay ${Math.random()}`, tipo: "OTRO", fase: "AGUDA", esSimulacro: opts.simulacro ?? false },
   });
+  incidentesCreados.push(inc.id);
   const caso = await prisma.caso.create({
     data: {
       incidenteId: inc.id,
@@ -51,8 +54,10 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await prisma.caso.deleteMany({ where: { codMpio: MPIO } });
-  await prisma.incidente.deleteMany({ where: { nombre: { startsWith: "relay " } } });
+  // Por incidenteId (los creados aquí), no por codMpio/nombre: otro archivo que use el mismo
+  // municipio no pierde sus filas y el borrado respeta las FK (casos antes que incidentes).
+  await prisma.caso.deleteMany({ where: { incidenteId: { in: incidentesCreados } } });
+  await prisma.incidente.deleteMany({ where: { id: { in: incidentesCreados } } });
   await prisma.user.deleteMany({ where: { id: { in: [userBasicaId, userOtraId] } } });
   await prisma.organizacion.deleteMany({ where: { id: { in: [orgBasicaId, orgPendId] } } });
   await prisma.municipio.delete({ where: { codDane: MPIO } }).catch(() => {});
@@ -60,7 +65,9 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-const svc = crearServicioRelay({ prisma });
+// Modo piloto a propósito: estos tests ejercen cifrado/ownership con texto realista ("calle 5"), que la
+// guarda anti-PII del DEMO rechazaría. La guarda se prueba en servicio.test.ts.
+const svc = crearServicioRelay({ prisma, modo: "piloto" });
 const usuarioBasica = () => ({ id: userBasicaId, rol: "VOLUNTARIO", organizacionId: orgBasicaId });
 
 describe("relay — abrir hilo", () => {
@@ -238,9 +245,15 @@ describe("relay — ciclo de vida", () => {
     // Vence el TTL de PII de ESTE caso.
     await prisma.caso.update({ where: { id: casoId }, data: { caducaPiiAt: new Date(Date.now() - 1000) } });
 
-    // purgarPiiVencida es GLOBAL (barre todo caso vencido); NO afirmamos sobre su conteo de retorno
-    // para no volver el test flaky contra otros archivos que corren en paralelo sobre la misma DB.
-    await purgarPiiVencida(prisma);
+    // purgarPiiVencida es GLOBAL (barra todo caso vencido de la BD). Como la integración corre en
+    // serie, el conteo exacto esperado es el de casos vencidos justo antes de purgar: incluye el
+    // nuestro y cualquier resto previo, y ninguno más.
+    const ahora = new Date();
+    const vencidosAntes = await prisma.caso.count({ where: { caducaPiiAt: { lt: ahora }, piiPurgadoEn: null } });
+    expect(vencidosAntes).toBeGreaterThanOrEqual(1);
+    expect(await purgarPiiVencida(prisma, ahora)).toBe(vencidosAntes);
+    expect(await prisma.caso.count({ where: { caducaPiiAt: { lt: ahora }, piiPurgadoEn: null } })).toBe(0);
+    expect((await prisma.caso.findUniqueOrThrow({ where: { id: casoId } })).piiPurgadoEn).not.toBeNull();
 
     expect(await prisma.relayMessage.count({ where: { sessionId: hilo.sesionId } })).toBe(0);
     const s = await prisma.relaySession.findUniqueOrThrow({ where: { id: hilo.sesionId } });

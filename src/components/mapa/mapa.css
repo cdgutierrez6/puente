@@ -1,0 +1,71 @@
+/*
+ * Estilos del mapa que NO caben en estilos en línea (pseudo-clases y piezas de MapLibre).
+ * Los colores y formas de los marcadores siguen en marcador.ts: una sola fuente de verdad.
+ */
+
+/* Foco visible y fuerte (WCAG 2.4.7/2.4.13): doble aro blanco+azul legible sobre cualquier mapa.
+   !important porque el box-shadow base va en línea y, si no, ganaría. */
+.marcador-zona:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px #ffffff, 0 0 0 6px #1d4ed8 !important;
+}
+
+/* El marcador enfocado o bajo el puntero se pinta encima de los vecinos. */
+.marcador-raiz:hover,
+.marcador-raiz:focus-within {
+  z-index: 5;
+}
+
+.marcador-zona {
+  transition: filter 120ms ease;
+}
+.marcador-zona:hover {
+  filter: brightness(1.12);
+}
+@media (prefers-reduced-motion: reduce) {
+  .marcador-zona {
+    transition: none;
+  }
+}
+
+/* Popup: legible, con el tipo de la app y cierre cómodo en táctil. */
+.mapa-popup .maplibregl-popup-content {
+  padding: 12px 40px 12px 14px;
+  border-radius: 12px;
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  color: #111827;
+  box-shadow: 0 6px 20px rgb(10 10 10 / 0.25);
+}
+.mapa-popup .maplibregl-popup-close-button {
+  top: 2px;
+  right: 2px;
+  width: 32px;
+  height: 32px;
+  font-size: 22px;
+  line-height: 1;
+  border-radius: 8px;
+  color: #374151;
+}
+.mapa-popup .maplibregl-popup-close-button:focus-visible {
+  outline: 3px solid #1d4ed8;
+}
+.mapa-popup-nivel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mapa-popup-detalle {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #374151;
+}
+
+/* Aviso de gestos cooperativos (móvil: dos dedos / escritorio: Ctrl+rueda): legible y sobre el mapa. */
+.maplibregl-cooperative-gesture-screen {
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  font-size: 15px;
+}

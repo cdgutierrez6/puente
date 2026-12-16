@@ -14,12 +14,18 @@
 //  - Geografía: centroides lat/lng en F0; PostGIS + polígonos se añaden en F3 (mapa) por migración SQL.
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // rhel-openssl-3.0.x = runtime de las funciones de Vercel (Amazon Linux); sin él el
+  // query engine no se empaqueta y toda consulta falla en producción.
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  // DATABASE_URL = conexión pooled (pgbouncer) para las lambdas; DIRECT_URL = conexión directa,
+  // la que usan las migraciones (pgbouncer no soporta los locks de `migrate`).
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -111,8 +117,12 @@ model User {
   telefonoVerificadoEn DateTime?
   organizacionId String?   @db.Uuid
   creadoEn       DateTime  @default(now())
+  // Suspensión de cuenta: la BD manda sobre el JWT. null = activa.
+  suspendidoEn   DateTime?
 
-  organizacion   Organizacion? @relation(fields: [organizacionId], references: [id], onDelete: SetNull)
+  organizacion   Organizacion? @relation("MiembroDeOrg", fields: [organizacionId], references: [id], onDelete: SetNull)
+  orgsAprobadas  Organizacion[] @relation("OrgAprobadaPor")
+  orgsRevocadas  Organizacion[] @relation("OrgRevocadaPor")
   accounts       Account[]
   sessions       Session[]
   reclamos       Reclamo[]
@@ -184,14 +194,23 @@ model Organizacion {
   contactoEmail      String?
   zonaCoberturaCodMpio String[] // municipios que cubre (Char(5)); relación explícita se difiere
   creadaEn           DateTime               @default(now())
+  // Trazabilidad de quién aprobó/revocó la verificación (sin backfill: filas previas = null).
+  aprobadoPorId      String?                @db.Uuid
+  aprobadoEn         DateTime?
+  revocadoPorId      String?                @db.Uuid
+  revocadoEn         DateTime?
 
-  miembros     User[]
+  aprobadoPor  User?  @relation("OrgAprobadaPor", fields: [aprobadoPorId], references: [id], onDelete: SetNull)
+  revocadoPor  User?  @relation("OrgRevocadaPor", fields: [revocadoPorId], references: [id], onDelete: SetNull)
+  miembros     User[] @relation("MiembroDeOrg")
   ofertas      OfertaAyuda[]
   reclamos     Reclamo[]
   revelaciones RevelacionContacto[]
   relaySesiones RelaySession[]
 
   @@index([nivelVerificacion])
+  @@index([aprobadoPorId])
+  @@index([revocadoPorId])
   @@map("organizacion")
 }
 
@@ -298,6 +317,9 @@ model CasoContacto {
   direccionExacta String?
   latExacta       Float?
   lngExacta       Float?
+  // Ubicación exacta cifrada (AES-256-GCM, ver core/privacy/cifrado). Convive con los Float
+  // de arriba, que NO se retiran sin decisión explícita del dueño.
+  ubicacionCifrada String?
   textoOriginal   String? // texto libre crudo del ciudadano (puede contener PII)
   notasPrivadas   String?
   creadoEn        DateTime @default(now())
@@ -590,4 +612,15 @@ model IdempotencyKey {
   creadoEn  DateTime @default(now())
 
   @@map("idempotency_key")
+}
+
+// Contador de ventana fija para el limitador de tasa distribuido (serverless: un Map en
+// memoria no se comparte entre lambdas). Una fila por clave; se barre por reinicio_en en el cron.
+model RateLimit {
+  clave      String   @id
+  conteo     Int
+  reinicioEn DateTime @map("reinicio_en") @db.Timestamptz(6)
+
+  @@index([reinicioEn])
+  @@map("rate_limit")
 }

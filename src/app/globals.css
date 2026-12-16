@@ -7,6 +7,7 @@
 :root {
   --background: #ffffff;
   --foreground: #0a0a0a;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -16,14 +17,80 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/*
+ * TOKENS DE DISEÑO. Un valor, un lugar: los componentes usan estas utilidades (bg-marca,
+ * rounded-tarjeta, shadow-elev-2) en vez de repetir hex y sombras sueltas.
+ */
+@theme {
+  /* Marca: debe coincidir con COLOR_MARCA de src/lib/sitio.ts (lo verifica un test). */
+  --color-marca: #b91c1c;
+  --color-marca-oscuro: #991b1b;
+  --color-tinta: #0a0a0a;
+  /* Texto secundario sobre blanco: 7,5:1 (WCAG AA exige 4,5:1). */
+  --color-tinta-suave: #4b5563;
+
+  /*
+   * Los grises de texto secundario de TODA la app suben un escalón: gray-500 -> gray-600 y
+   * gray-400 -> gray-500 (5,0:1 sobre blanco, 4,6:1 sobre gray-50). Las páginas existentes usan
+   * text-gray-500/400 para texto de apoyo; sobre fondos tintados el original no llegaba a AA.
+   * Ningún borde ni fondo usa estos dos pasos (se comprobó), solo texto.
+   */
+  --color-gray-500: #4b5563;
+  --color-gray-400: #6b7280;
+
+  --radius-tarjeta: 1rem;
+  --radius-control: 0.75rem;
+
+  /* Elevación en capas: sombra de contacto + sombra ambiental, nunca una sola sombra dura. */
+  --shadow-elev-1: 0 1px 2px rgb(10 10 10 / 0.06), 0 1px 3px rgb(10 10 10 / 0.08);
+  --shadow-elev-2: 0 1px 2px rgb(10 10 10 / 0.08), 0 4px 8px -2px rgb(10 10 10 / 0.12),
+    0 8px 20px -6px rgb(10 10 10 / 0.12);
+  --shadow-elev-3: 0 2px 4px rgb(10 10 10 / 0.08), 0 8px 16px -4px rgb(10 10 10 / 0.14),
+    0 20px 40px -12px rgb(10 10 10 / 0.18);
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
-/* Foco visible para navegación por teclado (WCAG 2.4.7). */
+/*
+ * El DemoBanner es sticky: sin esto, al tabular o saltar a un ancla el elemento enfocado
+ * quedaría TAPADO por la banda (WCAG 2.4.11 Focus Not Obscured).
+ */
+html {
+  scroll-padding-top: 5rem;
+}
+
+/*
+ * Foco visible con DOBLE anillo: blanco pegado al elemento + oscuro por fuera. Un solo color
+ * se pierde según el fondo (el rojo antiguo era invisible sobre la banda roja del 123); con dos
+ * anillos siempre hay uno con contraste >=3:1, sobre blanco, rojo o negro (WCAG 2.4.7 / 1.4.11).
+ * Sin capa de Tailwind => gana a las utilidades `shadow-*` y `outline-*` de los componentes.
+ */
 :focus-visible {
-  outline: 2px solid #dc2626;
+  outline: 2px solid #0a0a0a;
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+/*
+ * Piso de 12 px. Hay páginas que aún usan text-[10px]/text-[11px]; hasta migrarlas a text-xs,
+ * este suelo evita texto ilegible en pantallas pequeñas sin tocar archivos ajenos.
+ */
+.text-\[10px\],
+.text-\[11px\] {
+  font-size: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

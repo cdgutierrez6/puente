@@ -1,4 +1,6 @@
 import type { CanalReporte, RelayEstado, RelayEmisor, RelayEntrega } from "../domain/enums";
+import type { Prisma } from "@prisma/client";
+import type { RazonLint } from "./lint-mensaje";
 
 /**
  * CONTRATO del módulo core/relay — el relay MEDIADO (el "último metro").
@@ -50,7 +52,13 @@ export type MotivoRelay =
   | "SESION_EXPIRADA"
   | "SIN_SESION"
   | "NO_AUTORIZADO"
-  | "CUERPO_INVALIDO";
+  | "CUERPO_INVALIDO"
+  /** Reporte de TERCERO que ningún humano ha verificado: no se abre hilo (core/privacy/contract). */
+  | "CASO_NO_VERIFICADO"
+  /** El mensaje de la org contiene enlace externo, datos de pago o un cobro (ver lint-mensaje.ts). */
+  | "MENSAJE_BLOQUEADO"
+  /** DEMO: el texto parece un teléfono, cédula, correo o dirección; no se guarda (ver core/demo/guardias). */
+  | "DATOS_PERSONALES_EN_DEMO";
 
 export interface HiloAbierto {
   ok: true;
@@ -67,7 +75,8 @@ export interface MensajeRelay {
   creadoEn: Date;
 }
 
-export type Rechazo = { ok: false; motivo: MotivoRelay };
+/** `razones` solo viaja con MENSAJE_BLOQUEADO, para que la org sepa QUÉ corregir. */
+export type Rechazo = { ok: false; motivo: MotivoRelay; razones?: RazonLint[] };
 
 /** Cabecera de un hilo para la vista de la víctima (varias necesidades → varios hilos por caso). */
 export interface HiloVictima {
@@ -81,7 +90,12 @@ export const CUERPO_MAX = 2000;
 
 export interface ServicioRelay {
   /** Abre (o reusa, idempotente) el hilo MEDIADO de un reclamo. Recalcula vigencia fail-closed. */
-  abrirHilo(input: { reclamoId: string; ahora?: Date }): Promise<HiloAbierto | Rechazo>;
+  abrirHilo(input: {
+    reclamoId: string;
+    ahora?: Date;
+    /** Transacción del llamador: las lecturas y escrituras van por ella (ver core/privacy/reveal). */
+    cliente?: Prisma.TransactionClient;
+  }): Promise<HiloAbierto | Rechazo>;
   /** La org (dueña del reclamo, aprobada) envía un mensaje a la víctima. */
   enviarMensajeOrg(input: {
     sesionId: string;

@@ -7,7 +7,27 @@
  *  - Contacto MEDIADO (proxy) por defecto; DIRECTO solo para orgs VERIFICADA_ALTA.
  *  - Detección de cosecha: N revelaciones/hora por usuario/org → congelar.
  *  - Geo pública SIEMPRE coarse (cuadrícula), nunca pin exacto.
+ *  - Un reporte de TERCERO no se revela ni abre hilo hasta que un humano lo verifique: nadie puede
+ *    aportar el teléfono de otra persona y recibir por ello una conversación con una organización.
  */
+
+/** Datos mínimos de un caso para decidir si ya pasó la verificación humana. */
+export interface CasoParaVerificacion {
+  viaIntake: "AUTO_REPORTE" | "TERCERO";
+  estadoVerificacion: "NO_VERIFICADO" | "VERIFICADO" | "DISPUTADO";
+}
+
+/**
+ * FUENTE ÚNICA de la compuerta de verificación humana (reveal y abrirHilo la comparten).
+ * Allowlist: solo AUTO_REPORTE pasa sin verificar; todo lo demás (TERCERO) exige VERIFICADO.
+ * NO_VERIFICADO y DISPUTADO quedan fuera, y un valor futuro de `viaIntake` también (falla cerrado).
+ * En AUTO_REPORTE la autorización es el consentimiento de la propia persona, no la palabra de un
+ * tercero, por eso esa vía no se ve afectada.
+ */
+export function casoAptoParaContacto(caso: CasoParaVerificacion): boolean {
+  if (caso.viaIntake === "AUTO_REPORTE") return true;
+  return caso.estadoVerificacion === "VERIFICADO";
+}
 
 export interface SolicitudRevelacion {
   casoId: string;
@@ -39,7 +59,8 @@ export type ResultadoRevelacion =
         | "NIVEL_INSUFICIENTE"
         | "LIMITE_COSECHA"
         | "PII_PURGADA"
-        | "CONSENTIMIENTO_RETIRADO";
+        | "CONSENTIMIENTO_RETIRADO"
+        | "CASO_NO_VERIFICADO";
     };
 
 /**

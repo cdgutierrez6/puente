@@ -1,0 +1,33 @@
+version: 2
+updates:
+  # Las acciones están fijadas por SHA: Dependabot actualiza el SHA y el comentario de versión.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps"
+    groups:
+      # Parches y menores juntos: un PR semanal en vez de uno por paquete.
+      dependencias-menores:
+        update-types: ["minor", "patch"]
+    ignore:
+      # Saltos mayores evaluados aparte (decisión documentada en D0): zod 4 y vitest 4 cambian
+      # API/comportamiento y necesitan su propia tarea, no un PR automático.
+      - dependency-name: "zod"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "vitest"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@vitest/coverage-v8"
+        update-types: ["version-update:semver-major"]

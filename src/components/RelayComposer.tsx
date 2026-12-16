@@ -12,6 +12,15 @@ const MOTIVOS: Record<string, string> = {
   NO_AUTORIZADO: "No puedes escribir en esta conversación.",
   SIN_SESION: "La conversación no existe.",
   CUERPO_INVALIDO: "Escribe un mensaje (máx. 2000 caracteres).",
+  CASO_NO_VERIFICADO: "Este caso aún no está verificado, así que todavía no se puede abrir la conversación.",
+  MENSAJE_BLOQUEADO: "Tu mensaje no se envió porque no cumple las reglas de Puente.",
+};
+
+/** Qué corregir cuando el filtro bloquea un mensaje (`razones` del core). */
+const RAZONES: Record<string, string> = {
+  URL_NO_PERMITIDA: "Quita los enlaces: solo se permiten los de entidades públicas (gov.co).",
+  DATOS_DE_PAGO: "Quita los datos de pago: Puente nunca pide ni recibe dinero.",
+  VERBO_DE_COBRO: "Quita las frases de cobro: la ayuda por Puente no se cobra.",
 };
 
 /**
@@ -39,7 +48,9 @@ export function RelayComposer({ endpoint, sesionId }: { endpoint: string; sesion
       });
       if (!r.ok) {
         const j = await r.json().catch(() => ({}));
-        setError(MOTIVOS[j?.motivo] ?? j?.error ?? "No se pudo enviar el mensaje.");
+        const base = MOTIVOS[j?.motivo] ?? j?.error ?? "No se pudo enviar el mensaje.";
+        const razones = Array.isArray(j?.razones) ? j.razones.map((r: string) => RAZONES[r]).filter(Boolean) : [];
+        setError([base, ...razones].join(" "));
         return;
       }
       setTexto("");
