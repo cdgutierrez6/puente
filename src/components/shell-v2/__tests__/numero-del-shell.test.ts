@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { numeroPrincipalParaMostrar, resolverNumerosEmergencia } from "@/content/emergencia";
+import { PAIS_NO_ENCONTRADO_PARAM, numeroPrincipalParaMostrar, paisDeParametro, resolverNumerosEmergencia } from "@/content/emergencia";
 import { OPCIONES_PAIS } from "@/components/solicitar-v2/respuestas";
-import { PAIS_NO_ENCONTRADO_PARAM, RUTAS_QUE_HONRAN_PAIS, numeroDelShellPara, paisDeParametroSeguro, paisEfectivoDelShell, rutaHonraPais } from "../numero-del-shell";
+import { RUTAS_QUE_HONRAN_PAIS, numeroDelShellPara, paisEfectivoDelShell, rutaHonraPais } from "../numero-del-shell";
 
 const principal = (c: string) => numeroPrincipalParaMostrar(resolverNumerosEmergencia(c));
 
@@ -23,7 +23,15 @@ describe("numeroDelShellPara: rutas que honran ?pais=", () => {
   it("código no registrado => 112", () => {
     expect(numeroDelShellPara("/solicitar", PAIS_NO_ENCONTRADO_PARAM)).toBe("112");
   });
-  it("/sos igual que antes; fuera de las rutas declaradas el parámetro no significa nada", () => {
+  it("/sos y /solicitar dicen lo MISMO ante cualquier ?pais= (antes /sos caía a 123 con uno mal escrito)", () => {
+    for (const valor of [null, "", "ZZ", "MEX", "<script>", " MX", "mx", "COL", "CO", "MX"]) {
+      expect(numeroDelShellPara("/sos", valor), String(valor)).toBe(numeroDelShellPara("/solicitar", valor));
+    }
+    expect(numeroDelShellPara("/sos", "ZZ")).toBe("112");
+    expect(numeroDelShellPara("/sos", " ")).toBe("112");
+    expect(numeroDelShellPara("/sos", "")).toBe("123"); // vacío = ausente: no expresa ninguna intención
+  });
+  it("/sos con un país válido; fuera de las rutas declaradas el parámetro no significa nada", () => {
     expect(numeroDelShellPara("/sos", "MX")).toBe(principal("MX"));
     expect(numeroDelShellPara("/mapa", "MX")).toBe("123");
   });
@@ -36,23 +44,26 @@ describe("numeroDelShellPara: rutas que honran ?pais=", () => {
   });
 });
 
-describe("paisDeParametroSeguro / numeroDelShellPara: ?pais= mal formado falla cerrado", () => {
-  const MALOS = ["MEX", "México", " MX", "M1", "", "<script>", "mx ", "1", "ZZ", "XX"];
+describe("paisDeParametro / numeroDelShellPara: ?pais= mal formado falla cerrado", () => {
+  const MALOS = ["MEX", "México", " MX", "M1", " ", "<script>", "mx ", "1", "ZZ", "XX"];
   it.each(MALOS)("'%s' en /solicitar nunca ofrece el 123", (valor) => {
     expect(numeroDelShellPara("/solicitar", valor)).not.toBe("123");
   });
-  it.each(["MEX", "México", " MX", "M1", "", "<script>"])("'%s' (inválido) se normaliza a XX", (valor) => {
-    expect(paisDeParametroSeguro(valor)).toBe("XX");
+  it.each(["MEX", "México", " MX", "M1", " ", "<script>"])("'%s' (inválido) se normaliza a XX", (valor) => {
+    expect(paisDeParametro(valor)).toBe("XX");
   });
   it("ausente, CO y co siguen siendo Colombia (123)", () => {
     expect(numeroDelShellPara("/solicitar", null)).toBe("123");
     expect(numeroDelShellPara("/solicitar", "CO")).toBe("123");
     expect(numeroDelShellPara("/solicitar", "co")).toBe("123");
-    expect(paisDeParametroSeguro(undefined)).toBe("CO");
+    expect(paisDeParametro(undefined)).toBe("CO");
+    // "?pais=" vacío no expresa intención: igual que el asistente (paisInicialDesdeParametro), es Colombia.
+    expect(paisDeParametro("")).toBe("CO");
+    expect(numeroDelShellPara("/solicitar", "")).toBe("123");
   });
   it("varios valores: manda el primero y nunca se cae al 123 si no es CO", () => {
-    expect(paisDeParametroSeguro(["MX", "CO"])).toBe("MX");
-    expect(paisDeParametroSeguro([])).toBe("XX");
+    expect(paisDeParametro(["MX", "CO"])).toBe("MX");
+    expect(paisDeParametro([])).toBe("XX");
   });
 });
 

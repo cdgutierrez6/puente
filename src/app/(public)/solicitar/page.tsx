@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FormularioSolicitud } from "@/components/solicitar/FormularioSolicitud";
 import { HREF_ASISTENTE, WizardSolicitud, elegirFormulario } from "@/components/solicitar-v2";
-import { paisDeParametroSeguro } from "@/components/shell-v2/numero-del-shell";
+import { paisDeParametro } from "@/content/emergencia";
 import { esModoDemo } from "@/lib/modo";
 import { esUiV2 } from "@/lib/ui-version";
 import { TEXTO_WIZARD } from "@/components/solicitar-v2/textos";
@@ -27,7 +27,7 @@ export default async function SolicitarPage({ searchParams }: { searchParams: Pr
   const formulario = elegirFormulario(uiV2, sp.modo);
   // `?pais=` solo existe si el asistente (o un enlace) lo puso; sin él, Colombia. Presente pero mal
   // formado => "No encuentro" (112), igual que el shell: nunca se adivina Colombia.
-  const paisInicial = sp.pais === undefined ? undefined : paisDeParametroSeguro(sp.pais);
+  const paisInicial = sp.pais === undefined ? undefined : paisDeParametro(sp.pais);
 
   if (formulario === "asistente") return <WizardSolicitud modoDemo={modoDemo} paisInicial={paisInicial} />;
   return (

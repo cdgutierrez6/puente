@@ -1,6 +1,7 @@
 import { Boton } from "../ui";
 import { LineaEmergencia } from "../sos/LineaEmergencia";
 import { resolverNumerosEmergencia } from "../../content/emergencia";
+import { TEXTO_NO_REGISTRADA } from "../../content/solicitud-no-registrada";
 import { TEXTO_SIN_RESPUESTA_ASEGURADA } from "../sos/textos";
 import type { Respuestas } from "./respuestas";
 import { TEXTO_FUERA_DE_COLOMBIA_WIZARD as T } from "./textos";
@@ -21,7 +22,7 @@ export function FueraDeColombia({ pais }: { pais: Respuestas["pais"] }) {
         {T.titulo}
       </h3>
       <p className="text-base">
-        <strong>{T.noRegistrada}</strong>
+        <strong>{TEXTO_NO_REGISTRADA}</strong>
       </p>
       <p className="text-base">{TEXTO_SIN_RESPUESTA_ASEGURADA}</p>
       <p className="text-base">{T.organizaciones}</p>

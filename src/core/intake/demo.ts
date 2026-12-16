@@ -1,6 +1,6 @@
 import type { EntradaSolicitud } from "./schema";
-// Frase fija "no se registró nada": una sola fuente de verdad con /sos (invariante 4 del juez).
-import { TEXTO_NO_REGISTRADA } from "@/components/sos/textos";
+// Frase fija "no se registró nada": una sola fuente de verdad (content/, ver ADR-0008) con /sos y el asistente.
+import { TEXTO_NO_REGISTRADA } from "@/content/solicitud-no-registrada";
 
 /**
  * El servidor NO conoce el país de quien lee estos mensajes (un visitante de la demo puede estar en

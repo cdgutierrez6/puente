@@ -4,14 +4,15 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import SosPage from "../page";
-import { TODOS_LOS_TEXTOS_SOS, TEXTO_NO_REEMPLAZA, TEXTO_NO_REGISTRADA } from "@/components/sos/textos";
+import { TODOS_LOS_TEXTOS_SOS, TEXTO_NO_REEMPLAZA } from "@/components/sos/textos";
+import { TEXTO_NO_REGISTRADA } from "@/content/solicitud-no-registrada";
 import { encontrarJerga } from "@/content/glosario";
 
 const RAIZ = process.cwd();
 const CARPETAS_SOS = ["src/app/(public)/sos", "src/components/sos", "src/lib/pluscode.ts"];
 
 async function paginaHtml(pais?: string): Promise<string> {
-  const el = await SosPage({ searchParams: Promise.resolve(pais ? { pais } : {}) });
+  const el = await SosPage({ searchParams: Promise.resolve(pais !== undefined ? { pais } : {}) });
   return renderToStaticMarkup(createElement("div", null, el));
 }
 
@@ -37,6 +38,22 @@ describe("/sos nivel 0: primer elemento enfocable", () => {
     const primero = main.match(/<(a|button|input|select|textarea|summary)\b[^>]*>/);
     expect(primero?.[1]).toBe("a");
     expect(primero?.[0]).toContain('href="tel:123"');
+  });
+
+  it("?pais= presente pero ilegible o desconocido falla CERRADO: 112, nunca el 123 (igual que /solicitar)", async () => {
+    for (const malo of ["ZZ", "MEX", "<script>", "1a"]) {
+      const html = await paginaHtml(malo);
+      expect(html, malo).toContain('href="tel:112"');
+      expect(html, malo).not.toContain('href="tel:123"');
+    }
+  });
+
+  it("?pais= VACÍO (Next entrega \"\") es Colombia: no expresa ninguna intención, igual que la ausencia", async () => {
+    expect(await paginaHtml("")).toContain('href="tel:123"');
+  });
+
+  it("?pais=COL (alias ISO3 de Colombia) sigue siendo Colombia", async () => {
+    expect(await paginaHtml("COL")).toContain('href="tel:123"');
   });
 
   it("sin número confiable se ofrece 112 y 911, y la primera llamada sigue siendo lo primero", async () => {

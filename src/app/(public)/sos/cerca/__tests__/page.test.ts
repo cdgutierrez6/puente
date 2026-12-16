@@ -2,10 +2,11 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import SosCercaPage from "../page";
-import { TEXTO_NO_REEMPLAZA, TEXTO_NO_REGISTRADA } from "@/components/sos/textos";
+import { TEXTO_NO_REEMPLAZA } from "@/components/sos/textos";
+import { TEXTO_NO_REGISTRADA } from "@/content/solicitud-no-registrada";
 
 async function paginaHtml(pais?: string): Promise<string> {
-  const el = await SosCercaPage({ searchParams: Promise.resolve(pais ? { pais } : {}) });
+  const el = await SosCercaPage({ searchParams: Promise.resolve(pais !== undefined ? { pais } : {}) });
   return renderToStaticMarkup(createElement("div", null, el));
 }
 const texto = (h: string) => h.replace(/<[^>]*>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();

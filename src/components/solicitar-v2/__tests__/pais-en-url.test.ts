@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PAIS_NO_ENCONTRADO_PARAM } from "@/components/shell-v2/numero-del-shell";
+import { PAIS_NO_ENCONTRADO_PARAM } from "@/content/emergencia";
 import { resolverNumerosEmergencia } from "@/content/emergencia";
 import { HREF_FORMULARIO_ESCRITO } from "../formulario";
 import { fijarPaisActivo, leerPaisActivo } from "@/components/shell-v2/pais-activo";

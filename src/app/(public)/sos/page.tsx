@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { CompartirUbicacion, LineaEmergencia, paisDesdeParametro } from "@/components/sos";
+import { CompartirUbicacion, LineaEmergencia } from "@/components/sos";
 import {
   ENLACE_OTRA_NECESIDAD,
   TEXTO_FUERA_DE_COLOMBIA,
   TEXTO_NADA_SE_GUARDA,
   TEXTO_NO_REEMPLAZA,
-  TEXTO_NO_REGISTRADA,
   TEXTO_OTRA_NECESIDAD,
   TEXTO_SIN_AVISOS,
   TEXTO_SIN_RESPUESTA_ASEGURADA,
@@ -13,7 +12,8 @@ import {
 } from "@/components/sos/textos";
 import { EntradasAtrapado } from "@/components/sos-atrapado/EntradasAtrapado";
 import { Boton } from "@/components/ui";
-import { numeroPrincipalParaMostrar, resolverNumerosEmergencia } from "@/content/emergencia";
+import { TEXTO_NO_REGISTRADA } from "@/content/solicitud-no-registrada";
+import { numeroPrincipalParaMostrar, paisDeParametro, resolverNumerosEmergencia } from "@/content/emergencia";
 
 export const metadata: Metadata = {
   title: "Si estás en peligro, llama primero",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
  * Colombia, único país donde opera Puente.
  */
 export default async function SosPage({ searchParams }: { searchParams: Promise<{ pais?: string | string[] }> }) {
-  const pais = paisDesdeParametro((await searchParams).pais);
+  const pais = paisDeParametro((await searchParams).pais);
   const numeros = resolverNumerosEmergencia(pais);
   const numeroParaCompartir = numeroPrincipalParaMostrar(numeros);
   const respaldo = resolverNumerosEmergencia(null);

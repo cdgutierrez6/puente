@@ -9,6 +9,7 @@
  * Nota: el plan pide el aviso "no garantizamos respuesta". La lista de promesas prohibidas del
  * glosario veta la palabra "garantizamos", así que se dice con otras palabras y el mismo sentido.
  */
+import { TEXTO_NO_REGISTRADA } from "@/content/solicitud-no-registrada";
 import type { MotivoSinUbicacion } from "@/lib/geoloc";
 
 export const TITULO_SOS = "¿Estás en peligro ahora?";
@@ -19,8 +20,6 @@ export const TEXTO_SIN_AVISOS =
   "Puente todavía no recibe avisos de peligro desde esta página. Por eso la llamada va primero.";
 export const TEXTO_NADA_SE_GUARDA =
   "En esta página no se guarda nada y Puente no recibe tu ubicación. Solo se comparte con la persona que tú elijas.";
-export const TEXTO_NO_REGISTRADA =
-  "Puente no registró ninguna solicitud: aquí no se crea ningún caso.";
 
 /**
  * Aviso para quien comparte su ubicación: el mensaje sale de Puente (SMS, WhatsApp u otra app) y

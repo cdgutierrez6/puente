@@ -1,4 +1,4 @@
-import { PAIS_NO_ENCONTRADO_PARAM } from "../shell-v2/numero-del-shell";
+import { PAIS_NO_ENCONTRADO_PARAM } from "@/content/emergencia";
 import type { PaisActivo } from "../shell-v2/pais-activo";
 import { OPCIONES_PAIS, PAIS_ATENDIDO, RESPUESTAS_INICIALES, type Respuestas } from "./respuestas";
 

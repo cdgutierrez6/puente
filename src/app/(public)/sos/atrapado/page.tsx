@@ -14,11 +14,10 @@ import {
   TITULO_A1,
   TITULO_AVISO_HONESTO,
 } from "@/components/sos-atrapado/textos";
-import { paisDesdeParametro } from "@/components/sos/compartir";
 import { TEXTO_NADA_SE_GUARDA } from "@/components/sos/textos";
 import { clasesBoton } from "@/components/ui";
 import { PIE_TARJETA } from "@/content/atrapado/tarjeta-5-lineas";
-import { resolverNumerosEmergencia } from "@/content/emergencia";
+import { paisDeParametro, resolverNumerosEmergencia } from "@/content/emergencia";
 
 export const metadata: Metadata = {
   title: "Estoy atrapado/a: llama primero",
@@ -33,7 +32,7 @@ export const metadata: Metadata = {
  * el JavaScript tarde o falle. Elegir "¿dónde estás?" necesita JavaScript pero no red.
  */
 export default async function AtrapadoPage({ searchParams }: { searchParams: Promise<{ pais?: string | string[] }> }) {
-  const pais = paisDesdeParametro((await searchParams).pais);
+  const pais = paisDeParametro((await searchParams).pais);
   const numeros = resolverNumerosEmergencia(pais);
   const hoy = new Date().toISOString().slice(0, 10);
   const guia = prepararGuiaAtrapado({ pais, idioma: "es", hoy }, numeros);
