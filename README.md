@@ -7,9 +7,10 @@ los datos de quien pide.
 [English](README.en.md) · [Estado real del piloto](docs/DEUDA.md) · [Cómo contribuir](CONTRIBUTING.md) · [Licencia MIT](LICENSE)
 
 > **Si usted o alguien cerca está en peligro, llame al 123.** Puente no es una línea de emergencias.
-> Hoy **nadie atiende alertas SOS a través de Puente**: no hay botón SOS, ni coordinadores de turno,
-> ni garantía de respuesta. Esta versión es una **demostración con datos de ejemplo** y no recibe
-> casos de personas reales.
+> Hoy **nadie atiende alertas SOS a través de Puente**: la pantalla `/sos` solo te manda primero a
+> llamar al número local de emergencias, el aviso a Puente no se envía en esta demo, y no hay
+> coordinadores de turno ni garantía de respuesta. Esta versión es una **demostración con datos de
+> ejemplo** y no recibe casos de personas reales.
 
 ---
 
@@ -29,9 +30,9 @@ quien la necesita. Puente es la capa de coordinación que se pone en medio:
 
 - **No es un servicio de emergencias** ni sustituye al 123.
 - **No promete rescate, tiempos de llegada ni "ayuda en camino".**
-- **No atiende alertas SOS hoy.** Esa parte se construirá por niveles y solo se abrirá cuando haya
-  personas reales de turno (ver [ADR-0003](docs/adr/0003-sos-puerta-de-entrada.md), estado
-  *Propuesto*).
+- **No atiende alertas SOS hoy.** Existe el nivel 0 (la pantalla `/sos`, que manda primero a llamar
+  al número local); los niveles que avisan a una persona real solo se abrirán cuando haya
+  personas de turno (ver [ADR-0003](docs/adr/0003-sos-puerta-de-entrada.md), estado *Propuesto*).
 - **No es un buscador de personas desaparecidas** ni perfila personas: el análisis es por zona y
   usa fuentes públicas oficiales.
 - **No tiene casos reales, usuarios ni cifras de impacto.** No publicamos números que no podamos
@@ -39,9 +40,9 @@ quien la necesita. Puente es la capa de coordinación que se pone en medio:
 
 ## Qué funciona hoy y qué no existe todavía
 
-"Funciona hoy" significa: está en el código y tiene pruebas, en modo demo. **No hay todavía un
-despliegue público verificado**, así que nada de esto se ha probado con tráfico ni con personas
-reales. La columna de evidencia dice dónde comprobarlo.
+"Funciona hoy" significa: está en el código y tiene pruebas, en modo demo. Hay una **demo pública**
+con datos de ejemplo (<https://puente-ayuda.vercel.app>), pero nada de esto se ha probado con
+tráfico ni con personas reales. La columna de evidencia dice dónde comprobarlo.
 
 ### Funciona hoy (en modo demo)
 
@@ -57,15 +58,19 @@ reales. La columna de evidencia dice dónde comprobarlo.
 | Cifrado de datos personales al guardar (AES-256-GCM) para escrituras nuevas, con límites declarados | `src/core/privacy/cifrado.ts`; sección "Reconciliación T0.4" de [`docs/DEUDA.md`](docs/DEUDA.md) |
 | Borrado automático de datos vencidos (tarea programada) | `src/app/api/cron/purga`, `vercel.json`; nunca ejecutada en un despliegue real |
 | Aviso "Llama al 123" visible en las pantallas públicas | `src/components/SafetyBanner.tsx` |
-| Modo demo con banner persistente, sin datos reales y sin IA | `PUENTE_MODO=demo`; `src/lib/modo.ts` |
+| Modo demo con aviso visible arriba de cada página (en celular se pliega a una fila), sin datos reales y sin IA | `PUENTE_MODO=demo`; `src/lib/modo.ts`; `src/components/DemoBanner.tsx` |
+| Pantalla SOS de nivel 0: el número local de emergencias va primero, sin promesas de rescate; incluye la guía "estoy atrapado/a" con texto **provisional, sin firma de un experto** | `src/app/(public)/sos`, `src/components/sos-atrapado` |
+| Asistente "Pedir ayuda" con listas en vez de texto libre (país, y para Colombia región y municipio) | `src/components/solicitar-v2` |
+| Páginas de apoyo y transparencia: `/apoyar`, `/para-empresas`, `/transparencia`, `/hoja-de-ruta` | `src/app/(public)` |
 | Páginas de recursos, preguntas frecuentes y estado de confianza | `/recursos`, `/preguntas-frecuentes`, `/confianza` |
 
 ### No existe todavía
 
 | Falta | Estado |
 |---|---|
-| **Atención de alertas SOS** | **Nadie las atiende. No hay botón SOS ni coordinadores de turno.** Diseño en [ADR-0003](docs/adr/0003-sos-puerta-de-entrada.md) |
-| Demo pública en línea | No hay despliegue. Las guías existen pero no se han ejecutado de punta a punta |
+| **Atención de alertas SOS** | **Nadie las atiende. Hay pantalla `/sos` de nivel 0, pero el aviso a Puente no se envía en la demo y no hay coordinadores de turno.** Diseño en [ADR-0003](docs/adr/0003-sos-puerta-de-entrada.md) |
+| Geografía fuera de Colombia | Los listados de región y municipio solo están publicados para Colombia. Ver [`docs/geografia-carga.md`](docs/geografia-carga.md) |
+| Revisión experta de los textos de seguridad de vida | Ningún médico, rescatista ni abogado los ha revisado todavía |
 | Recibir casos de personas reales | Bloqueado hasta cerrar [`docs/DEUDA.md`](docs/DEUDA.md) y la lista de [`/confianza`](src/content/estado-piloto.ts) |
 | Coordinadores y organizaciones aliadas | No hay convenios. Es trabajo humano, no código |
 | Mensajes por WhatsApp | Sin número ni cuenta; `RELAY_WHATSAPP_ENABLED` está en `false` |
@@ -177,8 +182,7 @@ Puente es software abierto mantenido por una sola persona ([`GOVERNANCE.md`](GOV
 financia tiempo de desarrollo, auditoría de seguridad e infraestructura. **Es apoyo al software, no
 una donación a personas damnificadas.**
 
-- [Patrocinar en GitHub Sponsors](https://github.com/sponsors/cdgutierrez6). El perfil se está
-  preparando; si el enlace aún no abre, todavía no está publicado.
+- [Patrocinar en GitHub Sponsors](https://github.com/sponsors/cdgutierrez6), desde 3 USD al mes.
 - Si su organización quiere probar Puente, abra un issue con la plantilla de propuesta.
 - Código, documentación y revisión son igual de bienvenidos: empiece por [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
