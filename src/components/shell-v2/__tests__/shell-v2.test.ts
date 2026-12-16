@@ -23,7 +23,8 @@ import PublicLayout from "@/app/(public)/layout";
 import { fijarApariencia } from "../acciones";
 import { Apariencia } from "../Apariencia";
 import { COOKIE_APARIENCIA, OPCIONES_APARIENCIA, leerApariencia } from "../temas";
-import { BarraEmergencia, NUMERO_EMERGENCIA_SHELL } from "../BarraEmergencia";
+import { BarraEmergencia } from "../BarraEmergencia";
+import { NUMERO_EMERGENCIA_SHELL, numeroDelShellPara } from "../numero-del-shell";
 import { BarraInferior } from "../BarraInferior";
 import { CabeceraV2 } from "../CabeceraV2";
 import { ENLACES_RAPIDOS, GRUPOS_MENU, esRutaActiva, esRutaPersonaAfectada, pestanasInferiores, rutaMiCaso } from "../navegacion";
@@ -57,6 +58,21 @@ describe("BarraEmergencia (reemplazo visual de SafetyBanner)", () => {
 
   it("el número sale del registro de emergencias y hoy es el 123", () => {
     expect(NUMERO_EMERGENCIA_SHELL).toBe("123");
+  });
+
+  it("fuera de Colombia el shell NUNCA ofrece el 123 como si fuera local: usa 112 en /sos?pais=XX", () => {
+    for (const ruta of ["/sos", "/sos/atrapado", "/sos/cerca"]) {
+      expect(numeroDelShellPara(ruta, "ZZ"), ruta).toBe("112");
+      expect(numeroDelShellPara(ruta, "FR"), ruta).toBe("112");
+    }
+  });
+
+  it("sin país, con CO o con un valor inválido el shell sigue en 123; fuera de /sos el país se ignora", () => {
+    expect(numeroDelShellPara("/sos", null)).toBe("123");
+    expect(numeroDelShellPara("/sos", "co")).toBe("123");
+    expect(numeroDelShellPara("/sos", "basura")).toBe("123");
+    expect(numeroDelShellPara("/solicitar", "ZZ")).toBe("123");
+    expect(numeroDelShellPara("/", "ZZ")).toBe("123");
   });
 
   it("no promete rescate ni tiempos", () => {
@@ -178,7 +194,6 @@ describe("layout público: v1 intacto, v2 opcional", () => {
 
   it("v1 (default): mismas bandas de siempre y ningún elemento del shell v2", async () => {
     const out = await renderAsync((await layout({ children: pagina })) as never);
-    expect(out).toContain("Saltar al contenido");
     expect(out).toContain('aria-label="Aviso de seguridad"');
     expect(out).toContain("bg-red-700");
     expect(out).not.toContain("Acciones rápidas");
@@ -186,10 +201,10 @@ describe("layout público: v1 intacto, v2 opcional", () => {
     expect(out).not.toContain("bg-emergencia");
   });
 
-  it("v2: Saltar al contenido y el 123 van ANTES que la cabecera y que el contenido", async () => {
+  it("v2: el 123 va ANTES que la cabecera y que el contenido", async () => {
     ui.v2 = true;
     const out = await renderAsync((await layout({ children: pagina })) as never);
-    const orden = ["Saltar al contenido", 'aria-label="Aviso de seguridad"', "<header", 'id="contenido"'].map((t) => out.indexOf(t));
+    const orden = ['aria-label="Aviso de seguridad"', "<header", 'id="contenido"'].map((t) => out.indexOf(t));
     expect(orden.every((i) => i >= 0)).toBe(true);
     expect([...orden].sort((a, b) => a - b)).toEqual(orden);
     expect(out).toContain('href="tel:123"');

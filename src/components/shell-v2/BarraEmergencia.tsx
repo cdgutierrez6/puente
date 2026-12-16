@@ -1,16 +1,7 @@
-import { Icono } from "@/components/ui";
-import { resolverNumerosEmergencia } from "@/content/emergencia";
+"use client";
 
-/**
- * Número que el shell ofrece. Sale del registro versionado de emergencias (una fuente de verdad)
- * y no de un "123" escrito a mano. Hoy solo Colombia envía solicitudes, por eso el shell es de CO.
- * Si el registro dejara de ser confiable, el shell no inventa: cae en el 123 que ya muestra v1.
- */
-function numeroDelShell(): string {
-  const r = resolverNumerosEmergencia("CO");
-  return r.estado === "confirmado" ? r.registro.numeroPrincipal : "123";
-}
-export const NUMERO_EMERGENCIA_SHELL = numeroDelShell();
+import { Icono } from "@/components/ui";
+import { useNumeroDelShell } from "./useNumeroDelShell";
 
 /**
  * Versión v2 del aviso del 123. Sustituye a `SafetyBanner` SOLO en el aspecto: conserva el mismo
@@ -22,6 +13,7 @@ export const NUMERO_EMERGENCIA_SHELL = numeroDelShell();
  * barra es de los pocos sitios donde se usa. No lleva ningún enlace de patrocinio ni promesa de ayuda.
  */
 export function BarraEmergencia() {
+  const numero = useNumeroDelShell();
   return (
     <div
       role="region"
@@ -34,11 +26,11 @@ export function BarraEmergencia() {
           <span>Puente no reemplaza a la línea de emergencias.</span>
         </p>
         <a
-          href={`tel:${NUMERO_EMERGENCIA_SHELL}`}
+          href={`tel:${numero}`}
           className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-sobre-emergencia px-4 text-sm font-bold text-emergencia-profundo hover:opacity-90"
         >
           <Icono nombre="telefono" tamano={16} />
-          Llama al {NUMERO_EMERGENCIA_SHELL}
+          Llama al {numero}
         </a>
       </div>
     </div>

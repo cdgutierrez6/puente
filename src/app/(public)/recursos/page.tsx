@@ -26,18 +26,22 @@ export default function RecursosPage() {
           .map((l) => (
             <a
               key={l.numero}
-              aria-label={`Llamar a ${l.nombre}, ${l.numero}`}
               href={`tel:${l.numero}`}
               className={`block rounded-xl border p-4 hover:bg-gray-50 ${l.esEmergencia ? "border-red-300" : "border-gray-300"}`}
             >
               <div className="flex items-baseline justify-between gap-2">
-                <span className="font-semibold">{l.nombre}</span>
-                <span className={`font-mono text-lg font-bold ${l.esEmergencia ? "text-red-600" : "text-gray-700"}`}>
+                {/* "Llamar a" va como texto, no como aria-label: el nombre accesible debe CONTENER todo el
+                    texto visible de la tarjeta (WCAG 2.5.3), y un aria-label lo reemplaza entero. */}
+                <span className="font-semibold">
+                  <span className="sr-only">Llamar a </span>
+                  {l.nombre}
+                </span>
+                <span className={`font-mono text-lg font-bold ${l.esEmergencia ? (v2 ? "text-emergencia-texto" : "text-red-600") : "text-gray-700"}`}>
                   {l.numero}
                 </span>
               </div>
               <span
-                className={`mt-1 inline-block rounded px-1.5 py-0.5 text-xs font-bold uppercase ${l.esEmergencia ? "bg-red-100 text-red-700" : "bg-gray-100 text-gray-600"}`}
+                className={`mt-1 inline-block rounded px-1.5 py-0.5 text-xs font-bold uppercase ${l.esEmergencia ? "bg-red-100 text-red-700" : (v2 ? "bg-gray-100 text-gray-900" : "bg-gray-100 text-gray-600")}`}
               >
                 {l.esEmergencia ? "Emergencia" : "Información"}
               </span>

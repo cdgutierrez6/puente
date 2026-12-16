@@ -23,7 +23,8 @@ export const ACCIONES_HEROE = {
 export const LINEA_EMERGENCIA = {
   pregunta: "¿Necesitas ayuda de verdad?",
   accion: "Llama al 123",
-  etiquetaAccesible: "Llamar al 123, línea de emergencias",
+  // Empieza por el texto visible ("Llama al 123"): el nombre accesible debe contenerlo (WCAG 2.5.3).
+  etiquetaAccesible: "Llama al 123, línea de emergencias",
 } as const;
 
 export const SECCION_DEMO = {

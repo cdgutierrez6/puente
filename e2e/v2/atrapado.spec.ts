@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { expectAccesible } from "../support/axe";
 import { expectSinScrollHorizontal } from "../support/invariantes";
-import { irA } from "../support/navegacion";
+import { ESPERA_MENSAJE_GPS_FALLIDO_MS, esperarPaginaAsentada, irA } from "../support/navegacion";
 
 /**
  * Modo "estoy atrapado/a" (T10.10): /sos, /sos/atrapado, /sos/atrapado/ubicacion y /dictar.
@@ -157,10 +157,11 @@ test("permiso de ubicación denegado: se explica, y se puede llamar y avisar esc
 test("modo avión: con la pantalla ya abierta, la llamada sigue y la ubicación fallida no la rompe", async ({ page, context }) => {
   await simularUbicacion(page, "no-disponible");
   await irA(page, "/sos/atrapado/ubicacion");
+  await esperarPaginaAsentada(page);
   await context.setOffline(true);
   await expect(page.getByRole("link", { name: /^Llamar al / }).first()).toHaveAttribute("href", /^tel:/);
   await page.getByRole("button", { name: "Buscar mi ubicación" }).click();
-  await expect(page.getByText(/no pudo darnos tu ubicación/)).toBeVisible();
+  await expect(page.getByText(/no pudo darnos tu ubicación/)).toBeVisible({ timeout: ESPERA_MENSAJE_GPS_FALLIDO_MS });
   await expect(page.getByRole("link", { name: /^Llamar al / }).first()).toBeVisible();
   await context.setOffline(false);
 });

@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { expectAccesible } from "../support/axe";
-import { irA } from "../support/navegacion";
+import { ESPERA_MENSAJE_GPS_FALLIDO_MS, esperarPaginaAsentada, irA } from "../support/navegacion";
 
 /**
  * /sos nivel 0 (T5.5). Sirve para CUALQUIER proyecto de navegador móvil: el mismo archivo se corre
@@ -126,12 +126,13 @@ test("permiso de ubicación denegado: se explica, no bloquea llamar ni avisar, y
 test("modo avión: la página ya cargada sigue sirviendo para llamar y avisar; la ubicación fallida no la rompe", async ({ page, context }) => {
   await simularUbicacion(page, "no-disponible");
   await irA(page, "/sos");
+  await esperarPaginaAsentada(page);
   await context.setOffline(true);
 
   // Llamar y los enlaces de aviso no dependen de la red: son enlaces del teléfono.
   await expect(page.getByRole("link", { name: "Llamar al 123" }).first()).toHaveAttribute("href", "tel:123");
   await page.getByRole("button", { name: "Buscar mi ubicación" }).click();
-  await expect(page.getByText(/no pudo darnos tu ubicación/)).toBeVisible();
+  await expect(page.getByText(/no pudo darnos tu ubicación/)).toBeVisible({ timeout: ESPERA_MENSAJE_GPS_FALLIDO_MS });
   await expect(page.getByRole("link", { name: "Enviar por mensaje de texto" })).toHaveAttribute("href", /^sms:/);
   await expect(page.getByRole("link", { name: "Enviar por WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\//);
   await expect(page.getByRole("link", { name: "Llamar al 123" }).first()).toBeVisible();

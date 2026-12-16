@@ -132,6 +132,13 @@ html[data-ui="v2"][data-tema="oscuro"] {
   --color-aviso: #f2c36b;
   --color-aviso-fondo: #3a2a08;
   --color-info: #8cb8f0;
+  /* Grises de TEXTO de las páginas heredadas (text-gray-500..700), subidos a claros: sobre papel
+     oscuro los originales dan 1,8:1. Solo pasos de texto/borde; bg-gray-800/900 (botones con texto
+     blanco) NO se tocan. Los dos bloques oscuros deben declarar lo mismo (lo prueba contraste.test). */
+  --color-gray-400: #8a8578;
+  --color-gray-500: #a39e92;
+  --color-gray-600: #bdb7aa;
+  --color-gray-700: #d2cdc1;
   color-scheme: dark;
 }
 
@@ -172,6 +179,13 @@ html[data-ui="v2"][data-contraste="alto"] {
     --color-aviso: #f2c36b;
     --color-aviso-fondo: #3a2a08;
     --color-info: #8cb8f0;
+    /* Grises de TEXTO de las páginas heredadas (text-gray-500..700), subidos a claros: sobre papel
+       oscuro los originales dan 1,8:1. Solo pasos de texto/borde; bg-gray-800/900 (botones con texto
+       blanco) NO se tocan. Los dos bloques oscuros deben declarar lo mismo (lo prueba contraste.test). */
+    --color-gray-400: #8a8578;
+    --color-gray-500: #a39e92;
+    --color-gray-600: #bdb7aa;
+    --color-gray-700: #d2cdc1;
     color-scheme: dark;
   }
 }

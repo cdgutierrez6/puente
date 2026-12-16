@@ -39,7 +39,7 @@ export function LineaEmergencia({ numeros }: { numeros: NumerosParaMostrar }) {
         <ul className="space-y-1 text-base">
           {otras.map((s) => (
             <li key={s.numero}>
-              <a className="underline underline-offset-2" href={`tel:${s.numero}`}>
+              <a className="inline-flex min-h-11 items-center underline underline-offset-2" href={`tel:${s.numero}`}>
                 {s.etiqueta}: llamar al {s.numero}
               </a>
             </li>

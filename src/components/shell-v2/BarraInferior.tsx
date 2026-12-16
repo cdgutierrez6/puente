@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icono } from "@/components/ui";
-import { NUMERO_EMERGENCIA_SHELL } from "./BarraEmergencia";
+import { useNumeroDelShell } from "./useNumeroDelShell";
 import { CLAVE_SEGUIMIENTO, olvidarCasoEnEsteTelefono } from "@/lib/almacen-seguimiento";
 import { esRutaActiva, esRutaConMiCaso, esRutaPersonaAfectada, pestanasInferiores } from "./navegacion";
 
@@ -86,6 +86,7 @@ function BorrarCasoEnEsteTelefono() {
  */
 export function BarraInferior() {
   const pathname = usePathname() ?? "";
+  const numero = useNumeroDelShell();
   const visible = esRutaPersonaAfectada(pathname);
   const guardado = useSyncExternalStore(suscribirseAlToken, leerToken, () => null);
   // "Mi caso" (su enlace lleva el token) solo se pinta donde aporta: /seguimiento y /solicitar.
@@ -140,14 +141,14 @@ export function BarraInferior() {
         className="fixed inset-x-0 bottom-0 z-40 border-t border-linea-suave bg-papel pb-[env(safe-area-inset-bottom)] shadow-elev-4 md:hidden"
       >
         <ul className="m-0 flex list-none p-0">
-          {pestanasInferiores(NUMERO_EMERGENCIA_SHELL, token, conMiCaso).map((p) => {
+          {pestanasInferiores(numero, token, conMiCaso).map((p) => {
             const activa = !p.esLlamada && esRutaActiva(pathname, p.href);
             return (
               <li key={p.clave} className="flex-1">
                 <Link
                   href={p.href}
                   aria-current={activa ? "page" : undefined}
-                  aria-label={p.esLlamada ? `Llamar al ${NUMERO_EMERGENCIA_SHELL}` : undefined}
+                  aria-label={p.esLlamada ? `Llamar al ${numero}` : undefined}
                   className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-sm font-semibold ${
                     activa ? "bg-hueso text-accion underline decoration-2 underline-offset-4" : "text-tinta-2"
                   }`}

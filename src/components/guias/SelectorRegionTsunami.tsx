@@ -30,7 +30,7 @@ export function SelectorRegionTsunami({ regionActual }: { regionActual?: string 
         id="region"
         name="region"
         defaultValue={regionActual ?? ""}
-        className="mt-2 min-h-11 w-full rounded border border-gray-400 bg-white px-3 text-base sm:w-auto"
+        className="mt-2 min-h-11 w-full rounded border border-gray-400 bg-white px-3 text-base text-gray-900 sm:w-auto"
       >
         <option value="">Elige un departamento</option>
         {DEPARTAMENTOS_PACIFICO.map((d) => (

@@ -13,7 +13,7 @@ import {
 } from "@/components/sos/textos";
 import { EntradasAtrapado } from "@/components/sos-atrapado/EntradasAtrapado";
 import { Boton } from "@/components/ui";
-import { resolverNumerosEmergencia } from "@/content/emergencia";
+import { numeroPrincipalParaMostrar, resolverNumerosEmergencia } from "@/content/emergencia";
 
 export const metadata: Metadata = {
   title: "Si estás en peligro, llama primero",
@@ -31,8 +31,7 @@ export const metadata: Metadata = {
 export default async function SosPage({ searchParams }: { searchParams: Promise<{ pais?: string | string[] }> }) {
   const pais = paisDesdeParametro((await searchParams).pais);
   const numeros = resolverNumerosEmergencia(pais);
-  const numeroParaCompartir =
-    numeros.estado === "sin-certeza" ? numeros.respaldoGlobal[0] : numeros.registro.numeroPrincipal;
+  const numeroParaCompartir = numeroPrincipalParaMostrar(numeros);
   const respaldo = resolverNumerosEmergencia(null);
 
   return (
@@ -74,7 +73,7 @@ export default async function SosPage({ searchParams }: { searchParams: Promise<
               <ul className="space-y-1">
                 {respaldo.respaldoGlobal.map((n) => (
                   <li key={n}>
-                    <a className="underline underline-offset-2" href={`tel:${n}`}>
+                    <a className="inline-flex min-h-11 items-center underline underline-offset-2" href={`tel:${n}`}>
                       Llamar al {n}
                     </a>
                   </li>

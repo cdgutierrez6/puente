@@ -37,3 +37,12 @@ export function resolverNumerosEmergencia(
 export function registrosVencidos(hoy: string, registros: readonly EmergencyNumberRecord[] = REGISTROS_EMERGENCIA) {
   return registros.filter((r) => r.proximaRevision <= hoy);
 }
+
+/**
+ * El número que se ofrece PRIMERO, sea cual sea el bloque: el local si lo hay; sin certeza, el
+ * primero del respaldo global (112). Una sola fuente de verdad para /sos y para el shell, que no
+ * deben contradecirse sobre a qué número llamar.
+ */
+export function numeroPrincipalParaMostrar(numeros: NumerosParaMostrar): string {
+  return numeros.estado === "sin-certeza" ? numeros.respaldoGlobal[0] : numeros.registro.numeroPrincipal;
+}

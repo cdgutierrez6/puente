@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import { esModoDemo } from "@/lib/modo";
 
 /**
@@ -30,9 +31,7 @@ export function DemoBanner() {
         </span>
         Versión de demostración con datos de ejemplo. No ingreses datos reales. Si es una
         emergencia, llama al{" "}
-        <a href="tel:123" className="font-bold underline">
-          123
-        </a>
+        <EnlaceEmergenciaDelLugar className="font-bold underline" />
         .{" "}
         <Link href="/confianza#estado-del-piloto" className="font-semibold underline underline-offset-2">
           Qué falta para el piloto

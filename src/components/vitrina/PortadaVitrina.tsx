@@ -26,7 +26,7 @@ export function PortadaVitrina() {
       <section className="relative isolate overflow-hidden border-b border-linea-suave">
         <Grano />
         <div className="relative mx-auto grid max-w-5xl gap-6 px-4 py-6 sm:px-6 sm:py-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center lg:gap-12 lg:py-20">
-          <HeroePuente className="h-auto max-h-[110px] w-full max-w-sm justify-self-center sm:max-h-none lg:order-2" />
+          <HeroePuente className="h-auto max-h-[110px] w-full max-w-sm justify-self-center [@media(max-height:30rem)]:order-last sm:max-h-none lg:order-2" />
           <div className="lg:order-1">
             <p className="text-sm font-semibold tracking-wide text-accion">{HEROE.etiqueta}</p>
             <p className="mt-2 text-sm">

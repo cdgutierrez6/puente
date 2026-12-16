@@ -39,17 +39,21 @@ export default async function AtrapadoPage({ searchParams }: { searchParams: Pro
   const guia = prepararGuiaAtrapado({ pais, idioma: "es", hoy }, numeros);
 
   return (
-    <main id="contenido" className="mx-auto w-full max-w-xl flex-1 space-y-8 px-4 py-8 sm:px-6">
-      <div className="space-y-4">
-        <h1 className="text-3xl font-bold">{TITULO_A1}</h1>
+    <main id="contenido" className="mx-auto w-full max-w-xl flex-1 space-y-8 px-4 py-4 sm:px-6 sm:py-8">
+      {/* Compacto en móvil a propósito: con los avisos de arriba, las tres acciones tienen que caber en
+          la primera pantalla de un teléfono de 320 x 568. Por eso el texto de ayuda de la llamada va
+          DESPUÉS de las acciones (sigue en la página, solo más abajo) y el título es más bajo. */}
+      <div className="space-y-3 sm:space-y-4">
+        <h1 className="text-2xl font-bold sm:text-3xl">{TITULO_A1}</h1>
         {/* La llamada va ANTES de todo lo demás: es lo primero que se puede enfocar y tocar. */}
-        <LlamarPrimero numeros={numeros} ayuda={AYUDA_LLAMAR} />
+        <LlamarPrimero numeros={numeros} />
         <a href={rutaConPais(RUTAS_ATRAPADO.ubicacion, pais)} className={clasesBoton("primario", "grande", true)}>
           {BOTON_ENVIAR_UBICACION}
         </a>
         <a href={rutaConPais(RUTAS_ATRAPADO.dictar, pais)} className={clasesBoton("secundario", "grande", true)}>
           {BOTON_DICTAR}
         </a>
+        <p className="text-base">{AYUDA_LLAMAR}</p>
         {/* A3 "Ayudar a que me encuentren" (T10.11): se añade aquí cuando exista su ruta y su bandera. */}
       </div>
 

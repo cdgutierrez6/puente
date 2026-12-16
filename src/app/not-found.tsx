@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Página no encontrada · Puente" };
  */
 export default function NotFound() {
   return (
-    <main className="mx-auto flex min-h-[70vh] max-w-md flex-1 flex-col items-center justify-center px-6 py-12 text-center">
+    <main id="contenido" className="mx-auto flex min-h-[70vh] max-w-md flex-1 flex-col items-center justify-center px-6 py-12 text-center">
       <h1 className="text-2xl font-bold">Página no encontrada</h1>
       <p className="mt-2 text-gray-700">La página que buscas no existe o cambió de lugar.</p>
 

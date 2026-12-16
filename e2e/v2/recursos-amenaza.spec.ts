@@ -38,7 +38,7 @@ test("/recursos conserva sus líneas de emergencia y la guía de sismo, y ofrece
 
   const selector = page.getByRole("region", { name: "¿Qué está pasando?" });
   for (const id of AMENAZAS_VISIBLES) {
-    await expect(selector.getByRole("link", { name: NOMBRE_DE_AMENAZA[id] }), `falta la entrada de ${id}`).toHaveAttribute(
+    await expect(selector.getByRole("link", { name: NOMBRE_DE_AMENAZA[id], exact: true }), `falta la entrada de ${id}`).toHaveAttribute(
       "href",
       rutaDeGuia(id),
     );
@@ -66,8 +66,14 @@ for (const id of AMENAZAS_VISIBLES) {
     if (pendiente > 0) {
       // Sin firma de experto no se renderiza ningún consejo: solo el aviso y la autoridad.
       await expect(principal.locator("li").filter({ hasText: "Fuente:" })).toHaveCount(0);
-      // El enlace a la autoridad es lo único que se ofrece en lugar del consejo.
-      await expect(principal.locator('a:not([href^="tel:"]):not([href^="/"])').first(), "falta el enlace a la autoridad").toBeVisible();
+      // El enlace a la autoridad es lo único que se ofrece en lugar del consejo. Única excepción
+      // declarada: INCENDIO (urbano), cuyo catálogo no trae fuente oficial verificada; la página lo
+      // dice en voz alta en vez de inventar una URL (mismo contrato que guias.test.ts).
+      if (id === "INCENDIO") {
+        await expect(principal).toContainText("No tenemos una página oficial confirmada");
+      } else {
+        await expect(principal.locator('a:not([href^="tel:"]):not([href^="/"])').first(), "falta el enlace a la autoridad").toBeVisible();
+      }
     } else {
       const consejos = principal.locator("li").filter({ hasText: "Fuente:" });
       expect(await consejos.count(), "una guía sin aviso de pendiente debe mostrar al menos un consejo con fuente").toBeGreaterThan(0);
@@ -82,7 +88,9 @@ for (const id of AMENAZAS_VISIBLES) {
   });
 }
 
-test("una amenaza que no existe responde 404 y no inventa una guía", async ({ page }) => {
+test("una amenaza que no existe responde 404 y no inventa una guía", async ({ page, vigilante }) => {
+  // El 404 ES la respuesta esperada: Chromium lo registra como console.error del recurso navegado.
+  vigilante.permitirConsola(/status of 404/);
   const respuesta = await page.goto("/recursos/amenaza-inexistente");
   expect(respuesta?.status()).toBe(404);
 });
@@ -131,7 +139,10 @@ test.describe("320 px", () => {
   });
 });
 
-test("modo avión: una guía ya abierta sigue legible y con el número de emergencia", async ({ page, context }) => {
+test("modo avión: una guía ya abierta sigue legible y con el número de emergencia", async ({ page, context, vigilante }) => {
+  // Sin red, Chromium reporta como console.error los recursos que no cargan (prefetch RSC, fuentes).
+  // Se permite SOLO ese mensaje de red; las excepciones de JS (pageerror) siguen vigiladas.
+  vigilante.permitirConsola(/ERR_INTERNET_DISCONNECTED/);
   await irA(page, rutaDeGuia("SISMO"));
   await context.setOffline(true);
   await expect(page.locator('main a[href^="tel:"]').first()).toBeVisible();

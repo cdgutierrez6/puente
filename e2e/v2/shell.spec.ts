@@ -1,6 +1,7 @@
 import { expect, test } from "../support/fixtures";
 import { expectAccesible } from "../support/axe";
 import { irA } from "../support/navegacion";
+import { CLAVE_SEGUIMIENTO } from "../../src/lib/almacen-seguimiento";
 
 /**
  * Shell v2 (T1.3). Corre solo en el proyecto `v2` (servidor con PUENTE_UI=v2).
@@ -67,12 +68,16 @@ test.describe("móvil", () => {
     await expect(page.getByRole("navigation", { name: "Acciones rápidas" })).toHaveCount(0);
   });
 
-  test("Mi caso aparece solo si hay un seguimiento guardado en este dispositivo", async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem("puente:seguimiento", "token-de-prueba"));
+  test("Mi caso aparece solo si hay un seguimiento guardado, y solo en /solicitar y /seguimiento (no en /mapa)", async ({ page }) => {
+    // La clave sale de la fuente única: un literal aquí se desviaría en silencio si cambia.
+    await page.addInitScript((clave) => localStorage.setItem(clave, "token-de-prueba"), CLAVE_SEGUIMIENTO);
+    const barra = page.getByRole("navigation", { name: "Acciones rápidas" });
+    await irA(page, "/solicitar");
+    await expect(barra.getByRole("link", { name: "Mi caso" })).toHaveAttribute("href", "/seguimiento/token-de-prueba");
+
+    // El token es la credencial del caso: en /mapa no debe quedar en el DOM (ver PREFIJOS_MI_CASO).
     await irA(page, "/mapa");
-    await expect(page.getByRole("navigation", { name: "Acciones rápidas" }).getByRole("link", { name: "Mi caso" })).toHaveAttribute(
-      "href",
-      "/seguimiento/token-de-prueba",
-    );
+    await expect(barra).toBeVisible();
+    await expect(barra.getByRole("link", { name: "Mi caso" })).toHaveCount(0);
   });
 });

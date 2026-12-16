@@ -48,6 +48,18 @@ describe("Saltar al contenido (WCAG 2.4.1)", () => {
   });
 });
 
+describe("Saltar al contenido: lugar único y primero", () => {
+  it("el layout raíz lo monta ANTES del aviso de demo (si no, el primer Tab cae en los enlaces del aviso)", () => {
+    const f = leer("src/app/layout.tsx");
+    expect(f.indexOf("<EnlaceSaltar />")).toBeGreaterThanOrEqual(0);
+    expect(f.indexOf("<EnlaceSaltar />")).toBeLessThan(f.indexOf("<DemoBanner />"));
+  });
+
+  it.each(["src/components/BandasPublicas.tsx", "src/components/shell-v2/ShellV2.tsx"])("%s no lo repite", (f) => {
+    expect(leer(f)).not.toContain("<EnlaceSaltar");
+  });
+});
+
 describe("Cabecera pública", () => {
   it("lleva un enlace a Inicio con nombre accesible", () => {
     const html = renderToStaticMarkup(createElement(CabeceraPublica));
@@ -58,9 +70,9 @@ describe("Cabecera pública", () => {
 });
 
 describe("BandasPublicas: orden y presencia en los tres layouts públicos", () => {
-  it("saltar → 123 → simulacro → cabecera (el 123 antes que la cabecera, a propósito)", () => {
+  it("123 → simulacro → cabecera (el 123 antes que la cabecera, a propósito)", () => {
     const f = leer("src/components/BandasPublicas.tsx");
-    const orden = ["<EnlaceSaltar", "<SafetyBanner", "<SimulacroBanner", "<CabeceraPublica"].map((t) => f.indexOf(t));
+    const orden = ["<SafetyBanner", "<SimulacroBanner", "<CabeceraPublica"].map((t) => f.indexOf(t));
     expect(orden.every((i) => i >= 0)).toBe(true);
     expect([...orden].sort((a, b) => a - b)).toEqual(orden);
   });

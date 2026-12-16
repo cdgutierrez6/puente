@@ -16,6 +16,13 @@ const html = renderToStaticMarkup(createElement(PortadaVitrina));
 const carpeta = join(__dirname, "..");
 const fuente = (f: string) => readFileSync(join(carpeta, f), "utf8");
 
+describe("enlace del 123 de la portada", () => {
+  it("su nombre accesible CONTIENE el texto visible (WCAG 2.5.3)", () => {
+    const { accion, etiquetaAccesible } = contenido.LINEA_EMERGENCIA;
+    expect(etiquetaAccesible.toLowerCase()).toContain(accion.toLowerCase());
+  });
+});
+
 describe("elegirPortada", () => {
   it("la vitrina solo sale en demo CON v2", () => {
     expect(elegirPortada({ demo: true, uiV2: true })).toBe("vitrina");

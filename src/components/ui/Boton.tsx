@@ -12,7 +12,7 @@ export type VarianteBoton = "primario" | "secundario" | "emergencia" | "fantasma
  */
 const CLASES_VARIANTE: Record<VarianteBoton, string> = {
   primario:
-    "bg-[var(--color-accion,#0b5563)] text-white hover:bg-[var(--color-accion-hover,#08404b)] border border-transparent",
+    "bg-[var(--color-accion,#0b5563)] text-[var(--color-sobre-accion,#ffffff)] hover:bg-[var(--color-accion-hover,#08404b)] border border-transparent",
   secundario:
     "bg-transparent text-[var(--color-accion,#0b5563)] border-2 border-[var(--color-accion,#0b5563)] hover:bg-black/5",
   emergencia:
