@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Lexend, Source_Sans_3 } from "next/font/google";
 import { DemoBanner } from "@/components/DemoBanner";
 import {
   COLOR_MARCA,
@@ -20,6 +21,11 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+// Tipografía v2 (PUENTE_UI=v2). preload:false => v1 no descarga ningún byte: solo se piden al usarse.
+const lexend = Lexend({ variable: "--font-lexend", subsets: ["latin"], preload: false });
+
+const sourceSans = Source_Sans_3({ variable: "--font-source", subsets: ["latin"], preload: false });
 
 const TITULO_POR_DEFECTO = "Puente — coordinación de ayuda ante desastres";
 
@@ -58,6 +64,29 @@ export const viewport: Viewport = {
 };
 
 /**
+ * Interfaz v2 (PUENTE_UI=v2) y Apariencia. v1 es el valor por defecto y NO lleva atributos
+ * nuevos en <html>: así el CSS v2 de globals.css (todo bajo html[data-ui="v2"]) no puede
+ * afectarla. Un valor desconocido de PUENTE_UI cuenta como v1 (falla hacia lo ya probado).
+ *
+ * La cookie de Apariencia (claro | oscuro | alto | auto) se lee en el servidor para pintar el
+ * tema sin parpadeo y sin script en línea (CSP con nonce). Solo se lee en v2: en v1 no se llama
+ * a cookies(), de modo que nada cambia para la ruta actual.
+ * NOTA: el nombre de la cookie y el selector que la escribe pertenecen al shell v2 (T1.3); aquí
+ * solo se consume. Si T1.3 elige otro nombre, se cambia esta constante y nada más.
+ */
+const COOKIE_APARIENCIA = "puente_apariencia";
+
+async function atributosInterfaz(): Promise<Record<string, string>> {
+  if (process.env.PUENTE_UI !== "v2") return {};
+  const elegido = (await cookies()).get(COOKIE_APARIENCIA)?.value;
+  // Por defecto CLARO (pleno sol): es el tema que no necesita ningún atributo extra.
+  if (elegido === "oscuro") return { "data-ui": "v2", "data-tema": "oscuro" };
+  if (elegido === "alto") return { "data-ui": "v2", "data-contraste": "alto" };
+  if (elegido === "auto") return { "data-ui": "v2", "data-apariencia": "auto" };
+  return { "data-ui": "v2" };
+}
+
+/**
  * TODA la app se renderiza por petición (no se prerenderiza HTML). Motivo: la CSP lleva un nonce
  * nuevo por petición (src/proxy.ts) y Next solo puede estamparlo en los <script> de páginas
  * renderizadas por petición; en HTML prerenderizado los scripts no llevan nonce y con
@@ -68,10 +97,12 @@ export const viewport: Viewport = {
  */
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   await connection();
+  const atributos = await atributosInterfaz();
   return (
     <html
       lang="es-CO"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      {...atributos}
+      className={`${geistSans.variable} ${geistMono.variable} ${lexend.variable} ${sourceSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <DemoBanner />

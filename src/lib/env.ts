@@ -16,6 +16,14 @@ import { z } from "zod";
  * arranque de Vercel no deben filtrar secretos.
  */
 
+/**
+ * Versión de la interfaz (PUENTE_UI). `v1` es la actual y el default; `v2` es el rediseño y solo
+ * se activa por decisión explícita. Es un valor cerrado: un typo ("V2", "dos") debe fallar al
+ * arrancar, no dejar la interfaz equivocada sin que nadie lo note.
+ */
+export const VERSIONES_UI = ["v1", "v2"] as const;
+export type VersionUi = (typeof VERSIONES_UI)[number];
+
 /** Modo de operación. `demo` es el default: sin PII real, sin IA, banner persistente. */
 export const MODOS = ["demo", "piloto", "produccion"] as const;
 export type Modo = (typeof MODOS)[number];
@@ -73,6 +81,9 @@ const serverEnvSchema = z
     // silencioso (un despliegue real que olvidó la variable se vería sano y no cifraría nada).
     // El default de desarrollo/test se aplica en el `.transform` final.
     PUENTE_MODO: z.enum(MODOS).optional(),
+
+    // Opcional: ausente = v1. El default se aplica en el `.transform` final (igual que PUENTE_MODO).
+    PUENTE_UI: z.enum(VERSIONES_UI).optional(),
 
     DATABASE_URL: z.string().url({ message: "DATABASE_URL debe ser una URL de Postgres válida" }),
     DIRECT_URL: z.string().url({ message: "DIRECT_URL debe ser una URL de Postgres válida" }).optional(),
@@ -147,7 +158,7 @@ const serverEnvSchema = z
       }
     }
   })
-  .transform((env) => ({ ...env, PUENTE_MODO: env.PUENTE_MODO ?? ("demo" as Modo), TRIAGE_IA_AUTORIZADA: env.TRIAGE_IA_AUTORIZADA === "true" }));
+  .transform((env) => ({ ...env, PUENTE_MODO: env.PUENTE_MODO ?? ("demo" as Modo), PUENTE_UI: env.PUENTE_UI ?? ("v1" as VersionUi), TRIAGE_IA_AUTORIZADA: env.TRIAGE_IA_AUTORIZADA === "true" }));
 
 type Falla = (path: string, message: string) => void;
 

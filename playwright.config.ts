@@ -41,6 +41,23 @@ const enCI = Boolean(process.env.CI);
  */
 const chromiumLocal = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
 
+/**
+ * Proyecto E2E de la interfaz v2 (bandera PUENTE_UI). Es OPT-IN (`PUENTE_E2E_V2=1`) para no
+ * tocar la corrida existente: sin la variable, la configuración es la de siempre y no se levanta
+ * ningún servidor extra. v1 y v2 necesitan servidores distintos porque PUENTE_UI se lee al
+ * arrancar el proceso (fail-fast en env.ts): no se puede alternar dentro de una misma corrida.
+ * Mismo build (`next build`), otro puerto, otra bandera.
+ */
+const PUERTO_V2_POR_DEFECTO = 3100;
+const incluirV2 = ["1", "true"].includes(process.env.PUENTE_E2E_V2 ?? "");
+const baseURLV2 = process.env.PLAYWRIGHT_BASE_URL_V2 ?? `http://127.0.0.1:${PUERTO_V2_POR_DEFECTO}`;
+const urlV2 = new URL(baseURLV2);
+const esLocalV2 = ["127.0.0.1", "localhost"].includes(urlV2.hostname);
+
+/** Entorno del proceso actual sin valores indefinidos, para extenderlo con la bandera del servidor. */
+const entornoActual = (): Record<string, string> =>
+  Object.fromEntries(Object.entries(process.env).filter((par): par is [string, string] => par[1] !== undefined));
+
 export default defineConfig({
   testDir: "./e2e",
   outputDir: "test-results",
@@ -85,15 +102,42 @@ export default defineConfig({
       dependencies: ["setup"],
       use: { ...devices["Desktop Chrome"], storageState: ARCHIVO_SESION },
     },
+    ...(incluirV2
+      ? [
+          {
+            name: "v2",
+            testMatch: "v2/**/*.spec.ts",
+            use: { ...devices["Desktop Chrome"], baseURL: baseURLV2 },
+          },
+        ]
+      : []),
   ],
 
-  webServer: esLocal
-    ? {
-        command: `npx next start --hostname ${url.hostname} --port ${url.port || PUERTO_POR_DEFECTO}`,
-        url: baseURL,
-        // En CI y en local con servidor ya arriba se reutiliza; solo arranca uno si no hay ninguno.
-        reuseExistingServer: true,
-        timeout: 60_000,
-      }
-    : undefined,
+  webServer: [
+    ...(esLocal
+      ? [
+          {
+            command: `npx next start --hostname ${url.hostname} --port ${url.port || PUERTO_POR_DEFECTO}`,
+            url: baseURL,
+            // En CI y en local con servidor ya arriba se reutiliza; solo arranca uno si no hay ninguno.
+            reuseExistingServer: true,
+            timeout: 60_000,
+            // Fija v1 explícitamente: una PUENTE_UI=v2 olvidada en la shell no debe convertir
+            // los E2E existentes en pruebas de la v2.
+            env: { ...entornoActual(), PUENTE_UI: "v1" },
+          },
+        ]
+      : []),
+    ...(incluirV2 && esLocalV2
+      ? [
+          {
+            command: `npx next start --hostname ${urlV2.hostname} --port ${urlV2.port || PUERTO_V2_POR_DEFECTO}`,
+            url: baseURLV2,
+            reuseExistingServer: true,
+            timeout: 60_000,
+            env: { ...entornoActual(), PUENTE_UI: "v2" },
+          },
+        ]
+      : []),
+  ],
 });

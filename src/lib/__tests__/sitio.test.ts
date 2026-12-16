@@ -17,7 +17,7 @@ import robots from "@/app/robots";
 import manifest from "@/app/manifest";
 import { generateMetadata, viewport } from "@/app/layout";
 
-vi.mock("next/font/google", () => ({ Geist: () => ({ variable: "f1" }), Geist_Mono: () => ({ variable: "f2" }) }));
+vi.mock("next/font/google", () => ({ Geist: () => ({ variable: "f1" }), Geist_Mono: () => ({ variable: "f2" }), Lexend: () => ({ variable: "f3" }), Source_Sans_3: () => ({ variable: "f4" }) }));
 
 beforeEach(() => modo.esModoDemo.mockReset());
 

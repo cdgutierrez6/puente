@@ -1,0 +1,118 @@
+import type { NombreIcono } from "@/components/ui";
+
+/**
+ * Mapa de navegación del shell v2 (informe 10, §4.2). Es DATO, no marcado: así el menú, la barra
+ * inferior y los tests leen la misma lista. Para añadir una página (p. ej. /apoyar, /para-empresas)
+ * se agrega UNA línea aquí; un test comprueba que cada destino existe como página real.
+ */
+export interface EnlaceMenu {
+  href: string;
+  etiqueta: string;
+}
+
+export interface GrupoMenu {
+  id: "persona-afectada" | "voluntaria" | "organizacion" | "apoyo";
+  titulo: string;
+  enlaces: readonly EnlaceMenu[];
+}
+
+/** Los cuatro públicos del sitio, en este orden: quien necesita ayuda va primero. */
+export const GRUPOS_MENU: readonly GrupoMenu[] = [
+  {
+    id: "persona-afectada",
+    titulo: "Necesito ayuda",
+    enlaces: [
+      { href: "/solicitar", etiqueta: "Pedir ayuda" },
+      { href: "/mapa", etiqueta: "Mapa de zonas" },
+      { href: "/recursos", etiqueta: "Recursos y emergencias" },
+      { href: "/preguntas-frecuentes", etiqueta: "Preguntas frecuentes" },
+    ],
+  },
+  {
+    id: "voluntaria",
+    titulo: "Quiero ayudar",
+    enlaces: [{ href: "/ayudar", etiqueta: "Cómo ayudar" }],
+  },
+  {
+    id: "organizacion",
+    titulo: "Soy una organización",
+    enlaces: [
+      { href: "/ayudar/registro", etiqueta: "Registrar mi organización" },
+      { href: "/ingresar", etiqueta: "Ingresar al panel" },
+    ],
+  },
+  {
+    id: "apoyo",
+    titulo: "Probar o apoyar Puente",
+    enlaces: [
+      { href: "/demo", etiqueta: "Probar la demo" },
+      { href: "/confianza", etiqueta: "Privacidad y confianza" },
+    ],
+  },
+];
+
+/** Atajos que se ven siempre en la cabecera de escritorio, sin abrir el menú. */
+export const ENLACES_RAPIDOS: readonly EnlaceMenu[] = [
+  { href: "/solicitar", etiqueta: "Pedir ayuda" },
+  { href: "/mapa", etiqueta: "Mapa" },
+  { href: "/ayudar", etiqueta: "Quiero ayudar" },
+];
+
+/**
+ * Rutas de la persona afectada: las únicas con barra inferior. Fuera de ellas la barra sería
+ * ruido (voluntaria, organización y visitas de evaluación no la necesitan).
+ * La portada "/" NO está: en modo demo es una vitrina y su decisión pertenece a T2.1.
+ */
+export const PREFIJOS_PERSONA_AFECTADA: readonly string[] = [
+  "/solicitar",
+  "/mapa",
+  "/seguimiento",
+  "/recursos",
+  "/preguntas-frecuentes",
+];
+
+/** Clave que ya escribe el formulario de solicitud con el token de seguimiento. */
+export const CLAVE_SEGUIMIENTO = "puente:seguimiento";
+
+/** "/" solo coincide consigo misma; el resto coincide con la ruta y sus hijas ("/ayudar/registro"). */
+export function esRutaActiva(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+export function esRutaPersonaAfectada(pathname: string): boolean {
+  return PREFIJOS_PERSONA_AFECTADA.some((p) => esRutaActiva(pathname, p));
+}
+
+export interface PestanaInferior {
+  clave: "ayuda" | "mapa" | "mi-caso" | "llamar";
+  etiqueta: string;
+  href: string;
+  icono: NombreIcono;
+  /** Solo la pestaña de llamar sale de la app (tel:): no se marca como "página actual". */
+  esLlamada?: boolean;
+}
+
+/** Tope defensivo: un token real es corto; algo enorme en localStorage no debe volverse una URL. */
+const LARGO_MAXIMO_TOKEN = 200;
+
+/** Ruta de "Mi caso" a partir de lo guardado en localStorage, o null si no hay un token usable. */
+export function rutaMiCaso(tokenGuardado: string | null): string | null {
+  const token = tokenGuardado?.trim();
+  if (!token || token.length > LARGO_MAXIMO_TOKEN) return null;
+  return `/seguimiento/${encodeURIComponent(token)}`;
+}
+
+/**
+ * Las pestañas de la barra inferior. `Mi caso` solo aparece si esta persona ya hizo una
+ * solicitud en este dispositivo. `Llamar` siempre está, y es la última: el pulgar derecho la alcanza.
+ */
+export function pestanasInferiores(numeroEmergencia: string, tokenGuardado: string | null): PestanaInferior[] {
+  const miCaso = rutaMiCaso(tokenGuardado);
+  return [
+    { clave: "ayuda", etiqueta: "Ayuda", href: "/solicitar", icono: "mensaje" },
+    { clave: "mapa", etiqueta: "Mapa", href: "/mapa", icono: "mapa" },
+    ...(miCaso ? [{ clave: "mi-caso", etiqueta: "Mi caso", href: miCaso, icono: "personas" } as const] : []),
+    { clave: "llamar", etiqueta: "Llamar", href: `tel:${numeroEmergencia}`, icono: "telefono", esLlamada: true },
+  ];
+}

@@ -265,3 +265,78 @@ jobs:
             next-start.log
           if-no-files-found: ignore
           retention-days: 7
+
+  # ---------------------------------------------------------------------------------------------
+  # Revisión de dependencias del PR: bloquea un PR que AÑADE una dependencia con vulnerabilidad
+  # alta o crítica. Complementa a `auditoria` (que mira lo ya instalado) mirando el DIFF del
+  # lockfile. Solo en PR: el action compara base contra head.
+  # ---------------------------------------------------------------------------------------------
+  revision-dependencias:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+
+  # ---------------------------------------------------------------------------------------------
+  # SonarCloud. Se omite SIN fallar mientras no exista el secreto SONAR_TOKEN (decisión D15) y en
+  # PR desde forks (GitHub no les pasa secretos). El token solo lo lee el escáner, nunca un `run`.
+  # Reutiliza el lcov del job `calidad`: no vuelve a correr los tests.
+  # ---------------------------------------------------------------------------------------------
+  sonar:
+    needs: calidad
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - name: Avisar si Sonar está desactivado
+        if: env.SONAR_TOKEN == ''
+        run: echo "::notice::SonarCloud omitido, falta el secreto SONAR_TOKEN (decisión D15)."
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.SONAR_TOKEN != ''
+        with:
+          persist-credentials: false
+          # Sonar atribuye código nuevo con el historial: un clon superficial lo falsea.
+          fetch-depth: 0
+
+      - name: Descargar cobertura
+        if: env.SONAR_TOKEN != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cobertura
+          path: coverage/
+
+      - name: Analizar con SonarCloud
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+
+  # ---------------------------------------------------------------------------------------------
+  # Resultado único para la protección de ramas: se marca ESTE check como requerido en vez de
+  # cada job, así añadir o renombrar un job no obliga a tocar la configuración del repo.
+  # `sonar` queda fuera a propósito: es informativo y puede estar desactivado.
+  # ---------------------------------------------------------------------------------------------
+  ci-ok:
+    if: always()
+    needs: [auditoria, calidad, e2e, revision-dependencias]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # `revision-dependencias` se omite (skipped) fuera de un PR: eso es válido. Cualquier otro
+      # resultado distinto de success es un fallo real.
+      - name: Exigir que los jobs obligatorios pasaron
+        env:
+          RESULTADOS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for r in $RESULTADOS; do
+            if [ "$r" != "success" ] && [ "$r" != "skipped" ]; then
+              echo "Un job obligatorio terminó en '$r'."
+              exit 1
+            fi
+          done

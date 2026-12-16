@@ -26,6 +26,11 @@ export const securityHeaders = [
 export const rutasSinCache = ["/api/panel/:path*", "/api/solicitudes", "/api/seguimiento/:path*"];
 
 const nextConfig: NextConfig = {
+  // Salida `standalone` (respaldada por node_modules/next/dist/docs/app/api-reference/config/
+  // next-config-js/output.md): server.js mínimo con solo los archivos trazados, para la imagen
+  // Docker. Es opt-in por variable de build (la fija el Dockerfile) para no alterar el build de
+  // Vercel ni el `next start` local: sin PUENTE_OUTPUT el comportamiento es el de siempre.
+  ...(process.env.PUENTE_OUTPUT === "standalone" ? { output: "standalone" as const } : {}),
   // No anunciar el framework: quita un dato gratuito para quien busca versiones vulnerables.
   poweredByHeader: false,
   async headers() {

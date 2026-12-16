@@ -1,61 +1,143 @@
-# 🌉 Puente
+# Puente
 
-**Plataforma de coordinación de ayuda ante desastres para Colombia.**
-Conecta solicitudes de auxilio con las personas y colectivos que pueden resolverlas —
-mobile-first, tolerante a baja conectividad, y con la privacidad de las víctimas como prioridad.
+**Coordinación de ayuda ante desastres para Colombia, abierta y hecha para el celular.**
+Conecta las solicitudes de ayuda con las organizaciones y personas que pueden atenderlas, cuidando
+los datos de quien pide.
 
-> 🇨🇴 Español abajo · 🇺🇸 English below
+[English](README.en.md) · [Estado real del piloto](docs/DEUDA.md) · [Cómo contribuir](CONTRIBUTING.md) · [Licencia MIT](LICENSE)
+
+> **Si usted o alguien cerca está en peligro, llame al 123.** Puente no es una línea de emergencias.
+> Hoy **nadie atiende alertas SOS a través de Puente**: no hay botón SOS, ni coordinadores de turno,
+> ni garantía de respuesta. Esta versión es una **demostración con datos de ejemplo** y no recibe
+> casos de personas reales.
 
 ---
 
-## 🇪🇸 Español
+## Qué es
 
-### Qué es
-Cuando ocurre un desastre (sismo, inundación…), la ayuda existe pero llega mal: se duplica,
-se desvía, o no encuentra a quien la necesita. **Puente** es la capa de coordinación:
+Cuando ocurre un desastre, la ayuda existe pero llega mal: se duplica, se desvía o no encuentra a
+quien la necesita. Puente es la capa de coordinación que se pone en medio:
 
-- **Solicitudes de ayuda** — formulario mobile-first; Claude clasifica y prioriza (rescate > médico > agua…), con **fallback por reglas** si la IA no está disponible (nunca se cae el intake).
-- **Registro de ayuda / voluntarios / colectivos** — quién aporta qué y en qué zona.
-- **Matching** solicitud ↔ ayuda por necesidad + zona + urgencia (sugiere; un humano asigna).
-- **Mapa / tablero público** por zona + **panel de coordinación** con boards.
-- **Análisis por zona** de fuentes públicas oficiales (DANE/SGC/UNGRD) — detecta **zonas** vulnerables, nunca perfila personas.
+1. Una persona afectada pide ayuda desde el celular, con pocos datos y aun con mala conexión.
+2. El sistema clasifica la solicitud por reglas (la IA es opcional y viene apagada).
+3. Una organización de la zona ve el caso, lo toma y es la única que accede al contacto, con
+   registro de quién, cuándo y por qué.
+4. Un humano decide a quién se le asigna. El sistema **sugiere**, no despacha.
+5. El mapa público muestra necesidad por **zona**, nunca por persona.
 
-### Principios (no negociables)
-- **Do No Harm** · **PII segregada** (contacto revelado solo server-side vía reclamo, auditado) ·
-  **offline-first** en el intake · **deconflicción > automatización** · **frescura del dato** ·
-  cumplimiento **Ley 1581/2012** (habeas data).
+## Qué NO es
 
-### Stack
-Next.js 16 · React 19 · TypeScript · Tailwind 4 · Prisma 6 · PostgreSQL (+PostGIS en F3) ·
-Auth.js v5 · Claude Haiku (tool use) · MapLibre.
+- **No es un servicio de emergencias** ni sustituye al 123.
+- **No promete rescate, tiempos de llegada ni "ayuda en camino".**
+- **No atiende alertas SOS hoy.** Esa parte se construirá por niveles y solo se abrirá cuando haya
+  personas reales de turno (ver [ADR-0003](docs/adr/0003-sos-puerta-de-entrada.md), estado
+  *Propuesto*).
+- **No es un buscador de personas desaparecidas** ni perfila personas: el análisis es por zona y
+  usa fuentes públicas oficiales.
+- **No tiene casos reales, usuarios ni cifras de impacto.** No publicamos números que no podamos
+  comprobar.
 
-### Desarrollo local
+## Qué funciona hoy y qué no existe todavía
+
+"Funciona hoy" significa: está en el código y tiene pruebas, en modo demo. **No hay todavía un
+despliegue público verificado**, así que nada de esto se ha probado con tráfico ni con personas
+reales. La columna de evidencia dice dónde comprobarlo.
+
+### Funciona hoy (en modo demo)
+
+| Capacidad | Evidencia |
+|---|---|
+| Solicitud de ayuda desde el celular, con clasificación por reglas (IA opcional, apagada por defecto) | `src/app/(public)/solicitar`, `src/core/intake` |
+| Seguimiento del caso con un enlace personal (token), sin crear cuenta | `src/app/seguimiento/[token]` |
+| Mapa público por zona que solo muestra zonas con al menos 5 solicitudes (k-anonimato) | `UMBRAL_K_ANONIMATO` en `src/core/zones/contract.ts`; [ADR-0002](docs/adr/0002-mapa-k-anonimato.md) |
+| Registro de organizaciones y de ofertas de ayuda | `src/app/(public)/ayudar` |
+| Panel de coordinación: tablero, sugerencias de emparejamiento (un humano asigna), zonas y organizaciones | `src/app/panel` |
+| Contacto de la persona revelado solo desde el servidor, con auditoría | `src/core/privacy/reveal.ts` |
+| Mensajería mediada por la web entre organización y persona (canal web) | `src/core/relay`, `src/app/panel/relay` |
+| Cifrado de datos personales al guardar (AES-256-GCM) para escrituras nuevas, con límites declarados | `src/core/privacy/cifrado.ts`; sección "Reconciliación T0.4" de [`docs/DEUDA.md`](docs/DEUDA.md) |
+| Borrado automático de datos vencidos (tarea programada) | `src/app/api/cron/purga`, `vercel.json`; nunca ejecutada en un despliegue real |
+| Aviso "Llama al 123" visible en las pantallas públicas | `src/components/SafetyBanner.tsx` |
+| Modo demo con banner persistente, sin datos reales y sin IA | `PUENTE_MODO=demo`; `src/lib/modo.ts` |
+| Páginas de recursos, preguntas frecuentes y estado de confianza | `/recursos`, `/preguntas-frecuentes`, `/confianza` |
+
+### No existe todavía
+
+| Falta | Estado |
+|---|---|
+| **Atención de alertas SOS** | **Nadie las atiende. No hay botón SOS ni coordinadores de turno.** Diseño en [ADR-0003](docs/adr/0003-sos-puerta-de-entrada.md) |
+| Demo pública en línea | No hay despliegue. Las guías existen pero no se han ejecutado de punta a punta |
+| Recibir casos de personas reales | Bloqueado hasta cerrar [`docs/DEUDA.md`](docs/DEUDA.md) y la lista de [`/confianza`](src/content/estado-piloto.ts) |
+| Coordinadores y organizaciones aliadas | No hay convenios. Es trabajo humano, no código |
+| Mensajes por WhatsApp | Sin número ni cuenta; `RELAY_WHATSAPP_ENABLED` está en `false` |
+| IA de clasificación en uso real | Exige acuerdo de tratamiento de datos con el proveedor, aún no firmado |
+| Cobertura fuera de Colombia | Solo geografía DANE; el diseño está en [ADR-0004](docs/adr/0004-geografia-mundial-aditiva.md) (*Propuesto*) |
+| Retirar las coordenadas exactas guardadas en claro | Decisión del mantenedor pendiente (ver `docs/DEUDA.md`) |
+| Insignias de CI, cobertura y seguridad verificadas | El CI aún no se ha ejecutado en GitHub Actions |
+| Capturas y GIF del producto | Pendientes |
+
+## Arquitectura en un diagrama
+
+```mermaid
+flowchart LR
+  P["Persona afectada<br/>(celular)"] -->|"/solicitar"| I["Intake<br/>reglas (IA opcional)"]
+  I --> DB[("PostgreSQL<br/>PII cifrada y separada")]
+  P -->|"enlace personal"| S["/seguimiento"]
+  S --> DB
+  DB --> M["Mapa público<br/>solo zonas con k ≥ 5"]
+  DB --> C["Panel de coordinación<br/>(con sesión)"]
+  C -->|"sugerencias"| H["Un humano asigna"]
+  H --> O["Organización reclama el caso"]
+  O -->|"revelar contacto<br/>(auditado)"| DB
+```
+
+Capas: `src/app` (rutas) → `src/core` (reglas de negocio: intake, privacy, zones, relay) →
+`prisma` (esquema y migraciones). Decisiones de fondo en [`docs/adr/`](docs/adr/) y plan completo en
+[`docs/PLAN.md`](docs/PLAN.md).
+
+**Stack:** Next.js 16 · React 19 · TypeScript · Tailwind 4 · Prisma 6 · PostgreSQL (PostGIS) ·
+Auth.js v5 · MapLibre. Clasificación opcional con Claude Haiku.
+
+## Principios
+
+No hacer daño · datos personales segregados y cifrados · funciona con mala conexión · un humano
+decide, la máquina sugiere · la frescura del dato importa · cumplimiento de la Ley 1581 de 2012
+(habeas data). Cada dato que mostramos se puede comprobar o dice que es un ejemplo.
+
+## Inicio rápido (desarrollo local)
+
+Requisitos: Node 24, Docker.
+
 ```bash
-cp .env.example .env.local   # ajusta DATABASE_URL / AUTH_SECRET (la plantilla documenta cada variable)
+cp .env.example .env.local   # ajuste DATABASE_URL y AUTH_SECRET; la plantilla documenta cada variable
 docker compose up -d         # Postgres local (PostGIS) en :5436 y BD de tests en :5440
 npm install
 npm run db:migrate           # crea el esquema
-npm run seed:geo             # siembra departamentos + municipios (DANE)
+npm run seed:geo             # siembra departamentos y municipios (DANE)
 npm run dev                  # http://localhost:3000
 ```
 
-### Modo demo y modos de operación
-`PUENTE_MODO` (en `.env.example`) decide qué puede hacer el despliegue:
+Para ver el demo con datos de ejemplo (usted elige la contraseña del coordinador; no hay ninguna en
+el repo):
 
-| Modo | Para qué | Exige |
-|---|---|---|
-| `demo` (por defecto) | Mostrar el producto con datos de ejemplo. Sin PII real, sin IA, banner persistente. | Nada extra |
-| `piloto` / `produccion` | Recibir casos reales | `PII_ENC_KEYS`, `CRON_SECRET`, `DIRECT_URL`, `TRIAGE_IA_AUTORIZADA` (si falta una, el proceso no arranca) |
-
-Para ver el demo con datos en local (la contraseña del coordinador de ejemplo la eliges tú; no hay
-ninguna en el repo):
 ```bash
 DEMO_COORD_PASSWORD=<12+ caracteres> npx tsx prisma/seed-demo.ts   # idempotente; --reset limpia lo de los visitantes
 ```
 
+### Modos de operación
+
+`PUENTE_MODO` (en `.env.example`) decide qué puede hacer el despliegue:
+
+| Modo | Para qué | Exige |
+|---|---|---|
+| `demo` (por defecto) | Mostrar el producto con datos de ejemplo. Sin datos personales reales, sin IA, banner persistente | Nada extra |
+| `piloto` / `produccion` | Recibir casos reales | `PII_ENC_KEYS`, `CRON_SECRET`, `DIRECT_URL`, `TRIAGE_IA_AUTORIZADA` (si falta una, el proceso no arranca) |
+
 ### Pruebas
-Dos proyectos de Vitest: **unit** (sin base de datos) e **integración** (contra Postgres, en serie).
-La integración usa una BD exclusiva cuyo nombre debe contener `test`; la guarda aborta si no.
+
+Dos proyectos de Vitest: **unit** (sin base de datos) e **integración** (contra Postgres, en
+serie). La integración usa una BD exclusiva cuyo nombre debe contener `test`; la guarda aborta si
+no.
+
 ```bash
 # BD de tests: aplicar migraciones una vez (la URL de `postgres-test` está en docker-compose.yml)
 DATABASE_URL=<url-test> DIRECT_URL=<url-test> npx prisma migrate deploy
@@ -68,49 +150,52 @@ npm run test:coverage      # con umbrales de cobertura (los aplica CI)
 npm run e2e                # Playwright contra un build real (ver .github/workflows/ci.yml)
 npm run lint && npx tsc --noEmit
 ```
+
 `npm test` abre el modo *watch*; en scripts y CI use `test:run`.
 
-### Despliegue
-Vercel + Neon, con migraciones y CI en GitHub Actions: ver [`docs/DEPLOY.md`](docs/DEPLOY.md)
-(variables por entorno, pooling, migraciones, rotación de secretos, checklist demo → piloto).
+## Despliegue y autoalojamiento
 
-### Documentación
-- `docs/PLAN.md` — plan y arquitectura completos.
-- `docs/DEPLOY.md` — guía de despliegue y operación.
-- `docs/DEUDA.md` — qué falta antes de operar con víctimas reales.
-- `docs/adr/` — decisiones de arquitectura (ADR).
+- [`docs/DEPLOY-EN-UN-CLIC.md`](docs/DEPLOY-EN-UN-CLIC.md): su propia demo en Vercel + Neon.
+- [`docs/AUTOALOJAMIENTO.md`](docs/AUTOALOJAMIENTO.md): Docker Compose en un servidor propio.
+- [`docs/DEPLOY.md`](docs/DEPLOY.md) y [`docs/OPERACION.md`](docs/OPERACION.md): variables por
+  entorno, migraciones, rotación de secretos y checklist de demo a piloto.
 
----
+Ninguna de estas guías se ha ejecutado todavía de punta a punta, y lo dicen en su encabezado.
+Un despliegue en modo demo **no debe recibir datos de personas reales**.
 
-## 🇺🇸 English
+## Seguridad
 
-**Disaster-response coordination platform for Colombia.** Connects aid requests with the people
-and collectives who can fulfill them — mobile-first, low-connectivity tolerant, victim-privacy first.
+- Para reportar una vulnerabilidad **no abra un issue público**: siga [`SECURITY.md`](SECURITY.md).
+- Los datos personales se cifran al guardar, el contacto solo se revela desde el servidor con
+  auditoría, y los registros no incluyen teléfonos ni coordenadas.
+- Límites conocidos, sin adornos, en [`docs/DEUDA.md`](docs/DEUDA.md) y en
+  [`/confianza`](src/content/estado-piloto.ts) (fuente única del estado del piloto).
 
-Claude triages and prioritizes incoming requests (with a deterministic rule-based fallback so
-intake never fails); organizations claim work items (online-only, one active claim each, no double
-dispatch); contact PII is segregated and revealed only server-side through an audited claim.
-Zone-level vulnerability analysis uses **only public official aggregate sources** (DANE/SGC/UNGRD)
-— it never profiles individuals. Built under Colombia's Ley 1581 (data-protection) and humanitarian
-Do-No-Harm principles.
+## Cómo apoyar
 
-See `docs/PLAN.md` for the full architecture. Setup, test and deployment instructions mirror the Spanish section above (`docs/DEPLOY.md`).
+Puente es software abierto mantenido por una sola persona ([`GOVERNANCE.md`](GOVERNANCE.md)). Apoyar
+financia tiempo de desarrollo, auditoría de seguridad e infraestructura. **Es apoyo al software, no
+una donación a personas damnificadas.**
 
----
+- [Patrocinar en GitHub Sponsors](https://github.com/sponsors/cdgutierrez6). El perfil se está
+  preparando; si el enlace aún no abre, todavía no está publicado.
+- Si su organización quiere probar Puente, abra un issue con la plantilla de propuesta.
+- Código, documentación y revisión son igual de bienvenidos: empiece por [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-### Atribución de datos
-Geografía: **DANE — DIVIPOLA** vía Datos Abiertos Colombia (CC BY-SA 4.0). Sismicidad: **SGC**.
-Emergencias / riesgo: **UNGRD**. Fronteras (F3): **geoBoundaries** (CC BY 4.0).
+Ninguna pantalla de solicitud, seguimiento o emergencia lleva enlaces de apoyo, y no los llevará.
 
----
+## Documentación
 
-### Apoya este proyecto / Support
+- [`docs/PLAN.md`](docs/PLAN.md): plan y arquitectura completos.
+- [`docs/DEUDA.md`](docs/DEUDA.md): qué falta antes de operar con personas reales.
+- [`docs/adr/`](docs/adr/): decisiones de arquitectura (ADR).
+- [`CHANGELOG.md`](CHANGELOG.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), [`GOVERNANCE.md`](GOVERNANCE.md).
 
-**Puente** es software abierto en fase piloto (ver `docs/DEUDA.md` para los requisitos pendientes antes de operar con víctimas en producción real). Si quieres apoyar el desarrollo, la auditoría de seguridad o los costos de infraestructura (PostgreSQL/PostGIS, WhatsApp Cloud API y hosting):
+## Atribución de datos
 
-- **GitHub Sponsors:** [Sponsor `@cdgutierrez6`](https://github.com/sponsors/cdgutierrez6)
-- **Colaboración técnica:** abre un issue o PR revisando `docs/PLAN.md` y `docs/DEUDA.md`.
+Geografía: **DANE, DIVIPOLA**, vía Datos Abiertos Colombia (CC BY-SA 4.0). Sismicidad: **SGC**.
+Emergencias y riesgo: **UNGRD**. Fronteras (en preparación): **geoBoundaries** (CC BY 4.0).
 
-### Licencia / License
+## Licencia
 
-MIT — ver [LICENSE](LICENSE).
+MIT. Ver [LICENSE](LICENSE).

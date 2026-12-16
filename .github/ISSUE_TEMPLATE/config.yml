@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Reportar una vulnerabilidad (privado)
+    url: https://github.com/cdgutierrez6/puente/security/advisories/new
+    about: Las fallas de seguridad se reportan en privado. No abras un issue público.
+  - name: Apoyar el proyecto
+    url: https://github.com/sponsors/cdgutierrez6
+    about: Apoyo económico mediante GitHub Sponsors.

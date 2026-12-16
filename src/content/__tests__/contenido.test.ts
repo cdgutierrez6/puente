@@ -104,3 +104,86 @@ describe("glosario único", () => {
     for (const t of textos) expect(t).not.toMatch(/reclam/i);
   });
 });
+
+import {
+  GLOSARIO_TECNICO,
+  JERGA_PROHIBIDA,
+  encontrarJerga,
+  frasesLargas,
+  textoParaAudiencia,
+  type AudienciaGlosario,
+  type ClaveGlosario,
+} from "../glosario";
+
+describe("glosario técnico (T1.5)", () => {
+  const entradas = Object.entries(GLOSARIO_TECNICO) as [ClaveGlosario, (typeof GLOSARIO_TECNICO)[ClaveGlosario]][];
+
+  it("todo término marcado tiene nombre interno y definición", () => {
+    expect(entradas.length).toBeGreaterThanOrEqual(7);
+    for (const [clave, e] of entradas) {
+      expect(e.interno.length, clave).toBeGreaterThan(2);
+      expect(e.definicion.length, clave).toBeGreaterThan(30);
+    }
+  });
+
+  it("todo término de la lista negra aparece como 'interno' de alguna entrada o está justificado", () => {
+    // Los términos sin entrada propia son jerga genérica (api, cookie…): solo se prohíben.
+    const internos = entradas.map(([, e]) => quitarTildesTest(e.interno));
+    const cubiertos = JERGA_PROHIBIDA.filter((t) => internos.some((i) => i.includes(quitarTildesTest(t))));
+    expect(cubiertos).toEqual(expect.arrayContaining(["k-anonimato", "pii", "triage", "token", "reclamo"]));
+  });
+
+  it("la persona afectada nunca ve jerga ni promesas, ni en pantalla ni en la definición", () => {
+    for (const [clave, e] of entradas) {
+      const texto = textoParaAudiencia(clave, "personaAfectada");
+      if (texto) expect(encontrarJerga(texto), `${clave} pantalla`).toEqual([]);
+      expect(encontrarJerga(e.definicion), `${clave} definición`).toEqual([]);
+    }
+  });
+
+  it("voluntarios tampoco ven siglas técnicas; el coordinador sí puede ver su término de trabajo", () => {
+    for (const [clave] of entradas) {
+      const t = textoParaAudiencia(clave, "voluntario");
+      if (t) expect(encontrarJerga(t), clave).toEqual([]);
+    }
+    expect(textoParaAudiencia("hiloMediado", "coordinador")).toBe("Hilo mediado");
+    expect(textoParaAudiencia("reclamo", "coordinador")).toBe("Tomar caso");
+  });
+
+  it("cada audiencia declarada es una de las tres válidas", () => {
+    const validas: AudienciaGlosario[] = ["personaAfectada", "voluntario", "coordinador"];
+    for (const [, e] of entradas) expect(Object.keys(e.pantalla).sort()).toEqual([...validas].sort());
+  });
+
+  it("lectura fácil: ninguna frase de pantalla o definición pasa de 18 palabras", () => {
+    for (const [clave, e] of entradas) {
+      const textos = [e.definicion, ...(Object.values(e.pantalla) as (string | null)[]).filter((x): x is string => !!x)];
+      for (const t of textos) expect(frasesLargas(t), clave).toEqual([]);
+    }
+  });
+});
+
+describe("lista negra de jerga (T1.5)", () => {
+  it("detecta cada palabra prohibida (caso negativo: el detector sí falla)", () => {
+    for (const p of ["k-anonimato", "PII", "Triage", "token", "reclamo", "payload", "idempotente", "endpoint"]) {
+      expect(encontrarJerga(`Esto usa ${p} en pantalla.`), p).toContain(p.toLowerCase());
+    }
+    expect(encontrarJerga("Tu ayuda está en camino")).toContain("en camino");
+    expect(encontrarJerga("Estarás A SALVO")).toContain("a salvo");
+    expect(encontrarJerga("Te garantizamos ayuda")).toContain("garantizamos");
+  });
+
+  it("no da falsos positivos dentro de otras palabras", () => {
+    expect(encontrarJerga("La capital tiene una tokenización")).toEqual([]);
+    expect(encontrarJerga("Cuéntanos qué necesitas. Una persona lo revisa.")).toEqual([]);
+  });
+
+  it("los textos públicos ya escritos de la home no tienen jerga ni promesas", () => {
+    const textos = [RESPUESTA_DIRECTA, ...COMO_FUNCIONA.map((p) => p.descripcion)];
+    for (const t of textos) expect(encontrarJerga(t)).toEqual([]);
+  });
+});
+
+function quitarTildesTest(s: string) {
+  return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+}

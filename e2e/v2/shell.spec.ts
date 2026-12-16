@@ -1,0 +1,78 @@
+import { expect, test } from "../support/fixtures";
+import { expectAccesible } from "../support/axe";
+import { irA } from "../support/navegacion";
+
+/**
+ * Shell v2 (T1.3). Corre solo en el proyecto `v2` (servidor con PUENTE_UI=v2).
+ * Cubre: el 123 y "Saltar al contenido" siempre presentes, la navegación por menú con teclado,
+ * la barra inferior móvil, la Apariencia (cookie) y axe sin violaciones serias.
+ */
+const RUTAS = ["/", "/solicitar", "/mapa", "/recursos"];
+
+for (const ruta of RUTAS) {
+  test(`${ruta}: el 123 se ve y "Saltar al contenido" es lo primero que enfoca el teclado`, async ({ page }, info) => {
+    await irA(page, ruta);
+    await expect(page.getByRole("region", { name: "Aviso de seguridad" }).getByRole("link", { name: /123/ })).toBeVisible();
+    await page.keyboard.press("Tab");
+    const saltar = page.getByRole("link", { name: "Saltar al contenido" });
+    await expect(saltar).toBeFocused();
+    await expect(saltar).toBeVisible();
+    await expectAccesible(page, info);
+  });
+}
+
+test("el menú abre y cierra con teclado y lleva a una página (el foco vuelve al botón con Escape)", async ({ page }) => {
+  await irA(page, "/");
+  const menu = page.getByText("Menú", { exact: true });
+  await menu.focus();
+  await page.keyboard.press("Enter");
+  const nav = page.getByRole("navigation", { name: "Menú de Puente" });
+  await expect(nav).toBeVisible();
+  for (const titulo of ["Necesito ayuda", "Quiero ayudar", "Soy una organización", "Probar o apoyar Puente"]) {
+    await expect(nav.getByRole("heading", { name: titulo })).toBeVisible();
+  }
+  await page.keyboard.press("Escape");
+  await expect(nav).toBeHidden();
+  await expect(menu).toBeFocused();
+
+  await page.keyboard.press("Enter");
+  await nav.getByRole("link", { name: "Mapa de zonas" }).click();
+  await expect(page).toHaveURL(/\/mapa$/);
+  await expect(page.getByRole("navigation", { name: "Menú de Puente" })).toBeHidden();
+});
+
+test("Apariencia: elegir Oscuro persiste en cookie y se pinta desde el servidor", async ({ page, context }) => {
+  await irA(page, "/");
+  await page.getByText("Menú", { exact: true }).click();
+  await page.getByRole("button", { name: /^Oscuro/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-tema", "oscuro");
+  expect((await context.cookies()).some((c) => c.name === "puente_apariencia" && c.value === "oscuro")).toBe(true);
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-tema", "oscuro");
+});
+
+test.describe("móvil", () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  test("barra inferior en rutas de persona afectada, con Llamar al 123; no en la portada", async ({ page }, info) => {
+    await irA(page, "/solicitar");
+    const barra = page.getByRole("navigation", { name: "Acciones rápidas" });
+    await expect(barra).toBeVisible();
+    await expect(barra.getByRole("link", { name: "Llamar al 123" })).toHaveAttribute("href", "tel:123");
+    await expect(barra.getByRole("link", { name: "Mapa" })).toBeVisible();
+    await expect(barra.getByRole("link", { name: "Mi caso" })).toHaveCount(0);
+    await expectAccesible(page, info);
+
+    await irA(page, "/");
+    await expect(page.getByRole("navigation", { name: "Acciones rápidas" })).toHaveCount(0);
+  });
+
+  test("Mi caso aparece solo si hay un seguimiento guardado en este dispositivo", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("puente:seguimiento", "token-de-prueba"));
+    await irA(page, "/mapa");
+    await expect(page.getByRole("navigation", { name: "Acciones rápidas" }).getByRole("link", { name: "Mi caso" })).toHaveAttribute(
+      "href",
+      "/seguimiento/token-de-prueba",
+    );
+  });
+});

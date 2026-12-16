@@ -49,6 +49,169 @@
     0 20px 40px -12px rgb(10 10 10 / 0.18);
 }
 
+/*
+ * INTERFAZ v2 (bandera PUENTE_UI=v2) — tokens ADITIVOS (informe 10, §6.2 y §6.6).
+ *
+ * Nada de lo de arriba se toca: la interfaz v1 sigue usando --color-marca, bg-white, etc. Estos
+ * nombres son NUEVOS y ninguna pantalla v1 los usa, así que con PUENTE_UI=v1 no cambia ni un
+ * píxel. Los nombres son SEMÁNTICOS (qué significa el color), no de tono: "emergencia" es el
+ * único color que dice "riesgo para la vida" (SOS, 123, error crítico). La marca (--color-accion)
+ * NO es roja a propósito, para que el SOS destaque (hallazgo H1 del informe 10).
+ *
+ * Contrastes MEDIDOS con la fórmula WCAG 2.x (valores en el informe 10 §6.2; los recalcula un
+ * test, no este comentario): tinta/papel 16,29:1 · accion/papel 7,95:1 · blanco/accion 8,42:1 ·
+ * blanco/emergencia 6,57:1.
+ * Un valor, un lugar: los componentes v2 usan bg-papel, text-accion, bg-emergencia...; nunca hex.
+ *
+ * `static`: Tailwind emite TODAS estas variables aunque ninguna utilidad las use todavía; los
+ * temas de abajo las redefinen por atributo y la base v2 las lee con var().
+ */
+@theme static {
+  /* Superficies y texto */
+  --color-papel: #fbf8f3;
+  --color-hueso: #f1ece3;
+  --color-tinta-2: #1b1b18;
+  --color-tinta-suave-2: #4a4740;
+  /* Borde de control (UI >=3:1) y divisor decorativo (sin requisito de contraste). */
+  --color-linea: #6b665c;
+  --color-linea-suave: #d9d2c4;
+
+  /* Acción / marca v2 y el texto que va SOBRE ella (cambia de color en el tema oscuro). */
+  --color-accion: #0b5563;
+  --color-accion-hover: #08404b;
+  --color-sobre-accion: #ffffff;
+
+  /* Emergencia. `-texto` es para rojo usado COMO TEXTO sobre papel (en oscuro, el fondo rojo y el
+     texto rojo necesitan tonos distintos para cumplir contraste). */
+  --color-emergencia: #b42318;
+  --color-emergencia-profundo: #8f1b12;
+  --color-emergencia-texto: #b42318;
+  --color-sobre-emergencia: #ffffff;
+
+  --color-calido: #f2b84b;
+  --color-ok: #166534;
+  --color-aviso: #7a4a00;
+  --color-aviso-fondo: #fff1d0;
+  --color-info: #1d4f91;
+
+  /*
+   * Tipografía v2. Los `var(--font-lexend/--font-source)` los define next/font en layout.tsx
+   * cuando se cablee (ver nota allí); mientras tanto cae a la fuente del sistema, así que estos
+   * tokens son seguros hoy. Se usan nombres NUEVOS: --font-sans sigue siendo Geist (v1).
+   */
+  --font-display: var(--font-lexend, system-ui), system-ui, sans-serif;
+  --font-texto: var(--font-source, system-ui), system-ui, sans-serif;
+
+  --radius-ficha: 1.25rem;
+  --shadow-elev-4: 0 4px 6px rgb(10 10 10 / 0.12), 0 14px 28px -6px rgb(10 10 10 / 0.28);
+}
+
+/*
+ * TEMAS v2. Los pone el layout como atributos de <html> a partir de la cookie de Apariencia
+ * (sin script en línea: compatible con la CSP con nonce y sin parpadeo). Solo existen si
+ * data-ui="v2", así que v1 queda fuera por construcción.
+ *
+ * El bloque oscuro está escrito DOS veces (atributo explícito y "automático" por media query)
+ * porque CSS no permite compartir un bloque entre selector y @media; un test debe comprobar que
+ * ambas copias declaran los mismos valores.
+ */
+html[data-ui="v2"][data-tema="oscuro"] {
+  --color-papel: #12130f;
+  --color-hueso: #1c1d18;
+  --color-tinta-2: #f3efe8;
+  --color-tinta-suave-2: #bdb7aa;
+  --color-linea: #8a8578;
+  --color-linea-suave: #3a3b33;
+  --color-accion: #5cc2d4;
+  --color-accion-hover: #8fd6e3;
+  --color-sobre-accion: #0a1f24;
+  --color-emergencia: #d92d20;
+  --color-emergencia-profundo: #b42318;
+  --color-emergencia-texto: #ff8a80;
+  --color-ok: #6fcf97;
+  --color-aviso: #f2c36b;
+  --color-aviso-fondo: #3a2a08;
+  --color-info: #8cb8f0;
+  color-scheme: dark;
+}
+
+html[data-ui="v2"][data-contraste="alto"] {
+  --color-papel: #ffffff;
+  --color-hueso: #f2f2f2;
+  --color-tinta-2: #000000;
+  --color-tinta-suave-2: #2b2b2b;
+  --color-linea: #000000;
+  --color-linea-suave: #595959;
+  --color-accion: #00424d;
+  --color-accion-hover: #002a31;
+  --color-emergencia: #8a0f0f;
+  --color-emergencia-profundo: #5c0a0a;
+  --color-emergencia-texto: #8a0f0f;
+  --color-ok: #0b4a22;
+  --color-aviso: #5a3500;
+  --color-aviso-fondo: #ffffff;
+  --color-info: #0b3a73;
+}
+
+/* "Automático": solo si la persona lo eligió; el valor por defecto es CLARO (pleno sol). */
+@media (prefers-color-scheme: dark) {
+  html[data-ui="v2"][data-apariencia="auto"]:not([data-contraste]) {
+    --color-papel: #12130f;
+    --color-hueso: #1c1d18;
+    --color-tinta-2: #f3efe8;
+    --color-tinta-suave-2: #bdb7aa;
+    --color-linea: #8a8578;
+    --color-linea-suave: #3a3b33;
+    --color-accion: #5cc2d4;
+    --color-accion-hover: #8fd6e3;
+    --color-sobre-accion: #0a1f24;
+    --color-emergencia: #d92d20;
+    --color-emergencia-profundo: #b42318;
+    --color-emergencia-texto: #ff8a80;
+    --color-ok: #6fcf97;
+    --color-aviso: #f2c36b;
+    --color-aviso-fondo: #3a2a08;
+    --color-info: #8cb8f0;
+    color-scheme: dark;
+  }
+}
+
+@media (prefers-contrast: more) {
+  html[data-ui="v2"][data-apariencia="auto"] {
+    --color-papel: #ffffff;
+    --color-hueso: #f2f2f2;
+    --color-tinta-2: #000000;
+    --color-tinta-suave-2: #2b2b2b;
+    --color-linea: #000000;
+    --color-linea-suave: #595959;
+    --color-accion: #00424d;
+    --color-accion-hover: #002a31;
+    --color-sobre-accion: #ffffff;
+    --color-emergencia: #8a0f0f;
+    --color-emergencia-profundo: #5c0a0a;
+    --color-emergencia-texto: #8a0f0f;
+    --color-ok: #0b4a22;
+    --color-aviso: #5a3500;
+    --color-aviso-fondo: #ffffff;
+    --color-info: #0b3a73;
+    color-scheme: light;
+  }
+}
+
+/* Base v2: solo se aplica con data-ui="v2". Base 17 px (informe 10 §6.3), interlineado 1,55. */
+html[data-ui="v2"] body {
+  background: var(--color-papel);
+  color: var(--color-tinta-2);
+  font-family: var(--font-texto);
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+/* Teléfonos y códigos: cifras de ancho fijo para leerlas y dictarlas sin error. */
+html[data-ui="v2"] a[href^="tel:"] {
+  font-variant-numeric: tabular-nums;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -82,6 +245,17 @@ html {
 .text-\[10px\],
 .text-\[11px\] {
   font-size: 0.75rem;
+}
+
+/*
+ * Foco v2: el doble anillo sigue la paleta del tema (en oscuro, anillo claro por fuera y papel
+ * oscuro por dentro). Mismo principio que arriba: siempre un anillo con contraste >=3:1.
+ * Va después de la regla v1 y con más especificidad, así que solo gana en v2.
+ */
+html[data-ui="v2"] :focus-visible {
+  outline: 3px solid var(--color-tinta-2);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-papel);
 }
 
 @media (prefers-reduced-motion: reduce) {

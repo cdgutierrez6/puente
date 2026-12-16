@@ -1,0 +1,63 @@
+name: Scorecard
+
+# OpenSSF Scorecard mide las prácticas de seguridad del repositorio (acciones fijadas por SHA,
+# permisos mínimos, política de seguridad, revisión de código...). Publica el resultado para que
+# el badge del README apunte a una medición REAL y no a una imagen estática.
+# Solo corre en master: el badge describe el estado de la rama principal, no el de una rama de trabajo.
+on:
+  push:
+    branches: [master]
+  # Un cambio en la protección de ramas altera la puntuación: se remide en el momento.
+  branch_protection_rule:
+  schedule:
+    - cron: "30 6 * * 1" # lunes 01:30 hora de Colombia
+  workflow_dispatch:
+
+# Sin permisos por defecto: el único job declara los suyos, uno por uno.
+permissions: read-all
+
+concurrency:
+  group: scorecard
+  cancel-in-progress: true
+
+jobs:
+  analisis:
+    # `publish_results` solo funciona en el repo original: en un fork el OIDC no existe y el
+    # job fallaría sin aportar nada.
+    if: github.repository == 'cdgutierrez6/puente'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      # Subir el SARIF a la pestaña Security > Code scanning.
+      security-events: write
+      # Publicar en api.securityscorecards.dev (verifica la identidad del workflow por OIDC).
+      id-token: write
+      # Lo necesitan los repos privados; en uno público es inocuo y de solo lectura.
+      contents: read
+      actions: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Ejecutar Scorecard
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: resultados.sarif
+          results_format: sarif
+          # Debe ser true para que el badge tenga datos. Solo se publica el puntaje de prácticas,
+          # nunca código ni secretos.
+          publish_results: true
+
+      - name: Guardar resultados como artefacto
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: scorecard-sarif
+          path: resultados.sarif
+          retention-days: 5
+
+      - name: Subir resultados a Code scanning
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: resultados.sarif
