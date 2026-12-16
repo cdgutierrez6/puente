@@ -67,11 +67,12 @@ describe("BarraEmergencia (reemplazo visual de SafetyBanner)", () => {
     }
   });
 
-  it("sin país, con CO o con un valor inválido el shell sigue en 123; fuera de /sos el país se ignora", () => {
+  it("sin país, con CO o con un valor inválido el shell sigue en 123; fuera de /sos y /solicitar el país se ignora", () => {
     expect(numeroDelShellPara("/sos", null)).toBe("123");
     expect(numeroDelShellPara("/sos", "co")).toBe("123");
     expect(numeroDelShellPara("/sos", "basura")).toBe("123");
-    expect(numeroDelShellPara("/solicitar", "ZZ")).toBe("123");
+    // /solicitar honra el país desde que el asistente lo refleja en la URL (ver numero-del-shell.test.ts).
+    expect(numeroDelShellPara("/solicitar", "ZZ")).toBe("112");
     expect(numeroDelShellPara("/", "ZZ")).toBe("123");
   });
 

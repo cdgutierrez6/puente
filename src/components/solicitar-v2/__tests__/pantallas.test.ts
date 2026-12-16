@@ -32,6 +32,14 @@ describe("asistente: primera pantalla", () => {
   it("no hay patrocinio ni 'pánico' en pantalla", () => {
     expect(html).not.toMatch(/patrocin|sponsor|donar|p[aá]nico/i);
   });
+  it("en demo el contador cuenta 5 pantallas (no se pide ubicación ni teléfono)", () => {
+    expect(pintar(createElement(WizardSolicitud, { modoDemo: true }))).toContain("Paso 1 de 5");
+  });
+  it("con ?pais=MX el asistente arranca con México (el shell y el asistente dicen lo mismo al recargar)", () => {
+    const mx = pintar(createElement(WizardSolicitud, { modoDemo: false, paisInicial: "MX" }));
+    expect(mx).toContain("112");
+    expect(mx).not.toMatch(/Siguiente/);
+  });
   it("en demo avisa que es una demostración", () => {
     expect(pintar(createElement(WizardSolicitud, { modoDemo: true }))).toContain("demostración");
   });

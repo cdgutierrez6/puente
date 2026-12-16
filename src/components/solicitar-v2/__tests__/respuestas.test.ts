@@ -1,3 +1,4 @@
+import { textoPaso } from "../../ui/Paso";
 import { describe, expect, it } from "vitest";
 import { CATEGORIAS_NECESIDAD, FLAGS_VULNERABILIDAD_VACIAS } from "../../../core/domain/enums";
 import { NOMBRES_ICONO } from "../../ui/iconos";
@@ -15,6 +16,9 @@ import {
   OPCIONES_PAIS,
   RESPUESTAS_INICIALES,
   TOTAL_PASOS,
+  numeroDePaso,
+  recorridoDePasos,
+  totalPasos,
   acotarPersonas,
   alternarCategoria,
   codigoMunicipio,
@@ -136,5 +140,50 @@ describe("utilidades", () => {
   });
   it("nombreDelLugar", () => {
     expect(nombreDelLugar(listo)).toBe("Medellín, Antioquia");
+  });
+});
+
+describe("recorrido y contador (D2)", () => {
+  it("datos reales: 1..5, total 6, el número mostrado es el paso (flujo sin cambios)", () => {
+    expect(recorridoDePasos(false)).toEqual([1, 2, 3, 4, 5]);
+    expect(totalPasos(false)).toBe(6);
+    expect(TOTAL_PASOS).toBe(totalPasos(false));
+    for (const p of [1, 2, 3, 4, 5] as const) expect(numeroDePaso(p, false)).toBe(p);
+  });
+  it("demo: sin paso 4, total 5, revisión es el 4", () => {
+    expect(recorridoDePasos(true)).toEqual([1, 2, 3, 5]);
+    expect(totalPasos(true)).toBe(5);
+    expect(numeroDePaso(PASO_REVISION, true)).toBe(4);
+  });
+  it("INVARIANTE: al avanzar los números mostrados son consecutivos, sin saltos visibles", () => {
+    for (const demo of [false, true]) {
+      const vistos: number[] = [];
+      let p: 1 | 2 | 3 | 4 | 5 = PASO_LUGAR;
+      for (;;) {
+        vistos.push(numeroDePaso(p, demo));
+        const sig = pasoSiguiente(p, demo);
+        if (sig === p) break;
+        p = sig;
+      }
+      expect(vistos).toEqual(vistos.map((_, i) => i + 1));
+      expect(p).toBe(PASO_REVISION);
+    }
+  });
+  it("retroceder desde la revisión recorre los mismos pasos en orden inverso", () => {
+    for (const demo of [false, true]) {
+      const atras: number[] = [];
+      let p: 1 | 2 | 3 | 4 | 5 = PASO_REVISION;
+      for (;;) {
+        atras.push(p);
+        const ant = pasoAnterior(p, demo);
+        if (ant === p) break;
+        p = ant;
+      }
+      expect(atras).toEqual([...recorridoDePasos(demo)].reverse());
+      expect(p).toBe(PASO_LUGAR);
+    }
+  });
+  it("el texto del contador en demo es 'Paso 4 de 5' en la revisión", () => {
+    expect(textoPaso(numeroDePaso(PASO_REVISION, true), totalPasos(true))).toBe("Paso 4 de 5");
   });
 });

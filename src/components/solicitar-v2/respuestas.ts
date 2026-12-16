@@ -5,17 +5,40 @@ import type { NombreIcono } from "../ui/iconos";
 import { TEXTO_NECESIDAD, TEXTO_REVISION, TEXTO_LUGAR_PASO } from "./textos";
 
 /**
- * Estado y reglas PURAS del asistente de 6 pasos. Nada de React ni de red: así cada regla
+ * Estado y reglas PURAS del asistente (6 pasos con datos reales; 5 en demo, donde no se pide
+ * ubicación ni teléfono). Nada de React ni de red: así cada regla
  * (¿se puede avanzar?, ¿qué paso sigue?, ¿se envía algo?) se prueba sin navegador.
  */
 
-export const TOTAL_PASOS = 6;
 export type PasoWizard = 1 | 2 | 3 | 4 | 5;
 export const PASO_LUGAR: PasoWizard = 1;
 export const PASO_NECESIDAD: PasoWizard = 2;
 export const PASO_PERSONAS: PasoWizard = 3;
 export const PASO_UBICACION: PasoWizard = 4;
 export const PASO_REVISION: PasoWizard = 5;
+
+/**
+ * Única fuente de verdad del recorrido. En demo el paso 4 no existe: no se pide ubicación ni
+ * teléfono, y el contador tiene que contar solo lo que la persona verá.
+ */
+export function recorridoDePasos(modoDemo: boolean): readonly PasoWizard[] {
+  return modoDemo
+    ? [PASO_LUGAR, PASO_NECESIDAD, PASO_PERSONAS, PASO_REVISION]
+    : [PASO_LUGAR, PASO_NECESIDAD, PASO_PERSONAS, PASO_UBICACION, PASO_REVISION];
+}
+
+/** Pantallas del recorrido + la de confirmación final. Datos reales: 6; demo: 5. */
+export function totalPasos(modoDemo: boolean): number {
+  return recorridoDePasos(modoDemo).length + 1;
+}
+
+/** Total con datos reales. Se conserva exportado (textos, tests); es `totalPasos(false)`. */
+export const TOTAL_PASOS = totalPasos(false);
+
+/** Número que se MUESTRA para un paso (1..N sin huecos). El paso interno no cambia: indexa TITULOS_PASO. */
+export function numeroDePaso(paso: PasoWizard, modoDemo: boolean): number {
+  return recorridoDePasos(modoDemo).indexOf(paso) + 1;
+}
 
 /** Único país donde Puente recibe solicitudes hasta que la decisión D8 cambie. */
 export const PAIS_ATENDIDO = "CO";
@@ -136,15 +159,15 @@ export function errorDelPaso(paso: PasoWizard, r: Respuestas, modoDemo: boolean)
   return MENSAJE_PASO[motivo] ?? null;
 }
 
-/** Paso que sigue. En demo se salta el 4: allí no se pide ubicación ni teléfono. */
+/** Paso que sigue en el recorrido del modo (en demo se salta el 4). El último se queda donde está. */
 export function pasoSiguiente(paso: PasoWizard, modoDemo: boolean): PasoWizard {
-  const siguiente = Math.min(PASO_REVISION, paso + 1) as PasoWizard;
-  return modoDemo && siguiente === PASO_UBICACION ? PASO_REVISION : siguiente;
+  const recorrido = recorridoDePasos(modoDemo);
+  return recorrido[recorrido.indexOf(paso) + 1] ?? recorrido[recorrido.length - 1];
 }
 
 export function pasoAnterior(paso: PasoWizard, modoDemo: boolean): PasoWizard {
-  const anterior = Math.max(PASO_LUGAR, paso - 1) as PasoWizard;
-  return modoDemo && anterior === PASO_UBICACION ? PASO_PERSONAS : anterior;
+  const recorrido = recorridoDePasos(modoDemo);
+  return recorrido[recorrido.indexOf(paso) - 1] ?? recorrido[0];
 }
 
 /** Acota personas a 1..999 (el límite del texto compuesto). Lo no numérico vuelve a 1. */

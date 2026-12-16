@@ -1,13 +1,16 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
-import { Aviso, BarraPasos, Boton } from "../ui";
+import { useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Aviso, Boton } from "../ui";
 import { useUbicacion } from "../../lib/geoloc";
 import { Confirmacion, type ResultadoSolicitud } from "../solicitar/Confirmacion";
 import type { ErrorEnvio } from "../solicitar/validacion";
+import { ContadorPasos } from "./ContadorPasos";
 import { ConfirmacionDemo } from "./ConfirmacionDemo";
 import { enviarSolicitud, guardarCredenciales, ubicacionDeEstado } from "./enviar";
 import { HREF_FORMULARIO_ESCRITO } from "./formulario";
+import { paisInicialDesdeParametro, sincronizarPaisEnUrl } from "./pais-en-url";
 import { PasoLugar } from "./PasoLugar";
 import { PasoNecesidad } from "./PasoNecesidad";
 import { PasoPersonas } from "./PasoPersonas";
@@ -21,7 +24,6 @@ import {
   PASO_UBICACION,
   PASO_DEL_BLOQUEO,
   RESPUESTAS_INICIALES,
-  TOTAL_PASOS,
   errorDelPaso,
   estaEnColombia,
   mensajeDeBloqueo,
@@ -35,17 +37,20 @@ import { TEXTO_DEMO, TEXTO_WIZARD as T } from "./textos";
 type Final = { tipo: "demo" } | { tipo: "enviado"; datos: ResultadoSolicitud };
 
 /**
- * Asistente de 6 pasos para pedir ayuda (T3.6): lugar, necesidad, personas, ubicación, revisión y
- * envío. Mismo `POST /api/solicitudes` que el formulario escrito; la pantalla 6 es la confirmación.
+ * Asistente para pedir ayuda (T3.6): lugar, necesidad, personas, ubicación, revisión y envío. Mismo
+ * `POST /api/solicitudes` que el formulario escrito; la última pantalla es la confirmación. Son 6
+ * pantallas; en demo son 5 porque no se pide ubicación ni teléfono y el contador no cuenta el paso 4.
  *
  * Caso simple en 3 pantallas: lugar -> necesidad -> revisión (el atajo "Enviar ya con esto" salta
  * personas y ubicación). Nada se guarda en el navegador mientras se llena: no hay borrador, así que
  * en una demo o en un teléfono compartido no queda rastro de lo elegido.
  *
  * `modoDemo` lo decide el servidor (PUENTE_MODO). En demo no se llama a la API ni se guarda nada.
+ * `paisInicial` es `?pais=` de la URL (lo lee la página servidor): así, al recargar, el asistente y el
+ * shell dicen lo mismo sin leer `window` en el render (evita desajuste de hidratación).
  */
-export function WizardSolicitud({ modoDemo }: { modoDemo: boolean }) {
-  const [r, setR] = useState<Respuestas>(RESPUESTAS_INICIALES);
+export function WizardSolicitud({ modoDemo, paisInicial }: { modoDemo: boolean; paisInicial?: string }) {
+  const [r, setR] = useState<Respuestas>(() => ({ ...RESPUESTAS_INICIALES, pais: paisInicialDesdeParametro(paisInicial) }));
   const [paso, setPaso] = useState<PasoWizard>(PASO_LUGAR);
   const [enfocar, setEnfocar] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -55,6 +60,15 @@ export function WizardSolicitud({ modoDemo }: { modoDemo: boolean }) {
   const ubic = useUbicacion();
   // Clave de idempotencia estable: un reintento tras un corte de red no crea un segundo caso.
   const claveRef = useRef<string | null>(null);
+
+  // Refleja el país en `?pais=` para que el shell (barra roja, aviso DEMO, "Llamar") ofrezca el mismo
+  // número que el asistente. Sin cleanup: al salir de la ruta la URL nueva ya no lo trae. Depende
+  // también de `?pais=` para volver a escribirlo si la URL lo pierde con el país aún elegido (enlace
+  // "Pedir ayuda" a /solicitar). Probado en `pais-en-url.test.ts`; que el efecto exista, en `wizard-sincroniza-pais.test.ts`.
+  const paisEnUrl = useSearchParams()?.get("pais") ?? null;
+  useEffect(() => {
+    sincronizarPaisEnUrl(r.pais, window);
+  }, [r.pais, paisEnUrl]);
 
   const ubicacion = r.compartirUbicacion ? ubicacionDeEstado(ubic.estado) : null;
 
@@ -143,7 +157,7 @@ export function WizardSolicitud({ modoDemo }: { modoDemo: boolean }) {
         </Aviso>
       )}
 
-      <BarraPasos actual={paso} total={TOTAL_PASOS} />
+      <ContadorPasos paso={paso} modoDemo={modoDemo} />
 
       {paso === PASO_LUGAR && <PasoLugar r={r} cambiar={cambiar} error={error} enfocar={enfocar} />}
       {paso === PASO_NECESIDAD && <PasoNecesidad r={r} cambiar={cambiar} error={error} enfocar={enfocar} />}
