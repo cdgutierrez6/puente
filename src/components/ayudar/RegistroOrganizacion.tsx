@@ -147,7 +147,9 @@ export function RegistroOrganizacion({ modoDemo }: { modoDemo: boolean }) {
     ev.preventDefault();
     if (enviando) return;
     if (paso < 3) avanzar();
-    else void enviar();
+    // En demo el servidor rechaza el registro (403): no se intenta, para no hacer que la persona
+    // llene 3 pasos y descubra el rechazo al final. El botón también está desactivado.
+    else if (!modoDemo) void enviar();
   }
 
   if (enviado) {
@@ -187,7 +189,8 @@ export function RegistroOrganizacion({ modoDemo }: { modoDemo: boolean }) {
         </p>
         {modoDemo && (
           <p className="mt-2 rounded-control bg-amber-50 p-3 text-sm text-amber-900">
-            Esta es una versión de demostración: usa datos de ejemplo, no los reales de tu organización.
+            Esta es una versión de demostración: puedes recorrer los 3 pasos con datos de ejemplo, pero
+            el registro <strong>no se envía</strong> ni se guarda ningún dato de organizaciones reales.
           </p>
         )}
       </div>
@@ -292,6 +295,13 @@ export function RegistroOrganizacion({ modoDemo }: { modoDemo: boolean }) {
           </div>
 
           <ExpectativaAprobacion />
+
+          {modoDemo && (
+            <p role="status" className="rounded-control bg-amber-50 p-3 text-sm text-amber-900">
+              Fin del recorrido de demostración: aquí el registro real se enviaría para aprobación.
+              En esta versión no se envía nada.
+            </p>
+          )}
         </div>
       )}
 
@@ -316,10 +326,16 @@ export function RegistroOrganizacion({ modoDemo }: { modoDemo: boolean }) {
         )}
         <button
           type="submit"
-          disabled={enviando}
+          disabled={enviando || (modoDemo && paso === 3)}
           className="min-h-12 rounded-control bg-gray-900 px-6 font-semibold text-white disabled:opacity-60"
         >
-          {paso < 3 ? "Continuar" : enviando ? "Registrando…" : "Registrar organización"}
+          {paso < 3
+            ? "Continuar"
+            : modoDemo
+              ? "Registro no disponible en la demo"
+              : enviando
+                ? "Registrando…"
+                : "Registrar organización"}
         </button>
       </div>
     </form>

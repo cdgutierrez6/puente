@@ -28,6 +28,12 @@ describe("RegistroOrganizacion (primer render)", () => {
     expect(render(createElement(RegistroOrganizacion, { modoDemo: true }))).toContain("versión de demostración");
   });
 
+  it("en demo avisa DE ENTRADA que el registro no se envía (no al llenar los 3 pasos)", () => {
+    const demo = render(createElement(RegistroOrganizacion, { modoDemo: true }));
+    expect(demo).toContain("no se envía");
+    expect(html).not.toContain("no se envía");
+  });
+
   it("el botón del paso 1 es Continuar y hay salida a /ayudar", () => {
     expect(html).toContain("Continuar");
     expect(html).toContain('href="/ayudar"');
