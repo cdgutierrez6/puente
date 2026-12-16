@@ -1,5 +1,10 @@
 import { describe, it, expect } from "vitest";
-import { problemasDeSolicitudDemo } from "../demo";
+import {
+  problemasDeSolicitudDemo,
+  MENSAJE_DATOS_EN_DEMO,
+  MENSAJE_SOLICITUD_NO_DISPONIBLE_EN_DEMO,
+} from "../demo";
+import { TEXTO_NO_REGISTRADA } from "@/components/sos/textos";
 import type { EntradaSolicitud } from "../schema";
 
 const base: EntradaSolicitud = {
@@ -66,5 +71,20 @@ describe("problemasDeSolicitudDemo", () => {
     const secreto = "3001234567";
     const json = JSON.stringify(problemasDeSolicitudDemo(con({ texto: `llama ${secreto}`, contacto: { telefono: secreto } })));
     expect(json).not.toContain(secreto);
+  });
+});
+
+describe("mensajes de demo visibles fuera de Colombia", () => {
+  // El servidor no sabe el país: 123 solo es el número local en Colombia (invariantes 2 y 4).
+  it.each([
+    ["datos personales", MENSAJE_DATOS_EN_DEMO],
+    ["solicitud no disponible", MENSAJE_SOLICITUD_NO_DISPONIBLE_EN_DEMO],
+  ])("%s: no lleva el literal 123 y remite al número local", (_n, mensaje) => {
+    expect(mensaje).not.toMatch(/\b(123|911|112)\b/);
+    expect(mensaje).toMatch(/número local de emergencias/);
+  });
+
+  it("la solicitud no disponible dice explícitamente que NO se registró", () => {
+    expect(MENSAJE_SOLICITUD_NO_DISPONIBLE_EN_DEMO).toContain(TEXTO_NO_REGISTRADA);
   });
 });

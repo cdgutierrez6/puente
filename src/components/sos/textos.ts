@@ -25,7 +25,7 @@ export const TEXTO_NO_REGISTRADA =
 /**
  * Aviso para quien comparte su ubicación: el mensaje sale de Puente (SMS, WhatsApp u otra app) y
  * desde ese momento Puente no controla quién lo ve ni dónde se guarda. Debe mostrarse junto a los
- * botones de compartir (pendiente de cablear en CompartirUbicacion.tsx).
+ * botones de compartir (lo muestra CompartirUbicacion.tsx).
  */
 export const TEXTO_ENLACE_SALE_DE_PUENTE =
   "Al enviar el mensaje, sale de Puente. Puente no controla quién más lo ve ni cuánto tiempo queda guardado. Envíalo solo a personas de confianza.";

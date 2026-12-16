@@ -1,4 +1,5 @@
 import type { NombreIcono } from "@/components/ui";
+import { CLAVE_SEGUIMIENTO } from "@/lib/almacen-seguimiento";
 
 /**
  * Mapa de navegación del shell v2 (informe 10, §4.2). Es DATO, no marcado: así el menú, la barra
@@ -77,8 +78,8 @@ export const PREFIJOS_PERSONA_AFECTADA: readonly string[] = [
   "/preguntas-frecuentes",
 ];
 
-/** Clave que ya escribe el formulario de solicitud con el token de seguimiento. */
-export const CLAVE_SEGUIMIENTO = "puente:seguimiento";
+/** La clave del token vive en `@/lib/almacen-seguimiento`; se reexporta para quien la importaba de aquí. */
+export { CLAVE_SEGUIMIENTO };
 
 /** "/" solo coincide consigo misma; el resto coincide con la ruta y sus hijas ("/ayudar/registro"). */
 export function esRutaActiva(pathname: string, href: string): boolean {
@@ -88,6 +89,17 @@ export function esRutaActiva(pathname: string, href: string): boolean {
 
 export function esRutaPersonaAfectada(pathname: string): boolean {
   return PREFIJOS_PERSONA_AFECTADA.some((p) => esRutaActiva(pathname, p));
+}
+
+/**
+ * Rutas donde "Mi caso" (cuyo enlace lleva el token de seguimiento) se pinta. PORQUÉ tan pocas:
+ * el token es la credencial del caso; en /mapa o /recursos no aporta y solo dejaría la credencial
+ * en el DOM de páginas donde alguien mira la pantalla o se comparten capturas.
+ */
+export const PREFIJOS_MI_CASO: readonly string[] = ["/seguimiento", "/solicitar"];
+
+export function esRutaConMiCaso(pathname: string): boolean {
+  return PREFIJOS_MI_CASO.some((p) => esRutaActiva(pathname, p));
 }
 
 export interface PestanaInferior {
@@ -113,8 +125,13 @@ export function rutaMiCaso(tokenGuardado: string | null): string | null {
  * Las pestañas de la barra inferior. `Mi caso` solo aparece si esta persona ya hizo una
  * solicitud en este dispositivo. `Llamar` siempre está, y es la última: el pulgar derecho la alcanza.
  */
-export function pestanasInferiores(numeroEmergencia: string, tokenGuardado: string | null): PestanaInferior[] {
-  const miCaso = rutaMiCaso(tokenGuardado);
+export function pestanasInferiores(
+  numeroEmergencia: string,
+  tokenGuardado: string | null,
+  /** Falso en rutas donde el enlace con el token no debe pintarse (ver `esRutaConMiCaso`). */
+  mostrarMiCaso = true,
+): PestanaInferior[] {
+  const miCaso = mostrarMiCaso ? rutaMiCaso(tokenGuardado) : null;
   return [
     { clave: "ayuda", etiqueta: "Ayuda", href: "/solicitar", icono: "mensaje" },
     { clave: "mapa", etiqueta: "Mapa", href: "/mapa", icono: "mapa" },

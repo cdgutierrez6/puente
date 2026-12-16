@@ -50,7 +50,15 @@ const chromiumLocal = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE;
  */
 const PUERTO_V2_POR_DEFECTO = 3100;
 const incluirV2 = ["1", "true"].includes(process.env.PUENTE_E2E_V2 ?? "");
-/** WebKit (iPhone) es opt-in aparte: CI solo instala Chromium, y un proyecto sin su navegador falla con "Executable doesn't exist". */
+/**
+ * WebKit (proyecto `v2-iphone-13`) es opt-in APARTE y viene apagado: CI solo instala Chromium, y un
+ * proyecto sin su navegador falla con "Executable doesn't exist". Para activarlo (solo con v2 activa):
+ *   npx playwright install --with-deps webkit
+ *   PUENTE_E2E_V2=1 PUENTE_E2E_WEBKIT=1 npx playwright test --project=v2-iphone-13
+ * En CI, activarlo exige añadir `webkit` al paso "Instalar ... de Playwright" de .github/workflows/ci.yml
+ * y definir ambas variables en el paso "Ejecutar E2E"; hoy CI no define ninguna, así que no corre v2.
+ * `v2-pixel-7` usa Chromium (ya instalado en CI) y solo depende de PUENTE_E2E_V2.
+ */
 const incluirWebkit = incluirV2 && ["1", "true"].includes(process.env.PUENTE_E2E_WEBKIT ?? "");
 const baseURLV2 = process.env.PLAYWRIGHT_BASE_URL_V2 ?? `http://127.0.0.1:${PUERTO_V2_POR_DEFECTO}`;
 const urlV2 = new URL(baseURLV2);

@@ -13,6 +13,8 @@
  * 4. Sin fechas de entrega ni promesas: solo orden de prioridad. Prometer fechas que no
  *    controlamos es lo mismo que inventar una cifra.
  */
+import { URL_REPOSITORIO } from "./enlaces-proyecto";
+
 
 export type EstadoItem = "hecho" | "en-curso" | "no-existe";
 
@@ -63,8 +65,11 @@ export const ETIQUETA_ESTADO_ITEM: Record<EstadoItem, string> = {
 
 export const ORDEN_ESTADOS: readonly EstadoItem[] = ["hecho", "en-curso", "no-existe"];
 
-/** Dirección base de los enlaces a evidencia: la rama principal del repositorio público. */
-export const URL_REPOSITORIO = "https://github.com/cdgutierrez6/puente";
+/**
+ * Dirección base de los enlaces a evidencia. La URL vive en un solo lugar (enlaces-proyecto.ts);
+ * se reexporta aquí para que quienes ya importaban de este módulo no cambien.
+ */
+export { URL_REPOSITORIO };
 
 /**
  * Enlace público a una evidencia. `HEAD` apunta a la rama principal: un archivo que solo existe

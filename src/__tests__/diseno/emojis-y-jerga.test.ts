@@ -1,7 +1,8 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { encontrarJerga } from "@/content/glosario";
-import { SUPERFICIES_PERSONA_AFECTADA } from "./superficies";
+import { existsSync } from "node:fs";
+import { PAGINAS_DE_EMERGENCIA, SUPERFICIES_PERSONA_AFECTADA } from "./superficies";
 import { RAIZ, archivosFuente, encontrarEmojis, leer, relativa, textosVisibles } from "./utiles";
 
 /**
@@ -26,6 +27,36 @@ export const EMOJIS_V1_CONOCIDOS = [
   "src/components/solicitar/MensajeCampo.tsx",
 ] as const;
 const esDeudaV1 = (ruta: string) => (EMOJIS_V1_CONOCIDOS as readonly string[]).includes(relativa(ruta));
+
+/**
+ * Carpetas de la Ronda 3 (guias por amenaza, persona atrapada, tarjeta, busqueda, recursos). Si
+ * alguien las saca del mapa o las renombra sin actualizarlo, el barrido dejaria de leerlas en
+ * silencio: aqui se exige que existan, que tengan archivos y que sigan en el mapa.
+ */
+const CARPETAS_RONDA_3 = [
+  "src/content/guias",
+  "src/components/prepara",
+  "src/content/atrapado",
+  "src/components/guias",
+  "src/app/(public)/buscar-persona",
+  "src/app/(public)/recursos",
+] as const;
+
+describe("el mapa de superficies cubre lo nuevo y no se desfasa", () => {
+  it.each(CARPETAS_RONDA_3.map((c) => [c]))("%s esta en el mapa y tiene archivos que revisar", (carpeta) => {
+    expect(SUPERFICIES_PERSONA_AFECTADA as readonly string[]).toContain(carpeta);
+    expect(archivosFuente(carpeta).length).toBeGreaterThan(0);
+  });
+
+  it("cada entrada del mapa existe (una ruta renombrada no se ignora en silencio)", () => {
+    const inexistentes = SUPERFICIES_PERSONA_AFECTADA.filter((r) => !existsSync(join(RAIZ, r)));
+    expect(inexistentes).toEqual([]);
+  });
+
+  it("IGUALDAD: todas las paginas de emergencia declaradas existen (antes bastaba con 2)", () => {
+    expect(PAGINAS_DE_EMERGENCIA.filter((p) => !existsSync(p)).map(relativa)).toEqual([]);
+  });
+});
 
 describe("superficies de persona afectada: sin emojis", () => {
   it("encuentra archivos que revisar (el mapa de superficies no está vacío)", () => {

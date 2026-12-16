@@ -109,6 +109,17 @@ function mensajeDelServidor(cuerpo: unknown): string | null {
 /** Texto fijo cuando el envío falla por causas ajenas a lo escrito. Es el que pide el diseño. */
 export const MENSAJE_NO_SE_ENVIO = "No se envió. No perdiste lo escrito.";
 
+/**
+ * Código estable que devuelve POST /api/solicitudes (403) en modo demo. Duplicado a propósito de
+ * core/intake/demo.ts: este módulo es de cliente y no debe arrastrar la lógica de intake; el test
+ * "coincide con el del servidor" en validacion.test.ts rompe el build si divergen.
+ */
+export const CODIGO_SOLICITUD_NO_DISPONIBLE_EN_DEMO = "SOLICITUD_NO_DISPONIBLE_EN_DEMO";
+
+/** Aviso de respaldo si el cuerpo del 403 viniera sin mensaje legible. Sin número: la demo no sabe el país. */
+export const MENSAJE_DEMO_NO_REGISTRA =
+  "Esto es una demo: no se guarda nada y nadie va a atender esta solicitud. Si es una emergencia real, llama al número local de emergencias.";
+
 export function errorDeRed(): ErrorEnvio {
   return { general: MENSAJE_NO_SE_ENVIO, campos: {}, reintentable: true, renovarClave: false };
 }
@@ -130,6 +141,10 @@ export function interpretarError(status: number, cuerpo: unknown): ErrorEnvio {
       reintentable: false,
       renovarClave: false,
     };
+  }
+  // Demo: no es un fallo ni se puede reintentar; es el aviso de que aquí no se crea nada.
+  if (status === 403 && esObjeto(cuerpo) && cuerpo.codigo === CODIGO_SOLICITUD_NO_DISPONIBLE_EN_DEMO) {
+    return { general: delServidor ?? MENSAJE_DEMO_NO_REGISTRA, campos, reintentable: false, renovarClave: false };
   }
   if (status === 409) {
     return {

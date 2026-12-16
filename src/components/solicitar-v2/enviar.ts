@@ -1,3 +1,4 @@
+import { CLAVE_SEGUIMIENTO, CLAVE_ULTIMO_CASO } from "@/lib/almacen-seguimiento";
 import type { EstadoUbicacion } from "../../lib/geoloc/useUbicacion";
 import type { ResultadoSolicitud } from "../solicitar/Confirmacion";
 import { errorDeRed, interpretarError, type ErrorEnvio } from "../solicitar/validacion";
@@ -83,12 +84,10 @@ export async function enviarSolicitud(r: Respuestas, deps: DependenciasEnvio): P
 }
 
 /**
- * Claves con las que el navegador recuerda el último caso. Son las mismas que usa el formulario
- * escrito (FormularioSolicitud.guardarCredenciales) porque el seguimiento las lee: un test
- * comprueba que siguen siendo idénticas.
+ * Las claves viven en `@/lib/almacen-seguimiento` (única fuente, compartida con el formulario
+ * escrito y con "Mi caso"). Se reexportan para que este módulo y sus pruebas sigan importándolas de aquí.
  */
-export const CLAVE_ULTIMO_CASO = "puente:ultimo-caso";
-export const CLAVE_SEGUIMIENTO = "puente:seguimiento";
+export { CLAVE_SEGUIMIENTO, CLAVE_ULTIMO_CASO };
 
 /** El enlace de seguimiento es la credencial para volver al caso; se guarda en este dispositivo. */
 export function guardarCredenciales(datos: ResultadoSolicitud, almacen: Pick<Storage, "setItem">): void {

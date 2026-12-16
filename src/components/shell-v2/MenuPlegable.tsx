@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
+import { esRutaDeAyuda } from "./rutas-de-ayuda";
 
 /**
  * Menú desplegable sobre `<details>`: abre y cierra sin JavaScript (con mala señal el menú sigue
@@ -45,4 +46,20 @@ export function MenuPlegable({ etiqueta, children }: { etiqueta: string; childre
       {children}
     </details>
   );
+}
+
+/**
+ * No pinta a sus hijos en las rutas de ayuda (ver `rutas-de-ayuda.ts`). Es componente de cliente
+ * porque la cabecera es de servidor y no conoce la ruta; con `usePathname` el HTML del servidor ya
+ * sale correcto, sin parpadeo.
+ */
+export function OcultarEnRutasDeAyuda({ children }: { children: ReactNode }) {
+  return esRutaDeAyuda(usePathname()) ? null : <>{children}</>;
+}
+
+/** Texto que cambia en las rutas de ayuda (p. ej. el título del grupo "apoyo"). */
+export function TextoSegunRuta({ normal, enRutaDeAyuda }: { normal: string; enRutaDeAyuda?: string }) {
+  // El hook va siempre, antes de decidir: llamarlo tras un `&&` rompe el orden de hooks.
+  const pathname = usePathname();
+  return <>{enRutaDeAyuda !== undefined && esRutaDeAyuda(pathname) ? enRutaDeAyuda : normal}</>;
 }

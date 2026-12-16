@@ -1,8 +1,11 @@
 import { describe, it, expect } from "vitest";
+import { CODIGO_SOLICITUD_NO_DISPONIBLE_EN_DEMO as CODIGO_SERVIDOR } from "@/core/intake/demo";
 import { MAX_TEXTO } from "../constantes";
 import {
   MENSAJES,
   MENSAJE_NO_SE_ENVIO,
+  MENSAJE_DEMO_NO_REGISTRA,
+  CODIGO_SOLICITUD_NO_DISPONIBLE_EN_DEMO,
   errorDeRed,
   interpretarError,
   primerCampoConError,
@@ -36,6 +39,29 @@ describe("validarFormulario", () => {
     expect(primerCampoConError(e)).toBe("texto");
     expect(primerCampoConError({ municipio: "x", consentimiento: "y" })).toBe("municipio");
     expect(primerCampoConError({})).toBeNull();
+  });
+});
+
+describe("interpretarError en demo (403 SOLICITUD_NO_DISPONIBLE_EN_DEMO)", () => {
+  it("el código coincide con el del servidor", () => {
+    expect(CODIGO_SOLICITUD_NO_DISPONIBLE_EN_DEMO).toBe(CODIGO_SERVIDOR);
+  });
+
+  it("muestra el aviso de demo del servidor, sin Reintentar", () => {
+    const e = interpretarError(403, { error: "Esto es una demo: no se guarda nada.", codigo: CODIGO_SERVIDOR });
+    expect(e.general).toBe("Esto es una demo: no se guarda nada.");
+    expect(e.reintentable).toBe(false);
+    expect(e.general).not.toBe(MENSAJE_NO_SE_ENVIO);
+  });
+
+  it("sin mensaje en el cuerpo usa el aviso propio, que no lleva número fijo", () => {
+    const e = interpretarError(403, { codigo: CODIGO_SERVIDOR });
+    expect(e.general).toBe(MENSAJE_DEMO_NO_REGISTRA);
+    expect(MENSAJE_DEMO_NO_REGISTRA).not.toMatch(/\b123\b/);
+  });
+
+  it("un 403 sin ese código sigue siendo el error genérico", () => {
+    expect(interpretarError(403, { error: "x" }).general).toBe(MENSAJE_NO_SE_ENVIO);
   });
 });
 

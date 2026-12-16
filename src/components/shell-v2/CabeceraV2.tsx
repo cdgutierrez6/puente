@@ -2,8 +2,9 @@ import Link from "next/link";
 import { NOMBRE_SITIO } from "@/lib/sitio";
 import { Apariencia } from "./Apariencia";
 import { EnlaceNavegacion } from "./EnlaceNavegacion";
-import { MenuPlegable } from "./MenuPlegable";
+import { MenuPlegable, OcultarEnRutasDeAyuda, TextoSegunRuta } from "./MenuPlegable";
 import { ENLACES_RAPIDOS, GRUPOS_MENU } from "./navegacion";
+import { TITULO_DE_GRUPO_EN_RUTAS_DE_AYUDA, esEnlaceAEsconderEnAyuda } from "./rutas-de-ayuda";
 
 /**
  * Cabecera v2: una fila de 56 px con el nombre (enlace a Inicio), tres atajos en escritorio y un
@@ -11,7 +12,8 @@ import { ENLACES_RAPIDOS, GRUPOS_MENU } from "./navegacion";
  * inferior cubre las acciones de quien pide ayuda.
  *
  * Se conservan el `<header>` y el `aria-label="Puente: ir al inicio"`: los exige un test (v1 y v2).
- * No lleva ningún enlace de patrocinio: la cabecera aparece también en las pantallas de ayuda.
+ * Los enlaces de patrocinio se esconden en las rutas de ayuda (`rutas-de-ayuda.ts`): la cabecera
+ * aparece también en /sos, /solicitar y seguimiento, donde nadie debe toparse con una petición de apoyo.
  */
 export function CabeceraV2() {
   return (
@@ -39,15 +41,11 @@ export function CabeceraV2() {
                 {GRUPOS_MENU.map((g) => (
                   <section key={g.id} aria-labelledby={`menu-${g.id}`}>
                     <h2 id={`menu-${g.id}`} className="px-3 pb-1 text-sm font-semibold text-tinta-suave-2">
-                      {g.titulo}
+                      <TextoSegunRuta normal={g.titulo} enRutaDeAyuda={TITULO_DE_GRUPO_EN_RUTAS_DE_AYUDA[g.id]} />
                     </h2>
                     <ul className="m-0 list-none p-0">
                       {g.enlaces.map((e) => (
-                        <li key={e.href}>
-                          <EnlaceNavegacion href={e.href} variante="menu">
-                            {e.etiqueta}
-                          </EnlaceNavegacion>
-                        </li>
+                        <ItemDeMenu key={e.href} href={e.href} etiqueta={e.etiqueta} />
                       ))}
                     </ul>
                   </section>
@@ -62,4 +60,15 @@ export function CabeceraV2() {
       </div>
     </header>
   );
+}
+
+function ItemDeMenu({ href, etiqueta }: { href: string; etiqueta: string }) {
+  const item = (
+    <li>
+      <EnlaceNavegacion href={href} variante="menu">
+        {etiqueta}
+      </EnlaceNavegacion>
+    </li>
+  );
+  return esEnlaceAEsconderEnAyuda(href) ? <OcultarEnRutasDeAyuda>{item}</OcultarEnRutasDeAyuda> : item;
 }

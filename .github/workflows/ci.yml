@@ -249,6 +249,9 @@ jobs:
             npx playwright install --with-deps chromium
           fi
 
+      # Solo corren v1 (publico/panel/meta): PUENTE_E2E_V2 no se define aquí, así que tampoco los
+      # proyectos móviles. Activar v2-iphone-13 (WebKit) requiere además instalar webkit arriba y
+      # PUENTE_E2E_V2=1 PUENTE_E2E_WEBKIT=1 en este paso (ver playwright.config.ts).
       - name: Ejecutar E2E
         run: npm run e2e
 

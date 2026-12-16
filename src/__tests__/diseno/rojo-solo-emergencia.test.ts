@@ -3,6 +3,8 @@ import { CARPETAS_V2 } from "./superficies";
 import { archivosFuente, auditarRojo, esRojo, leer, relativa, tokensDeBloque, cuerpoDeBloque, RAIZ } from "./utiles";
 import { join } from "node:path";
 
+const VALOR_TOKEN_EMERGENCIA = tokensDeBloque(cuerpoDeBloque(leer(join(RAIZ, "src/app/globals.css")), "@theme static"))["--color-emergencia"];
+
 /**
  * INVARIANTE (informe 10, hallazgo H1): el rojo significa "riesgo para la vida" y nada más.
  * Si el rojo decora (marca, botones normales, avisos), el SOS deja de destacar justo cuando
@@ -26,6 +28,15 @@ export const PUEDEN_USAR_EMERGENCIA: Readonly<Record<string, string>> = {
   "src/components/solicitar-v2/AvisoPeligro.tsx": "aviso 'Si hay peligro ahora' con el número local: es riesgo para la vida",
 };
 
+/**
+ * Archivos que pueden llevar el rojo de emergencia como hex SUELTO porque no pueden leer
+ * variables CSS (un SVG que se descarga como imagen). Solo vale el valor exacto del token, y un
+ * test de abajo lo ata a globals.css: si el token cambia y el SVG no, la build se pone roja.
+ */
+export const LITERAL_EMERGENCIA_PERMITIDO: Readonly<Record<string, string>> = {
+  "src/components/prepara/tarjeta-svg.ts": "franja del 123 de la tarjeta descargable (SVG autónomo, sin CSS)",
+};
+
 const archivos = CARPETAS_V2.flatMap(archivosFuente);
 
 describe("rojo solo en emergencia (componentes v2)", () => {
@@ -34,7 +45,14 @@ describe("rojo solo en emergencia (componentes v2)", () => {
   });
 
   it.each(archivos.map((a) => [relativa(a), a]))("%s respeta el uso del rojo", (nombre, ruta) => {
-    expect(auditarRojo(nombre, leer(ruta), nombre in PUEDEN_USAR_EMERGENCIA)).toEqual([]);
+    const literales = nombre in LITERAL_EMERGENCIA_PERMITIDO ? [VALOR_TOKEN_EMERGENCIA] : [];
+    expect(auditarRojo(nombre, leer(ruta), nombre in PUEDEN_USAR_EMERGENCIA, literales)).toEqual([]);
+  });
+
+  it("los literales permitidos existen y de verdad llevan ese rojo (la excepción no se pudre)", () => {
+    for (const ruta of Object.keys(LITERAL_EMERGENCIA_PERMITIDO)) {
+      expect(leer(join(RAIZ, ruta)).toLowerCase(), ruta).toContain(VALOR_TOKEN_EMERGENCIA);
+    }
   });
 
   it("la lista blanca no tiene archivos inexistentes ni obsoletos (salvo los de T1.3 aún por llegar)", () => {
@@ -101,6 +119,70 @@ describe("rojo solo en emergencia (componentes v2)", () => {
 
   it("ignora el rojo mencionado en comentarios", () => {
     expect(auditarRojo("X.tsx", `// antes usaba bg-red-600 (#b42318)\nconst a = 1;`, false)).toEqual([]);
+  });
+});
+
+describe("auditarRojo: falla ante lo que no sabe leer y no da falsos positivos", () => {
+  it.each([
+    ["oklch", `const c = "oklch(0.55 0.22 27)";`],
+    ["oklab", `const c = "oklab(0.55 0.2 0.1)";`],
+    ["lch", `const c = "lch(45% 80 30)";`],
+    ["hwb", `const c = "hwb(0 10% 10%)";`],
+    ["color-mix", `const c = "color-mix(in srgb, red 50%, white)";`],
+    ["color(display-p3)", `const c = "color(display-p3 1 0 0)";`],
+  ])("NEGATIVO: %s no se ignora en silencio (es una violación)", (_n, codigo) => {
+    const v = auditarRojo("X.tsx", codigo, true);
+    expect(v).not.toEqual([]);
+    expect(v.join(" ")).toMatch(/no soportado|no sabe leer/);
+  });
+
+  it("NEGATIVO: rgb() con porcentajes se lee y se detecta como rojo", () => {
+    expect(auditarRojo("X.tsx", `const c = "rgb(100%, 0%, 0%)";`, true).join(" ")).toMatch(/rojo suelto/);
+    expect(auditarRojo("X.tsx", `const c = "rgb(0%, 33%, 39%)";`, true)).toEqual([]);
+  });
+
+  it("NEGATIVO: hex con transparencia (#rrggbbaa y #rgba) también se mide", () => {
+    expect(auditarRojo("X.tsx", `const c = "#d92d2080";`, true)).not.toEqual([]);
+    expect(auditarRojo("X.tsx", `const c = "#f008";`, true)).not.toEqual([]);
+    expect(auditarRojo("X.tsx", `const c = "#0b556380";`, true)).toEqual([]);
+  });
+
+  it.each([
+    `<path fill="red" />`,
+    `style={{ color: "crimson" }}`,
+    `const s = "border: 1px solid firebrick";`,
+    `style={{ backgroundColor: 'tomato' }}`,
+  ])("NEGATIVO: rojo por NOMBRE en %s", (codigo) => {
+    expect(auditarRojo("X.tsx", codigo, true).join(" ")).toMatch(/por nombre/);
+  });
+
+  it("no da falso positivo con nombres que no son rojo ni con la palabra 'red' en otro sitio", () => {
+    const codigo = `<path fill="none" stroke="currentColor" /> const reducir = 1; const cred = "red-flag no es un color aquí"; style={{ color: "white" }}`;
+    expect(auditarRojo("X.tsx", codigo, false)).toEqual([]);
+  });
+
+  it("un literal permitido solo vale con su valor exacto", () => {
+    expect(auditarRojo("X.tsx", `const c = "#b42318";`, true, ["#b42318"])).toEqual([]);
+    expect(auditarRojo("X.tsx", `const c = "#d92d20";`, true, ["#b42318"])).not.toEqual([]);
+  });
+
+  it.each([
+    ["#fff5f5", false], // blanco cálido, sin croma
+    ["#2b1f1f", false], // casi negro con un matiz imperceptible
+    ["#f4e9e4", false], // papel cálido (matiz 18)
+    ["#808080", false],
+    ["#ff6a00", false], // naranja
+    ["#00ffff", false],
+    ["#ff4400", false], // matiz 16: justo fuera del rango
+    ["#ff3f00", true], // matiz 14.8: justo dentro
+    ["#ff0000", true],
+    ["#fe0101", true],
+    ["#7f1d1d", true], // rojo oscuro: sigue siendo rojo
+    ["#f00f", true],
+    ["rgb(100%, 0%, 0%)", true],
+    ["hsl(0 0% 50%)", false],
+  ])("esRojo(%s) = %s (casos de falso positivo y de borde)", (color, esperado) => {
+    expect(esRojo(color)).toBe(esperado);
   });
 });
 

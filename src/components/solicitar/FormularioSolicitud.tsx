@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { CLAVE_SEGUIMIENTO, CLAVE_ULTIMO_CASO } from "@/lib/almacen-seguimiento";
 import { ConfirmacionDemo } from "../solicitar-v2/ConfirmacionDemo";
 import { ComboboxMunicipio } from "./ComboboxMunicipio";
 import { Confirmacion, type ResultadoSolicitud } from "./Confirmacion";
@@ -463,8 +464,8 @@ function OpcionRadio({
 /** El token de seguimiento es la credencial para volver al caso y hablar con quien lo ayude. */
 function guardarCredenciales(datos: ResultadoSolicitud): void {
   try {
-    localStorage.setItem("puente:ultimo-caso", datos.casoId);
-    if (datos.seguimientoToken) localStorage.setItem("puente:seguimiento", datos.seguimientoToken);
+    localStorage.setItem(CLAVE_ULTIMO_CASO, datos.casoId);
+    if (datos.seguimientoToken) localStorage.setItem(CLAVE_SEGUIMIENTO, datos.seguimientoToken);
   } catch {
     /* almacenamiento no disponible: no es crítico */
   }

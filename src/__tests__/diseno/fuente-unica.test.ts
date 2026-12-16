@@ -15,9 +15,9 @@ import { SRC, relativa, sinComentarios } from "./utiles";
  * INVARIANTE (REGLA #9, una sola fuente de verdad): las URLs del proyecto y las claves del
  * almacén local se escriben UNA vez. Si vuelven a aparecer literales, este test falla y dice dónde.
  *
- * DEUDA CONOCIDA (trinquete, solo puede ENCOGER): archivos que siguen con literal propio porque
- * pertenecen a otras tareas y no se tocaron en esta (R3.1). Cuando uno se migra, el test "la
- * deuda sigue siendo real" obliga a quitarlo de la lista.
+ * DEUDA (trinquete, solo puede ENCOGER): archivos con literal propio todavía sin migrar. Hoy es
+ * CERO: todo se migró (R3.1 / F2). Si alguien necesita una excepción, debe añadirla aquí a la vista
+ * de la revisión, y el test "la deuda sigue siendo real" obliga a quitarla en cuanto se migre.
  */
 const LITERALES = {
   repositorio: "github.com/cdgutierrez6/puente",
@@ -33,16 +33,12 @@ const DUENOS: Record<keyof typeof LITERALES, string[]> = {
   seguimiento: ["src/lib/almacen-seguimiento.ts"],
 };
 
-/** Literales que aún no se migraron (otras tareas). Migrar = importar y borrar de esta lista. */
+/** Literales sin migrar. Vacío a propósito: ver el comentario de arriba. */
 const DEUDA: Record<keyof typeof LITERALES, string[]> = {
-  repositorio: ["src/content/hoja-de-ruta.ts"],
+  repositorio: [],
   sponsors: [],
-  ultimoCaso: ["src/components/solicitar-v2/enviar.ts", "src/components/solicitar/FormularioSolicitud.tsx"],
-  seguimiento: [
-    "src/components/solicitar-v2/enviar.ts",
-    "src/components/solicitar/FormularioSolicitud.tsx",
-    "src/components/shell-v2/navegacion.ts",
-  ],
+  ultimoCaso: [],
+  seguimiento: [],
 };
 
 function fuentes(dir: string): string[] {

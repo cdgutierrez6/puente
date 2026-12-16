@@ -40,7 +40,8 @@ describe("POST /api/solicitudes en modo demo", () => {
     const j = await res.json();
     expect(j.codigo).toBe("SOLICITUD_NO_DISPONIBLE_EN_DEMO");
     expect(j.error).toMatch(/demo: no se guarda nada/);
-    expect(j.error).toMatch(/123/);
+    expect(j.error).toMatch(/número local de emergencias/);
+    expect(j.error).not.toMatch(/\b123\b/);
     expect(registrarSolicitud).not.toHaveBeenCalled();
     expect(JSON.stringify(j)).not.toMatch(/3001234567/);
   });

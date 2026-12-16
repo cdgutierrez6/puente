@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { FLAGS_VULNERABILIDAD_VACIAS } from "../../../core/domain/enums";
 import { solicitudSchema } from "../../../core/intake/schema";
 import { problemasDeSolicitudDemo } from "../../../core/intake/demo";
+import { CLAVE_SEGUIMIENTO as SEGUIMIENTO_FUENTE_UNICA, CLAVE_ULTIMO_CASO as ULTIMO_CASO_FUENTE_UNICA } from "@/lib/almacen-seguimiento";
 import { componerTexto } from "../componerTexto";
 import {
   CLAVE_SEGUIMIENTO,
@@ -125,10 +126,12 @@ describe("ubicacionDeEstado", () => {
 });
 
 describe("credenciales del seguimiento", () => {
-  it("se guardan con las MISMAS claves que usa el formulario escrito (si cambian allí, esto falla)", () => {
+  it("se guardan con las MISMAS claves que usa el formulario escrito (ambos importan la fuente única)", () => {
     const fuenteV1 = readFileSync(join(__dirname, "../../solicitar/FormularioSolicitud.tsx"), "utf8");
-    expect(fuenteV1).toContain(`"${CLAVE_ULTIMO_CASO}"`);
-    expect(fuenteV1).toContain(`"${CLAVE_SEGUIMIENTO}"`);
+    expect(fuenteV1).toMatch(/import \{[^}]*CLAVE_ULTIMO_CASO[^}]*\} from "@\/lib\/almacen-seguimiento"/);
+    expect(fuenteV1).toMatch(/import \{[^}]*CLAVE_SEGUIMIENTO[^}]*\} from "@\/lib\/almacen-seguimiento"/);
+    expect(CLAVE_ULTIMO_CASO).toBe(ULTIMO_CASO_FUENTE_UNICA);
+    expect(CLAVE_SEGUIMIENTO).toBe(SEGUIMIENTO_FUENTE_UNICA);
   });
   it("guarda caso y enlace; sin enlace solo el caso; un almacén roto no lanza", () => {
     const setItem = vi.fn();

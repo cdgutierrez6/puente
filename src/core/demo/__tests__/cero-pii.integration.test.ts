@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, afterEach } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import { hashearPassword } from "../../../lib/password";
 import { computarIndicesZona } from "../../zones/computo";
@@ -20,6 +20,14 @@ beforeAll(async () => {
     passwordHash: await hashearPassword(PASSWORD_DE_PRUEBA),
     calcularZonas: (db, ahora, incidenteId) => computarIndicesZona(db, ahora, incidenteId),
   });
+});
+
+// process.env es del proceso entero: un test que fija PUENTE_MODO="demo" no puede dejarlo así para
+// los demás. Se guarda el valor original (o su AUSENCIA, que no es lo mismo que "") y se repone.
+const MODO_ORIGINAL = process.env.PUENTE_MODO;
+afterEach(() => {
+  if (MODO_ORIGINAL === undefined) delete process.env.PUENTE_MODO;
+  else process.env.PUENTE_MODO = MODO_ORIGINAL;
 });
 
 afterAll(async () => {

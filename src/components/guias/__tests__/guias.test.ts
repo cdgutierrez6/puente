@@ -14,6 +14,10 @@ import { regionValida } from "../SelectorRegionTsunami";
 
 vi.mock("@/lib/modo", () => ({ esModoDemo: () => true }));
 
+// El selector de amenazas de /recursos es de la UI v2 (ADR-0007); con v1 la página es la de antes.
+const ui = vi.hoisted(() => ({ v2: true }));
+vi.mock("@/lib/ui-version", () => ({ esUiV2: () => ui.v2 }));
+
 const CTX = { pais: "CO", idioma: "es" as const, hoy: HOY };
 const html = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStaticMarkup(el);
 
@@ -126,6 +130,18 @@ describe("invariantes de la superficie", () => {
 });
 
 describe("páginas", () => {
+  it("con v1, /recursos conserva la página de antes y no muestra el selector", async () => {
+    ui.v2 = false;
+    try {
+      const { default: Recursos } = await import("@/app/(public)/recursos/page");
+      const out = html(createElement(Recursos as () => never));
+      for (const g of GUIA_SEGURIDAD) expect(out).toContain(g.categoria);
+      expect(out).not.toContain('href="/recursos/sismo"');
+    } finally {
+      ui.v2 = true;
+    }
+  });
+
   it("el contenido de sismo existente sigue en /recursos y se suma el selector", async () => {
     const { default: Recursos } = await import("@/app/(public)/recursos/page");
     const out = html(createElement(Recursos as () => never));

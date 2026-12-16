@@ -1,13 +1,17 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { TEXTO_ENLACE_SALE_DE_PUENTE, TODOS_LOS_TEXTOS_SOS } from "@/components/sos/textos";
 import { componerMensajeCompartir } from "@/components/sos/compartir";
 import { codificarPlusCode } from "@/lib/pluscode";
-import { encontrarPatrocinio } from "./utiles";
+import { esRutaConMiCaso, pestanasInferiores } from "@/components/shell-v2/navegacion";
+import { CLAVE_SEGUIMIENTO, CLAVE_ULTIMO_CASO, olvidarCasoEnEsteTelefono } from "@/lib/almacen-seguimiento";
+import { RAIZ, encontrarPatrocinio, sinComentarios } from "./utiles";
 
 /**
  * Privacidad de quien comparte ubicación o recuerda su caso en el teléfono (R3.1, criterio 4).
- * Lo que SÍ está cableado hoy se prueba; lo que falta cablear en archivos de otras tareas queda
- * como `it.todo` visible en cada corrida (no se oculta ni se finge).
+ * El render del flujo de compartir se prueba en src/components/sos/__tests__/compartir-ubicacion.test.ts;
+ * aquí viven los invariantes de privacidad de textos, rutas y borrado.
  */
 describe("compartir ubicación", () => {
   it("el mensaje lleva el Plus Code y nunca latitud/longitud sueltas", () => {
@@ -28,10 +32,56 @@ describe("compartir ubicación", () => {
     const m = componerMensajeCompartir({ plusCode: "8FVC9G8F+6X", radioM: 120, numeroEmergencia: "123" });
     expect(m).toContain("120 metros");
   });
+});
 
-  // DECISIÓN/CABLEADO PENDIENTE: los archivos siguientes no eran de esta tarea.
-  it.todo("CompartirUbicacion.tsx muestra TEXTO_ENLACE_SALE_DE_PUENTE junto a los botones de compartir");
-  it.todo("el Plus Code se muestra a 8 dígitos (o con aviso explícito) cuando la lectura es aproximada");
-  it.todo("la pestaña 'Mi caso' (token en el href) solo se pinta en /seguimiento y /solicitar, no en /mapa ni /recursos");
-  it.todo("'Mi caso' ofrece 'borrar este caso de este teléfono' usando olvidarCasoEnEsteTelefono");
+const leerFuente = (ruta: string) => sinComentarios(readFileSync(join(RAIZ, ruta), "utf8"));
+
+describe("compartir ubicación: cableado real (render en compartir-ubicacion.test.ts)", () => {
+  it("CompartirUbicacion.tsx pinta el aviso y recorta el Plus Code según la precisión", () => {
+    const fuente = leerFuente("src/components/sos/CompartirUbicacion.tsx");
+    expect(fuente).toContain("TEXTO_ENLACE_SALE_DE_PUENTE");
+    expect(fuente).toContain("plusCodeSegunPrecision");
+  });
+});
+
+describe("'Mi caso': la credencial solo se pinta donde aporta y se puede borrar", () => {
+  const ENLACE = "/seguimiento/abc123";
+
+  it.each(["/seguimiento", "/seguimiento/abc123", "/solicitar"])("en %s sí hay ruta de 'Mi caso'", (ruta) => {
+    expect(esRutaConMiCaso(ruta)).toBe(true);
+  });
+
+  it.each(["/mapa", "/recursos", "/preguntas-frecuentes", "/", "/sos", "/solicitarx"])(
+    "en %s no se pinta (el token no debe quedar en el DOM)",
+    (ruta) => {
+      expect(esRutaConMiCaso(ruta)).toBe(false);
+      const tabs = pestanasInferiores("123", "abc123", esRutaConMiCaso(ruta));
+      expect(tabs.map((t) => t.clave)).not.toContain("mi-caso");
+      expect(JSON.stringify(tabs)).not.toContain("abc123");
+    },
+  );
+
+  it("donde sí aplica, la pestaña lleva el token en el href", () => {
+    const tabs = pestanasInferiores("123", "abc123", esRutaConMiCaso("/seguimiento/abc123"));
+    expect(tabs.find((t) => t.clave === "mi-caso")?.href).toBe(ENLACE);
+  });
+
+  it("BarraInferior decide por ruta y ofrece borrar con la función de la fuente única", () => {
+    const fuente = leerFuente("src/components/shell-v2/BarraInferior.tsx");
+    expect(fuente).toContain("esRutaConMiCaso(pathname)");
+    expect(fuente).toContain("olvidarCasoEnEsteTelefono(window.localStorage)");
+    expect(fuente).toContain("Borrar este caso de este teléfono");
+    // No promete lo que no hace: el borrado es local, el caso sigue en Puente.
+    expect(fuente).toContain("El caso en Puente no se borra");
+  });
+
+  it("borrar quita las dos claves del almacén y de nada más", () => {
+    const almacen = new Map([
+      [CLAVE_ULTIMO_CASO, "c"],
+      [CLAVE_SEGUIMIENTO, "t"],
+      ["otra", "x"],
+    ]);
+    olvidarCasoEnEsteTelefono({ removeItem: (k) => void almacen.delete(k) });
+    expect([...almacen.keys()]).toEqual(["otra"]);
+  });
 });

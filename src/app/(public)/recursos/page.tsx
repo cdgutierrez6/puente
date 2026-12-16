@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LINEAS_EMERGENCIA, RECURSOS, GUIA_SEGURIDAD } from "@/content/informacion";
 import { SelectorAmenaza } from "@/components/guias/SelectorAmenaza";
+import { esUiV2 } from "@/lib/ui-version";
 
 export const metadata: Metadata = {
   title: "Recursos y emergencias · Puente",
@@ -8,6 +9,9 @@ export const metadata: Metadata = {
 };
 
 export default function RecursosPage() {
+  // REGLA #6.0: lo añadido en la Ronda 3 (selector de amenazas y su ancla) es visible SOLO con
+  // PUENTE_UI=v2. Con v1 la página es la de antes; lo fija __tests__/ui-version.test.ts.
+  const v2 = esUiV2();
   return (
     <main id="contenido" className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-bold">Recursos y emergencias</h1>
@@ -44,7 +48,7 @@ export default function RecursosPage() {
 
       {/* SLOT T10.19: aquí entra la franja de /alertas. T10.15 solo reserva el sitio. */}
 
-      <SelectorAmenaza />
+      {v2 && <SelectorAmenaza />}
 
       <h2 className="mt-10 text-xl font-bold">Qué hace cada entidad</h2>
       <div className="mt-4 space-y-4">
@@ -60,7 +64,7 @@ export default function RecursosPage() {
         ))}
       </div>
 
-      <h2 id="guia-sismo" className="mt-10 text-xl font-bold">Guía de seguridad ante un sismo</h2>
+      <h2 id={v2 ? "guia-sismo" : undefined} className="mt-10 text-xl font-bold">Guía de seguridad ante un sismo</h2>
       <p className="mt-1 text-sm text-gray-600">Qué hacer mientras llega la ayuda.</p>
       <div className="mt-4 space-y-4">
         {GUIA_SEGURIDAD.map((g) => (
