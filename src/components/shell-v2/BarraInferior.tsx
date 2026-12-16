@@ -2,34 +2,27 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icono } from "@/components/ui";
 import { useNumeroDelShell } from "./useNumeroDelShell";
-import { CLAVE_SEGUIMIENTO, olvidarCasoEnEsteTelefono } from "@/lib/almacen-seguimiento";
+import { borrarCasoGuardado, hayTokenUsable, useTokenGuardado } from "./caso-guardado";
 import { esRutaActiva, esRutaConMiCaso, esRutaPersonaAfectada, pestanasInferiores } from "./navegacion";
 
 /** Alto de la barra (3.5rem) más el área segura de gestos; el espaciador y el scroll-padding lo comparten. */
 const ALTO_BARRA = "calc(3.5rem + env(safe-area-inset-bottom))";
 
-/** Lee el token de "Mi caso" de localStorage. En el servidor y en la hidratación vale null: sin desajuste. */
-function suscribirseAlToken(alCambiar: () => void): () => void {
-  window.addEventListener("storage", alCambiar);
-  return () => window.removeEventListener("storage", alCambiar);
-}
+/**
+ * Nombre de la variable CSS con el alto total de la barra (más la franja "borrar", si está). La leen
+ * los pies sticky de pantallas móviles (`WizardSolicitud`); `barra-inferior-variable.test.ts` ata ambos nombres.
+ */
+export const VARIABLE_ALTO_BARRA = "--alto-barra-inferior";
+
 /** Alto de la franja "borrar este caso" (44 px, el mínimo táctil): se suma al espaciador cuando está. */
 const ALTO_FRANJA_BORRAR = "2.75rem";
 
 /** Qué se borra y qué NO: la confirmación no debe prometer más (ni menos) de lo que hace. */
 const TEXTO_CONFIRMAR_BORRADO =
-  "Se borra el enlace guardado en este teléfono. Si no lo copiaste, no podrás volver a tu caso desde aquí. El caso en Puente no se borra.";
-
-const leerToken = (): string | null => {
-  try {
-    return window.localStorage.getItem(CLAVE_SEGUIMIENTO);
-  } catch {
-    return null; // navegación privada o almacenamiento bloqueado: simplemente no hay "Mi caso"
-  }
-};
+  "Se borra el enlace guardado en este teléfono y cualquier solicitud que hayas escrito sin enviar. Si no lo copiaste, no podrás volver a tu caso desde aquí. El caso en Puente no se borra.";
 
 /**
  * "Borrar este caso de este teléfono": quita el enlace guardado aquí (útil si el teléfono es
@@ -40,13 +33,7 @@ function BorrarCasoEnEsteTelefono() {
   const [confirmando, setConfirmando] = useState(false);
 
   function borrar() {
-    try {
-      olvidarCasoEnEsteTelefono(window.localStorage);
-    } catch {
-      /* almacenamiento bloqueado: no había nada guardado que borrar */
-    }
-    // `storage` solo se dispara en OTRAS pestañas: se avisa a esta para que "Mi caso" desaparezca ya.
-    window.dispatchEvent(new Event("storage"));
+    borrarCasoGuardado(); // misma función que el control de escritorio (CabeceraV2)
     setConfirmando(false);
   }
 
@@ -88,11 +75,11 @@ export function BarraInferior() {
   const pathname = usePathname() ?? "";
   const numero = useNumeroDelShell();
   const visible = esRutaPersonaAfectada(pathname);
-  const guardado = useSyncExternalStore(suscribirseAlToken, leerToken, () => null);
+  const guardado = useTokenGuardado();
   // "Mi caso" (su enlace lleva el token) solo se pinta donde aporta: /seguimiento y /solicitar.
   const conMiCaso = esRutaConMiCaso(pathname);
   const token = conMiCaso ? guardado : null;
-  const hayCasoGuardado = conMiCaso && guardado !== null && guardado.trim() !== "";
+  const hayCasoGuardado = conMiCaso && hayTokenUsable(guardado);
   // La franja crece al abrir la confirmación (texto largo + 2 botones, más aún a 320 px): se MIDE en
   // vez de suponer 2.75rem, o taparía el último campo enfocado (WCAG 2.4.11).
   const franjaRef = useRef<HTMLDivElement>(null);
@@ -117,8 +104,12 @@ export function BarraInferior() {
     if (!visible) return;
     const raiz = document.documentElement;
     raiz.style.scrollPaddingBottom = altoTotal;
+    // Lo que se pega al borde inferior de la pantalla (el pie sticky del asistente) debe quedar ENCIMA de la
+    // barra, no debajo: sin esto su botón principal queda tapado por "Ayuda · Mapa · Llamar".
+    raiz.style.setProperty(VARIABLE_ALTO_BARRA, altoTotal);
     return () => {
       raiz.style.scrollPaddingBottom = "";
+      raiz.style.removeProperty(VARIABLE_ALTO_BARRA);
     };
   }, [visible, altoTotal]);
 

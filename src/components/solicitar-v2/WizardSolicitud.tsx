@@ -2,6 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { AvisoPlegable } from "../AvisoPlegable";
 import { Aviso, Boton } from "../ui";
 import { useUbicacion } from "../../lib/geoloc";
 import { Confirmacion, type ResultadoSolicitud } from "../solicitar/Confirmacion";
@@ -156,8 +157,12 @@ export function WizardSolicitud({ modoDemo, paisInicial }: { modoDemo: boolean; 
 
       {modoDemo && (
         <Aviso variante="aviso" titulo="Demostración">
-          <p>{TEXTO_DEMO.aviso}</p>
-          <p>{TEXTO_DEMO.sinUbicacionNiTelefono}</p>
+          {/* En celular se pliega, pero la advertencia clave ("no escribas datos reales") queda SIEMPRE a la vista
+              como resumen: es el último recordatorio justo donde se escribe. En escritorio va entero, sin botón. */}
+          <AvisoPlegable resumen={TEXTO_DEMO.aviso}>
+            <p>{TEXTO_DEMO.aviso}</p>
+            <p>{TEXTO_DEMO.sinUbicacionNiTelefono}</p>
+          </AvisoPlegable>
         </Aviso>
       )}
 
@@ -191,8 +196,9 @@ export function WizardSolicitud({ modoDemo, paisInicial }: { modoDemo: boolean; 
         </div>
       )}
 
-      {/* Pie fijo en el móvil: los botones siempre al alcance del pulgar, respetando la barra del sistema. */}
-      <div className="sticky bottom-0 -mx-4 flex flex-col gap-2 bg-[var(--color-papel,#ffffff)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6">
+      {/* Pie fijo en el móvil: los botones siempre al alcance del pulgar. Se pega ENCIMA de la barra inferior
+          (variable que fija BarraInferior); en md+ no hay barra y se pega al borde. */}
+      <div className="sticky bottom-[var(--alto-barra-inferior,0px)] md:bottom-0 -mx-4 flex flex-col gap-2 bg-[var(--color-papel,#ffffff)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6">
         {paso === PASO_REVISION ? (
           <Boton tamano="grande" anchoCompleto cargando={enviando} onClick={() => void enviar()}>
             {enviando ? T.enviando : T.enviar}

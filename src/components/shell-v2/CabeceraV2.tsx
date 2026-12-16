@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NOMBRE_SITIO } from "@/lib/sitio";
 import { Apariencia } from "./Apariencia";
+import { BorrarCasoEscritorio } from "./BorrarCasoEscritorio";
 import { EnlaceNavegacion } from "./EnlaceNavegacion";
 import { MenuPlegable, OcultarEnRutasDeAyuda, TextoSegunRuta } from "./MenuPlegable";
 import { ENLACES_RAPIDOS, GRUPOS_MENU } from "./navegacion";
@@ -10,6 +11,8 @@ import { TITULO_DE_GRUPO_EN_RUTAS_DE_AYUDA, esEnlaceAEsconderEnAyuda } from "./r
  * Cabecera v2: una fila de 56 px con el nombre (enlace a Inicio), tres atajos en escritorio y un
  * menú con los cuatro públicos y la Apariencia. En móvil solo queda el nombre y "Menú": la barra
  * inferior cubre las acciones de quien pide ayuda.
+ * En escritorio, y solo si hay un caso guardado, añade "Borrar mi caso" (en móvil ese borrado vive en la
+ * barra inferior): en un computador compartido era la única forma de quitar el caso recordado.
  *
  * Se conservan el `<header>` y el `aria-label="Puente: ir al inicio"`: los exige un test (v1 y v2).
  * Los enlaces de patrocinio se esconden en las rutas de ayuda (`rutas-de-ayuda.ts`): la cabecera
@@ -35,6 +38,7 @@ export function CabeceraV2() {
               </EnlaceNavegacion>
             ))}
           </nav>
+          <BorrarCasoEscritorio />
           <MenuPlegable etiqueta="Menú">
             <div className="absolute inset-x-0 top-full z-40 max-h-[calc(100dvh-7rem)] overflow-y-auto border-b border-linea-suave bg-papel p-3 shadow-elev-3 md:inset-x-auto md:right-4 md:w-96 md:rounded-b-2xl md:border md:border-t-0">
               <nav aria-label="Menú de Puente" className="flex flex-col gap-3">

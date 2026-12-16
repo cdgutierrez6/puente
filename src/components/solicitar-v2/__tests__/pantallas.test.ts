@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { FLAGS_VULNERABILIDAD_VACIAS, CATEGORIAS_NECESIDAD } from "../../../core/domain/enums";
 import { ConfirmacionDemo } from "../ConfirmacionDemo";
+import { TEXTO_NO_REGISTRADA } from "../../../content/solicitud-no-registrada";
 import { FueraDeColombia } from "../FueraDeColombia";
 import { PasoNecesidad } from "../PasoNecesidad";
 import { PasoPersonas } from "../PasoPersonas";
@@ -49,10 +50,10 @@ describe("INVARIANTE 4: fuera de Colombia", () => {
   const html = pintar(createElement(FueraDeColombia, { pais: { tipo: "opcion", codigo: "VE", nombre: "Venezuela" } }));
   it("el teléfono de emergencia va ANTES del texto que explica", () => {
     expect(html.indexOf("tel:")).toBeGreaterThan(-1);
-    expect(html.indexOf("tel:")).toBeLessThan(html.indexOf("NO fue registrada"));
+    expect(html.indexOf("tel:")).toBeLessThan(html.indexOf(TEXTO_NO_REGISTRADA));
   });
   it("dice que la solicitud NO fue registrada y no ofrece enviar nada", () => {
-    expect(html).toContain("NO fue registrada");
+    expect(html).toContain(TEXTO_NO_REGISTRADA);
     expect(html).not.toContain("<form");
     expect(html).not.toMatch(/Enviar solicitud/);
     expect(html).toContain('href="/recursos"');
@@ -64,7 +65,7 @@ describe("INVARIANTE 4: fuera de Colombia", () => {
   });
   it("'No encuentro mi lugar' en el país también cae aquí", () => {
     const sinPais = pintar(createElement(FueraDeColombia, { pais: { tipo: "no-encuentro", referencia: "" } }));
-    expect(sinPais).toContain("NO fue registrada");
+    expect(sinPais).toContain(TEXTO_NO_REGISTRADA);
   });
 });
 

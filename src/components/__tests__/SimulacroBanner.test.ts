@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { vi, describe, it, expect, beforeEach } from "vitest";
 
 vi.mock("@/core/incidentes/activo", () => ({ getIncidenteActivo: vi.fn() }));
@@ -39,5 +41,25 @@ describe("SimulacroBanner", () => {
       throw new Error("connection refused");
     });
     await expect(SimulacroBanner()).resolves.toBeNull();
+  });
+
+  const html = async (props?: { plegable?: boolean }) =>
+    renderToStaticMarkup((await SimulacroBanner(props)) as ReturnType<typeof createElement>);
+
+  it("por defecto (v1) no lleva botón: el texto completo, tal cual", async () => {
+    mock.mockResolvedValue({ id: "i", fase: "AGUDA", esSimulacro: true, nombre: "Sismo ejemplo" });
+    const out = await html();
+    expect(out).toContain("no una emergencia real");
+    expect(out).not.toContain("<button");
+  });
+
+  it("plegable (shell v2): fila con 'Ver detalles' y el texto completo sigue en el documento", async () => {
+    mock.mockResolvedValue({ id: "i", fase: "AGUDA", esSimulacro: true, nombre: "Sismo ejemplo" });
+    const out = await html({ plegable: true });
+    expect(out).toContain('role="status"');
+    expect(out).toContain('aria-expanded="false"');
+    expect(out).toContain("Ver detalles");
+    expect(out).toContain("«Sismo ejemplo»");
+    expect(out).toContain("no una emergencia real");
   });
 });
