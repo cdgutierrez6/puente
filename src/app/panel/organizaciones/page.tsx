@@ -18,7 +18,7 @@ export default async function OrganizacionesPage() {
   const orgs = await listarOrganizaciones();
 
   return (
-    <main className="mx-auto max-w-3xl px-4 py-6">
+    <main id="contenido" className="mx-auto max-w-3xl px-4 py-6">
       <header className="flex items-center justify-between border-b pb-4">
         <div>
           <h1 className="text-xl font-bold">Organizaciones · Puente</h1>

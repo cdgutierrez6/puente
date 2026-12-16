@@ -171,6 +171,37 @@ test("Do No Harm: no promete rescate ni tiempos, no habla de patrocinio y no usa
   expect(cuerpo).toContain("no puede asegurar que alguien te responda");
 });
 
+/** Todos los href tel: de la página, en orden de documento. */
+async function enlacesTel(page: Page): Promise<string[]> {
+  return page.locator('a[href^="tel:"]').evaluateAll((els) => els.map((e) => e.getAttribute("href") ?? ""));
+}
+
+test("fuera de Colombia: barra superior, barra inferior y aviso DEMO ofrecen 112/911 y NINGÚN tel:123", async ({ page }) => {
+  await irA(page, "/sos?pais=ZZ");
+  const enlaces = await enlacesTel(page);
+  expect(enlaces.length, "la página debe ofrecer al menos una línea de emergencia").toBeGreaterThan(0);
+  expect(enlaces, "fuera de Colombia el 123 no es el número local: en ninguna parte de la página").not.toContain("tel:123");
+  // La banda de seguridad (barra superior) es la primera superficie que ve la persona.
+  const banda = page.getByRole("region", { name: "Aviso de seguridad" }).getByRole("link").first();
+  await expect(banda).toHaveAttribute("href", /^tel:(112|911)$/);
+  await expect(banda).toHaveText(/Llama al (112|911)/);
+});
+
+test("el mismo invariante sin JavaScript: el HTML inicial ya trae el número local, no el 123", async ({ browser, baseURL }) => {
+  // Sin JS no corre ningún hook: lo que se ve es lo que el servidor escribió. Si el número por país
+  // dependiera solo del cliente, aquí aparecería el 123 (o nada) hasta que hidratara.
+  const contexto = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  try {
+    const sinJs = await contexto.newPage();
+    await sinJs.goto("/sos?pais=ZZ");
+    const enlaces = await enlacesTel(sinJs);
+    expect(enlaces.length).toBeGreaterThan(0);
+    expect(enlaces).not.toContain("tel:123");
+  } finally {
+    await contexto.close();
+  }
+});
+
 test("fuera de Colombia: el número local primero y se dice que NO se registró ninguna solicitud", async ({ page }) => {
   await irA(page, "/sos?pais=ZZ");
   const orden = await ordenEnDocumento(page);
