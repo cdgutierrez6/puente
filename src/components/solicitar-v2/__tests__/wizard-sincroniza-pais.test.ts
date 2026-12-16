@@ -18,11 +18,17 @@ const wizard = readFileSync(join(process.cwd(), "src/components/solicitar-v2/Wiz
   .join("\n");
 
 describe("WizardSolicitud sincroniza el país con la URL", () => {
-  it("llama a sincronizarPaisEnUrl dentro de un useEffect que depende del país y de ?pais=", () => {
-    expect(wizard).toMatch(/useEffect\(\(\) => \{\s*sincronizarPaisEnUrl\(r\.pais, window\);\s*\}, \[r\.pais, paisEnUrl\]\)/);
+  it("publica el país al store del shell y a la URL dentro de un useEffect que depende del país y de ?pais=", () => {
+    expect(wizard).toMatch(/useEffect\(\(\) => \{\s*publicarPaisDelAsistente\(r\.pais, window, fijarPaisActivo\);\s*\}, \[r\.pais, paisEnUrl\]\)/);
+  });
+  it("suelta el país del store solo al desmontar (efecto con dependencias vacías)", () => {
+    expect(wizard).toMatch(/useEffect\(\(\) => \(\) => retirarPaisDelAsistente\(fijarPaisActivo\), \[\]\)/);
   });
   it("lee ?pais= del router para re-sincronizar si la URL lo pierde", () => {
     expect(wizard).toMatch(/useSearchParams\(\)\?\.get\("pais"\)/);
+  });
+  it("el enlace 'Escribir en vez de elegir' propaga el país (si no, el shell vuelve al 123 al desmontarse el asistente)", () => {
+    expect(wizard).toContain("href={hrefConPais(HREF_FORMULARIO_ESCRITO, r.pais)}");
   });
   it("el contador sale de ContadorPasos (no de BarraPasos con el paso interno)", () => {
     expect(wizard).toContain("<ContadorPasos paso={paso} modoDemo={modoDemo} />");

@@ -247,11 +247,35 @@ jobs:
             npx playwright install --with-deps chromium
           fi
 
-      # Solo corren v1 (publico/panel/meta): PUENTE_E2E_V2 no se define aquí, así que tampoco los
-      # proyectos móviles. Activar v2-iphone-13 (WebKit) requiere además instalar webkit arriba y
+      # Este paso solo corre v1 (publico/panel/meta): PUENTE_E2E_V2 no se define aquí. v2 corre solo
+      # `pais-shell.spec.ts` en los pasos de abajo; el resto de v2 sigue sin CI (deuda en docs/DEUDA.md). Activar v2-iphone-13 (WebKit) requiere además instalar webkit arriba y
       # PUENTE_E2E_V2=1 PUENTE_E2E_WEBKIT=1 en este paso (ver playwright.config.ts).
       - name: Ejecutar E2E
         run: npm run e2e
+
+      # Vigilancia del invariante do-no-harm del país en el shell (barra roja, aviso DEMO, "Llamar"):
+      # los tests unitarios no ven un fallo de `useSearchParams` tras `replaceState`; solo un navegador
+      # real. Mismo build, otro proceso porque PUENTE_UI se lee al arrancar. Solo este spec (escritorio y
+      # Pixel 7, ambos Chromium): el resto de v2 sigue opt-in local (ver playwright.config.ts).
+      - name: Arrancar la app v2 (puerto 3100)
+        run: |
+          PUENTE_UI=v2 nohup npx next start --hostname 127.0.0.1 --port 3100 > next-start-v2.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl --silent --fail --output /dev/null http://127.0.0.1:3100/; then
+              echo "App v2 lista tras ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "La app v2 no respondió en 60 s. Log:"
+          cat next-start-v2.log
+          exit 1
+
+      - name: Ejecutar E2E v2 (país en el shell)
+        env:
+          PUENTE_E2E_V2: "1"
+          PLAYWRIGHT_BASE_URL_V2: http://127.0.0.1:3100
+        run: npx playwright test e2e/v2/pais-shell.spec.ts --project=v2 --project=v2-pixel-7
 
       # El trace (DOM + red + capturas paso a paso) es lo que permite diagnosticar un fallo de CI
       # sin reproducirlo en local. Solo se sube si algo falló.
@@ -264,6 +288,7 @@ jobs:
             test-results/
             playwright-report/
             next-start.log
+            next-start-v2.log
           if-no-files-found: ignore
           retention-days: 7
 

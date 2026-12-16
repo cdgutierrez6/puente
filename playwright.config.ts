@@ -74,6 +74,7 @@ const ARCHIVOS_V2_MOVIL = [
   "v2/cerca.spec.ts",
   "v2/recursos-amenaza.spec.ts",
   "v2/vitrina.spec.ts",
+  "v2/pais-shell.spec.ts",
 ];
 
 /** Entorno del proceso actual sin valores indefinidos, para extenderlo con la bandera del servidor. */

@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { PAIS_NO_ENCONTRADO_PARAM } from "@/components/shell-v2/numero-del-shell";
 import { resolverNumerosEmergencia } from "@/content/emergencia";
-import { paisInicialDesdeParametro, paisParamDeRespuesta, sincronizarPaisEnUrl, urlConPais } from "../pais-en-url";
+import { HREF_FORMULARIO_ESCRITO } from "../formulario";
+import { fijarPaisActivo, leerPaisActivo } from "@/components/shell-v2/pais-activo";
+import { paisEfectivoDelShell } from "@/components/shell-v2/numero-del-shell";
+import {
+  hrefConPais,
+  paisInicialDesdeParametro,
+  paisParamDeRespuesta,
+  publicarPaisDelAsistente,
+  retirarPaisDelAsistente,
+  sincronizarPaisEnUrl,
+  urlConPais,
+} from "../pais-en-url";
 import { OPCIONES_PAIS, RESPUESTAS_INICIALES } from "../respuestas";
 
 describe("paisParamDeRespuesta", () => {
@@ -95,5 +106,71 @@ describe("sincronizarPaisEnUrl (el efecto del asistente, con window falso)", () 
     const { v } = ventana("http://localhost/solicitar");
     sincronizarPaisEnUrl(MX, v);
     expect(v.location.href).toContain("pais=MX");
+  });
+});
+
+describe("publicarPaisDelAsistente / retirarPaisDelAsistente (lo que el shell pinta en caliente)", () => {
+  const ventanaFalsa = (href: string) => {
+    const v = {
+      location: { href },
+      history: { state: null, replaceState: (_e: unknown, _t: string, url: string) => void (v.location.href = url) },
+    };
+    return v;
+  };
+  const fijados: Array<string | null | undefined> = [];
+  const fijar = (valor: string | null | undefined) => void fijados.push(valor);
+  const publicar = (pais: Parameters<typeof publicarPaisDelAsistente>[0]) => {
+    fijados.length = 0;
+    const v = ventanaFalsa("http://localhost/solicitar");
+    publicarPaisDelAsistente(pais, v, fijar);
+    return v;
+  };
+
+  it("México fija 'MX' en el store y también escribe la URL (recarga/compartir)", () => {
+    const v = publicar({ tipo: "opcion", codigo: "MX", nombre: "México" });
+    expect(fijados).toEqual(["MX"]);
+    expect(v.location.href).toContain("pais=MX");
+  });
+  it("Colombia fija null (Colombia fijada), NO undefined (nadie fijó)", () => {
+    publicar(RESPUESTAS_INICIALES.pais);
+    expect(fijados).toEqual([null]);
+  });
+  it("'No encuentro mi lugar' fija 'XX' (112, nunca 123)", () => {
+    publicar({ tipo: "no-encuentro", referencia: "" });
+    expect(fijados).toEqual([PAIS_NO_ENCONTRADO_PARAM]);
+  });
+  it("al desmontar suelta el país: undefined", () => {
+    fijados.length = 0;
+    retirarPaisDelAsistente(fijar);
+    expect(fijados).toEqual([undefined]);
+  });
+});
+
+describe("hrefConPais (enlace 'Escribir en vez de elegir' conserva el país)", () => {
+  it("México viaja al formulario escrito: el shell sigue en 112 allí", () => {
+    const href = hrefConPais(HREF_FORMULARIO_ESCRITO, { tipo: "opcion", codigo: "MX", nombre: "México" });
+    expect(href).toBe("/solicitar?modo=escribir&pais=MX");
+    expect(href.startsWith("/")).toBe(true);
+  });
+  it("'No encuentro mi lugar' viaja como XX (112, nunca 123)", () => {
+    expect(hrefConPais(HREF_FORMULARIO_ESCRITO, { tipo: "no-encuentro", referencia: "" })).toBe("/solicitar?modo=escribir&pais=XX");
+  });
+  it("Colombia deja el enlace tal cual, sin parámetro", () => {
+    expect(hrefConPais(HREF_FORMULARIO_ESCRITO, RESPUESTAS_INICIALES.pais)).toBe(HREF_FORMULARIO_ESCRITO);
+  });
+});
+
+describe("ciclo montar-desmontar con el store real", () => {
+  it("tras desmontar con Colombia fijada, entrar por enlace a /solicitar?pais=MX no hereda la Colombia vieja", () => {
+    fijarPaisActivo(null); // el asistente estaba en Colombia
+    retirarPaisDelAsistente(fijarPaisActivo); // cleanup al salir de /solicitar
+    expect(leerPaisActivo()).toBeUndefined();
+    // Primer pintado del asistente nuevo: manda la URL, no un null viejo (que daría tel:123).
+    expect(paisEfectivoDelShell("/solicitar", "MX", leerPaisActivo())).toBe("MX");
+  });
+  it("contraprueba: SIN la limpieza, el null viejo taparía el MX de la URL (el riesgo que el cleanup evita)", () => {
+    fijarPaisActivo(null);
+    expect(paisEfectivoDelShell("/solicitar", "MX", leerPaisActivo())).toBeNull();
+    fijarPaisActivo(undefined);
   });
 });

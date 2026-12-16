@@ -10,7 +10,8 @@ import { ContadorPasos } from "./ContadorPasos";
 import { ConfirmacionDemo } from "./ConfirmacionDemo";
 import { enviarSolicitud, guardarCredenciales, ubicacionDeEstado } from "./enviar";
 import { HREF_FORMULARIO_ESCRITO } from "./formulario";
-import { paisInicialDesdeParametro, sincronizarPaisEnUrl } from "./pais-en-url";
+import { fijarPaisActivo } from "../shell-v2/pais-activo";
+import { hrefConPais, paisInicialDesdeParametro, publicarPaisDelAsistente, retirarPaisDelAsistente } from "./pais-en-url";
 import { PasoLugar } from "./PasoLugar";
 import { PasoNecesidad } from "./PasoNecesidad";
 import { PasoPersonas } from "./PasoPersonas";
@@ -61,14 +62,17 @@ export function WizardSolicitud({ modoDemo, paisInicial }: { modoDemo: boolean; 
   // Clave de idempotencia estable: un reintento tras un corte de red no crea un segundo caso.
   const claveRef = useRef<string | null>(null);
 
-  // Refleja el país en `?pais=` para que el shell (barra roja, aviso DEMO, "Llamar") ofrezca el mismo
-  // número que el asistente. Sin cleanup: al salir de la ruta la URL nueva ya no lo trae. Depende
-  // también de `?pais=` para volver a escribirlo si la URL lo pierde con el país aún elegido (enlace
-  // "Pedir ayuda" a /solicitar). Probado en `pais-en-url.test.ts`; que el efecto exista, en `wizard-sincroniza-pais.test.ts`.
+  // Publica el país al shell (barra roja, aviso DEMO, "Llamar") por el store `pais-activo` y lo refleja en
+  // `?pais=` para recarga/enlace. El shell lee el store, no la URL: `useSearchParams` no refleja un
+  // `replaceState`. Depende también de `?pais=` para volver a escribirlo si la URL lo pierde con el país
+  // aún elegido (enlace "Pedir ayuda" a /solicitar). Probado en `pais-en-url.test.ts`; que los efectos
+  // existan, en `wizard-sincroniza-pais.test.ts`; el comportamiento real, en `e2e/v2/pais-shell.spec.ts`.
   const paisEnUrl = useSearchParams()?.get("pais") ?? null;
   useEffect(() => {
-    sincronizarPaisEnUrl(r.pais, window);
+    publicarPaisDelAsistente(r.pais, window, fijarPaisActivo);
   }, [r.pais, paisEnUrl]);
+  // Solo al desmontar (deps vacías): cambiar de país NO debe soltar el store, solo salir de /solicitar.
+  useEffect(() => () => retirarPaisDelAsistente(fijarPaisActivo), []);
 
   const ubicacion = r.compartirUbicacion ? ubicacionDeEstado(ubic.estado) : null;
 
@@ -144,7 +148,7 @@ export function WizardSolicitud({ modoDemo, paisInicial }: { modoDemo: boolean; 
         <h1 className="text-3xl font-bold">{T.titulo}</h1>
         <p className="text-base">{T.intro}</p>
         <p>
-          <a href={HREF_FORMULARIO_ESCRITO} className="inline-flex min-h-11 items-center text-base font-semibold underline underline-offset-2">
+          <a href={hrefConPais(HREF_FORMULARIO_ESCRITO, r.pais)} className="inline-flex min-h-11 items-center text-base font-semibold underline underline-offset-2">
             {T.escribirEnVezDeElegir}
           </a>
         </p>

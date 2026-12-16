@@ -235,3 +235,7 @@ Tras un RECHAZO del juez (score 3.1/5) se corrigieron en la misma rama:
 
 ## Observabilidad (transversal)
 - Logger estructurado con correlation id + scrubber de PII (hoy `console.*`).
+
+## E2E v2 en CI (2026-12-16)
+- CI corre solo `e2e/v2/pais-shell.spec.ts` (proyectos `v2` y `v2-pixel-7`, Chromium) contra un segundo `next start` con `PUENTE_UI=v2` en el puerto 3100. Esa parte NO se ha podido ejecutar en un runner real desde esta sesión: la primera corrida del PR es su verificación.
+- **Deuda**: el resto de specs de `e2e/v2/` y el proyecto WebKit (`v2-iphone-13`) siguen sin CI (WebKit exige instalarlo en el workflow). Un fallo del flujo de persona en peligro en v2 hoy solo se ve corriendo `PUENTE_E2E_V2=1` en local.

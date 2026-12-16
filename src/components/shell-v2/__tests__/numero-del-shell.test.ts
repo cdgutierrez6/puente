@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { numeroPrincipalParaMostrar, resolverNumerosEmergencia } from "@/content/emergencia";
 import { OPCIONES_PAIS } from "@/components/solicitar-v2/respuestas";
-import { PAIS_NO_ENCONTRADO_PARAM, RUTAS_QUE_HONRAN_PAIS, numeroDelShellPara, paisDeParametroSeguro, rutaHonraPais } from "../numero-del-shell";
+import { PAIS_NO_ENCONTRADO_PARAM, RUTAS_QUE_HONRAN_PAIS, numeroDelShellPara, paisDeParametroSeguro, paisEfectivoDelShell, rutaHonraPais } from "../numero-del-shell";
 
 const principal = (c: string) => numeroPrincipalParaMostrar(resolverNumerosEmergencia(c));
 
@@ -53,5 +53,33 @@ describe("paisDeParametroSeguro / numeroDelShellPara: ?pais= mal formado falla c
   it("varios valores: manda el primero y nunca se cae al 123 si no es CO", () => {
     expect(paisDeParametroSeguro(["MX", "CO"])).toBe("MX");
     expect(paisDeParametroSeguro([])).toBe("XX");
+  });
+});
+
+describe("paisEfectivoDelShell: el país que fijó el asistente gana sobre una URL que va por detrás", () => {
+  it("/solicitar: undefined => manda la URL (servidor, hidratación, nadie fijó país)", () => {
+    expect(paisEfectivoDelShell("/solicitar", null, undefined)).toBeNull();
+    expect(paisEfectivoDelShell("/solicitar", "MX", undefined)).toBe("MX");
+  });
+  it("/solicitar: el store gana aunque la URL siga sin país (el defecto observado: URL atrasada)", () => {
+    expect(paisEfectivoDelShell("/solicitar", null, "MX")).toBe("MX");
+    expect(paisEfectivoDelShell("/solicitar", null, "XX")).toBe("XX");
+  });
+  it("/solicitar: null (Colombia fijada) gana sobre un ?pais=MX viejo en la URL", () => {
+    expect(paisEfectivoDelShell("/solicitar", "MX", null)).toBeNull();
+  });
+  it("/sos y /mapa: la URL sigue mandando, el store no se mira", () => {
+    for (const ruta of ["/sos", "/mapa"]) {
+      expect(paisEfectivoDelShell(ruta, "MX", null), ruta).toBe("MX");
+      expect(paisEfectivoDelShell(ruta, null, "MX"), ruta).toBeNull();
+    }
+  });
+  it("de punta a punta con numeroDelShellPara: MX => 112/911 del registro, Colombia => 123, XX => 112", () => {
+    const num = (paisUrl: string | null, activo: string | null | undefined) =>
+      numeroDelShellPara("/solicitar", paisEfectivoDelShell("/solicitar", paisUrl, activo));
+    expect(num(null, "MX")).toBe(principal("MX"));
+    expect(num(null, "MX")).not.toBe("123");
+    expect(num("MX", null)).toBe("123");
+    expect(num(null, "XX")).toBe("112");
   });
 });

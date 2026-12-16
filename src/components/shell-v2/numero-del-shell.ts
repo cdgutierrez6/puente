@@ -8,7 +8,7 @@ export const NUMERO_EMERGENCIA_SHELL = numeroPrincipalParaMostrar(resolverNumero
 /**
  * Rutas donde la persona puede decir que NO está en Colombia, y por tanto donde `?pais=` cambia el
  * número del shell. /sos lo recibe por enlace; /solicitar lo escribe el asistente al elegir país
- * (`pais-en-url.ts`). Añadir una ruta aquí es declarar que su página resuelve el mismo país.
+ * (`pais-en-url.ts`) y lo publica al shell por `pais-activo.ts`. Añadir una ruta aquí es declarar que su página resuelve el mismo país.
  */
 export const RUTAS_QUE_HONRAN_PAIS = ["/sos", "/solicitar"] as const;
 
@@ -46,4 +46,15 @@ export function numeroDelShellPara(pathname: string, paisParam: string | null): 
   // lo mismo que la página; /solicitar falla cerrado. Unificarlos es decisión de producto pendiente.
   const pais = esRutaActiva(pathname, "/solicitar") ? paisDeParametroSeguro(paisParam) : paisDesdeParametro(paisParam ?? undefined);
   return numeroPrincipalParaMostrar(resolverNumerosEmergencia(pais));
+}
+
+/**
+ * País que manda en el shell. En /solicitar (la única ruta con un asistente que fija país), si el asistente ya fijó uno (`paisActivo`
+ * distinto de `undefined`, ver `pais-activo.ts`) gana sobre la URL: la URL puede ir por detrás porque
+ * `replaceState` no siempre llega a `useSearchParams`. En el resto (servidor, hidratación, /sos, que
+ * conserva su contrato de enlace, y rutas sin país) manda la URL, como siempre. `null` = Colombia fijada por el asistente. Pura.
+ */
+export function paisEfectivoDelShell(pathname: string, paisUrl: string | null, paisActivo: string | null | undefined): string | null {
+  if (paisActivo !== undefined && esRutaActiva(pathname, "/solicitar")) return paisActivo;
+  return paisUrl;
 }
