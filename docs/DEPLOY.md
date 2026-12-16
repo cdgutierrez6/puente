@@ -23,8 +23,8 @@ Decisiones que condicionan todo lo demás:
 
 - Las migraciones **no** corren en el build de Vercel. Un preview que migrara tocaría la base de
   producción. Corren en `deploy-db.yml`, una vez, con aprobación.
-- `vercel.json` fija la región `gru1` (São Paulo). **Debe coincidir con la región del proyecto
-  Neon** (`aws-sa-east-1`): una lambda en otra región paga cientos de milisegundos por consulta.
+- `vercel.json` fija la región `iad1` (Washington D. C.). **Debe coincidir con la región del proyecto
+  Neon** (`aws-us-east-1`): una lambda en otra región paga cientos de milisegundos por consulta.
   Si crea Neon en otra región, cambie `regions` en `vercel.json` (el test exige una sola).
 - Plan de Vercel: el cron diario cabe en **Hobby**, pero Hobby es para uso no comercial y no
   ofrece un acuerdo de tratamiento de datos. Antes de recibir datos de personas reales,

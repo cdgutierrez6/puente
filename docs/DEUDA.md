@@ -40,7 +40,7 @@ Las `devDependencies` (vitest 2.x, etc.) no entran en `--omit=dev` y se revisan 
 
 Nuevo desde la preparación de producción:
 
-- **Despliegue**: `vercel.json` (región `gru1`, cron diario, `maxDuration` de la purga) y
+- **Despliegue**: `vercel.json` (región `iad1`, cron diario, `maxDuration` de la purga) y
   `docs/DEPLOY.md`. La región debe coincidir con la de Neon; confirmarla es una decisión abierta.
 - **Carrera migración/despliegue**: Vercel y `deploy-db.yml` arrancan con el mismo *push*; no hay
   forma de que el primero espere al segundo. Se mitiga entregando los cambios de esquema en dos

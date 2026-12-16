@@ -41,7 +41,7 @@ camino para el **primer** despliegue sobre una BD vacía (modo `demo`). Nada de 
 ejecutado contra consolas reales: corrija el documento con lo que encuentre.
 
 1. **Crear Neon y sus ramas.**
-   - Proyecto Neon en la región que coincida con `regions` de `vercel.json` (`gru1` ↔ `aws-sa-east-1`).
+   - Proyecto Neon en la región que coincida con `regions` de `vercel.json` (`iad1` ↔ `aws-us-east-1`).
    - Rama `main` (producción, vacía) y rama `preview` (vacía, aparte). Nunca apunte Preview a la de producción.
    - Copie de cada rama **dos** cadenas: *pooled* (host `-pooler`) y *directa* (sin `-pooler`).
    - Verificación: `psql "<directa>" -c "select 1"` responde.

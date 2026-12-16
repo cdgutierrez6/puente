@@ -3,7 +3,7 @@
   "framework": "nextjs",
   "installCommand": "npm ci",
   "buildCommand": "npm run vercel-build",
-  "regions": ["gru1"],
+  "regions": ["iad1"],
   "functions": {
     "src/app/api/cron/purga/route.ts": { "maxDuration": 60 }
   },
