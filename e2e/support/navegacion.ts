@@ -9,7 +9,23 @@ import { expect, type Page } from "@playwright/test";
 const SENAL_DE_LISTO: Record<string, (page: Page) => ReturnType<Page["locator"]>> = {
   "/mapa": (page) => page.getByRole("region", { name: "Tabla de zonas, desplazable" }),
   "/solicitar": (page) => page.locator("#texto"),
+  // /sos es corta y sin datos: su señal es el título (h1). Esperar el 123 aquí ocultaría un h1 ausente.
+  "/sos": (page) => page.getByRole("heading", { level: 1 }),
 };
+
+/**
+ * Rutas públicas añadidas en la Ronda 2. Fuente única para los specs que recorran "lo nuevo"
+ * (matriz responsive, axe). Un test unitario (sitio.test.ts) comprueba que cada una está
+ * declarada en src/lib/sitio.ts, así esta lista no se desfasa en silencio.
+ */
+export const RUTAS_NUEVAS_R2 = [
+  "/sos",
+  "/apoyar",
+  "/para-empresas",
+  "/hoja-de-ruta",
+  "/transparencia",
+  "/demo/panel",
+] as const;
 
 /** Navega y espera a que el contenido principal (o la señal propia de la ruta) esté visible. */
 export async function irA(page: Page, ruta: string): Promise<void> {

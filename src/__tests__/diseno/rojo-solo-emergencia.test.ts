@@ -19,6 +19,7 @@ export const PUEDEN_USAR_EMERGENCIA: Readonly<Record<string, string>> = {
   "src/components/ui/Aviso.tsx": "variantes `emergencia` y `error` (error crítico)",
   "src/components/ui/Campo.tsx": "borde de campo con error de validación",
   "src/components/shell-v2/BarraEmergencia.tsx": "barra del 123 siempre visible",
+  "src/components/solicitar-v2/AvisoPeligro.tsx": "aviso 'Si hay peligro ahora' con el número local: es riesgo para la vida",
 };
 
 const archivos = CARPETAS_V2.flatMap(archivosFuente);

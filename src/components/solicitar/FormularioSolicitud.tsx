@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { ConfirmacionDemo } from "../solicitar-v2/ConfirmacionDemo";
 import { ComboboxMunicipio } from "./ComboboxMunicipio";
 import { Confirmacion, type ResultadoSolicitud } from "./Confirmacion";
 import { MensajeCampo } from "./MensajeCampo";
@@ -39,8 +40,15 @@ const suscribirNada = () => () => {};
  *
  * `modoDemo` lo decide el SERVIDOR (PUENTE_MODO) y llega como prop: en demo se ocultan nombre,
  * teléfono y ubicación exacta porque la API los rechaza (422) y no deben pedirse.
+ *
+ * `sinGuardar` (aditivo; por defecto false, así la v1 no cambia) lo activa la página con
+ * PUENTE_UI=v2 en demo: el formulario NO hace POST ni lee/escribe el borrador del navegador, y al
+ * enviar muestra la pantalla de demostración. Es la misma garantía del asistente (invariante 1);
+ * sin ella, "Escribir en vez de elegir" sería una puerta lateral que sí crea un caso de ejemplo.
+ * Lo fija el test `sin-guardar.test.ts`.
  */
-export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
+export function FormularioSolicitud({ modoDemo, sinGuardar = false }: { modoDemo: boolean; sinGuardar?: boolean }) {
+  const [soloDemostracion, setSoloDemostracion] = useState(false);
   const { municipios, estado: estadoMunicipios, reintentar: reintentarMunicipios } = useMunicipios();
   const [texto, setTexto] = useState("");
   const [municipioTexto, setMunicipioTexto] = useState("");
@@ -71,7 +79,7 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
   const hidratado = useSyncExternalStore(suscribirNada, () => true, () => false);
   if (hidratado && !listoParaGuardar) {
     setListoParaGuardar(true);
-    const b = cargarBorrador(almacenDelNavegador());
+    const b = sinGuardar ? null : cargarBorrador(almacenDelNavegador());
     if (b) {
       setTexto(b.texto);
       setVia(b.via);
@@ -84,7 +92,7 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
   }
 
   useEffect(() => {
-    if (!listoParaGuardar || resultado) return;
+    if (sinGuardar || !listoParaGuardar || resultado) return;
     const t = setTimeout(() => {
       guardarBorrador(almacenDelNavegador(), {
         texto,
@@ -93,7 +101,7 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
       });
     }, ESPERA_GUARDADO_MS);
     return () => clearTimeout(t);
-  }, [texto, via, municipio, municipioTexto, listoParaGuardar, resultado]);
+  }, [texto, via, municipio, municipioTexto, listoParaGuardar, resultado, sinGuardar]);
 
   /** Al editar un campo se retira SU error (ver sinErrorDe); los demás siguen visibles. */
   const corregido = useCallback(
@@ -149,6 +157,11 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
       return;
     }
 
+    if (sinGuardar) {
+      setSoloDemostracion(true);
+      return;
+    }
+
     setEnviando(true);
     if (!idemKeyRef.current) idemKeyRef.current = crypto.randomUUID();
     try {
@@ -191,6 +204,7 @@ export function FormularioSolicitud({ modoDemo }: { modoDemo: boolean }) {
     }
   }
 
+  if (soloDemostracion) return <ConfirmacionDemo onReiniciar={() => setSoloDemostracion(false)} />;
   if (resultado) return <Confirmacion resultado={resultado} modoDemo={modoDemo} />;
 
   const err = (campo: keyof ErroresCampo) => errores[campo];

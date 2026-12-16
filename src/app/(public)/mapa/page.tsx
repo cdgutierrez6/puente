@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { MapaPublico } from "@/components/mapa/MapaPublico";
+import { MapaConConmutador } from "@/components/seguimiento-v2";
+import { esUiV2 } from "@/lib/ui-version";
 import { ATRIBUCION_OSM, resolverTiles } from "@/components/mapa/tiles";
 
 export const metadata: Metadata = {
@@ -35,7 +37,8 @@ export default function MapaPage() {
           Necesidades agregadas por municipio. Sin datos personales. Si es una emergencia, llama al 123.
         </p>
       </header>
-      <MapaPublico tiles={tiles} />
+      {/* v2: conmutador Mapa | Lista (lista por defecto con conexión lenta). v1 no cambia. */}
+      {esUiV2() ? <MapaConConmutador tiles={tiles} /> : <MapaPublico tiles={tiles} />}
     </main>
   );
 }

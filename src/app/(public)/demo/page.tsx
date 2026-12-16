@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { GuionNoventaSegundos } from "./GuionNoventaSegundos";
 import { RecorridoDemo } from "@/components/demo/RecorridoDemo";
 import { pasosRecorrido } from "@/components/demo/pasos";
 import { ENLACE_ESTADO_PILOTO } from "@/content/inicio";
@@ -34,6 +35,7 @@ export default function DemoPage() {
       <div className="mt-8">
         <RecorridoDemo pasos={pasosRecorrido({ entradaDemoDisponible: true })} />
       </div>
+      <GuionNoventaSegundos />
       <p className="mt-6 text-sm text-gray-700">
         ¿Qué falta para usar Puente con casos reales?{" "}
         <Link href={ENLACE_ESTADO_PILOTO} className="font-semibold text-marca underline">

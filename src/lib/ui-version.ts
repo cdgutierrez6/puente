@@ -17,3 +17,13 @@ export function versionUi(): VersionUi {
 export function esUiV2(): boolean {
   return versionUi() === "v2";
 }
+
+/**
+ * Contrato del documento: con v2 el layout raíz marca <html> con `data-ui="v2"`. Es la ÚNICA
+ * fuente de verdad de ese atributo: lo escribe `app/layout.tsx`, el CSS v2 de `globals.css` cuelga
+ * de él (`html[data-ui="v2"] ...`) y los E2E (`e2e/support/ui-version.ts`) lo reexportan para
+ * comprobar que de verdad están ante v2. Si se renombra, hay que cambiar también el CSS (un test
+ * de contraste lo lee) y por eso el valor está fijado aquí y no se repite como literal en el layout.
+ */
+export const ATRIBUTO_UI = "data-ui";
+export const SELECTOR_UI_V2 = `html[${ATRIBUTO_UI}="v2"]`;

@@ -23,7 +23,7 @@ export const ETIQUETA_PRIORIDAD: Record<NivelPrioridad, string> = {
  */
 export const PRIORIDAD_HUMANA: Record<NivelPrioridad, string> = {
   CRITICO: "Crítica — marcada como riesgo para la vida.",
-  ALTO: "Alta — se atenderá lo antes posible.",
+  ALTO: "Alta — se revisa antes que otras. No podemos asegurar cuándo recibirás respuesta.",
   MEDIO: "Media.",
   INFORMATIVO: "Informativa.",
 };

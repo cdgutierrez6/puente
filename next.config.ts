@@ -25,7 +25,18 @@ export const securityHeaders = [
 /** Respuestas con datos de casos o de seguimiento: ni caché del navegador ni de intermediarios. */
 export const rutasSinCache = ["/api/panel/:path*", "/api/solicitudes", "/api/seguimiento/:path*"];
 
+/**
+ * /api/geo lee `public/geo/` con fs. En Vercel `public/` lo sirve el CDN y NO viaja dentro de la
+ * función, así que sin esta inclusión el endpoint respondería 503 y el asistente de solicitud
+ * (PUENTE_UI=v2) no tendría municipios. Hay un test que fija esta relación.
+ */
+export const archivosTrazadosGeo = {
+  "/api/geo": ["./public/geo/**/*"],
+  "/api/geo/**": ["./public/geo/**/*"],
+};
+
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: archivosTrazadosGeo,
   // Salida `standalone` (respaldada por node_modules/next/dist/docs/app/api-reference/config/
   // next-config-js/output.md): server.js mínimo con solo los archivos trazados, para la imagen
   // Docker. Es opt-in por variable de build (la fija el Dockerfile) para no alterar el build de

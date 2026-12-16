@@ -1,0 +1,108 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/app/(auth)/ingresar/demo-acciones", () => ({ entrarComoDemo: vi.fn() }));
+
+import { elegirPortada } from "../elegir-portada";
+import { PortadaVitrina } from "../PortadaVitrina";
+import { HeroePuente } from "../HeroePuente";
+import * as contenido from "../contenido";
+import { URL_SPONSORS } from "../enlaces";
+
+const html = renderToStaticMarkup(createElement(PortadaVitrina));
+const carpeta = join(__dirname, "..");
+const fuente = (f: string) => readFileSync(join(carpeta, f), "utf8");
+
+describe("elegirPortada", () => {
+  it("la vitrina solo sale en demo CON v2", () => {
+    expect(elegirPortada({ demo: true, uiV2: true })).toBe("vitrina");
+  });
+  it.each([
+    [true, false],
+    [false, true],
+    [false, false],
+  ])("demo=%s v2=%s conserva la portada de la persona afectada", (demo, uiV2) => {
+    expect(elegirPortada({ demo, uiV2 })).toBe("persona-afectada");
+  });
+});
+
+describe("PortadaVitrina", () => {
+  it("tiene un solo h1 y main con id para 'saltar al contenido'", () => {
+    expect(html.match(/<h1[ >]/g)).toHaveLength(1);
+    expect(html).toContain('<main id="contenido"');
+  });
+
+  it("el 123 está en la primera pantalla, ANTES del h1, como enlace tel:", () => {
+    const iTel = html.indexOf('href="tel:123"');
+    expect(iTel).toBeGreaterThan(-1);
+    expect(iTel).toBeLessThan(html.indexOf("<h1"));
+  });
+
+  it("orden de CTA: probar la demo, apoyar, empresas", () => {
+    const orden = [contenido.ACCIONES_HEROE.probar, contenido.ACCIONES_HEROE.apoyar, contenido.ACCIONES_HEROE.empresas].map((t) => html.indexOf(t));
+    expect(orden.every((i) => i > -1)).toBe(true);
+    expect([...orden].sort((a, b) => a - b)).toEqual(orden);
+  });
+
+  it("apoya vía GitHub Sponsors con enlace externo seguro y NO crea formularios de pago", () => {
+    expect(html).toMatch(new RegExp(`href="${URL_SPONSORS.replace(/[/.]/g, "\\$&")}"[^>]*rel="noopener noreferrer"`));
+    expect(html).not.toContain("<form");
+  });
+
+  it("la invitación a apoyar lleva siempre la aclaración 'no es donar a damnificados'", () => {
+    expect(html).toContain(contenido.APOYO.aclaracion);
+  });
+
+  it("embebe el recorrido de 60 s", () => {
+    expect(html).toContain('id="recorrido"');
+    expect(html).toContain("Paso 1 de 5");
+  });
+
+  it("no promete rescate, tiempos ni ayuda en camino", () => {
+    expect(html).not.toMatch(/ayuda en camino|te rescatamos|llegaremos|en \d+ minutos|garantizamos|te garantiz/i);
+  });
+
+  it("no inventa cifras, testimonios ni logos", () => {
+    const texto = html.replace(/<[^>]*>/g, " ");
+    const numeros = (texto.match(/\d+/g) ?? []).filter((n) => !["60", "123", "119", "132", "144", "1", "2", "3", "4", "5"].includes(n));
+    // Permitidos: 60 s, el 123, las líneas 119/132/144 que ya cita la FAQ, pasos y "5 casos" del mapa.
+    expect(numeros).toEqual([]);
+    expect(texto).not.toMatch(/testimonio|nos usan|confían en nosotros|\bclientes\b/i);
+    expect(html).not.toMatch(/<img/);
+  });
+
+  it("la vitrina no menciona los tiers de Sponsors (viven en /apoyar)", () => {
+    expect(html).not.toMatch(/US\$|USD|\$\s?\d/);
+  });
+
+  it("sin rojo de marca ni de paleta (el rojo es solo de emergencia)", () => {
+    for (const f of ["PortadaVitrina.tsx", "HeroePuente.tsx", "vitrina.css"]) {
+      expect(fuente(f).replace(/\/\*[\s\S]*?\*\/|(?<![:"'])\/\/.*$/gm, ""), f).not.toMatch(/\b(?:bg|text|border|fill|stroke)-(?:red|marca|rose)|-emergencia|#(?:b9|d9|b4|8a)[0-9a-f]{4}/i);
+    }
+  });
+});
+
+describe("HeroePuente", () => {
+  const svg = renderToStaticMarkup(createElement(HeroePuente));
+  it("es decorativo y ya viene completo en el HTML (sin JS ni animación)", () => {
+    expect(svg).toContain('aria-hidden="true"');
+    expect(svg.match(/vit-tablon/g)).toHaveLength(9);
+    expect(svg).toContain("vit-arco");
+  });
+
+  it("la animación solo existe dentro de prefers-reduced-motion: no-preference", () => {
+    const css = fuente("vitrina.css");
+    const fuera = css.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}\n/, "").replace(/@keyframes[\s\S]*?\n\}\n/g, "");
+    expect(fuera).not.toMatch(/animation\s*:/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: no-preference\)[\s\S]*animation:/);
+  });
+
+  it("cada movimiento dura menos de 300 ms", () => {
+    const duraciones = [...fuente("vitrina.css").matchAll(/animation:[^;]*?(\d+)ms/g)].map((m) => Number(m[1]));
+    expect(duraciones.length).toBeGreaterThan(0);
+    expect(Math.max(...duraciones)).toBeLessThan(300);
+  });
+});

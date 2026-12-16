@@ -1,0 +1,308 @@
+/**
+ * Hoja de ruta PÚBLICA de Puente (se publica en /hoja-de-ruta). Fuente única: la página y sus
+ * pruebas solo leen este archivo; para cambiar el estado de algo se edita aquí y en ningún otro sitio.
+ *
+ * Reglas de esta lista (las vigila `hoja-de-ruta/__tests__`):
+ * 1. Tres estados, en palabras: "hecho", "en curso" y "no existe". "Hecho" significa que está en
+ *    el código con pruebas, EN MODO DEMO; no significa que se haya probado con personas reales.
+ * 2. TODO ítem enlaza al menos una evidencia (un ADR, un documento o un archivo del repositorio)
+ *    y la prueba comprueba que ese archivo existe. Un ítem "hecho" exige evidencia de código,
+ *    de prueba o de ADR: un documento de planes no demuestra que algo exista.
+ * 3. No se inventan enlaces: si algo no tiene issue en GitHub, no se pone un número de issue.
+ *    La evidencia es una ruta real del repositorio.
+ * 4. Sin fechas de entrega ni promesas: solo orden de prioridad. Prometer fechas que no
+ *    controlamos es lo mismo que inventar una cifra.
+ */
+
+export type EstadoItem = "hecho" | "en-curso" | "no-existe";
+
+/** Qué tipo de prueba aporta una evidencia. Solo `plan` NO basta para marcar algo como "hecho". */
+export type TipoEvidencia = "codigo" | "prueba" | "adr" | "documento" | "plan";
+
+export interface Evidencia {
+  tipo: TipoEvidencia;
+  /** Ruta desde la raíz del repositorio (la prueba comprueba que existe). */
+  ruta: string;
+  /** Texto del enlace, entendible sin conocer el repositorio. */
+  etiqueta: string;
+}
+
+export interface ItemHojaDeRuta {
+  id: string;
+  area: AreaHojaDeRuta;
+  titulo: string;
+  estado: EstadoItem;
+  /** Una o dos frases, sin jerga. Dice también lo que NO se ha comprobado. */
+  detalle: string;
+  evidencia: readonly [Evidencia, ...Evidencia[]];
+}
+
+export type AreaHojaDeRuta = "pedir-ayuda" | "coordinacion" | "privacidad" | "alcance" | "proyecto-abierto";
+
+export const TITULO_AREA: Record<AreaHojaDeRuta, string> = {
+  "pedir-ayuda": "Pedir ayuda",
+  coordinacion: "Coordinar la ayuda",
+  privacidad: "Privacidad y seguridad",
+  alcance: "Más países y más canales",
+  "proyecto-abierto": "Proyecto abierto y verificable",
+};
+
+export const ORDEN_AREAS: readonly AreaHojaDeRuta[] = [
+  "pedir-ayuda",
+  "coordinacion",
+  "privacidad",
+  "alcance",
+  "proyecto-abierto",
+];
+
+export const ETIQUETA_ESTADO_ITEM: Record<EstadoItem, string> = {
+  hecho: "Hecho en la demo",
+  "en-curso": "En curso",
+  "no-existe": "No existe todavía",
+};
+
+export const ORDEN_ESTADOS: readonly EstadoItem[] = ["hecho", "en-curso", "no-existe"];
+
+/** Dirección base de los enlaces a evidencia: la rama principal del repositorio público. */
+export const URL_REPOSITORIO = "https://github.com/cdgutierrez6/puente";
+
+/**
+ * Enlace público a una evidencia. `HEAD` apunta a la rama principal: un archivo que solo existe
+ * en una rama sin fusionar dará 404 hasta que se fusione (eso se dice en la página).
+ */
+export function urlEvidencia(ruta: string): string {
+  return `${URL_REPOSITORIO}/blob/HEAD/${ruta.split("/").map(encodeURIComponent).join("/")}`;
+}
+
+export const HOJA_DE_RUTA: readonly ItemHojaDeRuta[] = [
+  /* ---------------------------------------------------------------- Pedir ayuda */
+  {
+    id: "solicitud-de-ayuda",
+    area: "pedir-ayuda",
+    titulo: "Pedir ayuda desde el celular, con pocos datos",
+    estado: "hecho",
+    detalle:
+      "Hay un formulario corto y una clasificación por reglas. En la demostración rechaza datos reales y no guarda nada del visitante.",
+    evidencia: [
+      { tipo: "codigo", ruta: "src/core/intake", etiqueta: "Código de la solicitud" },
+      { tipo: "codigo", ruta: "src/app/(public)/solicitar", etiqueta: "Pantalla de solicitud" },
+    ],
+  },
+  {
+    id: "seguimiento-del-caso",
+    area: "pedir-ayuda",
+    titulo: "Seguir el caso con un enlace personal, sin crear cuenta",
+    estado: "hecho",
+    detalle: "Quien pidió ayuda puede volver a ver el estado de su solicitud con un enlace propio.",
+    evidencia: [{ tipo: "codigo", ruta: "src/app/seguimiento/[token]", etiqueta: "Pantalla de seguimiento" }],
+  },
+  {
+    id: "interfaz-nueva",
+    area: "pedir-ayuda",
+    titulo: "Rediseño de la interfaz: más claro, con botones grandes y sin depender del color",
+    estado: "en-curso",
+    detalle:
+      "Los componentes base y el menú nuevo ya existen y se activan con una bandera; la interfaz anterior sigue siendo la que se ve por defecto. Falta probarla en navegador y con personas.",
+    evidencia: [
+      { tipo: "codigo", ruta: "src/components/shell-v2", etiqueta: "Cabecera y menú nuevos" },
+      { tipo: "codigo", ruta: "src/components/ui", etiqueta: "Componentes base" },
+      { tipo: "prueba", ruta: "src/__tests__/diseno", etiqueta: "Pruebas de reglas de diseño" },
+    ],
+  },
+  {
+    id: "numeros-de-emergencia",
+    area: "pedir-ayuda",
+    titulo: "Número local de emergencia primero, también fuera de Colombia",
+    estado: "en-curso",
+    detalle:
+      "Existe un registro de números por país con aviso cuando un número no está confirmado. La pantalla /sos (nivel 0) ya lo usa. Falta que cada número se verifique con su fuente oficial.",
+    evidencia: [
+      { tipo: "codigo", ruta: "src/content/emergencia", etiqueta: "Registro de números" },
+      { tipo: "documento", ruta: "docs/investigacion-2026-12/04-numeros-emergencia-e-i18n.md", etiqueta: "Investigación de números" },
+    ],
+  },
+  {
+    id: "pantalla-sos",
+    area: "pedir-ayuda",
+    titulo: "Pantalla de SOS (\"Avisar a Puente\")",
+    estado: "no-existe",
+    detalle:
+      "La pantalla /sos de nivel 0 ya existe: muestra primero el número de emergencia y deja compartir tu ubicación con una persona de confianza. Lo que NO existe es el aviso a Puente (nivel 1 y 2): nadie atiende alertas y solo se abrirá cuando haya personas reales de turno.",
+    evidencia: [{ tipo: "adr", ruta: "docs/adr/0003-sos-puerta-de-entrada.md", etiqueta: "ADR-0003: el SOS como puerta de entrada" }],
+  },
+
+  /* ---------------------------------------------------------------- Coordinar */
+  {
+    id: "mapa-por-zona",
+    area: "coordinacion",
+    titulo: "Mapa público por zona, nunca por persona",
+    estado: "hecho",
+    detalle: "El mapa solo muestra zonas con al menos 5 solicitudes, para que nadie pueda identificar a una persona.",
+    evidencia: [
+      { tipo: "adr", ruta: "docs/adr/0002-mapa-k-anonimato.md", etiqueta: "ADR-0002: mapa por zonas" },
+      { tipo: "codigo", ruta: "src/core/zones", etiqueta: "Código del mapa" },
+    ],
+  },
+  {
+    id: "panel-de-coordinacion",
+    area: "coordinacion",
+    titulo: "Panel para organizaciones: tomar casos y sugerir quién ayuda",
+    estado: "hecho",
+    detalle: "El sistema sugiere y una persona decide. Hoy funciona con datos de ejemplo y no hay organizaciones aliadas reales.",
+    evidencia: [
+      { tipo: "codigo", ruta: "src/app/panel", etiqueta: "Panel de coordinación" },
+      { tipo: "codigo", ruta: "src/core/matching", etiqueta: "Sugerencias de emparejamiento" },
+    ],
+  },
+  {
+    id: "mensajes-en-la-web",
+    area: "coordinacion",
+    titulo: "Mensajes entre organización y persona, dentro de la web",
+    estado: "hecho",
+    detalle: "La conversación pasa por Puente, así que nadie recibe el teléfono de la otra parte.",
+    evidencia: [{ tipo: "codigo", ruta: "src/core/relay", etiqueta: "Código de mensajería" }],
+  },
+  {
+    id: "aliados-reales",
+    area: "coordinacion",
+    titulo: "Organizaciones y coordinadores aliados",
+    estado: "no-existe",
+    detalle: "No hay convenios firmados. Es trabajo humano de personas y organizaciones, no solo código.",
+    evidencia: [{ tipo: "documento", ruta: "README.md", etiqueta: "Lo que no existe todavía, en el README" }],
+  },
+
+  /* ---------------------------------------------------------------- Privacidad */
+  {
+    id: "contacto-auditado",
+    area: "privacidad",
+    titulo: "Contacto visible solo para quien toma el caso, con registro",
+    estado: "hecho",
+    detalle: "El teléfono y la dirección se revelan desde el servidor y cada acceso queda registrado.",
+    evidencia: [{ tipo: "codigo", ruta: "src/core/privacy/reveal.ts", etiqueta: "Código que revela el contacto" }],
+  },
+  {
+    id: "demo-sin-escrituras",
+    area: "privacidad",
+    titulo: "La demostración no guarda nada de quien la visita",
+    estado: "hecho",
+    detalle: "Una prueba revisa cada acción del servidor y falla si una escribe datos del visitante en modo demo.",
+    evidencia: [
+      { tipo: "prueba", ruta: "src/test/invariantes/demo-escrituras.test.ts", etiqueta: "Prueba de no escritura en demo" },
+      { tipo: "codigo", ruta: "src/lib/modo.ts", etiqueta: "Modo de operación" },
+    ],
+  },
+  {
+    id: "datos-reales",
+    area: "privacidad",
+    titulo: "Recibir datos de personas reales",
+    estado: "no-existe",
+    detalle:
+      "Bloqueado hasta cerrar la lista de pendientes: cifrado activo en el entorno, acuerdo de tratamiento de datos con el proveedor de IA y revisión legal.",
+    evidencia: [
+      { tipo: "codigo", ruta: "src/content/estado-piloto.ts", etiqueta: "Lista pública de pendientes del piloto" },
+      { tipo: "documento", ruta: "docs/DEUDA.md", etiqueta: "Deuda técnica verificada" },
+    ],
+  },
+  {
+    id: "informe-de-seguridad",
+    area: "privacidad",
+    titulo: "Política de seguridad y canal para reportar fallos",
+    estado: "hecho",
+    detalle: "Hay una política escrita que dice cómo reportar una vulnerabilidad. Todavía no hay una auditoría externa.",
+    evidencia: [{ tipo: "documento", ruta: "SECURITY.md", etiqueta: "Política de seguridad" }],
+  },
+
+  /* ---------------------------------------------------------------- Alcance */
+  {
+    id: "geografia-mundial",
+    area: "alcance",
+    titulo: "Cobertura fuera de Colombia",
+    estado: "en-curso",
+    detalle:
+      "El diseño y el esquema de datos están escritos, pero no se han aplicado a una base real. Hoy la cobertura fina es solo Colombia.",
+    evidencia: [
+      { tipo: "adr", ruta: "docs/adr/0004-geografia-mundial-aditiva.md", etiqueta: "ADR-0004: geografía mundial" },
+      { tipo: "codigo", ruta: "src/core/geo", etiqueta: "Código de geografía" },
+    ],
+  },
+  {
+    id: "whatsapp",
+    area: "alcance",
+    titulo: "Mensajes por WhatsApp",
+    estado: "no-existe",
+    detalle: "No hay número ni cuenta. Hoy todo pasa por la web.",
+    evidencia: [{ tipo: "documento", ruta: "README.md", etiqueta: "Lo que no existe todavía, en el README" }],
+  },
+  {
+    id: "ia-con-datos-reales",
+    area: "alcance",
+    titulo: "Inteligencia artificial para clasificar casos reales",
+    estado: "no-existe",
+    detalle: "Está apagada. No se activará con datos reales sin un acuerdo firmado y una autorización explícita.",
+    evidencia: [{ tipo: "codigo", ruta: "src/content/estado-piloto.ts", etiqueta: "Lista pública de pendientes del piloto" }],
+  },
+
+  /* ---------------------------------------------------------------- Proyecto abierto */
+  {
+    id: "comunidad-y-licencia",
+    area: "proyecto-abierto",
+    titulo: "Código abierto con licencia MIT, guía para contribuir y código de conducta",
+    estado: "hecho",
+    detalle: "Cualquiera puede leer el código, copiarlo y proponer cambios.",
+    evidencia: [
+      { tipo: "documento", ruta: "LICENSE", etiqueta: "Licencia MIT" },
+      { tipo: "documento", ruta: "CONTRIBUTING.md", etiqueta: "Cómo contribuir" },
+      { tipo: "documento", ruta: "CODE_OF_CONDUCT.md", etiqueta: "Código de conducta" },
+    ],
+  },
+  {
+    id: "comprobacion-automatica",
+    area: "proyecto-abierto",
+    titulo: "Comprobaciones automáticas en cada cambio (pruebas, tipos y revisión de dependencias)",
+    estado: "en-curso",
+    detalle:
+      "El flujo está escrito, pero aún no se ha ejecutado en GitHub con los cambios más recientes, así que no hay insignia de resultado.",
+    evidencia: [{ tipo: "codigo", ruta: ".github/workflows/ci.yml", etiqueta: "Flujo de comprobación" }],
+  },
+  {
+    id: "probar-y-autoalojar",
+    area: "proyecto-abierto",
+    titulo: "Probar Puente en un clic y montarlo en servidor propio",
+    estado: "en-curso",
+    detalle:
+      "Las guías y el entorno de pruebas existen, pero no se han seguido de punta a punta en una máquina ajena. No hay demostración pública en línea verificada.",
+    evidencia: [
+      { tipo: "documento", ruta: "docs/AUTOALOJAMIENTO.md", etiqueta: "Guía de autoalojamiento" },
+      { tipo: "documento", ruta: "docs/SANDBOX.md", etiqueta: "Entorno de pruebas" },
+    ],
+  },
+  {
+    id: "paginas-de-apoyo-y-empresas",
+    area: "proyecto-abierto",
+    titulo: "Páginas para apoyar el proyecto y para que una empresa lo evalúe",
+    estado: "no-existe",
+    detalle: "Están planeadas. Apoyar el software no es donar a las personas damnificadas, y esa diferencia se dirá en la página.",
+    evidencia: [{ tipo: "plan", ruta: "docs/investigacion-2026-12/20-plan-maestro.md", etiqueta: "Plan de trabajo" }],
+  },
+  {
+    id: "simulacro-de-campo",
+    area: "proyecto-abierto",
+    titulo: "Simulacro con personas de turno que mida cuánto tarda la primera respuesta",
+    estado: "no-existe",
+    detalle: "No se ha hecho ninguno. Sin esa medición no se puede prometer ni publicar un tiempo de respuesta.",
+    evidencia: [{ tipo: "plan", ruta: "docs/investigacion-2026-12/20-plan-maestro.md", etiqueta: "Plan de trabajo" }],
+  },
+];
+
+/** Ítems de un estado, en el orden en que están escritos. */
+export function itemsPorEstado(estado: EstadoItem): ItemHojaDeRuta[] {
+  return HOJA_DE_RUTA.filter((i) => i.estado === estado);
+}
+
+/** Ítems de un área, en el orden en que están escritos. */
+export function itemsPorArea(area: AreaHojaDeRuta): ItemHojaDeRuta[] {
+  return HOJA_DE_RUTA.filter((i) => i.area === area);
+}
+
+/** Evidencia que demuestra que algo existe (un plan no cuenta). */
+export const TIPOS_QUE_DEMUESTRAN: readonly TipoEvidencia[] = ["codigo", "prueba", "adr", "documento"];

@@ -1,0 +1,85 @@
+import type { Metadata } from "next";
+import { CompartirUbicacion, LineaEmergencia, paisDesdeParametro } from "@/components/sos";
+import {
+  ENLACE_OTRA_NECESIDAD,
+  TEXTO_FUERA_DE_COLOMBIA,
+  TEXTO_NADA_SE_GUARDA,
+  TEXTO_NO_REEMPLAZA,
+  TEXTO_NO_REGISTRADA,
+  TEXTO_OTRA_NECESIDAD,
+  TEXTO_SIN_AVISOS,
+  TEXTO_SIN_RESPUESTA_ASEGURADA,
+  TITULO_SOS,
+} from "@/components/sos/textos";
+import { Boton } from "@/components/ui";
+import { resolverNumerosEmergencia } from "@/content/emergencia";
+
+export const metadata: Metadata = {
+  title: "Si estás en peligro, llama primero",
+  description: "Llama a la línea de emergencias y, si quieres, comparte tu ubicación con alguien de confianza.",
+};
+
+/**
+ * /sos nivel 0 (T5.2). Solo páginas y llamadas: NO crea casos, NO escribe en la base de datos y
+ * NO hace peticiones. Por eso es igual en modo demo y en producción, y no entra al mapa ni a
+ * los exportes (no hay nada que exportar). Un test vigila estas tres promesas.
+ *
+ * El país sale de la ubicación del EVENTO (`?pais=`), nunca del idioma del navegador. Sin dato:
+ * Colombia, único país donde opera Puente.
+ */
+export default async function SosPage({ searchParams }: { searchParams: Promise<{ pais?: string | string[] }> }) {
+  const pais = paisDesdeParametro((await searchParams).pais);
+  const numeros = resolverNumerosEmergencia(pais);
+  const numeroParaCompartir =
+    numeros.estado === "sin-certeza" ? numeros.respaldoGlobal[0] : numeros.registro.numeroPrincipal;
+  const respaldo = resolverNumerosEmergencia(null);
+
+  return (
+    <main id="contenido" className="mx-auto w-full max-w-xl flex-1 space-y-8 px-4 py-8 sm:px-6">
+      <div className="space-y-4">
+        <h1 className="text-3xl font-bold">{TITULO_SOS}</h1>
+        {/* La llamada va ANTES de cualquier texto explicativo: es lo primero que se puede tocar. */}
+        <LineaEmergencia numeros={numeros} />
+        <p className="text-base">
+          <strong>{TEXTO_NO_REEMPLAZA}</strong> {TEXTO_SIN_RESPUESTA_ASEGURADA} {TEXTO_SIN_AVISOS}
+        </p>
+      </div>
+
+      <CompartirUbicacion numeroEmergencia={numeroParaCompartir} />
+
+      <p className="text-base">{TEXTO_NADA_SE_GUARDA}</p>
+
+      <section aria-labelledby="titulo-otra-necesidad" className="space-y-3">
+        <h2 id="titulo-otra-necesidad" className="text-xl font-bold">
+          Si no es una emergencia
+        </h2>
+        <p className="text-base">{TEXTO_OTRA_NECESIDAD}</p>
+        <Boton href={ENLACE_OTRA_NECESIDAD.href} variante="primario" tamano="grande" anchoCompleto>
+          {ENLACE_OTRA_NECESIDAD.texto}
+        </Boton>
+      </section>
+
+      <details className="text-base">
+        <summary className="min-h-11 cursor-pointer font-semibold">Estoy fuera de Colombia</summary>
+        <div className="mt-2 space-y-2">
+          <p>{TEXTO_FUERA_DE_COLOMBIA}</p>
+          <p>{TEXTO_NO_REGISTRADA}</p>
+          {respaldo.estado === "sin-certeza" && (
+            <>
+              <p>{respaldo.aviso}</p>
+              <ul className="space-y-1">
+                {respaldo.respaldoGlobal.map((n) => (
+                  <li key={n}>
+                    <a className="underline underline-offset-2" href={`tel:${n}`}>
+                      Llamar al {n}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      </details>
+    </main>
+  );
+}

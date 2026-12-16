@@ -170,6 +170,9 @@ export function matiz(hex: string): number {
 }
 
 export const esRojo = (hex: string) => {
+  // Un gris o el blanco/negro no tienen matiz (matiz() devuelve 0): no son rojo.
+  const [r, g, b] = hexARgb(hex);
+  if (r === g && g === b) return false;
   const h = matiz(hex);
   return h <= 15 || h >= 345;
 };

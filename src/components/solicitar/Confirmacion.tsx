@@ -13,7 +13,7 @@ export interface ResultadoSolicitud {
 
 const PRIORIDAD_HUMANA: Record<string, string> = {
   CRITICO: "Crítica — la marcamos como riesgo para la vida.",
-  ALTO: "Alta — se atenderá lo antes posible.",
+  ALTO: "Alta — se revisa antes que otras. No podemos asegurar cuándo recibirás respuesta.",
   MEDIO: "Media.",
   INFORMATIVO: "Informativa.",
 };

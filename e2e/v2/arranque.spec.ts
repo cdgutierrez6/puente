@@ -12,9 +12,8 @@ test("el servidor v2 arranca y sirve la portada con la línea de emergencia a la
   await expect(page.getByRole("link", { name: /123/ }).first()).toBeVisible();
 });
 
-// Se activa cuando T1.3 (shell v2) marque el documento con el atributo. Mientras tanto no hay
-// forma de OBSERVAR la bandera desde el navegador, y fingirlo sería un test que no puede fallar.
-test.fixme(`con PUENTE_UI=v2 el documento se marca con ${ATRIBUTO_UI}="v2"`, async ({ page }) => {
+// El layout raíz marca <html> con el atributo solo cuando PUENTE_UI=v2 (contrato en src/lib/ui-version.ts).
+test(`con PUENTE_UI=v2 el documento se marca con ${ATRIBUTO_UI}="v2"`, async ({ page }) => {
   await irA(page, "/");
   await expect(page.locator(SELECTOR_UI_V2)).toHaveCount(1);
 });

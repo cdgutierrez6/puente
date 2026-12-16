@@ -27,10 +27,15 @@ export const RUTAS_INDEXABLES = [
   "/recursos",
   "/preguntas-frecuentes",
   "/confianza",
+  "/sos",
+  "/apoyar",
+  "/para-empresas",
+  "/hoja-de-ruta",
+  "/transparencia",
 ] as const;
 
 /** Públicas pero sin valor de búsqueda (formularios de gestión, login). */
-export const RUTAS_PUBLICAS_NO_INDEXABLES = ["/ayudar/registro", "/ingresar", "/demo"] as const;
+export const RUTAS_PUBLICAS_NO_INDEXABLES = ["/ayudar/registro", "/ingresar", "/demo", "/demo/panel"] as const;
 
 /**
  * Prefijos que los rastreadores no deben visitar: datos de casos, sesión y el enlace-credencial

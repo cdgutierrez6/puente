@@ -13,6 +13,7 @@ import {
   resolverUrlSitio,
 } from "@/lib/sitio";
 import sitemap from "@/app/sitemap";
+import { RUTAS_NUEVAS_R2 } from "../../../e2e/support/navegacion";
 import robots from "@/app/robots";
 import manifest from "@/app/manifest";
 import { generateMetadata, viewport } from "@/app/layout";
@@ -51,6 +52,25 @@ describe("sitemap", () => {
     const solape = RUTAS_INDEXABLES.filter((r) => (RUTAS_PUBLICAS_NO_INDEXABLES as readonly string[]).includes(r));
     expect(solape).toEqual([]);
     for (const r of RUTAS_INDEXABLES) expect(PREFIJOS_NO_RASTREABLES.some((p) => r.startsWith(p))).toBe(false);
+  });
+});
+
+describe("rutas nuevas de la Ronda 2", () => {
+  const INDEXABLES_NUEVAS = ["/sos", "/apoyar", "/para-empresas", "/hoja-de-ruta", "/transparencia"];
+
+  it("entran al sitemap fuera de demo", () => {
+    modo.esModoDemo.mockReturnValue(false);
+    const rutas = sitemap().map((e) => new URL(e.url).pathname);
+    expect(rutas).toEqual(expect.arrayContaining(INDEXABLES_NUEVAS));
+  });
+  it("/demo/panel es pública pero NUNCA va al sitemap (datos de ejemplo)", () => {
+    modo.esModoDemo.mockReturnValue(false);
+    expect(RUTAS_PUBLICAS_NO_INDEXABLES).toContain("/demo/panel");
+    expect(sitemap().map((e) => new URL(e.url).pathname)).not.toContain("/demo/panel");
+  });
+  it("la lista de e2e/support/navegacion.ts coincide con lo declarado en sitio.ts", () => {
+    const declaradas: readonly string[] = [...RUTAS_INDEXABLES, ...RUTAS_PUBLICAS_NO_INDEXABLES];
+    for (const ruta of RUTAS_NUEVAS_R2) expect(declaradas).toContain(ruta);
   });
 });
 

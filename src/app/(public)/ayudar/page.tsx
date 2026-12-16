@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FRASE_AYUDAR_NUNCA_PIDE_DINERO } from "@/content/apoyo";
 
 export const metadata: Metadata = {
   title: "Cómo ayudar · Puente",
@@ -46,8 +47,12 @@ export default function AyudarPage() {
             <li>Por favor <strong>NO envíes</strong> ropa usada, medicamentos vencidos ni comida que se dañe: generan más trabajo del que resuelven.</li>
           </ul>
           <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-            ⚠️ Puente nunca te pedirá dinero ni datos de pago. Desconfía de quien cobre por “buscar a
-            alguien” o pida transferencias a nombre de la plataforma.
+            ⚠️ {FRASE_AYUDAR_NUNCA_PIDE_DINERO}{" "}
+            <Link href="/apoyar" className="font-semibold underline underline-offset-2">
+              Ver cómo apoyar el software.
+            </Link>{" "}
+            Desconfía de quien cobre por “buscar a alguien” o pida transferencias a nombre de la
+            plataforma.
           </p>
         </div>
 

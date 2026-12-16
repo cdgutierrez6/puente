@@ -10,7 +10,10 @@ import {
   RESPUESTA_DIRECTA,
   TARJETAS_ROL,
 } from "@/content/inicio";
+import { PortadaVitrina } from "@/components/vitrina/PortadaVitrina";
+import { elegirPortada } from "@/components/vitrina/elegir-portada";
 import { esModoDemo } from "@/lib/modo";
+import { esUiV2 } from "@/lib/ui-version";
 
 /**
  * Home de Puente. Dirección: calma y claridad (es una herramienta de emergencia, no una pieza
@@ -20,6 +23,9 @@ import { esModoDemo } from "@/lib/modo";
  */
 export default function Home() {
   const demo = esModoDemo();
+  // La vitrina solo sale en demo con el rediseño activo; en piloto/producción, o con v1, la
+  // portada de siempre (la de la persona afectada) queda intacta.
+  if (elegirPortada({ demo, uiV2: esUiV2() }) === "vitrina") return <PortadaVitrina />;
 
   return (
     <main id="contenido" className="flex-1">

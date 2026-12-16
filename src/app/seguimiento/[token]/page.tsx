@@ -8,6 +8,8 @@ import { LineaEstado } from "@/components/seguimiento/LineaEstado";
 import { HoraRelativa } from "@/components/seguimiento/HoraRelativa";
 import { ActualizarSeguimiento } from "@/components/seguimiento/ActualizarSeguimiento";
 import { AvisoSinNotificaciones } from "@/components/seguimiento/AvisoSinNotificaciones";
+import { SeguimientoV2 } from "@/components/seguimiento-v2";
+import { esUiV2 } from "@/lib/ui-version";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +22,7 @@ export const metadata: Metadata = {
 
 const PRIORIDAD_HUMANA: Record<string, string> = {
   CRITICO: "Crítica — marcada como riesgo para la vida.",
-  ALTO: "Alta — se atenderá lo antes posible.",
+  ALTO: "Alta — se revisa antes que otras. No podemos asegurar cuándo recibirás respuesta.",
   MEDIO: "Media.",
   INFORMATIVO: "Informativa.",
 };
@@ -81,6 +83,9 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
   const hilos = await servicioRelay.listarHilosVictima({ casoId: caso.id });
   // Reloj del servidor: HoraRelativa lo usa para su primer render y así coincide al hidratar.
   const ahoraIso = new Date().toISOString();
+
+  // v2 (PUENTE_UI): misma carga de datos y mismo límite de uso; solo cambia la pantalla.
+  if (esUiV2()) return <SeguimientoV2 token={token} caso={caso} hilos={hilos} ahoraIso={ahoraIso} />;
 
   return (
     <main id="contenido" className="mx-auto max-w-md px-5 py-8">

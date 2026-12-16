@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { Geist, Geist_Mono, Lexend, Source_Sans_3 } from "next/font/google";
 import { DemoBanner } from "@/components/DemoBanner";
+import { ATRIBUTO_UI, esUiV2 } from "@/lib/ui-version";
 import {
   COLOR_MARCA,
   DESCRIPCION_SITIO,
@@ -66,7 +67,8 @@ export const viewport: Viewport = {
 /**
  * Interfaz v2 (PUENTE_UI=v2) y Apariencia. v1 es el valor por defecto y NO lleva atributos
  * nuevos en <html>: así el CSS v2 de globals.css (todo bajo html[data-ui="v2"]) no puede
- * afectarla. Un valor desconocido de PUENTE_UI cuenta como v1 (falla hacia lo ya probado).
+ * afectarla. La bandera se lee vía `lib/ui-version` (que la valida `env.ts`): un valor
+ * desconocido de PUENTE_UI falla al arrancar en vez de servir la interfaz equivocada.
  *
  * La cookie de Apariencia (claro | oscuro | alto | auto) se lee en el servidor para pintar el
  * tema sin parpadeo y sin script en línea (CSP con nonce). Solo se lee en v2: en v1 no se llama
@@ -77,13 +79,14 @@ export const viewport: Viewport = {
 const COOKIE_APARIENCIA = "puente_apariencia";
 
 async function atributosInterfaz(): Promise<Record<string, string>> {
-  if (process.env.PUENTE_UI !== "v2") return {};
+  if (!esUiV2()) return {};
   const elegido = (await cookies()).get(COOKIE_APARIENCIA)?.value;
+  const v2 = { [ATRIBUTO_UI]: "v2" };
   // Por defecto CLARO (pleno sol): es el tema que no necesita ningún atributo extra.
-  if (elegido === "oscuro") return { "data-ui": "v2", "data-tema": "oscuro" };
-  if (elegido === "alto") return { "data-ui": "v2", "data-contraste": "alto" };
-  if (elegido === "auto") return { "data-ui": "v2", "data-apariencia": "auto" };
-  return { "data-ui": "v2" };
+  if (elegido === "oscuro") return { ...v2, "data-tema": "oscuro" };
+  if (elegido === "alto") return { ...v2, "data-contraste": "alto" };
+  if (elegido === "auto") return { ...v2, "data-apariencia": "auto" };
+  return v2;
 }
 
 /**
