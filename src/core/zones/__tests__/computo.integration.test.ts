@@ -19,7 +19,7 @@ beforeAll(async () => {
     });
   }
   // Cerramos cualquier otro incidente activo para aislar el test (el activo es el más reciente).
-  incidenteId = (await prisma.incidente.create({ data: { nombre: "zonas test", tipo: "OTRO", fase: "AGUDA" } })).id;
+  incidenteId = (await prisma.incidente.create({ data: { nombre: "zonas test", tipo: "SISMO", fase: "AGUDA" } })).id; // SISMO: es el unico tipo cuya amenaza describe ZonaBase.amenaza (T10.1)
   const mk = (codMpio: string, nivel: "CRITICO" | "MEDIO") => ({
     incidenteId, codMpio, viaIntake: "TERCERO" as const, baseLicitud: "INTERES_VITAL" as const, prioridadNivel: nivel,
   });

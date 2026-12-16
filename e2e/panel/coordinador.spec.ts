@@ -32,7 +32,9 @@ test("el botón que el recorrido manda a pulsar existe con ese nombre en el pane
   // El recorrido, el glosario y el panel usan la misma etiqueta («Tomar caso», TERMINOS.tomarCaso):
   // un visitante que sigue el paso 4 tiene que encontrar ese botón con ese nombre.
   await page.goto("/demo#paso-4");
-  await expect(page.getByText("«Tomar caso»")).toBeVisible();
+  // Se acota al texto del paso 4: el guion de 90 s de la misma página también nombra «Tomar caso»,
+  // y un getByText genérico encontraría dos elementos (strict mode).
+  await expect(page.getByText(/Dentro del panel, usa «Tomar caso»/)).toBeVisible();
   await page.goto("/panel");
   await expect(page.getByRole("button", { name: "Tomar caso" }).first()).toBeVisible();
 });

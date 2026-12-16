@@ -195,12 +195,16 @@ describe("FormularioSolicitud: control positivo (fuera de demo SÍ guarda; si es
   });
 });
 
-describe("FormularioSolicitud: en demo no crea ni guarda nada", () => {
+describe("FormularioSolicitud: en demo no crea nada en el servidor", () => {
+  // Garantía 1 (envío): en demo, o con sinGuardar, jamás hay POST.
   const casos: Array<[string, Props]> = [
     ["demo con la página v1 (no pasa sinGuardar)", { modoDemo: true }],
     ["demo con la página v2 (sinGuardar activo)", { modoDemo: true, sinGuardar: true }],
     ["sinGuardar pedido aunque no sea demo (v2)", { modoDemo: false, sinGuardar: true }],
   ];
+  // Garantía 2 (borrador): solo la v2 (sinGuardar) deja el borrador del navegador intacto. La v1
+  // en demo lo conserva, como antes de la ronda 3: es local al dispositivo, no escribe en Puente.
+  const casosSinBorrador = casos.filter(([, p]) => p.sinGuardar);
 
   it.each(casos)("%s: ningún POST y la pantalla pasa a la demostración", async (_n, props) => {
     const f = montar(props);
@@ -210,7 +214,7 @@ describe("FormularioSolicitud: en demo no crea ni guarda nada", () => {
     expect(f.raiz().type).toBe(ConfirmacionDemo);
   });
 
-  it.each(casos)("%s: no lee, no escribe ni borra el borrador del navegador", async (_n, props) => {
+  it.each(casosSinBorrador)("%s: no lee, no escribe ni borra el borrador del navegador", async (_n, props) => {
     const f = montar(props);
     f.llenarValido();
     vi.advanceTimersByTime(ESPERA_GUARDADO_MS * 5);
@@ -219,9 +223,16 @@ describe("FormularioSolicitud: en demo no crea ni guarda nada", () => {
     expect(tocaElBorrador()).toBe(false);
   });
 
-  it.each(casos)("%s: no restaura el borrador viejo aunque exista", (_n, props) => {
+  it.each(casosSinBorrador)("%s: no restaura el borrador viejo aunque exista", (_n, props) => {
     const f = montar(props);
     expect((f.conId("texto")!.props as { value: string }).value).toBe("");
+  });
+
+  it("demo con la página v1: el borrador local SÍ se guarda (comportamiento previo, lo cubre el E2E)", () => {
+    const f = montar({ modoDemo: true });
+    f.llenarValido();
+    vi.advanceTimersByTime(ESPERA_GUARDADO_MS * 5);
+    expect(tocaElBorrador()).toBe(true);
   });
 
   it("en demo no pide nombre, teléfono ni ubicación (la API los rechazaría)", () => {
