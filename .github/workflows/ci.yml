@@ -247,16 +247,16 @@ jobs:
             npx playwright install --with-deps chromium
           fi
 
-      # Este paso solo corre v1 (publico/panel/meta): PUENTE_E2E_V2 no se define aquí. v2 corre solo
-      # `pais-shell.spec.ts` en los pasos de abajo; el resto de v2 sigue sin CI (deuda en docs/DEUDA.md). Activar v2-iphone-13 (WebKit) requiere además instalar webkit arriba y
-      # PUENTE_E2E_V2=1 PUENTE_E2E_WEBKIT=1 en este paso (ver playwright.config.ts).
+      # Este paso solo corre v1 (publico/panel/meta): PUENTE_E2E_V2 no se define aquí. v2 corre en los
+      # pasos de abajo. Lo único de v2 sin CI es WebKit/Safari (`v2-iphone-13`): exige instalar webkit
+      # arriba y PUENTE_E2E_V2=1 PUENTE_E2E_WEBKIT=1 (ver playwright.config.ts y docs/DEUDA.md).
       - name: Ejecutar E2E
         run: npm run e2e
 
-      # Vigilancia del invariante do-no-harm del país en el shell (barra roja, aviso DEMO, "Llamar"):
-      # los tests unitarios no ven un fallo de `useSearchParams` tras `replaceState`; solo un navegador
-      # real. Mismo build, otro proceso porque PUENTE_UI se lee al arrancar. Solo este spec (escritorio y
-      # Pixel 7, ambos Chromium): el resto de v2 sigue opt-in local (ver playwright.config.ts).
+      # E2E de la interfaz v2 completa (SOS, atrapado, cerca, recursos, vitrina, país en el shell,
+      # chrome móvil, borrar caso): los tests unitarios no ven un fallo de `useSearchParams` tras
+      # `replaceState` ni el orden real del 123 en pantalla; solo un navegador. Mismo build, otro
+      # proceso porque PUENTE_UI se lee al arrancar.
       - name: Arrancar la app v2 (puerto 3100)
         run: |
           PUENTE_UI=v2 nohup npx next start --hostname 127.0.0.1 --port 3100 > next-start-v2.log 2>&1 &
@@ -271,11 +271,16 @@ jobs:
           cat next-start-v2.log
           exit 1
 
-      - name: Ejecutar E2E v2 (país en el shell)
+      # Se pasa el DIRECTORIO, no una lista de archivos: un spec nuevo en e2e/v2/ entra a CI solo, sin
+      # que nadie tenga que acordarse de añadirlo aquí. Qué specs corren en `v2-pixel-7` lo decide
+      # ARCHIVOS_V2_MOVIL en playwright.config.ts. Medido en local: 228 tests, ~3,6 min con 2 workers
+      # (en el runner suma el arranque de Chromium); el tope de abajo avisa si se desboca.
+      - name: Ejecutar E2E v2 (todos los specs, escritorio y Pixel 7)
+        timeout-minutes: 15
         env:
           PUENTE_E2E_V2: "1"
           PLAYWRIGHT_BASE_URL_V2: http://127.0.0.1:3100
-        run: npx playwright test e2e/v2/pais-shell.spec.ts --project=v2 --project=v2-pixel-7
+        run: npx playwright test e2e/v2 --project=v2 --project=v2-pixel-7
 
       # El trace (DOM + red + capturas paso a paso) es lo que permite diagnosticar un fallo de CI
       # sin reproducirlo en local. Solo se sube si algo falló.
