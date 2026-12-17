@@ -10,7 +10,7 @@ inventados. Si algo cambia (por ejemplo, la URL de la demo), se ajusta aquí ant
 
 ## Descripción corta (una línea)
 
-Software abierto para coordinar la ayuda cuando ocurre un desastre. Construyo Puente (MIT), desde Colombia.
+Software abierto para coordinar la ayuda cuando ocurre un desastre. Construyo Puente (AGPL-3.0), desde Colombia.
 
 ## Presentación (Markdown)
 
@@ -20,7 +20,7 @@ Cuando hay un sismo o una inundación, la ayuda existe, pero se duplica, se desv
 necesita. **Puente** es la capa de coordinación: conecta solicitudes de auxilio con organizaciones y
 voluntarios, cuidando la privacidad de las víctimas.
 
-**Qué existe hoy** (todo en el repositorio, licencia MIT):
+**Qué existe hoy** (todo en el repositorio, licencia AGPL-3.0):
 
 - Formulario de solicitud de ayuda y seguimiento sin exponer el teléfono de la persona.
 - Mapa de necesidades por zona con k-anonimato (no se muestran zonas con menos de 5 solicitudes).
@@ -46,5 +46,5 @@ Puedes probarlo, auto-alojarlo o proponer un piloto. Escríbeme desde el reposit
 
 Código: https://github.com/cdgutierrez6/puente
 
-*English, in one line:* Open-source disaster-relief coordination (MIT) built from Colombia, privacy-first;
+*English, in one line:* Open-source disaster-relief coordination (AGPL-3.0) built from Colombia, privacy-first;
 your sponsorship funds hosting, security/legal review and development time.

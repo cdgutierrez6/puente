@@ -251,11 +251,11 @@ export const HOJA_DE_RUTA: readonly ItemHojaDeRuta[] = [
   {
     id: "comunidad-y-licencia",
     area: "proyecto-abierto",
-    titulo: "Código abierto con licencia MIT, guía para contribuir y código de conducta",
+    titulo: "Código abierto con licencia AGPL-3.0, guía para contribuir y código de conducta",
     estado: "hecho",
-    detalle: "Cualquiera puede leer el código, copiarlo y proponer cambios.",
+    detalle: "Cualquiera puede leer el código, usarlo y proponer cambios; quien lo ofrezca como servicio publica sus cambios.",
     evidencia: [
-      { tipo: "documento", ruta: "LICENSE", etiqueta: "Licencia MIT" },
+      { tipo: "documento", ruta: "LICENSE", etiqueta: "Licencia AGPL-3.0" },
       { tipo: "documento", ruta: "CONTRIBUTING.md", etiqueta: "Cómo contribuir" },
       { tipo: "documento", ruta: "CODE_OF_CONDUCT.md", etiqueta: "Código de conducta" },
     ],

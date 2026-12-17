@@ -4,7 +4,7 @@
 It connects requests for help with the organizations and people who can fulfil them, while
 protecting the data of the person asking.
 
-[Español](README.md) · [Real pilot status](docs/DEUDA.md) · [How to contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Español](README.md) · [Real pilot status](docs/DEUDA.md) · [How to contribute](CONTRIBUTING.md) · [AGPL-3.0 license](LICENSE)
 
 > **If you or someone near you is in danger, call 123 (Colombia's emergency number).** Puente is
 > not an emergency line. Today **nobody answers SOS alerts through Puente**: the `/sos` page only
@@ -203,4 +203,12 @@ Emergencies and risk: **UNGRD**. Borders (in preparation): **geoBoundaries** (CC
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+AGPL-3.0-only. See [LICENSE](LICENSE). Copyright © 2026 Cristian Daniel Gutiérrez S.
+
+You can use Puente inside your organization at no cost. If you modify it and offer it as a
+network service to other people, the AGPL requires you to offer them the source code of your
+changes.
+
+Versions published up to 17 December 2026 (commit `bee5c34` and earlier) were distributed
+under MIT; that license still applies to whoever obtained them that way. This is not legal
+advice: if your case is unclear, ask a lawyer.

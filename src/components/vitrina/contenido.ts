@@ -34,8 +34,8 @@ export const SECCION_DEMO = {
 
 export const HECHOS_COMPROBABLES = [
   {
-    titulo: "Licencia MIT",
-    descripcion: "Puedes leer, usar y adaptar el código.",
+    titulo: "Licencia AGPL-3.0",
+    descripcion: "Puedes leer, usar y adaptar el código. Quien lo ofrezca como servicio publica sus cambios.",
     etiquetaEnlace: "Ver la licencia",
     href: URL_LICENCIA,
   },
