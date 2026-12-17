@@ -4,7 +4,7 @@
 Conecta las solicitudes de ayuda con las organizaciones y personas que pueden atenderlas, cuidando
 los datos de quien pide.
 
-[English](README.en.md) · [Estado real del piloto](docs/DEUDA.md) · [Cómo contribuir](CONTRIBUTING.md) · [Licencia MIT](LICENSE)
+[English](README.en.md) · [Estado real del piloto](docs/DEUDA.md) · [Cómo contribuir](CONTRIBUTING.md) · [Licencia AGPL-3.0](LICENSE)
 
 > **Si usted o alguien cerca está en peligro, llame al 123.** Puente no es una línea de emergencias.
 > Hoy **nadie atiende alertas SOS a través de Puente**: la pantalla `/sos` solo te manda primero a
@@ -202,4 +202,11 @@ Emergencias y riesgo: **UNGRD**. Fronteras (en preparación): **geoBoundaries** 
 
 ## Licencia
 
-MIT. Ver [LICENSE](LICENSE).
+AGPL-3.0-only. Ver [LICENSE](LICENSE). Copyright © 2026 Cristian Daniel Gutiérrez S.
+
+Puedes usar Puente en tu organización sin costo. Si lo modificas y lo ofreces como servicio a
+otras personas por red, la AGPL te obliga a ofrecerles el código fuente de tus cambios.
+
+Las versiones publicadas hasta el 17 de diciembre de 2026 (commit `bee5c34` y anteriores) se
+distribuyeron bajo MIT; esa licencia sigue valiendo para quien las obtuvo así. Esto no es
+asesoría legal: si tu caso es dudoso, consúltalo con un abogado.

@@ -7,6 +7,11 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
 
 ## [Sin publicar]
 
+### Cambiado
+- **Licencia:** de MIT a AGPL-3.0-only. Quien ofrezca una versión modificada como servicio por
+  red debe publicar el código de sus cambios. Las versiones hasta el commit `bee5c34`
+  (17 de diciembre de 2026) se publicaron bajo MIT y esa licencia sigue valiendo para ellas.
+
 ### Añadido
 - Archivos de comunidad y gobernanza: `SECURITY.md`, `CODE_OF_CONDUCT.md`, `CONTRIBUTING.md`,
   `GOVERNANCE.md`, `CHANGELOG.md`, plantillas de issues y de pull request, y una prueba que

@@ -74,7 +74,10 @@ describe("PortadaVitrina", () => {
 
   it("no inventa cifras, testimonios ni logos", () => {
     const texto = html.replace(/<[^>]*>/g, " ");
-    const numeros = (texto.match(/\d+/g) ?? []).filter((n) => !["60", "123", "119", "132", "144", "1", "2", "3", "4", "5"].includes(n));
+    // "AGPL-3.0" es el nombre de la licencia, no una cifra: se excluye ese identificador exacto
+    // para no ampliar la lista de números permitidos (que debilitaría esta guarda).
+    const sinNombreDeLicencia = texto.replaceAll("AGPL-3.0", " ");
+    const numeros = (sinNombreDeLicencia.match(/\d+/g) ?? []).filter((n) => !["60", "123", "119", "132", "144", "1", "2", "3", "4", "5"].includes(n));
     // Permitidos: 60 s, el 123, las líneas 119/132/144 que ya cita la FAQ, pasos y "5 casos" del mapa.
     expect(numeros).toEqual([]);
     expect(texto).not.toMatch(/testimonio|nos usan|confían en nosotros|\bclientes\b/i);
