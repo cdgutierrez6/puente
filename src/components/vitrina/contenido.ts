@@ -1,0 +1,70 @@
+import { URL_CI, URL_LICENCIA } from "./enlaces";
+
+/**
+ * Texto propio de la vitrina. Lo demás (respuesta directa, cómo funciona, hechos, roles, FAQ) se
+ * REUTILIZA de `content/inicio.ts`: una sola fuente de verdad por dato.
+ *
+ * Regla de honestidad: aquí no hay cifras de impacto, testimonios ni logos. Cada afirmación se
+ * puede comprobar en el repositorio o en la demo; un test lo vigila.
+ */
+export const HEROE = {
+  etiqueta: "Código abierto · hecho en Colombia",
+  titulo: "Conectamos a quien necesita ayuda con quien puede darla.",
+  descripcion:
+    "Puente es una herramienta para coordinar la ayuda en un desastre. Lo que ves aquí es una demostración con datos de ejemplo: pruébala en un minuto.",
+} as const;
+
+export const ACCIONES_HEROE = {
+  probar: "Probar la demo (60 s)",
+  apoyar: "Apoyar en GitHub Sponsors",
+  empresas: "Para empresas",
+} as const;
+
+export const LINEA_EMERGENCIA = {
+  pregunta: "¿Necesitas ayuda de verdad?",
+  accion: "Llama al 123",
+  // Empieza por el texto visible ("Llama al 123"): el nombre accesible debe contenerlo (WCAG 2.5.3).
+  etiquetaAccesible: "Llama al 123, línea de emergencias",
+} as const;
+
+export const SECCION_DEMO = {
+  titulo: "Míralo funcionar en 60 segundos",
+  aviso: "Todo lo que verás son casos ficticios. No escribas datos reales.",
+} as const;
+
+export const HECHOS_COMPROBABLES = [
+  {
+    titulo: "Licencia MIT",
+    descripcion: "Puedes leer, usar y adaptar el código.",
+    etiquetaEnlace: "Ver la licencia",
+    href: URL_LICENCIA,
+  },
+  {
+    titulo: "Pruebas automáticas públicas",
+    descripcion: "Cada cambio pasa por pruebas que cualquiera puede revisar.",
+    etiquetaEnlace: "Ver las pruebas",
+    href: URL_CI,
+  },
+] as const;
+
+export const PARA_EMPRESAS = {
+  clave: "empresa",
+  titulo: "Quiero evaluar Puente en mi empresa",
+  descripcion: "Es código abierto: puedes revisarlo y probar la demo antes de hablar con nadie.",
+  etiquetaCta: "Para empresas",
+} as const;
+
+/**
+ * Aclaración que acompaña SIEMPRE a la invitación a apoyar: el dinero al software no es una
+ * donación a las personas afectadas. Es el mayor riesgo de confianza de esta portada.
+ */
+export const APOYO = {
+  titulo: "Código abierto y apoyo",
+  texto:
+    "Puente es software libre y lo mantiene una persona. Si quieres que siga existiendo, puedes apoyarlo en GitHub Sponsors.",
+  aclaracion:
+    "Apoyar el software no es donar a las personas afectadas por un desastre: ese apoyo mantiene el código, no llega a quien pide ayuda.",
+  etiquetaCta: "Apoyar en GitHub Sponsors",
+  enlaceDonar: { etiqueta: "Si quieres ayudar a personas afectadas, empieza aquí", href: "/ayudar" },
+} as const;
+

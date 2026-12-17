@@ -1,0 +1,165 @@
+name: Release
+
+# Publica las imágenes de Puente en GHCR cuando se empuja una etiqueta de versión (vX.Y.Z).
+# Por cada imagen: build, SBOM (SPDX), provenance, firma keyless con cosign y SBOM adjunto
+# al GitHub Release. Guía de uso: docs/AUTOALOJAMIENTO.md.
+#
+# Qué NO hace, a propósito:
+#  - No publica el Release: lo deja en borrador para que una persona revise las notas
+#    (el CHANGELOG lo escribe T0.6). Publicar es una decisión humana.
+#  - No usa secretos propios: solo el GITHUB_TOKEN efímero y el token OIDC del job.
+#  - No ejecuta la imagen: arrancarla exige una base de datos y el entorno completo; eso lo
+#    cubre el smoke test de despliegue (T4.6), no este workflow.
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+      - "v[0-9]+.[0-9]+.[0-9]+-*"
+
+# Mínimo global. Cada job declara solo lo que necesita (ver abajo).
+permissions:
+  contents: read
+
+# Una etiqueta = una publicación. Nunca cancelar a medias: una imagen subida sin firmar
+# es peor que esperar a que termine.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  verificar-etiqueta:
+    name: Verificar etiqueta contra package.json
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Un tag que no coincide con package.json publicaría una imagen con una versión
+      # que miente sobre su contenido. Falla antes de gastar minutos de build.
+      - name: La etiqueta debe ser v + versión de package.json
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "$TAG" != "v${version}" ]; then
+            echo "::error::La etiqueta ${TAG} no coincide con package.json (v${version})."
+            exit 1
+          fi
+
+  imagen:
+    name: Imagen ${{ matrix.nombre }}
+    needs: verificar-etiqueta
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write # adjuntar el SBOM al Release (borrador)
+      packages: write # publicar en GHCR
+      id-token: write # firma keyless con cosign (OIDC, sin claves de larga vida)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # `target` es la etapa del Dockerfile. `nombre` es el sufijo en GHCR.
+          - nombre: puente
+            target: runner
+            sufijo: ""
+          - nombre: puente-migrator
+            target: migrator
+            sufijo: "-migrator"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # metadata-action pasa el nombre a minúsculas (GHCR lo exige) y arma etiquetas OCI.
+      # `latest` solo para versiones estables: una pre-release (vX.Y.Z-rc.1) no lo mueve.
+      - name: Etiquetas y labels de la imagen
+        id: meta
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
+        with:
+          images: ${{ env.REGISTRY }}/${{ github.repository }}${{ matrix.sufijo }}
+          tags: |
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{major}},enable=${{ !contains(github.ref_name, '-') && !startsWith(github.ref_name, 'v0.') }}
+
+      - name: Build y publicación
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          target: ${{ matrix.target }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Solo amd64: el motor de Prisma y argon2 traen binarios por arquitectura y la
+          # emulación arm64 triplica el tiempo. Añadir arm64 es una decisión de demanda.
+          platforms: linux/amd64
+          # SBOM y provenance quedan como attestations dentro del registro, junto a la imagen.
+          sbom: true
+          provenance: mode=max
+          cache-from: type=gha,scope=${{ matrix.nombre }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.nombre }}
+
+      # SBOM como archivo, para quien lo quiera leer sin hablar con el registro.
+      # Se genera desde el digest publicado, no desde una etiqueta que pudiera moverse.
+      - name: SBOM (SPDX JSON)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: ${{ env.REGISTRY }}/${{ github.repository }}${{ matrix.sufijo }}@${{ steps.build.outputs.digest }}
+          format: spdx-json
+          output-file: ${{ matrix.nombre }}-${{ github.ref_name }}.spdx.json
+          upload-artifact: true
+          upload-release-assets: false
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      # Firma por digest (nunca por etiqueta) y SBOM como attestation firmada. Keyless:
+      # la identidad es este workflow, verificable con `cosign verify` (ver AUTOALOJAMIENTO).
+      - name: Firmar imagen y attestation del SBOM
+        env:
+          IMAGEN: ${{ env.REGISTRY }}/${{ github.repository }}${{ matrix.sufijo }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          SBOM: ${{ matrix.nombre }}-${{ github.ref_name }}.spdx.json
+        run: |
+          ref="$(echo "${IMAGEN}" | tr '[:upper:]' '[:lower:]')@${DIGEST}"
+          cosign sign --yes "${ref}"
+          cosign attest --yes --type spdxjson --predicate "${SBOM}" "${ref}"
+
+      # Release en BORRADOR: si no existe se crea vacío, y el SBOM se adjunta igual.
+      # `--clobber` hace idempotente re-ejecutar el job. Publicarlo lo decide una persona.
+      - name: Adjuntar SBOM al Release (borrador)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          SBOM: ${{ matrix.nombre }}-${{ github.ref_name }}.spdx.json
+        run: |
+          if ! gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release create "${TAG}" --draft --verify-tag --title "${TAG}" \
+              --notes "Borrador creado por el workflow de release. Las notas las completa una persona."
+          fi
+          gh release upload "${TAG}" "${SBOM}" --clobber
+
+      - name: Resumen
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+          IMAGEN: ${{ env.REGISTRY }}/${{ github.repository }}${{ matrix.sufijo }}
+        run: |
+          {
+            echo "### ${{ matrix.nombre }}"
+            echo ""
+            echo "- Imagen: \`${IMAGEN}@${DIGEST}\`"
+            echo "- Firmada con cosign (keyless) y con SBOM SPDX adjunto."
+          } >> "${GITHUB_STEP_SUMMARY}"

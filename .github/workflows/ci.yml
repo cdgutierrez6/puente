@@ -1,14 +1,60 @@
 name: CI
 
+# Corre en master/develop, en toda rama feat/* (el objetivo es enterarse en la rama, no en el PR)
+# y en los PR hacia master/develop. Una rama con PR abierto dispara las dos (push y pull_request):
+# es el precio de cubrir ramas sin PR; la concurrencia de abajo evita que se acumulen.
 on:
   push:
-    branches: [master, develop]
+    branches: [master, develop, "feat/**"]
   pull_request:
     branches: [master, develop]
 
+# Mínimo privilegio: ningún job de CI escribe en el repo. Si uno necesita más, lo declara él.
+permissions:
+  contents: read
+
+# Un push nuevo cancela la corrida anterior de la misma rama. master/develop NO se cancelan:
+# cada commit integrado debe quedar con su propio resultado verde o rojo.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/develop' }}
+
+# Las acciones van fijadas por SHA de commit (un tag es movible; un SHA no). El comentario dice
+# la versión para que Dependabot (github-actions) las actualice con su PR.
+env:
+  NODE_VERSION: 24
+
 jobs:
-  build:
+  # ---------------------------------------------------------------------------------------------
+  # Dependencias de producción: falla si hay una vulnerabilidad alta o crítica. Va aparte (sin
+  # BD) para dar el aviso en segundos. Se excluyen las devDependencies porque no llegan a Vercel;
+  # sus avisos (vitest 2.x) están documentados como deuda y se revisan con Dependabot.
+  # ---------------------------------------------------------------------------------------------
+  auditoria:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      # Umbral explícito: alto/crítico falla, salvo los avisos NOMBRADOS y con fecha límite en
+      # scripts/auditoria-dependencias.ts (documentados en docs/DEUDA.md). No es `|| true`.
+      - name: Auditar dependencias de producción
+        run: npm run audit:prod
+
+  # ---------------------------------------------------------------------------------------------
+  # Calidad: lint, tipos, esquema vs migraciones, build real y tests (unit + integración) con
+  # cobertura. Los umbrales de cobertura viven en vitest.config.ts: aquí solo se ejecutan.
+  # ---------------------------------------------------------------------------------------------
+  calidad:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
 
     services:
       postgres:
@@ -27,14 +73,20 @@ jobs:
 
     env:
       DATABASE_URL: postgresql://postgres:postgres@localhost:5432/puente_test?schema=public
-      AUTH_SECRET: ci-secret-para-tests-0000
+      # El schema declara directUrl: sin DIRECT_URL, `prisma migrate` aborta. En CI no hay pgbouncer.
+      DIRECT_URL: postgresql://postgres:postgres@localhost:5432/puente_test?schema=public
+      # La guarda de src/test/setup.ts prefiere esta variable; el nombre de la BD debe contener "test".
+      DATABASE_URL_TEST: postgresql://postgres:postgres@localhost:5432/puente_test?schema=public
+      AUTH_SECRET: ci-secret-para-tests-0000-0000-0000
 
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: 24
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
           cache: npm
 
       - name: Instalar dependencias
@@ -46,14 +98,276 @@ jobs:
       - name: Generar tipos de rutas de Next
         run: npx next typegen
 
-      - name: Aplicar migraciones (DB de test)
+      - name: Aplicar migraciones (BD de test)
         run: npx prisma migrate deploy
+
+      # Detecta un cambio en schema.prisma sin su migración: compara la BD ya migrada contra el
+      # schema y sale con código 2 si difieren. Sin esto el deploy-db aplicaría un estado distinto
+      # al que el código espera. El script descarta un único falso positivo conocido de Prisma
+      # (índice `raw(text_pattern_ops)` de geo_unidad.ruta) y verifica ese índice en la BD; ver
+      # el encabezado de scripts/verificar-drift-schema.ts.
+      - name: Verificar que schema.prisma coincide con las migraciones
+        run: npx tsx scripts/verificar-drift-schema.ts
 
       - name: Lint
         run: npm run lint
 
       - name: Typecheck
-        run: npx tsc --noEmit
+        run: npm run typecheck
 
-      - name: Tests
-        run: npm run test:run
+      # Falla en CI el primer error de build, no en Vercel.
+      # `next build` corre con NODE_ENV=production y ahí src/lib/env.ts rechaza una BD en localhost,
+      # exige PUENTE_MODO explícito y exige que DATABASE_URL sea la POOLED. El build NO se conecta a
+      # la BD, así que se le da un host no local inexistente (.invalid, RFC 2606) con
+      # `pgbouncer=true` (la señal de "pooled" de Prisma): valida la config sin tocar la BD de test.
+      - name: Build de producción
+        env:
+          PUENTE_MODO: demo
+          DATABASE_URL: postgresql://build:build@db.build.invalid:5432/build?pgbouncer=true
+          DIRECT_URL: postgresql://build:build@db.build.invalid:5432/build
+        run: npx next build
+
+      - name: Tests con cobertura (unit + integración)
+        run: npm run test:coverage
+
+      - name: Subir cobertura
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cobertura
+          path: coverage/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------------------------
+  # E2E: Playwright contra el build REAL (`next build` + `next start`), no contra `next dev`.
+  # Modo demo, BD con el seed demo, y SIN ANTHROPIC_API_KEY: el recorrido completo debe
+  # funcionar sin IA externa (invariante del modo demo).
+  # ---------------------------------------------------------------------------------------------
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: puente_e2e
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # `next start` corre con NODE_ENV=production y src/lib/env.ts rechaza ahí un host localhost.
+      # El paso "Alias de host" apunta este nombre a 127.0.0.1 para que la validación de
+      # producción se ejercite de verdad, en vez de relajarla solo para CI.
+      # Esta BD (puente_e2e) es EXCLUSIVA del E2E: los tests de integración corren en el job
+      # `calidad` contra puente_test. Su equivalente local es DATABASE_URL_E2E (playwright.config.ts).
+      # `pgbouncer=true` solo satisface la regla "DATABASE_URL pooled" de env.ts en producción: este
+      # Postgres de CI no tiene pooler y la bandera solo desactiva los prepared statements.
+      DATABASE_URL: postgresql://postgres:postgres@db.e2e.internal:5432/puente_e2e?schema=public&pgbouncer=true
+      DIRECT_URL: postgresql://postgres:postgres@db.e2e.internal:5432/puente_e2e?schema=public
+      PUENTE_MODO: demo
+      AUTH_URL: http://127.0.0.1:3000
+      AUTH_TRUST_HOST: "true"
+      PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+
+      - name: Alias de host para la BD (ver nota en env)
+        run: echo "127.0.0.1 db.e2e.internal" | sudo tee -a /etc/hosts
+
+      # Secretos efímeros por corrida: nada fijo en el repo. ::add-mask:: los oculta en el log.
+      - name: Generar secretos efímeros
+        run: |
+          auth_secret="$(openssl rand -base64 48 | tr -d '\n')"
+          demo_password="$(openssl rand -base64 24 | tr -d '\n=+/')"
+          echo "::add-mask::$auth_secret"
+          echo "::add-mask::$demo_password"
+          echo "AUTH_SECRET=$auth_secret" >> "$GITHUB_ENV"
+          echo "DEMO_COORD_PASSWORD=$demo_password" >> "$GITHUB_ENV"
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Generar tipos de rutas de Next
+        run: npx next typegen
+
+      - name: Aplicar migraciones
+        run: npx prisma migrate deploy
+
+      # `db:seed:demo` (prisma/seed-demo.ts) lee DEMO_COORD_PASSWORD, generada arriba. Si el seed
+      # falla, el job falla a propósito: un E2E sin datos de ejemplo daría un verde engañoso.
+      - name: Sembrar datos de demostración
+        run: npm run db:seed:demo
+
+      - name: Build de producción
+        run: npx next build
+
+      - name: Arrancar la app
+        run: |
+          nohup npx next start --hostname 127.0.0.1 --port 3000 > next-start.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl --silent --fail --output /dev/null http://127.0.0.1:3000/; then
+              echo "App lista tras ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "La app no respondió en 60 s. Log:"
+          cat next-start.log
+          exit 1
+
+      - name: Caché de navegadores de Playwright
+        id: cache-playwright
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      - name: Instalar Chromium de Playwright
+        run: |
+          if [ "${{ steps.cache-playwright.outputs.cache-hit }}" = "true" ]; then
+            npx playwright install-deps chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
+
+      # Este paso solo corre v1 (publico/panel/meta): PUENTE_E2E_V2 no se define aquí. v2 corre en los
+      # pasos de abajo. Lo único de v2 sin CI es WebKit/Safari (`v2-iphone-13`): exige instalar webkit
+      # arriba y PUENTE_E2E_V2=1 PUENTE_E2E_WEBKIT=1 (ver playwright.config.ts y docs/DEUDA.md).
+      - name: Ejecutar E2E
+        run: npm run e2e
+
+      # E2E de la interfaz v2 completa (SOS, atrapado, cerca, recursos, vitrina, país en el shell,
+      # chrome móvil, borrar caso): los tests unitarios no ven un fallo de `useSearchParams` tras
+      # `replaceState` ni el orden real del 123 en pantalla; solo un navegador. Mismo build, otro
+      # proceso porque PUENTE_UI se lee al arrancar.
+      - name: Arrancar la app v2 (puerto 3100)
+        run: |
+          PUENTE_UI=v2 nohup npx next start --hostname 127.0.0.1 --port 3100 > next-start-v2.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl --silent --fail --output /dev/null http://127.0.0.1:3100/; then
+              echo "App v2 lista tras ${i}s"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "La app v2 no respondió en 60 s. Log:"
+          cat next-start-v2.log
+          exit 1
+
+      # Se pasa el DIRECTORIO, no una lista de archivos: un spec nuevo en e2e/v2/ entra a CI solo, sin
+      # que nadie tenga que acordarse de añadirlo aquí. Qué specs corren en `v2-pixel-7` lo decide
+      # ARCHIVOS_V2_MOVIL en playwright.config.ts. Medido en local: 228 tests, ~3,6 min con 2 workers
+      # (en el runner suma el arranque de Chromium); el tope de abajo avisa si se desboca.
+      - name: Ejecutar E2E v2 (todos los specs, escritorio y Pixel 7)
+        timeout-minutes: 15
+        env:
+          PUENTE_E2E_V2: "1"
+          PLAYWRIGHT_BASE_URL_V2: http://127.0.0.1:3100
+        run: npx playwright test e2e/v2 --project=v2 --project=v2-pixel-7
+
+      # El trace (DOM + red + capturas paso a paso) es lo que permite diagnosticar un fallo de CI
+      # sin reproducirlo en local. Solo se sube si algo falló.
+      - name: Subir trace y reporte de Playwright
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-trace
+          path: |
+            test-results/
+            playwright-report/
+            next-start.log
+            next-start-v2.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------------------------
+  # Revisión de dependencias del PR: bloquea un PR que AÑADE una dependencia con vulnerabilidad
+  # alta o crítica. Complementa a `auditoria` (que mira lo ya instalado) mirando el DIFF del
+  # lockfile. Solo en PR: el action compara base contra head.
+  # ---------------------------------------------------------------------------------------------
+  revision-dependencias:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+
+  # ---------------------------------------------------------------------------------------------
+  # SonarCloud. Se omite SIN fallar mientras no exista el secreto SONAR_TOKEN (decisión D15) y en
+  # PR desde forks (GitHub no les pasa secretos). El token solo lo lee el escáner, nunca un `run`.
+  # Reutiliza el lcov del job `calidad`: no vuelve a correr los tests.
+  # ---------------------------------------------------------------------------------------------
+  sonar:
+    needs: calidad
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - name: Avisar si Sonar está desactivado
+        if: env.SONAR_TOKEN == ''
+        run: echo "::notice::SonarCloud omitido, falta el secreto SONAR_TOKEN (decisión D15)."
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.SONAR_TOKEN != ''
+        with:
+          persist-credentials: false
+          # Sonar atribuye código nuevo con el historial: un clon superficial lo falsea.
+          fetch-depth: 0
+
+      - name: Descargar cobertura
+        if: env.SONAR_TOKEN != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cobertura
+          path: coverage/
+
+      - name: Analizar con SonarCloud
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+
+  # ---------------------------------------------------------------------------------------------
+  # Resultado único para la protección de ramas: se marca ESTE check como requerido en vez de
+  # cada job, así añadir o renombrar un job no obliga a tocar la configuración del repo.
+  # `sonar` queda fuera a propósito: es informativo y puede estar desactivado.
+  # ---------------------------------------------------------------------------------------------
+  ci-ok:
+    if: always()
+    needs: [auditoria, calidad, e2e, revision-dependencias]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # `revision-dependencias` se omite (skipped) fuera de un PR: eso es válido. Cualquier otro
+      # resultado distinto de success es un fallo real.
+      - name: Exigir que los jobs obligatorios pasaron
+        env:
+          RESULTADOS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          for r in $RESULTADOS; do
+            if [ "$r" != "success" ] && [ "$r" != "skipped" ]; then
+              echo "Un job obligatorio terminó en '$r'."
+              exit 1
+            fi
+          done

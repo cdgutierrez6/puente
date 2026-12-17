@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1620" width="1080" height="1620" role="img" aria-labelledby="titulo descripcion">
+<title id="titulo">Tarjeta para cuando estás atrapado o atrapada</title>
+<desc id="descripcion">Si hay riesgo para tu vida, llama al 123. 1. Mantén la calma y respira despacio. 2. Cúbrete boca y nariz con tela. 3. No enciendas fuego ni interruptores: puede haber gas. 4. Usa un silbato o golpea metal; evita gritar. 5. Si tienes señal, avisa por mensaje de texto. Texto provisional tomado de la UNGRD; aún sin firma de un experto. Puente no es el servicio de emergencias y no puede asegurar que alguien llegue. Un teléfono no reemplaza el silbato ni los golpes.</desc>
+<rect width="1080" height="1620" fill="#ffffff"/>
+<rect x="0" y="0" width="1080" height="210" fill="#b42318"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="56" font-weight="bold" fill="#ffffff"><tspan x="72" y="96">Si hay riesgo para tu</tspan><tspan x="72" y="169">vida, llama al 123.</tspan></text>
+<circle cx="104" cy="302" r="32" fill="#111111"/>
+<text x="104" y="320" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="bold" fill="#ffffff">1</text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="normal" fill="#111111"><tspan x="168" y="326">Mantén la calma y respira</tspan><tspan x="168" y="394">despacio.</tspan></text>
+<circle cx="104" cy="478" r="32" fill="#111111"/>
+<text x="104" y="496" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="bold" fill="#ffffff">2</text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="normal" fill="#111111"><tspan x="168" y="502">Cúbrete boca y nariz con</tspan><tspan x="168" y="570">tela.</tspan></text>
+<circle cx="104" cy="654" r="32" fill="#111111"/>
+<text x="104" y="672" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="bold" fill="#ffffff">3</text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="normal" fill="#111111"><tspan x="168" y="678">No enciendas fuego ni</tspan><tspan x="168" y="746">interruptores: puede haber</tspan><tspan x="168" y="814">gas.</tspan></text>
+<circle cx="104" cy="898" r="32" fill="#111111"/>
+<text x="104" y="916" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="bold" fill="#ffffff">4</text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="normal" fill="#111111"><tspan x="168" y="922">Usa un silbato o golpea</tspan><tspan x="168" y="990">metal; evita gritar.</tspan></text>
+<circle cx="104" cy="1074" r="32" fill="#111111"/>
+<text x="104" y="1092" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="bold" fill="#ffffff">5</text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="52" font-weight="normal" fill="#111111"><tspan x="168" y="1098">Si tienes señal, avisa por</tspan><tspan x="168" y="1166">mensaje de texto.</tspan></text>
+<line x1="72" y1="1230" x2="1008" y2="1230" stroke="#444444" stroke-width="2"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="normal" fill="#444444"><tspan x="72" y="1294">Texto provisional tomado de la UNGRD; aún sin</tspan><tspan x="72" y="1338">firma de un experto.</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="normal" fill="#444444"><tspan x="72" y="1406">Fuente: UNGRD.</tspan></text>
+<text font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="normal" fill="#444444"><tspan x="72" y="1474">Puente no es el servicio de emergencias y no</tspan><tspan x="72" y="1518">puede asegurar que alguien llegue. Un teléfono</tspan><tspan x="72" y="1562">no reemplaza el silbato ni los golpes.</tspan></text>
+</svg>

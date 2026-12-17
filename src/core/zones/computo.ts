@@ -3,11 +3,12 @@ import { prisma as prismaDefault } from "../../lib/db";
 import { calcularIndiceZona } from "./indice";
 import { getIncidenteActivo } from "../incidentes/activo";
 import { UMBRAL_K_ANONIMATO, type CapasZona } from "./contract";
+import type { TipoIncidente } from "../domain/enums";
 
 /**
  * Cómputo y persistencia del índice de vulnerabilidad por zona para el incidente activo.
  *
- * Capas: `impactoEvento` (solicitudes agregadas) + `ipm`/`amenaza` reales de ZonaBase (DANE/NSR-10).
+ * Capas: `impactoEvento` (solicitudes agregadas) + `ipm` (DANE) + `amenaza` sísmica (NSR-10) SOLO si el incidente es SISMO.
  * `exposicion` (población) sigue pendiente → se excluye globalmente del cómputo. Para que el ranking
  * sea COMPARABLE entre zonas, TODAS usan el mismo vector de capas: ipm/amenaza que falten se IMPUTAN
  * a un valor NEUTRO (no se renormalizan hacia fuera, lo que inflaría a las zonas sin datos).
@@ -32,6 +33,50 @@ interface FilaAgg {
 const n = (v: bigint | number): number => (typeof v === "bigint" ? Number(v) : v);
 const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x);
 
+/** Datos estructurales de un municipio tal como salen de ZonaBase (cualquiera puede faltar). */
+export interface BaseEstructural {
+  ipm?: number | null;
+  /** Amenaza SÍSMICA (NSR-10 Aa). Solo describe sismo; NO se debe leer para otros tipos. */
+  amenaza?: number | null;
+}
+
+/**
+ * Tipos de incidente cuya amenaza describe `ZonaBase.amenaza`. Hoy solo SISMO: ese campo es la
+ * amenaza sísmica NSR-10. Usarla para una inundación priorizaría con el peligro equivocado.
+ * Cuando exista una capa por tipo (ZonaAmenaza, T10.32) se añade aquí o se reemplaza esta regla.
+ */
+export const TIPOS_CON_AMENAZA_EN_ZONA_BASE: readonly TipoIncidente[] = ["SISMO"];
+
+export const usaAmenazaDeZonaBase = (tipo: TipoIncidente): boolean =>
+  TIPOS_CON_AMENAZA_EN_ZONA_BASE.includes(tipo);
+
+/**
+ * Arma las capas de UNA zona y cuáles cuentan como conocidas, según el tipo de incidente.
+ * Pura (sin BD) para poder probar la regla. Para tipos distintos de SISMO ni siquiera toca
+ * `base.amenaza`: la capa se EXCLUYE de `conocidas` y el índice renormaliza los pesos sobre el
+ * resto (calcularIndiceZona), en vez de imputar un valor que parecería un dato.
+ */
+export function capasDeZona(
+  tipo: TipoIncidente,
+  base: BaseEstructural | undefined,
+  impactoEvento: number,
+): { capas: CapasZona; conocidas: (keyof CapasZona)[] } {
+  const conAmenaza = usaAmenazaDeZonaBase(tipo);
+  const conocidas: (keyof CapasZona)[] = conAmenaza
+    ? ["impactoEvento", "ipm", "amenaza"]
+    : ["impactoEvento", "ipm"];
+  return {
+    conocidas,
+    capas: {
+      ipm: base?.ipm ?? CAPA_NEUTRA,
+      // Fuera de `conocidas` el valor se ignora; 0 es solo relleno de tipo, no un dato.
+      amenaza: conAmenaza ? (base?.amenaza ?? CAPA_NEUTRA) : 0,
+      exposicion: 0, // fuera de capasConocidas → ignorada
+      impactoEvento,
+    },
+  };
+}
+
 export async function computarIndicesZona(
   db: PrismaClient = prismaDefault,
   ahora: Date = new Date(),
@@ -42,6 +87,10 @@ export async function computarIndicesZona(
     : await getIncidenteActivo(db); // fuente única (mismo incidente que el intake y el banner)
   if (!incidente || incidente.fase === "CERRADO") return null;
   const fase = incidente.fase as Exclude<FaseIncidente, "CERRADO">;
+  // El tipo decide qué capa de amenaza aplica (getIncidenteActivo no lo expone; lectura mínima).
+  const tipoFila = await db.incidente.findUnique({ where: { id: incidente.id }, select: { tipo: true } });
+  const tipo: TipoIncidente = tipoFila?.tipo ?? "OTRO";
+  const leeAmenaza = usaAmenazaDeZonaBase(tipo);
 
   // Solo casos FRESCOS (no vencidos) → el índice refleja la necesidad ACTUAL, no la histórica
   // (coherente con la frescura del mapa; lección Verificado19s: los pedidos viejos engañan).
@@ -64,7 +113,8 @@ export async function computarIndicesZona(
   // Capas ESTRUCTURALES reales (ZonaBase): ipm + amenaza si existen para el municipio.
   const bases = await db.zonaBase.findMany({
     where: { codMpio: { in: codMpios } },
-    select: { codMpio: true, ipm: true, amenaza: true, exposicion: true },
+    // `amenaza` (sísmica) solo se pide si el incidente es sísmico.
+    select: { codMpio: true, ipm: true, amenaza: leeAmenaza, exposicion: true },
   });
   const baseDe = new Map(bases.map((b) => [b.codMpio, b]));
 
@@ -75,16 +125,10 @@ export async function computarIndicesZona(
     });
     for (const f of filas) {
       const base = baseDe.get(f.codMpio);
-      // TODAS las zonas usan las MISMAS capas conocidas (impacto+ipm+amenaza) → comparables.
-      // ipm/amenaza ausentes se imputan a NEUTRO (no se excluyen, lo que dejaría el impacto sin
-      // diluir e inflaría a las zonas sin datos). `exposicion` se excluye globalmente (sin datos).
-      const capas: CapasZona = {
-        ipm: base?.ipm ?? CAPA_NEUTRA,
-        amenaza: base?.amenaza ?? CAPA_NEUTRA,
-        exposicion: 0, // fuera de capasConocidas → ignorada
-        impactoEvento: impactoDe(f),
-      };
-      const conocidas: (keyof CapasZona)[] = ["impactoEvento", "ipm", "amenaza"];
+      // TODAS las zonas del incidente usan las MISMAS capas conocidas → comparables.
+      // ipm (y amenaza si aplica) ausentes se imputan a NEUTRO; una capa sin dato para el TIPO
+      // (p. ej. amenaza en inundación) se excluye y los pesos se renormalizan.
+      const { capas, conocidas } = capasDeZona(tipo, base, impactoDe(f));
       const res = calcularIndiceZona(
         { codMpio: f.codMpio, fase, capas, capasConocidas: conocidas, soporteMuestral: n(f.total) },
         UMBRAL_SMALL_CELL,

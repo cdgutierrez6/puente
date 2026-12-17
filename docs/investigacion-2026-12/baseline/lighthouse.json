@@ -1,0 +1,198 @@
+[
+  {
+    "ruta": "/",
+    "corridas": [
+      {
+        "rendimiento": 100,
+        "accesibilidad": 100,
+        "mejoresPracticas": 100,
+        "seo": 66,
+        "lcpMs": 912,
+        "fcpMs": 912,
+        "tbtMs": 28,
+        "cls": 0,
+        "speedIndexMs": 912
+      },
+      {
+        "rendimiento": 100,
+        "accesibilidad": 100,
+        "mejoresPracticas": 100,
+        "seo": 66,
+        "lcpMs": 908,
+        "fcpMs": 908,
+        "tbtMs": 38,
+        "cls": 0,
+        "speedIndexMs": 908
+      },
+      {
+        "rendimiento": 100,
+        "accesibilidad": 100,
+        "mejoresPracticas": 100,
+        "seo": 66,
+        "lcpMs": 911,
+        "fcpMs": 911,
+        "tbtMs": 33,
+        "cls": 0,
+        "speedIndexMs": 911
+      }
+    ],
+    "mediana": {
+      "rendimiento": 100,
+      "accesibilidad": 100,
+      "mejoresPracticas": 100,
+      "seo": 66,
+      "lcpMs": 911,
+      "fcpMs": 911,
+      "tbtMs": 33,
+      "cls": 0,
+      "speedIndexMs": 911
+    }
+  },
+  {
+    "ruta": "/solicitar",
+    "corridas": [
+      {
+        "rendimiento": 100,
+        "accesibilidad": 100,
+        "mejoresPracticas": 96,
+        "seo": 66,
+        "lcpMs": 755,
+        "fcpMs": 755,
+        "tbtMs": 28,
+        "cls": 0.004,
+        "speedIndexMs": 755
+      },
+      {
+        "rendimiento": 100,
+        "accesibilidad": 100,
+        "mejoresPracticas": 96,
+        "seo": 66,
+        "lcpMs": 757,
+        "fcpMs": 757,
+        "tbtMs": 22,
+        "cls": 0.004,
+        "speedIndexMs": 757
+      },
+      {
+        "rendimiento": 100,
+        "accesibilidad": 100,
+        "mejoresPracticas": 96,
+        "seo": 66,
+        "lcpMs": 757,
+        "fcpMs": 757,
+        "tbtMs": 25,
+        "cls": 0.004,
+        "speedIndexMs": 757
+      }
+    ],
+    "mediana": {
+      "rendimiento": 100,
+      "accesibilidad": 100,
+      "mejoresPracticas": 96,
+      "seo": 66,
+      "lcpMs": 757,
+      "fcpMs": 757,
+      "tbtMs": 25,
+      "cls": 0.004,
+      "speedIndexMs": 757
+    }
+  },
+  {
+    "ruta": "/mapa",
+    "corridas": [
+      {
+        "rendimiento": 90,
+        "accesibilidad": 100,
+        "mejoresPracticas": 100,
+        "seo": 66,
+        "lcpMs": 3020,
+        "fcpMs": 760,
+        "tbtMs": 69,
+        "cls": 0.12,
+        "speedIndexMs": 1672
+      },
+      {
+        "rendimiento": 90,
+        "accesibilidad": 100,
+        "mejoresPracticas": 100,
+        "seo": 66,
+        "lcpMs": 3015,
+        "fcpMs": 758,
+        "tbtMs": 53,
+        "cls": 0.12,
+        "speedIndexMs": 1140
+      },
+      {
+        "rendimiento": 91,
+        "accesibilidad": 100,
+        "mejoresPracticas": 100,
+        "seo": 66,
+        "lcpMs": 3012,
+        "fcpMs": 756,
+        "tbtMs": 38,
+        "cls": 0.12,
+        "speedIndexMs": 1102
+      }
+    ],
+    "mediana": {
+      "rendimiento": 90,
+      "accesibilidad": 100,
+      "mejoresPracticas": 100,
+      "seo": 66,
+      "lcpMs": 3015,
+      "fcpMs": 758,
+      "tbtMs": 53,
+      "cls": 0.12,
+      "speedIndexMs": 1140
+    }
+  },
+  {
+    "ruta": "/recursos",
+    "corridas": [
+      {
+        "rendimiento": 100,
+        "accesibilidad": 100,
+        "mejoresPracticas": 100,
+        "seo": 66,
+        "lcpMs": 905,
+        "fcpMs": 905,
+        "tbtMs": 20,
+        "cls": 0,
+        "speedIndexMs": 905
+      },
+      {
+        "rendimiento": 100,
+        "accesibilidad": 100,
+        "mejoresPracticas": 100,
+        "seo": 66,
+        "lcpMs": 905,
+        "fcpMs": 905,
+        "tbtMs": 36,
+        "cls": 0,
+        "speedIndexMs": 905
+      },
+      {
+        "rendimiento": 100,
+        "accesibilidad": 100,
+        "mejoresPracticas": 100,
+        "seo": 66,
+        "lcpMs": 907,
+        "fcpMs": 907,
+        "tbtMs": 33,
+        "cls": 0,
+        "speedIndexMs": 907
+      }
+    ],
+    "mediana": {
+      "rendimiento": 100,
+      "accesibilidad": 100,
+      "mejoresPracticas": 100,
+      "seo": 66,
+      "lcpMs": 905,
+      "fcpMs": 905,
+      "tbtMs": 33,
+      "cls": 0,
+      "speedIndexMs": 905
+    }
+  }
+]

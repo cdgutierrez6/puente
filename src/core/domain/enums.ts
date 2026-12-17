@@ -47,6 +47,31 @@ export type CanalReporte = (typeof CANALES_REPORTE)[number];
 export const FASES_INCIDENTE = ["AGUDA", "RECUPERACION", "CERRADO"] as const;
 export type FaseIncidente = (typeof FASES_INCIDENTE)[number];
 
+/**
+ * Tipos de incidente. Espejo del enum `TipoIncidente` de Prisma (hoy 5 valores).
+ * Cuando una migración añada valores (M3a), se añaden aquí EN EL MISMO cambio:
+ * el test de paridad rompe la build si uno de los dos lados se queda atrás.
+ */
+export const TIPOS_INCIDENTE = [
+  "SISMO",
+  "INUNDACION",
+  "DESLIZAMIENTO",
+  "INCENDIO",
+  "OTRO",
+] as const;
+export type TipoIncidente = (typeof TIPOS_INCIDENTE)[number];
+
+// ── Relay MEDIADO (último metro): conversación proxy org↔víctima ──
+// El canal del hilo REUSA CanalReporte (WEB|WHATSAPP|SMS) — una sola fuente de verdad.
+export const RELAY_ESTADOS = ["ABIERTA", "CERRADA", "EXPIRADA"] as const;
+export type RelayEstado = (typeof RELAY_ESTADOS)[number];
+
+export const RELAY_EMISORES = ["ORG", "VICTIMA", "SISTEMA"] as const;
+export type RelayEmisor = (typeof RELAY_EMISORES)[number];
+
+export const RELAY_ENTREGAS = ["PENDIENTE", "ENTREGADO", "FALLIDO"] as const;
+export type RelayEntrega = (typeof RELAY_ENTREGAS)[number];
+
 /** Banderas de vulnerabilidad — multiplicadores de prioridad (estándares Sphere). */
 export interface FlagsVulnerabilidad {
   ninos: boolean;

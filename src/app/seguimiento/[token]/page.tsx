@@ -1,0 +1,158 @@
+import type { Metadata } from "next";
+import { servicioRelay } from "@/lib/relay";
+import { casoPorSeguimiento } from "@/core/relay/seguimiento";
+import { RelayComposer } from "@/components/RelayComposer";
+import { consumirLimite } from "@/lib/ratelimit";
+import { hashToken } from "@/lib/token";
+import { LineaEstado } from "@/components/seguimiento/LineaEstado";
+import { HoraRelativa } from "@/components/seguimiento/HoraRelativa";
+import { ActualizarSeguimiento } from "@/components/seguimiento/ActualizarSeguimiento";
+import { AvisoSinNotificaciones } from "@/components/seguimiento/AvisoSinNotificaciones";
+import { SeguimientoV2 } from "@/components/seguimiento-v2";
+import { esUiV2 } from "@/lib/ui-version";
+
+export const dynamic = "force-dynamic";
+
+// No indexar y no filtrar el token por Referer al navegar a enlaces externos.
+export const metadata: Metadata = {
+  title: "Seguimiento de tu caso · Puente",
+  robots: { index: false, follow: false },
+  referrer: "no-referrer",
+};
+
+const PRIORIDAD_HUMANA: Record<string, string> = {
+  CRITICO: "Crítica — marcada como riesgo para la vida.",
+  ALTO: "Alta — se revisa antes que otras. No podemos asegurar cuándo recibirás respuesta.",
+  MEDIO: "Media.",
+  INFORMATIVO: "Informativa.",
+};
+
+/** Vista de la víctima: estado de su caso + hilos de relay con las organizaciones que la atienden. */
+export default async function SeguimientoPage({ params }: { params: Promise<{ token: string }> }) {
+  const { token } = await params;
+
+  // Rate-limit por token (no por IP → no castiga a víctimas que comparten wifi en un albergue).
+  // Falla CERRADO (si el limitador no responde tampoco se consulta el caso).
+  const limite = await consumirLimite({
+    clave: `relay-view:${hashToken(token)}`,
+    maximo: 120,
+    ventanaMs: 60_000,
+    alFallar: "cerrar",
+    ambito: "seguimiento-vista",
+  });
+  if (!limite.permitido) {
+    // NO decir "enlace inválido" (no revela existencia/estado del caso ni desanima a la víctima).
+    // Una página de servidor no puede fijar 429/Retry-After; el mensaje distingue las dos causas.
+    return (
+      <main id="contenido" className="mx-auto max-w-md px-5 py-12">
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6 text-amber-900">
+          <h1 className="text-xl font-bold">
+            {limite.indisponible ? "No pudimos abrir tu seguimiento ahora" : "Estás recargando muy rápido"}
+          </h1>
+          <p className="mt-2 text-sm">
+            Espera un momento y vuelve a abrir tu enlace. Tu caso sigue guardado. Si el peligro es ahora,
+            llama al{" "}
+            <a href="tel:123" className="font-semibold underline">
+              123
+            </a>
+            .
+          </p>
+        </div>
+      </main>
+    );
+  }
+  const caso = await casoPorSeguimiento(token);
+
+  if (!caso) {
+    return (
+      <main id="contenido" className="mx-auto max-w-md px-5 py-12">
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6 text-amber-900">
+          <h1 className="text-xl font-bold">Enlace inválido o vencido</h1>
+          <p className="mt-2 text-sm">
+            Este enlace de seguimiento no es válido. Si necesitas ayuda urgente, llama al{" "}
+            <a href="tel:123" className="font-semibold underline">
+              123
+            </a>
+            .
+          </p>
+        </div>
+      </main>
+    );
+  }
+
+  const hilos = await servicioRelay.listarHilosVictima({ casoId: caso.id });
+  // Reloj del servidor: HoraRelativa lo usa para su primer render y así coincide al hidratar.
+  const ahoraIso = new Date().toISOString();
+
+  // v2 (PUENTE_UI): misma carga de datos y mismo límite de uso; solo cambia la pantalla.
+  if (esUiV2()) return <SeguimientoV2 token={token} caso={caso} hilos={hilos} ahoraIso={ahoraIso} />;
+
+  return (
+    <main id="contenido" className="mx-auto max-w-md px-5 py-8">
+      <h1 className="text-2xl font-bold">Seguimiento de tu caso</h1>
+      <p className="mt-1 text-sm text-gray-600">
+        Prioridad: <strong>{PRIORIDAD_HUMANA[caso.prioridadNivel] ?? caso.prioridadNivel}</strong>
+        {caso.estadoVerificacion === "VERIFICADO" ? " · verificado por un coordinador" : ""}
+      </p>
+
+      <LineaEstado estadoVerificacion={caso.estadoVerificacion} cantidadHilos={hilos.length} />
+      <AvisoSinNotificaciones />
+      <div className="mt-4">
+        <ActualizarSeguimiento />
+      </div>
+
+      <section className="mt-6 space-y-6">
+        {hilos.length === 0 && (
+          <div className="rounded-xl border border-dashed p-5 text-sm text-gray-600">
+            Todavía ninguna organización ha abierto una conversación contigo. Cuando alguien tome tu
+            caso, podrás hablar con ellos aquí — sin compartir tu número de teléfono.
+          </div>
+        )}
+
+        {hilos.map((h) => (
+          <div key={h.sesionId} className="rounded-xl border p-4">
+            <h2 className="text-sm font-bold">
+              {h.organizacion ?? "Un equipo de ayuda"}
+              {h.estado !== "ABIERTA" ? " · conversación cerrada" : ""}
+            </h2>
+            <ul className="mt-3 space-y-2">
+              {h.mensajes.map((m) => {
+                const mio = m.emisor === "VICTIMA";
+                return (
+                  <li key={m.id} className={`flex ${mio ? "justify-end" : "justify-start"}`}>
+                    <div
+                      className={`max-w-[80%] rounded-2xl px-3 py-2 text-sm ${
+                        mio ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-900"
+                      }`}
+                    >
+                      <p className="whitespace-pre-wrap break-words">{m.cuerpo}</p>
+                      <p className={`mt-1 text-xs ${mio ? "text-gray-300" : "text-gray-600"}`}>
+                        {mio ? "Tú" : m.emisor === "ORG" ? h.organizacion ?? "El equipo" : "Sistema"}
+                        {" · "}
+                        <HoraRelativa fechaIso={m.creadoEn.toISOString()} ahoraIso={ahoraIso} />
+                      </p>
+                    </div>
+                  </li>
+                );
+              })}
+              {h.mensajes.length === 0 && (
+                <li className="text-xs text-gray-500">Sin mensajes todavía.</li>
+              )}
+            </ul>
+            {h.estado === "ABIERTA" && (
+              <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} />
+            )}
+          </div>
+        ))}
+      </section>
+
+      <p className="mt-8 rounded-lg bg-gray-50 p-3 text-xs text-gray-500">
+        Puente nunca te pedirá dinero ni datos de pago. Si el peligro es AHORA, llama al{" "}
+        <a href="tel:123" className="underline">
+          123
+        </a>
+        .
+      </p>
+    </main>
+  );
+}

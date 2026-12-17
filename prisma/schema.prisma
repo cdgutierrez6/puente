@@ -14,12 +14,18 @@
 //  - Geografía: centroides lat/lng en F0; PostGIS + polígonos se añaden en F3 (mapa) por migración SQL.
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  // rhel-openssl-3.0.x = runtime de las funciones de Vercel (Amazon Linux); sin él el
+  // query engine no se empaqueta y toda consulta falla en producción.
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  // DATABASE_URL = conexión pooled (pgbouncer) para las lambdas; DIRECT_URL = conexión directa,
+  // la que usan las migraciones (pgbouncer no soporta los locks de `migrate`).
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -56,6 +62,111 @@ enum TipoMunicipio {
   MUNICIPIO
   AREA_NO_MUNICIPALIZADA
   ISLA
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// GEOGRAFÍA MUNDIAL (migración M1, ADITIVA — ADR-0004)
+//
+// Convive con Departamento/Municipio: NINGUNA de esas tablas ni `Caso.codMpio` se modifica.
+// Para Colombia manda DANE: cada Municipio tiene exactamente una GeoUnidad (legacyCodDane) y
+// ese invariante lo prueba src/core/geo/__tests__ (build roja si se rompe).
+// Reglas de integridad que Prisma no expresa viven como CHECK en la migración M1
+// (nivel 0..3, forma de `ruta`, legacyCodDane solo en CO nivel 2).
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum GeoFuente {
+  GEONAMES
+  DANE_DIVIPOLA
+  MANUAL
+}
+
+/// Procedencia y licencia de cada carga. Una fila por (fuente, versión).
+model GeoFuenteRelease {
+  id         String    @id @default(uuid()) @db.Uuid
+  fuente     GeoFuente
+  version    String // fecha del snapshot o huella de la carga
+  licencia   String // SPDX en texto ("CC-BY-SA-4.0"); no se infiere
+  atribucion String
+  urlFuente  String
+  sha256     String // del archivo crudo, o de las filas de entrada si la carga es derivada de la BD
+  obtenidoEn DateTime
+
+  unidadesCreadas GeoUnidad[] @relation("CreadaEn")
+  unidadesVistas  GeoUnidad[] @relation("VistaEn")
+
+  @@unique([fuente, version])
+  @@map("geo_fuente_release")
+}
+
+/// Unidad administrativa de país (nivel 0) a ADM3. Id estable que JAMÁS se reutiliza: una unidad
+/// que desaparece de su fuente se MARCA con `validoHasta`, no se borra (los Caso antiguos siguen
+/// apuntando a una fila que existe).
+model GeoUnidad {
+  id                String    @id @default(uuid()) @db.Uuid
+  paisIso2          String    @db.Char(2)
+  nivel             Int       @db.SmallInt // 0 país · 1 ADM1 · 2 ADM2 · 3 ADM3
+  parentId          String?   @db.Uuid
+  ruta              String // "CO/05/05001": ancestros, para el roll-up del K-anonimato y prefijos
+  fuente            GeoFuente
+  fuenteId          String // id en la FUENTE (geonameid, codDane)
+  codigoLocal       String?
+  nombre            String
+  nombreAscii       String?
+  lat               Float? // centroide; Float, igual que Municipio
+  lng               Float?
+  poblacion         Int?
+  legacyCodDane     String?   @unique @db.Char(5) // 1:1 con Municipio.codDane (solo CO nivel 2)
+  validoDesde       DateTime  @default(now())
+  validoHasta       DateTime?
+  reemplazadaPorId  String?   @db.Uuid
+  creadaEnReleaseId String    @db.Uuid
+  vistaEnReleaseId  String    @db.Uuid // último release donde aún aparece
+
+  parent       GeoUnidad?        @relation("Jerarquia", fields: [parentId], references: [id], onDelete: Restrict)
+  hijos        GeoUnidad[]       @relation("Jerarquia")
+  reemplazadaPor GeoUnidad?      @relation("Reemplazo", fields: [reemplazadaPorId], references: [id], onDelete: Restrict)
+  reemplaza    GeoUnidad[]       @relation("Reemplazo")
+  creadaEn     GeoFuenteRelease  @relation("CreadaEn", fields: [creadaEnReleaseId], references: [id], onDelete: Restrict)
+  vistaEn      GeoFuenteRelease  @relation("VistaEn", fields: [vistaEnReleaseId], references: [id], onDelete: Restrict)
+  nombres      GeoUnidadNombre[]
+  casos        Caso[]
+  coberturas   OrganizacionCobertura[]
+
+  @@unique([fuente, fuenteId])
+  @@index([paisIso2, nivel])
+  @@index([parentId])
+  @@index([ruta(ops: raw("text_pattern_ops"))]) // prefijos: WHERE ruta LIKE 'CO/05/%'
+  @@index([reemplazadaPorId])
+  @@index([creadaEnReleaseId])
+  @@index([vistaEnReleaseId])
+  @@map("geo_unidad")
+}
+
+/// Nombres alternos por idioma (GeoNames alternateNames).
+model GeoUnidadNombre {
+  unidadId  String  @db.Uuid
+  idioma    String  @db.VarChar(8)
+  nombre    String
+  preferido Boolean @default(false)
+
+  unidad GeoUnidad @relation(fields: [unidadId], references: [id], onDelete: Cascade)
+
+  @@id([unidadId, idioma, nombre])
+  @@map("geo_unidad_nombre")
+}
+
+/// Cobertura de una organización por unidad geográfica. Reemplaza, en uso futuro, a
+/// `Organizacion.zonaCoberturaCodMpio[]`, que se conserva intacto.
+model OrganizacionCobertura {
+  organizacionId String @db.Uuid
+  geoUnidadId    String @db.Uuid
+
+  organizacion Organizacion @relation(fields: [organizacionId], references: [id], onDelete: Cascade)
+  geoUnidad    GeoUnidad    @relation(fields: [geoUnidadId], references: [id], onDelete: Restrict)
+
+  @@id([organizacionId, geoUnidadId])
+  @@index([geoUnidadId])
+  @@map("organizacion_cobertura")
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -111,12 +222,17 @@ model User {
   telefonoVerificadoEn DateTime?
   organizacionId String?   @db.Uuid
   creadoEn       DateTime  @default(now())
+  // Suspensión de cuenta: la BD manda sobre el JWT. null = activa.
+  suspendidoEn   DateTime?
 
-  organizacion   Organizacion? @relation(fields: [organizacionId], references: [id], onDelete: SetNull)
+  organizacion   Organizacion? @relation("MiembroDeOrg", fields: [organizacionId], references: [id], onDelete: SetNull)
+  orgsAprobadas  Organizacion[] @relation("OrgAprobadaPor")
+  orgsRevocadas  Organizacion[] @relation("OrgRevocadaPor")
   accounts       Account[]
   sessions       Session[]
   reclamos       Reclamo[]
   revelaciones   RevelacionContacto[]
+  relayMensajes  RelayMessage[]
   casosVerificados Caso[]  @relation("VerificadoPor")
 
   @@index([organizacionId])
@@ -183,13 +299,24 @@ model Organizacion {
   contactoEmail      String?
   zonaCoberturaCodMpio String[] // municipios que cubre (Char(5)); relación explícita se difiere
   creadaEn           DateTime               @default(now())
+  // Trazabilidad de quién aprobó/revocó la verificación (sin backfill: filas previas = null).
+  aprobadoPorId      String?                @db.Uuid
+  aprobadoEn         DateTime?
+  revocadoPorId      String?                @db.Uuid
+  revocadoEn         DateTime?
 
-  miembros     User[]
+  aprobadoPor  User?  @relation("OrgAprobadaPor", fields: [aprobadoPorId], references: [id], onDelete: SetNull)
+  revocadoPor  User?  @relation("OrgRevocadaPor", fields: [revocadoPorId], references: [id], onDelete: SetNull)
+  miembros     User[] @relation("MiembroDeOrg")
   ofertas      OfertaAyuda[]
   reclamos     Reclamo[]
   revelaciones RevelacionContacto[]
+  relaySesiones RelaySession[]
+  coberturas   OrganizacionCobertura[] // M1: cobertura por unidad geográfica (ver GeoUnidad)
 
   @@index([nivelVerificacion])
+  @@index([aprobadoPorId])
+  @@index([revocadoPorId])
   @@map("organizacion")
 }
 
@@ -223,6 +350,9 @@ model Caso {
   incidenteId        String             @db.Uuid
   codMpio            String             @db.Char(5)
   geoCoarse          String? // celda de cuadrícula / geohash (público, nunca pin exacto)
+  // M1: unidad geográfica mundial. Nullable y ADITIVA: `codMpio` sigue NOT NULL (decisión D8:
+  // Caso es solo-Colombia en el piloto). Hoy se rellena desde GeoUnidad.legacyCodDane.
+  geoUnidadId        String?            @db.Uuid
   viaIntake          ViaIntake
   baseLicitud        BaseLicitud
   canal              CanalReporte       @default(WEB)
@@ -236,18 +366,25 @@ model Caso {
   caducaEn           DateTime? // frescura: se marca stale al pasar
   caducaPiiAt        DateTime? // TTL de PII → purga/anonimización programada
   piiPurgadoEn       DateTime?
+  // Credencial de SEGUIMIENTO de la víctima (magic-link emitido en el intake AUTO_REPORTE): sha256
+  // del token; el crudo solo viaja en la URL. Con él la víctima accede a su caso y a los hilos de
+  // relay MEDIADO SIN cuenta. null = sin canal de vuelta (p.ej. reporte de TERCERO).
+  seguimientoTokenHash String?          @unique
   verificadoPorId    String?            @db.Uuid
 
   incidente     Incidente        @relation(fields: [incidenteId], references: [id], onDelete: Restrict)
   municipio     Municipio        @relation(fields: [codMpio], references: [codDane], onDelete: Restrict)
   verificadoPor User?            @relation("VerificadoPor", fields: [verificadoPorId], references: [id], onDelete: SetNull)
+  geoUnidad     GeoUnidad?       @relation(fields: [geoUnidadId], references: [id], onDelete: SetNull)
   contacto      CasoContacto? // 1:1 PII segregada
   consentimiento Consentimiento? // 1:1 ciclo de vida (null si INTERES_VITAL)
   items         ItemDeAyuda[]
   revelaciones  RevelacionContacto[]
+  relaySesiones RelaySession[]
 
   @@index([incidenteId])
   @@index([codMpio])
+  @@index([geoUnidadId])
   @@index([estadoVerificacion])
   @@index([incidenteId, prioridad(sort: Desc)])
   @@index([caducaPiiAt]) // barrido de purga
@@ -291,6 +428,9 @@ model CasoContacto {
   direccionExacta String?
   latExacta       Float?
   lngExacta       Float?
+  // Ubicación exacta cifrada (AES-256-GCM, ver core/privacy/cifrado). Convive con los Float
+  // de arriba, que NO se retiran sin decisión explícita del dueño.
+  ubicacionCifrada String?
   textoOriginal   String? // texto libre crudo del ciudadano (puede contener PII)
   notasPrivadas   String?
   creadoEn        DateTime @default(now())
@@ -413,6 +553,7 @@ model Reclamo {
   organizacion Organizacion? @relation(fields: [organizacionId], references: [id], onDelete: SetNull)
   usuario      User?         @relation(fields: [usuarioId], references: [id], onDelete: SetNull)
   revelaciones RevelacionContacto[]
+  relaySesiones RelaySession[]
 
   // INVARIANTE: solo 1 reclamo ACTIVO por item → índice único PARCIAL en la migración SQL:
   //   CREATE UNIQUE INDEX uniq_reclamo_activo ON reclamo(item_id) WHERE estado = 'ACTIVO';
@@ -458,6 +599,76 @@ model RevelacionContacto {
 enum TipoRevelacion {
   MEDIADO // contacto vía proxy de la plataforma; no ve el teléfono crudo
   DIRECTO // solo orgs VERIFICADA_ALTA
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RELAY MEDIADO (el "último metro") — conversación proxy org↔víctima, auditada.
+// La org NUNCA ve el teléfono crudo; la víctima entra por un token opaco (magic-link).
+// El TRANSPORTE va detrás del puerto CanalRelay (core/relay): WEB entrega por "pull"
+// (cada parte lee su hilo) y funciona sin proveedor; WHATSAPP/SMS son adaptadores tras flag.
+// ─────────────────────────────────────────────────────────────────────────────
+
+model RelaySession {
+  id               String       @id @default(uuid()) @db.Uuid
+  reclamoId        String       @db.Uuid // ancla de autorización (reclamo ACTIVO de la org)
+  casoId           String       @db.Uuid // denormalizado: scoping/purga/simulacro sin recorrer el item
+  organizacionId   String?      @db.Uuid // lado org (null si voluntario privilegiado sin org)
+  canal            CanalReporte @default(WEB) // REUSA el enum; qué adaptador entrega
+  estado           RelayEstado  @default(ABIERTA) // CACHE denormalizado; la vigencia se RECALCULA server-side
+  esSimulacro      Boolean      @default(false) // copiado del Incidente al abrir; el hard-block usa esta copia CONGELADA (fail-safe)
+  expiraEn         DateTime // tope de vida de la sesión: min(creadaEn+TTL, consentimiento.expiraEn)
+  creadaEn         DateTime     @default(now())
+  cerradaEn        DateTime?
+  motivoCierre     String?
+
+  reclamo      Reclamo       @relation(fields: [reclamoId], references: [id], onDelete: Cascade)
+  caso         Caso          @relation(fields: [casoId], references: [id], onDelete: Cascade)
+  organizacion Organizacion? @relation(fields: [organizacionId], references: [id], onDelete: SetNull)
+  mensajes     RelayMessage[]
+
+  // INVARIANTE: como máximo 1 sesión ABIERTA por reclamo → índice único PARCIAL en la migración SQL:
+  //   CREATE UNIQUE INDEX uniq_relay_abierta ON relay_session(reclamo_id) WHERE estado = 'ABIERTA';
+  @@index([reclamoId])
+  @@index([casoId])
+  @@index([organizacionId])
+  @@index([expiraEn])
+  @@map("relay_session")
+}
+
+model RelayMessage {
+  id              String       @id @default(uuid()) @db.Uuid
+  sessionId       String       @db.Uuid
+  emisor          RelayEmisor
+  emisorUsuarioId String?      @db.Uuid // autor lado org (audit); null en VICTIMA/SISTEMA
+  cuerpo          String // TEXTO LIBRE = PII; se purga con el caso (misma deuda: cifrar en reposo, DEUDA.md)
+  estadoEntrega   RelayEntrega @default(ENTREGADO) // WEB = ENTREGADO inmediato (pull); WhatsApp usa recibos
+  externalId      String? // id de mensaje del proveedor (idempotencia de webhook); null en WEB
+  creadoEn        DateTime     @default(now())
+
+  session       RelaySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  emisorUsuario User?        @relation(fields: [emisorUsuarioId], references: [id], onDelete: SetNull)
+
+  @@index([sessionId, creadoEn])
+  @@index([externalId])
+  @@map("relay_message")
+}
+
+enum RelayEstado {
+  ABIERTA
+  CERRADA
+  EXPIRADA
+}
+
+enum RelayEmisor {
+  ORG
+  VICTIMA
+  SISTEMA
+}
+
+enum RelayEntrega {
+  PENDIENTE
+  ENTREGADO
+  FALLIDO
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -512,4 +723,15 @@ model IdempotencyKey {
   creadoEn  DateTime @default(now())
 
   @@map("idempotency_key")
+}
+
+// Contador de ventana fija para el limitador de tasa distribuido (serverless: un Map en
+// memoria no se comparte entre lambdas). Una fila por clave; se barre por reinicio_en en el cron.
+model RateLimit {
+  clave      String   @id
+  conteo     Int
+  reinicioEn DateTime @map("reinicio_en") @db.Timestamptz(6)
+
+  @@index([reinicioEn])
+  @@map("rate_limit")
 }

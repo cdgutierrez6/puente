@@ -1,0 +1,31 @@
+# Contexto de build mínimo. Lo importante: NINGÚN secreto entra al contexto (ni, por tanto, a una
+# capa de la imagen). `.env*` cubre .env, .env.local, .env.produccion, etc.
+.env*
+!.env.example
+*.pem
+
+.git
+.github
+.claude
+.vercel
+
+node_modules
+.next
+out
+build
+coverage
+reports
+test-results
+playwright-report
+blob-report
+.stryker-tmp
+*.tsbuildinfo
+
+# No hacen falta para construir la imagen
+docs
+e2e
+*.md
+!README.md
+Dockerfile
+docker-compose*.yml
+.dockerignore

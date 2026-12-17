@@ -9,6 +9,10 @@ import {
   BaseLicitud as PBase,
   CanalReporte as PCanal,
   FaseIncidente as PFase,
+  TipoIncidente as PTipoIncidente,
+  RelayEstado as PRelayEstado,
+  RelayEmisor as PRelayEmisor,
+  RelayEntrega as PRelayEntrega,
 } from "@prisma/client";
 import {
   CATEGORIAS_NECESIDAD,
@@ -20,6 +24,10 @@ import {
   BASES_LICITUD,
   CANALES_REPORTE,
   FASES_INCIDENTE,
+  TIPOS_INCIDENTE,
+  RELAY_ESTADOS,
+  RELAY_EMISORES,
+  RELAY_ENTREGAS,
 } from "../enums";
 
 /**
@@ -38,6 +46,10 @@ const casos: [string, readonly string[], Record<string, string>][] = [
   ["BaseLicitud", BASES_LICITUD, PBase],
   ["CanalReporte", CANALES_REPORTE, PCanal],
   ["FaseIncidente", FASES_INCIDENTE, PFase],
+  ["TipoIncidente", TIPOS_INCIDENTE, PTipoIncidente],
+  ["RelayEstado", RELAY_ESTADOS, PRelayEstado],
+  ["RelayEmisor", RELAY_EMISORES, PRelayEmisor],
+  ["RelayEntrega", RELAY_ENTREGAS, PRelayEntrega],
 ];
 
 describe("paridad enums dominio ↔ Prisma", () => {

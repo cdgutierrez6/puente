@@ -1,6 +1,9 @@
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import { registrarSolicitud } from "../servicio";
+import { casoPorSeguimiento } from "../../relay/seguimiento";
+import { purgarPiiVencida } from "../../privacy/purga";
+import { hashToken } from "../../../lib/token";
 
 /**
  * Test de INTEGRACIÓN del servicio de intake contra Postgres real.
@@ -49,7 +52,7 @@ describe("registrarSolicitud (integración)", () => {
         consentimiento: true,
         contacto: { nombre: "Juan Pérez", telefono: "3009998877" },
       },
-      { prisma },
+      { prisma, modo: "piloto" },
     );
 
     expect(res.casoId).toBeTruthy();
@@ -77,6 +80,99 @@ describe("registrarSolicitud (integración)", () => {
     expect(caso.items.length).toBeGreaterThan(0);
   });
 
+  it("AUTO_REPORTE emite un token de seguimiento; solo el HASH se guarda y resuelve el caso", async () => {
+    const res = await registrarSolicitud(
+      { texto: "sin agua en el barrio", codMpio: MPIO, viaIntake: "AUTO_REPORTE", canal: "WEB", consentimiento: true },
+      { prisma, modo: "piloto" },
+    );
+    expect(res.seguimientoToken).toBeTruthy();
+    const token = res.seguimientoToken!;
+
+    // En la DB vive el HASH, no el crudo.
+    const caso = await prisma.caso.findUniqueOrThrow({ where: { id: res.casoId }, select: { seguimientoTokenHash: true } });
+    expect(caso.seguimientoTokenHash).toBe(hashToken(token));
+    expect(caso.seguimientoTokenHash).not.toBe(token);
+
+    // El resolver autentica a la víctima por su token.
+    const resuelto = await casoPorSeguimiento(token, prisma);
+    expect(resuelto?.id).toBe(res.casoId);
+    expect(await casoPorSeguimiento("token-falso", prisma)).toBeNull();
+  });
+
+  it("el token de seguimiento EXPIRA con caducaPiiAt (no resuelve pasado el TTL)", async () => {
+    const res = await registrarSolicitud(
+      { texto: "auto reporte ttl", codMpio: MPIO, viaIntake: "AUTO_REPORTE", canal: "WEB", consentimiento: true },
+      { prisma, modo: "piloto" },
+    );
+    const token = res.seguimientoToken!;
+    expect(await casoPorSeguimiento(token, prisma)).not.toBeNull();
+    // Un "ahora" muy futuro (pasado caducaPiiAt) → el enlace ya no resuelve, aunque el cron no haya corrido.
+    expect(await casoPorSeguimiento(token, prisma, new Date(Date.now() + 400 * 86_400_000))).toBeNull();
+  });
+
+  it("la purga INVALIDA el token de seguimiento (hash nulificado, deja de resolver)", async () => {
+    const res = await registrarSolicitud(
+      { texto: "auto reporte purga", codMpio: MPIO, viaIntake: "AUTO_REPORTE", canal: "WEB", consentimiento: true },
+      { prisma, modo: "piloto" },
+    );
+    const token = res.seguimientoToken!;
+    await prisma.caso.update({ where: { id: res.casoId }, data: { caducaPiiAt: new Date(Date.now() - 1000) } });
+    await purgarPiiVencida(prisma);
+    expect(await casoPorSeguimiento(token, prisma)).toBeNull();
+    const caso = await prisma.caso.findUniqueOrThrow({ where: { id: res.casoId }, select: { seguimientoTokenHash: true } });
+    expect(caso.seguimientoTokenHash).toBeNull();
+  });
+
+  it("el token de seguimiento deja de resolver si se REVOCA el consentimiento (aunque no se purgue)", async () => {
+    const res = await registrarSolicitud(
+      { texto: "auto reporte consent", codMpio: MPIO, viaIntake: "AUTO_REPORTE", canal: "WEB", consentimiento: true },
+      { prisma, modo: "piloto" },
+    );
+    const token = res.seguimientoToken!;
+    expect(await casoPorSeguimiento(token, prisma)).not.toBeNull();
+    await prisma.consentimiento.update({ where: { casoId: res.casoId }, data: { revocadoEn: new Date() } });
+    expect(await casoPorSeguimiento(token, prisma)).toBeNull();
+  });
+
+  it("TERCERO NO emite token de seguimiento (no hubo auto-reporte)", async () => {
+    const res = await registrarSolicitud(
+      { texto: "reporte de un tercero", codMpio: MPIO, viaIntake: "TERCERO", canal: "WEB", consentimiento: false },
+      { prisma, modo: "piloto" },
+    );
+    expect(res.seguimientoToken).toBeUndefined();
+  });
+
+  it("con la misma Idempotency-Key el reintento devuelve el MISMO token y un único caso; en BD solo el hash", async () => {
+    const key = `seg-${Date.now()}-clave-de-prueba-22+`;
+    const input = { texto: "auto reporte idem", codMpio: MPIO, viaIntake: "AUTO_REPORTE" as const, canal: "WEB" as const, consentimiento: true };
+    const a = await registrarSolicitud(input, { prisma, modo: "piloto", idempotencyKey: key });
+    const b = await registrarSolicitud(input, { prisma, modo: "piloto", idempotencyKey: key });
+    expect(a.seguimientoToken).toBeTruthy();
+    expect(b.idempotente).toBe(true);
+    expect(b.casoId).toBe(a.casoId);
+    expect(b.seguimientoToken).toBe(a.seguimientoToken);
+
+    // La respuesta guardada NO contiene el token en claro; el caso solo guarda su hash.
+    const fila = await prisma.idempotencyKey.findUniqueOrThrow({ where: { key } });
+    expect(JSON.stringify(fila.response)).not.toContain(a.seguimientoToken!);
+    const caso = await prisma.caso.findUniqueOrThrow({ where: { id: a.casoId }, select: { seguimientoTokenHash: true } });
+    expect(caso.seguimientoTokenHash).toBe(hashToken(a.seguimientoToken!));
+    expect(await casoPorSeguimiento(b.seguimientoToken!, prisma)).not.toBeNull();
+    await prisma.idempotencyKey.delete({ where: { key } }).catch(() => {});
+  });
+
+  it("si AUTH_SECRET rotó desde el alta, el reintento NO entrega un token muerto", async () => {
+    const key = `rot-${Date.now()}-clave-de-prueba-22+`;
+    const input = { texto: "auto reporte rotacion", codMpio: MPIO, viaIntake: "AUTO_REPORTE" as const, canal: "WEB" as const, consentimiento: true };
+    const a = await registrarSolicitud(input, { prisma, modo: "piloto", idempotencyKey: key });
+    // Simula la rotación: el hash guardado ya no corresponde al que derivaría el secreto actual.
+    await prisma.caso.update({ where: { id: a.casoId }, data: { seguimientoTokenHash: hashToken("emitido-con-otro-secreto") } });
+    const b = await registrarSolicitud(input, { prisma, modo: "piloto", idempotencyKey: key });
+    expect(b.casoId).toBe(a.casoId);
+    expect(b.seguimientoToken).toBeUndefined();
+    await prisma.idempotencyKey.delete({ where: { key } }).catch(() => {});
+  });
+
   it("TERCERO usa base INTERES_VITAL y NO crea consentimiento", async () => {
     const res = await registrarSolicitud(
       {
@@ -86,7 +182,7 @@ describe("registrarSolicitud (integración)", () => {
         canal: "WEB",
         consentimiento: false,
       },
-      { prisma },
+      { prisma, modo: "piloto" },
     );
     const caso = await prisma.caso.findUniqueOrThrow({
       where: { id: res.casoId },
@@ -100,11 +196,11 @@ describe("registrarSolicitud (integración)", () => {
     const key = `test-${Date.now()}`;
     const a = await registrarSolicitud(
       { texto: "No tenemos agua", codMpio: MPIO, viaIntake: "TERCERO", canal: "WEB", consentimiento: false },
-      { prisma, idempotencyKey: key },
+      { prisma, modo: "piloto", idempotencyKey: key },
     );
     const b = await registrarSolicitud(
       { texto: "No tenemos agua", codMpio: MPIO, viaIntake: "TERCERO", canal: "WEB", consentimiento: false },
-      { prisma, idempotencyKey: key },
+      { prisma, modo: "piloto", idempotencyKey: key },
     );
     expect(a.casoId).toBe(b.casoId);
     expect(b.idempotente).toBe(true);
@@ -122,8 +218,8 @@ describe("registrarSolicitud (integración)", () => {
       consentimiento: false,
     };
     const [a, b] = await Promise.all([
-      registrarSolicitud(input, { prisma, idempotencyKey: key }),
-      registrarSolicitud(input, { prisma, idempotencyKey: key }),
+      registrarSolicitud(input, { prisma, modo: "piloto", idempotencyKey: key }),
+      registrarSolicitud(input, { prisma, modo: "piloto", idempotencyKey: key }),
     ]);
     expect(a.casoId).toBe(b.casoId);
     const casos = await prisma.caso.findMany({
@@ -137,12 +233,12 @@ describe("registrarSolicitud (integración)", () => {
     const key = `reuse-${Date.now()}`;
     await registrarSolicitud(
       { texto: "sin agua", codMpio: MPIO, viaIntake: "TERCERO", canal: "WEB", consentimiento: false },
-      { prisma, idempotencyKey: key },
+      { prisma, modo: "piloto", idempotencyKey: key },
     );
     await expect(
       registrarSolicitud(
         { texto: "OTRA emergencia distinta", codMpio: MPIO, viaIntake: "TERCERO", canal: "WEB", consentimiento: false },
-        { prisma, idempotencyKey: key },
+        { prisma, modo: "piloto", idempotencyKey: key },
       ),
     ).rejects.toThrow(/idempotencia/i);
     await prisma.idempotencyKey.delete({ where: { key } }).catch(() => {});

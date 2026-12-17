@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FRASE_AYUDAR_NUNCA_PIDE_DINERO } from "@/content/apoyo";
 
 export const metadata: Metadata = {
   title: "Cómo ayudar · Puente",
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function AyudarPage() {
   return (
-    <main className="mx-auto max-w-2xl px-6 py-10">
+    <main id="contenido" className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10">
       <h1 className="text-3xl font-bold">Cómo ayudar</h1>
       <p className="mt-2 text-gray-700">
         Gracias por querer aportar. La ayuda mejor coordinada llega más lejos y no estorba a los
@@ -19,19 +20,22 @@ export default function AyudarPage() {
         <div className="rounded-xl border p-5">
           <h2 className="text-lg font-bold">Soy voluntario o colectivo</h2>
           <p className="mt-2 text-sm text-gray-700">
-            Coordina desde el panel: reclama solicitudes y comunícate por los canales indicados.
+            Coordina desde el panel: usa «Tomar caso» para encargarte de una solicitud y comunícate por los canales indicados.
             No te presentes por tu cuenta a zonas de colapso ni intentes rescates sin entrenamiento —
             coordina siempre con Defensa Civil, Bomberos o Cruz Roja.
           </p>
-          <Link
-            href="/ingresar"
-            className="mt-4 inline-block rounded-lg bg-gray-900 px-5 py-3 font-semibold text-white"
-          >
-            Ingresar al panel de coordinación
-          </Link>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link href="/ayudar/registro" className="inline-flex min-h-12 items-center rounded-lg bg-gray-900 px-5 font-semibold text-white">
+              Registrar mi organización
+            </Link>
+            <Link href="/ingresar" className="inline-flex min-h-12 items-center rounded-lg border px-5 font-semibold">
+              Ya tengo cuenta
+            </Link>
+          </div>
           <p className="mt-2 text-xs text-gray-500">
-            El registro self-service de organizaciones y voluntarios está en camino; por ahora, el
-            acceso al panel lo habilita un coordinador.
+            Tu registro queda pendiente de aprobación por un coordinador antes de poder tomar
+            casos y ver contactos (así protegemos a las víctimas). La revisión es manual y no
+            podemos garantizar un plazo.
           </p>
         </div>
 
@@ -43,8 +47,12 @@ export default function AyudarPage() {
             <li>Por favor <strong>NO envíes</strong> ropa usada, medicamentos vencidos ni comida que se dañe: generan más trabajo del que resuelven.</li>
           </ul>
           <p className="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-            ⚠️ Puente nunca te pedirá dinero ni datos de pago. Desconfía de quien cobre por “buscar a
-            alguien” o pida transferencias a nombre de la plataforma.
+            ⚠️ {FRASE_AYUDAR_NUNCA_PIDE_DINERO}{" "}
+            <Link href="/apoyar" className="font-semibold underline underline-offset-2">
+              Ver cómo apoyar el software.
+            </Link>{" "}
+            Desconfía de quien cobre por “buscar a alguien” o pida transferencias a nombre de la
+            plataforma.
           </p>
         </div>
 

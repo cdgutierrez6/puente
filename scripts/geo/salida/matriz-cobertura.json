@@ -1,0 +1,5762 @@
+{
+  "generadoEn": "2026-12-16T01:35:54.350Z",
+  "snapshot": [
+    {
+      "fuente": "geonames",
+      "archivo": "countryInfo.txt",
+      "url": "https://download.geonames.org/export/dump/countryInfo.txt",
+      "sha256": "79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04",
+      "bytes": 32112,
+      "modificadoEn": "2026-12-15T02:52:57.000Z",
+      "descargadoEn": "2026-12-16T01:34:55.614Z"
+    },
+    {
+      "fuente": "geonames",
+      "archivo": "admin1CodesASCII.txt",
+      "url": "https://download.geonames.org/export/dump/admin1CodesASCII.txt",
+      "sha256": "2e4867f5397acb056ea26377601b57af37cb4c81399770225018e9e439e91ad3",
+      "bytes": 151571,
+      "modificadoEn": "2026-12-15T02:47:27.000Z",
+      "descargadoEn": "2026-12-16T01:34:56.059Z"
+    },
+    {
+      "fuente": "geonames",
+      "archivo": "admin2Codes.txt",
+      "url": "https://download.geonames.org/export/dump/admin2Codes.txt",
+      "sha256": "2ba983fe7b9896e3afbc0a7178d3e9a323bb59b6bcde8d85487ce26026a9dc6d",
+      "bytes": 2371543,
+      "modificadoEn": "2026-12-15T02:47:27.000Z",
+      "descargadoEn": "2026-12-16T01:34:57.032Z"
+    },
+    {
+      "fuente": "dane-divipola",
+      "archivo": "divipola-municipios.json",
+      "url": "https://www.datos.gov.co/resource/gdxc-w37w.json?$limit=2000",
+      "sha256": "1028ab04c10a08fa860dd89e621de1eb9246710a56102c915f0988ae9e10d63d",
+      "bytes": 172803,
+      "modificadoEn": "2025-01-24T20:44:32.000Z",
+      "descargadoEn": "2026-12-16T01:34:57.920Z"
+    }
+  ],
+  "licenciasVerificadas": {
+    "geonames": true,
+    "dane-divipola": true
+  },
+  "gate": {
+    "estado": "ok",
+    "verificaciones": [
+      {
+        "dimension": "completitud",
+        "estado": "ok",
+        "detalle": "0 líneas descartadas por formato; 0 unidades ADM1/ADM2 sin nombre."
+      },
+      {
+        "dimension": "unicidad",
+        "estado": "ok",
+        "detalle": "0 geonameId repetidos; 0 códigos GeoNames repetidos; 0 codMpio DANE repetidos."
+      },
+      {
+        "dimension": "rango",
+        "estado": "ok",
+        "detalle": "DANE: 1122/1122 con centroide; 0 imposibles; 0 fuera del cuadro de Colombia; 0 sin centroide. Centroides de otros países: no medidos (requieren los zips por país)."
+      },
+      {
+        "dimension": "referencial",
+        "estado": "ok",
+        "detalle": "0 unidades ADM2 sin ADM1 padre (0 países); 0 unidades con país ausente de countryInfo; 0 municipios DANE fuera de su departamento."
+      },
+      {
+        "dimension": "volumen",
+        "estado": "ok",
+        "detalle": "0 países cambian más de 5% de filas frente a la matriz previa."
+      },
+      {
+        "dimension": "freshness",
+        "estado": "ok",
+        "detalle": "GeoNames: archivo más antiguo de 1.0 días (máximo 35). DANE (se informa, no se exige): última actualización hace 690 días."
+      },
+      {
+        "dimension": "lineage",
+        "estado": "ok",
+        "detalle": "4 archivos con SHA-256 y URL; 0 sin huella válida; licencias re-verificadas en la fuente."
+      }
+    ]
+  },
+  "resumen": {
+    "total": 252,
+    "soloPais": 24,
+    "paisRegion": 39,
+    "paisRegionMunicipio": 189
+  },
+  "paisesJson": {
+    "crudoBytes": 5029,
+    "gzipBytes": 2184
+  },
+  "filas": [
+    {
+      "iso2": "AD",
+      "pais": "Andorra",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 7,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 189,
+        "gzipBytes": 163
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "AE",
+      "pais": "United Arab Emirates",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 7,
+      "n2": 28,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 160,
+        "gzipBytes": 131
+      },
+      "tamanoN2": {
+        "crudoBytes": 746,
+        "gzipBytes": 294,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 746,
+          "gzipBytes": 294
+        }
+      }
+    },
+    {
+      "iso2": "AF",
+      "pais": "Afghanistan",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 34,
+      "n2": 398,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 759,
+        "gzipBytes": 371
+      },
+      "tamanoN2": {
+        "crudoBytes": 10150,
+        "gzipBytes": 3775,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 10150,
+          "gzipBytes": 3775
+        }
+      }
+    },
+    {
+      "iso2": "AG",
+      "pais": "Antigua and Barbuda",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 8,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 242,
+        "gzipBytes": 130
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "AI",
+      "pais": "Anguilla",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 14,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 379,
+        "gzipBytes": 199
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "AL",
+      "pais": "Albania",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 12,
+      "n2": 61,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 332,
+        "gzipBytes": 177
+      },
+      "tamanoN2": {
+        "crudoBytes": 1905,
+        "gzipBytes": 552,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1905,
+          "gzipBytes": 552
+        }
+      }
+    },
+    {
+      "iso2": "AM",
+      "pais": "Armenia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 11,
+      "n2": 82,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 235,
+        "gzipBytes": 161
+      },
+      "tamanoN2": {
+        "crudoBytes": 2835,
+        "gzipBytes": 757,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2835,
+          "gzipBytes": 757
+        }
+      }
+    },
+    {
+      "iso2": "AO",
+      "pais": "Angola",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 21,
+      "n2": 161,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 502,
+        "gzipBytes": 277
+      },
+      "tamanoN2": {
+        "crudoBytes": 3753,
+        "gzipBytes": 1540,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 3753,
+          "gzipBytes": 1540
+        }
+      }
+    },
+    {
+      "iso2": "AQ",
+      "pais": "Antarctica",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "AR",
+      "pais": "Argentina",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 24,
+      "n2": 529,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 577,
+        "gzipBytes": 319
+      },
+      "tamanoN2": {
+        "crudoBytes": 20836,
+        "gzipBytes": 5421,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 20836,
+          "gzipBytes": 5421
+        }
+      }
+    },
+    {
+      "iso2": "AS",
+      "pais": "American Samoa",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 5,
+      "n2": 14,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 138,
+        "gzipBytes": 115
+      },
+      "tamanoN2": {
+        "crudoBytes": 415,
+        "gzipBytes": 213,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 415,
+          "gzipBytes": 213
+        }
+      }
+    },
+    {
+      "iso2": "AT",
+      "pais": "Austria",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 9,
+      "n2": 94,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 216,
+        "gzipBytes": 158
+      },
+      "tamanoN2": {
+        "crudoBytes": 3927,
+        "gzipBytes": 1149,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 3927,
+          "gzipBytes": 1149
+        }
+      }
+    },
+    {
+      "iso2": "AU",
+      "pais": "Australia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 8,
+      "n2": 540,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 240,
+        "gzipBytes": 172
+      },
+      "tamanoN2": {
+        "crudoBytes": 13574,
+        "gzipBytes": 4963,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 13574,
+          "gzipBytes": 4963
+        }
+      }
+    },
+    {
+      "iso2": "AW",
+      "pais": "Aruba",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "AX",
+      "pais": "Aland Islands",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 3,
+      "n2": 16,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 90,
+        "gzipBytes": 84
+      },
+      "tamanoN2": {
+        "crudoBytes": 348,
+        "gzipBytes": 229,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 348,
+          "gzipBytes": 229
+        }
+      }
+    },
+    {
+      "iso2": "AZ",
+      "pais": "Azerbaijan",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 71,
+      "n2": 21,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 1700,
+        "gzipBytes": 763
+      },
+      "tamanoN2": {
+        "crudoBytes": 644,
+        "gzipBytes": 330,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 644,
+          "gzipBytes": 330
+        }
+      }
+    },
+    {
+      "iso2": "BA",
+      "pais": "Bosnia and Herzegovina",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 3,
+      "n2": 11,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 75,
+        "gzipBytes": 88
+      },
+      "tamanoN2": {
+        "crudoBytes": 406,
+        "gzipBytes": 220,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 406,
+          "gzipBytes": 220
+        }
+      }
+    },
+    {
+      "iso2": "BB",
+      "pais": "Barbados",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 11,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 294,
+        "gzipBytes": 153
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "BD",
+      "pais": "Bangladesh",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 8,
+      "n2": 64,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 244,
+        "gzipBytes": 156
+      },
+      "tamanoN2": {
+        "crudoBytes": 1513,
+        "gzipBytes": 618,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1513,
+          "gzipBytes": 618
+        }
+      }
+    },
+    {
+      "iso2": "BE",
+      "pais": "Belgium",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 3,
+      "n2": 11,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 78,
+        "gzipBytes": 87
+      },
+      "tamanoN2": {
+        "crudoBytes": 396,
+        "gzipBytes": 222,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 396,
+          "gzipBytes": 222
+        }
+      }
+    },
+    {
+      "iso2": "BF",
+      "pais": "Burkina Faso",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 13,
+      "n2": 45,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 326,
+        "gzipBytes": 170
+      },
+      "tamanoN2": {
+        "crudoBytes": 1529,
+        "gzipBytes": 530,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1529,
+          "gzipBytes": 530
+        }
+      }
+    },
+    {
+      "iso2": "BG",
+      "pais": "Bulgaria",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 28,
+      "n2": 265,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 607,
+        "gzipBytes": 329
+      },
+      "tamanoN2": {
+        "crudoBytes": 8245,
+        "gzipBytes": 2534,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 8245,
+          "gzipBytes": 2534
+        }
+      }
+    },
+    {
+      "iso2": "BH",
+      "pais": "Bahrain",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 4,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 102,
+        "gzipBytes": 98
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "BI",
+      "pais": "Burundi",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 16,
+      "n2": 119,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 354,
+        "gzipBytes": 221
+      },
+      "tamanoN2": {
+        "crudoBytes": 2841,
+        "gzipBytes": 1008,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2841,
+          "gzipBytes": 1008
+        }
+      }
+    },
+    {
+      "iso2": "BJ",
+      "pais": "Benin",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 12,
+      "n2": 77,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 259,
+        "gzipBytes": 170
+      },
+      "tamanoN2": {
+        "crudoBytes": 2122,
+        "gzipBytes": 805,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2122,
+          "gzipBytes": 805
+        }
+      }
+    },
+    {
+      "iso2": "BL",
+      "pais": "Saint Barthelemy",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "BM",
+      "pais": "Bermuda",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 11,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 269,
+        "gzipBytes": 167
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "BN",
+      "pais": "Brunei",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 4,
+      "n2": 40,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 103,
+        "gzipBytes": 94
+      },
+      "tamanoN2": {
+        "crudoBytes": 1098,
+        "gzipBytes": 414,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1098,
+          "gzipBytes": 414
+        }
+      }
+    },
+    {
+      "iso2": "BO",
+      "pais": "Bolivia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 9,
+      "n2": 112,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 265,
+        "gzipBytes": 172
+      },
+      "tamanoN2": {
+        "crudoBytes": 3801,
+        "gzipBytes": 1392,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 3801,
+          "gzipBytes": 1392
+        }
+      }
+    },
+    {
+      "iso2": "BQ",
+      "pais": "Bonaire, Saint Eustatius and Saba",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 3,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 71,
+        "gzipBytes": 77
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "BR",
+      "pais": "Brazil",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 27,
+      "n2": 5570,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 671,
+        "gzipBytes": 369
+      },
+      "tamanoN2": {
+        "crudoBytes": 151088,
+        "gzipBytes": 53386,
+        "estrategia": "shard-por-adm1",
+        "archivos": 27,
+        "mayorShard": {
+          "crudoBytes": 23417,
+          "gzipBytes": 7341
+        }
+      }
+    },
+    {
+      "iso2": "BS",
+      "pais": "Bahamas",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 32,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 867,
+        "gzipBytes": 382
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "BT",
+      "pais": "Bhutan",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 20,
+      "n2": 27,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 522,
+        "gzipBytes": 250
+      },
+      "tamanoN2": {
+        "crudoBytes": 605,
+        "gzipBytes": 301,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 605,
+          "gzipBytes": 301
+        }
+      }
+    },
+    {
+      "iso2": "BV",
+      "pais": "Bouvet Island",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "BW",
+      "pais": "Botswana",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 16,
+      "n2": 25,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 381,
+        "gzipBytes": 218
+      },
+      "tamanoN2": {
+        "crudoBytes": 630,
+        "gzipBytes": 285,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 630,
+          "gzipBytes": 285
+        }
+      }
+    },
+    {
+      "iso2": "BY",
+      "pais": "Belarus",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 7,
+      "n2": 158,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 165,
+        "gzipBytes": 142
+      },
+      "tamanoN2": {
+        "crudoBytes": 4828,
+        "gzipBytes": 1597,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 4828,
+          "gzipBytes": 1597
+        }
+      }
+    },
+    {
+      "iso2": "BZ",
+      "pais": "Belize",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 6,
+      "n2": 2,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 181,
+        "gzipBytes": 132
+      },
+      "tamanoN2": {
+        "crudoBytes": 49,
+        "gzipBytes": 69,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 49,
+          "gzipBytes": 69
+        }
+      }
+    },
+    {
+      "iso2": "CA",
+      "pais": "Canada",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 13,
+      "n2": 1641,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 354,
+        "gzipBytes": 251
+      },
+      "tamanoN2": {
+        "crudoBytes": 46081,
+        "gzipBytes": 17053,
+        "estrategia": "shard-por-adm1",
+        "archivos": 12,
+        "mayorShard": {
+          "crudoBytes": 20992,
+          "gzipBytes": 7382
+        }
+      }
+    },
+    {
+      "iso2": "CC",
+      "pais": "Cocos Islands",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "CD",
+      "pais": "Democratic Republic of the Congo",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 26,
+      "n2": 195,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 596,
+        "gzipBytes": 314
+      },
+      "tamanoN2": {
+        "crudoBytes": 4524,
+        "gzipBytes": 1611,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 4524,
+          "gzipBytes": 1611
+        }
+      }
+    },
+    {
+      "iso2": "CF",
+      "pais": "Central African Republic",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 20,
+      "n2": 71,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 500,
+        "gzipBytes": 276
+      },
+      "tamanoN2": {
+        "crudoBytes": 1704,
+        "gzipBytes": 664,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1704,
+          "gzipBytes": 664
+        }
+      }
+    },
+    {
+      "iso2": "CG",
+      "pais": "Republic of the Congo",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 12,
+      "n2": 89,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 278,
+        "gzipBytes": 192
+      },
+      "tamanoN2": {
+        "crudoBytes": 2032,
+        "gzipBytes": 788,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2032,
+          "gzipBytes": 788
+        }
+      }
+    },
+    {
+      "iso2": "CH",
+      "pais": "Switzerland",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 26,
+      "n2": 149,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 609,
+        "gzipBytes": 323
+      },
+      "tamanoN2": {
+        "crudoBytes": 4664,
+        "gzipBytes": 1540,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 4664,
+          "gzipBytes": 1540
+        }
+      }
+    },
+    {
+      "iso2": "CI",
+      "pais": "Ivory Coast",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 14,
+      "n2": 33,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 451,
+        "gzipBytes": 235
+      },
+      "tamanoN2": {
+        "crudoBytes": 807,
+        "gzipBytes": 398,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 807,
+          "gzipBytes": 398
+        }
+      }
+    },
+    {
+      "iso2": "CK",
+      "pais": "Cook Islands",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 11,
+      "n2": 8,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 260,
+        "gzipBytes": 152
+      },
+      "tamanoN2": {
+        "crudoBytes": 245,
+        "gzipBytes": 127,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 245,
+          "gzipBytes": 127
+        }
+      }
+    },
+    {
+      "iso2": "CL",
+      "pais": "Chile",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 16,
+      "n2": 56,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 447,
+        "gzipBytes": 285
+      },
+      "tamanoN2": {
+        "crudoBytes": 2064,
+        "gzipBytes": 722,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2064,
+          "gzipBytes": 722
+        }
+      }
+    },
+    {
+      "iso2": "CM",
+      "pais": "Cameroon",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 10,
+      "n2": 58,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 220,
+        "gzipBytes": 144
+      },
+      "tamanoN2": {
+        "crudoBytes": 1714,
+        "gzipBytes": 746,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1714,
+          "gzipBytes": 746
+        }
+      }
+    },
+    {
+      "iso2": "CN",
+      "pais": "China",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 31,
+      "n2": 360,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 684,
+        "gzipBytes": 338
+      },
+      "tamanoN2": {
+        "crudoBytes": 10033,
+        "gzipBytes": 3313,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 10033,
+          "gzipBytes": 3313
+        }
+      }
+    },
+    {
+      "iso2": "CO",
+      "pais": "Colombia",
+      "fuente": "dane-divipola",
+      "licencia": "CC-BY-SA-4.0",
+      "atribucion": "Fuente: Departamento Administrativo Nacional de Estadística (DANE), DIVIPOLA, vía Datos Abiertos Colombia (datos.gov.co), licencia CC BY-SA 4.0.",
+      "n1": 33,
+      "n2": 1122,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 651,
+        "gzipBytes": 360
+      },
+      "tamanoN2": {
+        "crudoBytes": 25060,
+        "gzipBytes": 8931,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 25060,
+          "gzipBytes": 8931
+        }
+      },
+      "contrasteGeonames": {
+        "n1": 33,
+        "n2": 1122
+      }
+    },
+    {
+      "iso2": "CR",
+      "pais": "Costa Rica",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 7,
+      "n2": 82,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 217,
+        "gzipBytes": 151
+      },
+      "tamanoN2": {
+        "crudoBytes": 1928,
+        "gzipBytes": 858,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1928,
+          "gzipBytes": 858
+        }
+      }
+    },
+    {
+      "iso2": "CU",
+      "pais": "Cuba",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 16,
+      "n2": 167,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 506,
+        "gzipBytes": 286
+      },
+      "tamanoN2": {
+        "crudoBytes": 5626,
+        "gzipBytes": 1934,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 5626,
+          "gzipBytes": 1934
+        }
+      }
+    },
+    {
+      "iso2": "CV",
+      "pais": "Cabo Verde",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 22,
+      "n2": 32,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 607,
+        "gzipBytes": 311
+      },
+      "tamanoN2": {
+        "crudoBytes": 1142,
+        "gzipBytes": 431,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1142,
+          "gzipBytes": 431
+        }
+      }
+    },
+    {
+      "iso2": "CW",
+      "pais": "Curacao",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "CX",
+      "pais": "Christmas Island",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "CY",
+      "pais": "Cyprus",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 6,
+      "n2": 615,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 131,
+        "gzipBytes": 112
+      },
+      "tamanoN2": {
+        "crudoBytes": 16214,
+        "gzipBytes": 5374,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 16214,
+          "gzipBytes": 5374
+        }
+      }
+    },
+    {
+      "iso2": "CZ",
+      "pais": "Czechia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 14,
+      "n2": 98,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 422,
+        "gzipBytes": 236
+      },
+      "tamanoN2": {
+        "crudoBytes": 2842,
+        "gzipBytes": 1053,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2842,
+          "gzipBytes": 1053
+        }
+      }
+    },
+    {
+      "iso2": "DE",
+      "pais": "Germany",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 16,
+      "n2": 19,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 434,
+        "gzipBytes": 278
+      },
+      "tamanoN2": {
+        "crudoBytes": 670,
+        "gzipBytes": 320,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 670,
+          "gzipBytes": 320
+        }
+      }
+    },
+    {
+      "iso2": "DJ",
+      "pais": "Djibouti",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 6,
+      "n2": 3,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 127,
+        "gzipBytes": 118
+      },
+      "tamanoN2": {
+        "crudoBytes": 64,
+        "gzipBytes": 73,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 64,
+          "gzipBytes": 73
+        }
+      }
+    },
+    {
+      "iso2": "DK",
+      "pais": "Denmark",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 5,
+      "n2": 99,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 138,
+        "gzipBytes": 110
+      },
+      "tamanoN2": {
+        "crudoBytes": 3092,
+        "gzipBytes": 1039,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 3092,
+          "gzipBytes": 1039
+        }
+      }
+    },
+    {
+      "iso2": "DM",
+      "pais": "Dominica",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 10,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 332,
+        "gzipBytes": 141
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "DO",
+      "pais": "Dominican Republic",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 32,
+      "n2": 155,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 969,
+        "gzipBytes": 468
+      },
+      "tamanoN2": {
+        "crudoBytes": 4153,
+        "gzipBytes": 1757,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 4153,
+          "gzipBytes": 1757
+        }
+      }
+    },
+    {
+      "iso2": "DZ",
+      "pais": "Algeria",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 58,
+      "n2": 548,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 1354,
+        "gzipBytes": 654
+      },
+      "tamanoN2": {
+        "crudoBytes": 14577,
+        "gzipBytes": 4940,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 14577,
+          "gzipBytes": 4940
+        }
+      }
+    },
+    {
+      "iso2": "EC",
+      "pais": "Ecuador",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 24,
+      "n2": 221,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 629,
+        "gzipBytes": 354
+      },
+      "tamanoN2": {
+        "crudoBytes": 5809,
+        "gzipBytes": 2341,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 5809,
+          "gzipBytes": 2341
+        }
+      }
+    },
+    {
+      "iso2": "EE",
+      "pais": "Estonia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 15,
+      "n2": 79,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 341,
+        "gzipBytes": 195
+      },
+      "tamanoN2": {
+        "crudoBytes": 2144,
+        "gzipBytes": 722,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2144,
+          "gzipBytes": 722
+        }
+      }
+    },
+    {
+      "iso2": "EG",
+      "pais": "Egypt",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 27,
+      "n2": 138,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 577,
+        "gzipBytes": 323
+      },
+      "tamanoN2": {
+        "crudoBytes": 4387,
+        "gzipBytes": 1664,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 4387,
+          "gzipBytes": 1664
+        }
+      }
+    },
+    {
+      "iso2": "EH",
+      "pais": "Western Sahara",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "ER",
+      "pais": "Eritrea",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 6,
+      "n2": 58,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 144,
+        "gzipBytes": 114
+      },
+      "tamanoN2": {
+        "crudoBytes": 1659,
+        "gzipBytes": 611,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1659,
+          "gzipBytes": 611
+        }
+      }
+    },
+    {
+      "iso2": "ES",
+      "pais": "Spain",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 19,
+      "n2": 52,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 472,
+        "gzipBytes": 273
+      },
+      "tamanoN2": {
+        "crudoBytes": 1763,
+        "gzipBytes": 655,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1763,
+          "gzipBytes": 655
+        }
+      }
+    },
+    {
+      "iso2": "ET",
+      "pais": "Ethiopia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 14,
+      "n2": 123,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 392,
+        "gzipBytes": 237
+      },
+      "tamanoN2": {
+        "crudoBytes": 3405,
+        "gzipBytes": 1208,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 3405,
+          "gzipBytes": 1208
+        }
+      }
+    },
+    {
+      "iso2": "FI",
+      "pais": "Finland",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 18,
+      "n2": 66,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 470,
+        "gzipBytes": 232
+      },
+      "tamanoN2": {
+        "crudoBytes": 1673,
+        "gzipBytes": 683,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1673,
+          "gzipBytes": 683
+        }
+      }
+    },
+    {
+      "iso2": "FJ",
+      "pais": "Fiji",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 5,
+      "n2": 15,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 111,
+        "gzipBytes": 106
+      },
+      "tamanoN2": {
+        "crudoBytes": 451,
+        "gzipBytes": 218,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 451,
+          "gzipBytes": 218
+        }
+      }
+    },
+    {
+      "iso2": "FK",
+      "pais": "Falkland Islands",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "FM",
+      "pais": "Micronesia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 4,
+      "n2": 78,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 94,
+        "gzipBytes": 89
+      },
+      "tamanoN2": {
+        "crudoBytes": 2681,
+        "gzipBytes": 656,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2681,
+          "gzipBytes": 656
+        }
+      }
+    },
+    {
+      "iso2": "FO",
+      "pais": "Faroe Islands",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 6,
+      "n2": 29,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 136,
+        "gzipBytes": 111
+      },
+      "tamanoN2": {
+        "crudoBytes": 666,
+        "gzipBytes": 363,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 666,
+          "gzipBytes": 363
+        }
+      }
+    },
+    {
+      "iso2": "FR",
+      "pais": "France",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 13,
+      "n2": 96,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 393,
+        "gzipBytes": 262
+      },
+      "tamanoN2": {
+        "crudoBytes": 2368,
+        "gzipBytes": 1010,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2368,
+          "gzipBytes": 1010
+        }
+      }
+    },
+    {
+      "iso2": "GA",
+      "pais": "Gabon",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 9,
+      "n2": 48,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 233,
+        "gzipBytes": 158
+      },
+      "tamanoN2": {
+        "crudoBytes": 1456,
+        "gzipBytes": 552,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1456,
+          "gzipBytes": 552
+        }
+      }
+    },
+    {
+      "iso2": "GB",
+      "pais": "United Kingdom",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 4,
+      "n2": 185,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 97,
+        "gzipBytes": 97
+      },
+      "tamanoN2": {
+        "crudoBytes": 5424,
+        "gzipBytes": 2026,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 5424,
+          "gzipBytes": 2026
+        }
+      }
+    },
+    {
+      "iso2": "GD",
+      "pais": "Grenada",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 7,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 247,
+        "gzipBytes": 147
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "GE",
+      "pais": "Georgia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 12,
+      "n2": 84,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 328,
+        "gzipBytes": 200
+      },
+      "tamanoN2": {
+        "crudoBytes": 2886,
+        "gzipBytes": 981,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2886,
+          "gzipBytes": 981
+        }
+      }
+    },
+    {
+      "iso2": "GF",
+      "pais": "French Guiana",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 1,
+      "n2": 1,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 22,
+        "gzipBytes": 42
+      },
+      "tamanoN2": {
+        "crudoBytes": 22,
+        "gzipBytes": 42,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 22,
+          "gzipBytes": 42
+        }
+      }
+    },
+    {
+      "iso2": "GG",
+      "pais": "Guernsey",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 11,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 272,
+        "gzipBytes": 172
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "GH",
+      "pais": "Ghana",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 16,
+      "n2": 265,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 374,
+        "gzipBytes": 200
+      },
+      "tamanoN2": {
+        "crudoBytes": 7784,
+        "gzipBytes": 2481,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 7784,
+          "gzipBytes": 2481
+        }
+      }
+    },
+    {
+      "iso2": "GI",
+      "pais": "Gibraltar",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "GL",
+      "pais": "Greenland",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 5,
+      "n2": 3,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 122,
+        "gzipBytes": 104
+      },
+      "tamanoN2": {
+        "crudoBytes": 109,
+        "gzipBytes": 88,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 109,
+          "gzipBytes": 88
+        }
+      }
+    },
+    {
+      "iso2": "GM",
+      "pais": "Gambia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 6,
+      "n2": 37,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 149,
+        "gzipBytes": 123
+      },
+      "tamanoN2": {
+        "crudoBytes": 1084,
+        "gzipBytes": 422,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1084,
+          "gzipBytes": 422
+        }
+      }
+    },
+    {
+      "iso2": "GN",
+      "pais": "Guinea",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 8,
+      "n2": 34,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 209,
+        "gzipBytes": 140
+      },
+      "tamanoN2": {
+        "crudoBytes": 982,
+        "gzipBytes": 424,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 982,
+          "gzipBytes": 424
+        }
+      }
+    },
+    {
+      "iso2": "GP",
+      "pais": "Guadeloupe",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 1,
+      "n2": 1,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 26,
+        "gzipBytes": 46
+      },
+      "tamanoN2": {
+        "crudoBytes": 26,
+        "gzipBytes": 46,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 26,
+          "gzipBytes": 46
+        }
+      }
+    },
+    {
+      "iso2": "GQ",
+      "pais": "Equatorial Guinea",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 8,
+      "n2": 32,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 192,
+        "gzipBytes": 147
+      },
+      "tamanoN2": {
+        "crudoBytes": 768,
+        "gzipBytes": 377,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 768,
+          "gzipBytes": 377
+        }
+      }
+    },
+    {
+      "iso2": "GR",
+      "pais": "Greece",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 14,
+      "n2": 54,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 376,
+        "gzipBytes": 208
+      },
+      "tamanoN2": {
+        "crudoBytes": 1614,
+        "gzipBytes": 674,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1614,
+          "gzipBytes": 674
+        }
+      }
+    },
+    {
+      "iso2": "GS",
+      "pais": "South Georgia and the South Sandwich Islands",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "GT",
+      "pais": "Guatemala",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 22,
+      "n2": 340,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 568,
+        "gzipBytes": 324
+      },
+      "tamanoN2": {
+        "crudoBytes": 13919,
+        "gzipBytes": 3605,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 13919,
+          "gzipBytes": 3605
+        }
+      }
+    },
+    {
+      "iso2": "GU",
+      "pais": "Guam",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 19,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 439,
+        "gzipBytes": 253
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "GW",
+      "pais": "Guinea-Bissau",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 9,
+      "n2": 39,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 189,
+        "gzipBytes": 147
+      },
+      "tamanoN2": {
+        "crudoBytes": 981,
+        "gzipBytes": 398,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 981,
+          "gzipBytes": 398
+        }
+      }
+    },
+    {
+      "iso2": "GY",
+      "pais": "Guyana",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 10,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 344,
+        "gzipBytes": 220
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "HK",
+      "pais": "Hong Kong",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 18,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 521,
+        "gzipBytes": 259
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "HM",
+      "pais": "Heard Island and McDonald Islands",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "HN",
+      "pais": "Honduras",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 18,
+      "n2": 298,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 621,
+        "gzipBytes": 288
+      },
+      "tamanoN2": {
+        "crudoBytes": 7705,
+        "gzipBytes": 2852,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 7705,
+          "gzipBytes": 2852
+        }
+      }
+    },
+    {
+      "iso2": "HR",
+      "pais": "Croatia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 21,
+      "n2": 572,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 601,
+        "gzipBytes": 329
+      },
+      "tamanoN2": {
+        "crudoBytes": 15397,
+        "gzipBytes": 5304,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 15397,
+          "gzipBytes": 5304
+        }
+      }
+    },
+    {
+      "iso2": "HT",
+      "pais": "Haiti",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 10,
+      "n2": 42,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 220,
+        "gzipBytes": 143
+      },
+      "tamanoN2": {
+        "crudoBytes": 1454,
+        "gzipBytes": 581,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1454,
+          "gzipBytes": 581
+        }
+      }
+    },
+    {
+      "iso2": "HU",
+      "pais": "Hungary",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 20,
+      "n2": 197,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 548,
+        "gzipBytes": 345
+      },
+      "tamanoN2": {
+        "crudoBytes": 6449,
+        "gzipBytes": 1783,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 6449,
+          "gzipBytes": 1783
+        }
+      }
+    },
+    {
+      "iso2": "ID",
+      "pais": "Indonesia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 38,
+      "n2": 514,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 1021,
+        "gzipBytes": 406
+      },
+      "tamanoN2": {
+        "crudoBytes": 17511,
+        "gzipBytes": 5020,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 17511,
+          "gzipBytes": 5020
+        }
+      }
+    },
+    {
+      "iso2": "IE",
+      "pais": "Ireland",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 4,
+      "n2": 31,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 90,
+        "gzipBytes": 76
+      },
+      "tamanoN2": {
+        "crudoBytes": 813,
+        "gzipBytes": 419,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 813,
+          "gzipBytes": 419
+        }
+      }
+    },
+    {
+      "iso2": "IL",
+      "pais": "Israel",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 7,
+      "n2": 17,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 195,
+        "gzipBytes": 149
+      },
+      "tamanoN2": {
+        "crudoBytes": 505,
+        "gzipBytes": 292,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 505,
+          "gzipBytes": 292
+        }
+      }
+    },
+    {
+      "iso2": "IM",
+      "pais": "Isle of Man",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 24,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 521,
+        "gzipBytes": 252
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "IN",
+      "pais": "India",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 36,
+      "n2": 763,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 915,
+        "gzipBytes": 468
+      },
+      "tamanoN2": {
+        "crudoBytes": 18876,
+        "gzipBytes": 7256,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 18876,
+          "gzipBytes": 7256
+        }
+      }
+    },
+    {
+      "iso2": "IO",
+      "pais": "British Indian Ocean Territory",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "IQ",
+      "pais": "Iraq",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 19,
+      "n2": 122,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 383,
+        "gzipBytes": 248
+      },
+      "tamanoN2": {
+        "crudoBytes": 3695,
+        "gzipBytes": 1343,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 3695,
+          "gzipBytes": 1343
+        }
+      }
+    },
+    {
+      "iso2": "IR",
+      "pais": "Iran",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 31,
+      "n2": 433,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 850,
+        "gzipBytes": 425
+      },
+      "tamanoN2": {
+        "crudoBytes": 10250,
+        "gzipBytes": 3860,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 10250,
+          "gzipBytes": 3860
+        }
+      }
+    },
+    {
+      "iso2": "IS",
+      "pais": "Iceland",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 8,
+      "n2": 64,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 194,
+        "gzipBytes": 134
+      },
+      "tamanoN2": {
+        "crudoBytes": 2089,
+        "gzipBytes": 853,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2089,
+          "gzipBytes": 853
+        }
+      }
+    },
+    {
+      "iso2": "IT",
+      "pais": "Italy",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 20,
+      "n2": 110,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 484,
+        "gzipBytes": 291
+      },
+      "tamanoN2": {
+        "crudoBytes": 3726,
+        "gzipBytes": 1252,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 3726,
+          "gzipBytes": 1252
+        }
+      }
+    },
+    {
+      "iso2": "JE",
+      "pais": "Jersey",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 12,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 287,
+        "gzipBytes": 170
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "JM",
+      "pais": "Jamaica",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 14,
+      "n2": 825,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 411,
+        "gzipBytes": 214
+      },
+      "tamanoN2": {
+        "crudoBytes": 21795,
+        "gzipBytes": 7148,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 21795,
+          "gzipBytes": 7148
+        }
+      }
+    },
+    {
+      "iso2": "JO",
+      "pais": "Jordan",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 12,
+      "n2": 53,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 238,
+        "gzipBytes": 163
+      },
+      "tamanoN2": {
+        "crudoBytes": 2036,
+        "gzipBytes": 659,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2036,
+          "gzipBytes": 659
+        }
+      }
+    },
+    {
+      "iso2": "JP",
+      "pais": "Japan",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 47,
+      "n2": 1190,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 1010,
+        "gzipBytes": 450
+      },
+      "tamanoN2": {
+        "crudoBytes": 30967,
+        "gzipBytes": 9579,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 30967,
+          "gzipBytes": 9579
+        }
+      }
+    },
+    {
+      "iso2": "KE",
+      "pais": "Kenya",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 47,
+      "n2": 32,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 1280,
+        "gzipBytes": 525
+      },
+      "tamanoN2": {
+        "crudoBytes": 940,
+        "gzipBytes": 427,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 940,
+          "gzipBytes": 427
+        }
+      }
+    },
+    {
+      "iso2": "KG",
+      "pais": "Kyrgyzstan",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 9,
+      "n2": 45,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 229,
+        "gzipBytes": 163
+      },
+      "tamanoN2": {
+        "crudoBytes": 1222,
+        "gzipBytes": 554,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1222,
+          "gzipBytes": 554
+        }
+      }
+    },
+    {
+      "iso2": "KH",
+      "pais": "Cambodia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 25,
+      "n2": 199,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 631,
+        "gzipBytes": 329
+      },
+      "tamanoN2": {
+        "crudoBytes": 5624,
+        "gzipBytes": 2139,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 5624,
+          "gzipBytes": 2139
+        }
+      }
+    },
+    {
+      "iso2": "KI",
+      "pais": "Kiribati",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 3,
+      "n2": 33,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 88,
+        "gzipBytes": 89
+      },
+      "tamanoN2": {
+        "crudoBytes": 719,
+        "gzipBytes": 305,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 719,
+          "gzipBytes": 305
+        }
+      }
+    },
+    {
+      "iso2": "KM",
+      "pais": "Comoros",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 3,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 70,
+        "gzipBytes": 82
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "KN",
+      "pais": "Saint Kitts and Nevis",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 14,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 498,
+        "gzipBytes": 242
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "KP",
+      "pais": "North Korea",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 13,
+      "n2": 201,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 337,
+        "gzipBytes": 202
+      },
+      "tamanoN2": {
+        "crudoBytes": 5481,
+        "gzipBytes": 1789,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 5481,
+          "gzipBytes": 1789
+        }
+      }
+    },
+    {
+      "iso2": "KR",
+      "pais": "South Korea",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 17,
+      "n2": 229,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 424,
+        "gzipBytes": 227
+      },
+      "tamanoN2": {
+        "crudoBytes": 5684,
+        "gzipBytes": 1832,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 5684,
+          "gzipBytes": 1832
+        }
+      }
+    },
+    {
+      "iso2": "XK",
+      "pais": "Kosovo",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 7,
+      "n2": 38,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 160,
+        "gzipBytes": 115
+      },
+      "tamanoN2": {
+        "crudoBytes": 1140,
+        "gzipBytes": 489,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1140,
+          "gzipBytes": 489
+        }
+      }
+    },
+    {
+      "iso2": "KW",
+      "pais": "Kuwait",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 6,
+      "n2": 109,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 165,
+        "gzipBytes": 140
+      },
+      "tamanoN2": {
+        "crudoBytes": 3516,
+        "gzipBytes": 1184,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 3516,
+          "gzipBytes": 1184
+        }
+      }
+    },
+    {
+      "iso2": "KY",
+      "pais": "Cayman Islands",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 6,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 158,
+        "gzipBytes": 128
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "KZ",
+      "pais": "Kazakhstan",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 21,
+      "n2": 279,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 531,
+        "gzipBytes": 290
+      },
+      "tamanoN2": {
+        "crudoBytes": 9387,
+        "gzipBytes": 2963,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 9387,
+          "gzipBytes": 2963
+        }
+      }
+    },
+    {
+      "iso2": "LA",
+      "pais": "Laos",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 18,
+      "n2": 148,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 495,
+        "gzipBytes": 287
+      },
+      "tamanoN2": {
+        "crudoBytes": 4173,
+        "gzipBytes": 1347,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 4173,
+          "gzipBytes": 1347
+        }
+      }
+    },
+    {
+      "iso2": "LB",
+      "pais": "Lebanon",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 8,
+      "n2": 30,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 208,
+        "gzipBytes": 156
+      },
+      "tamanoN2": {
+        "crudoBytes": 893,
+        "gzipBytes": 422,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 893,
+          "gzipBytes": 422
+        }
+      }
+    },
+    {
+      "iso2": "LC",
+      "pais": "Saint Lucia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 10,
+      "n2": 546,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 238,
+        "gzipBytes": 173
+      },
+      "tamanoN2": {
+        "crudoBytes": 15381,
+        "gzipBytes": 5022,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 15381,
+          "gzipBytes": 5022
+        }
+      }
+    },
+    {
+      "iso2": "LI",
+      "pais": "Liechtenstein",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 11,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 247,
+        "gzipBytes": 150
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "LK",
+      "pais": "Sri Lanka",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 9,
+      "n2": 25,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 295,
+        "gzipBytes": 157
+      },
+      "tamanoN2": {
+        "crudoBytes": 809,
+        "gzipBytes": 334,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 809,
+          "gzipBytes": 334
+        }
+      }
+    },
+    {
+      "iso2": "LR",
+      "pais": "Liberia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 15,
+      "n2": 224,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 446,
+        "gzipBytes": 210
+      },
+      "tamanoN2": {
+        "crudoBytes": 6065,
+        "gzipBytes": 2073,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 6065,
+          "gzipBytes": 2073
+        }
+      }
+    },
+    {
+      "iso2": "LS",
+      "pais": "Lesotho",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 10,
+      "n2": 15,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 274,
+        "gzipBytes": 173
+      },
+      "tamanoN2": {
+        "crudoBytes": 383,
+        "gzipBytes": 233,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 383,
+          "gzipBytes": 233
+        }
+      }
+    },
+    {
+      "iso2": "LT",
+      "pais": "Lithuania",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 10,
+      "n2": 60,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 241,
+        "gzipBytes": 164
+      },
+      "tamanoN2": {
+        "crudoBytes": 1510,
+        "gzipBytes": 656,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1510,
+          "gzipBytes": 656
+        }
+      }
+    },
+    {
+      "iso2": "LU",
+      "pais": "Luxembourg",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 12,
+      "n2": 100,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 284,
+        "gzipBytes": 187
+      },
+      "tamanoN2": {
+        "crudoBytes": 2465,
+        "gzipBytes": 1004,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2465,
+          "gzipBytes": 1004
+        }
+      }
+    },
+    {
+      "iso2": "LV",
+      "pais": "Latvia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 43,
+      "n2": 587,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 1283,
+        "gzipBytes": 506
+      },
+      "tamanoN2": {
+        "crudoBytes": 18145,
+        "gzipBytes": 4611,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 18145,
+          "gzipBytes": 4611
+        }
+      }
+    },
+    {
+      "iso2": "LY",
+      "pais": "Libya",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 22,
+      "n2": 1,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 542,
+        "gzipBytes": 300
+      },
+      "tamanoN2": {
+        "crudoBytes": 42,
+        "gzipBytes": 62,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 42,
+          "gzipBytes": 62
+        }
+      }
+    },
+    {
+      "iso2": "MA",
+      "pais": "Morocco",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 12,
+      "n2": 75,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 393,
+        "gzipBytes": 254
+      },
+      "tamanoN2": {
+        "crudoBytes": 1901,
+        "gzipBytes": 874,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1901,
+          "gzipBytes": 874
+        }
+      }
+    },
+    {
+      "iso2": "MC",
+      "pais": "Monaco",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 1,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 38,
+        "gzipBytes": 58
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "MD",
+      "pais": "Moldova",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 37,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 892,
+        "gzipBytes": 475
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "ME",
+      "pais": "Montenegro",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 25,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 665,
+        "gzipBytes": 363
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "MF",
+      "pais": "Saint Martin",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "MG",
+      "pais": "Madagascar",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 23,
+      "n2": 119,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 576,
+        "gzipBytes": 276
+      },
+      "tamanoN2": {
+        "crudoBytes": 3486,
+        "gzipBytes": 1186,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 3486,
+          "gzipBytes": 1186
+        }
+      }
+    },
+    {
+      "iso2": "MH",
+      "pais": "Marshall Islands",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 33,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 880,
+        "gzipBytes": 295
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "MK",
+      "pais": "North Macedonia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 71,
+      "n2": 10,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 1620,
+        "gzipBytes": 709
+      },
+      "tamanoN2": {
+        "crudoBytes": 251,
+        "gzipBytes": 180,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 251,
+          "gzipBytes": 180
+        }
+      }
+    },
+    {
+      "iso2": "ML",
+      "pais": "Mali",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 11,
+      "n2": 50,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 241,
+        "gzipBytes": 174
+      },
+      "tamanoN2": {
+        "crudoBytes": 1418,
+        "gzipBytes": 545,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1418,
+          "gzipBytes": 545
+        }
+      }
+    },
+    {
+      "iso2": "MM",
+      "pais": "Myanmar",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 15,
+      "n2": 73,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 381,
+        "gzipBytes": 219
+      },
+      "tamanoN2": {
+        "crudoBytes": 2190,
+        "gzipBytes": 756,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2190,
+          "gzipBytes": 756
+        }
+      }
+    },
+    {
+      "iso2": "MN",
+      "pais": "Mongolia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 22,
+      "n2": 386,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 593,
+        "gzipBytes": 336
+      },
+      "tamanoN2": {
+        "crudoBytes": 9408,
+        "gzipBytes": 2914,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 9408,
+          "gzipBytes": 2914
+        }
+      }
+    },
+    {
+      "iso2": "MO",
+      "pais": "Macao",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 8,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 238,
+        "gzipBytes": 170
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "MP",
+      "pais": "Northern Mariana Islands",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 4,
+      "n2": 12,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 93,
+        "gzipBytes": 93
+      },
+      "tamanoN2": {
+        "crudoBytes": 359,
+        "gzipBytes": 179,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 359,
+          "gzipBytes": 179
+        }
+      }
+    },
+    {
+      "iso2": "MQ",
+      "pais": "Martinique",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 1,
+      "n2": 1,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 26,
+        "gzipBytes": 46
+      },
+      "tamanoN2": {
+        "crudoBytes": 26,
+        "gzipBytes": 46,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 26,
+          "gzipBytes": 46
+        }
+      }
+    },
+    {
+      "iso2": "MR",
+      "pais": "Mauritania",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 15,
+      "n2": 55,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 387,
+        "gzipBytes": 232
+      },
+      "tamanoN2": {
+        "crudoBytes": 1254,
+        "gzipBytes": 579,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1254,
+          "gzipBytes": 579
+        }
+      }
+    },
+    {
+      "iso2": "MS",
+      "pais": "Montserrat",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 3,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 83,
+        "gzipBytes": 74
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "MT",
+      "pais": "Malta",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 68,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 1646,
+        "gzipBytes": 643
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "MU",
+      "pais": "Mauritius",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 12,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 305,
+        "gzipBytes": 223
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "MV",
+      "pais": "Maldives",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 21,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 594,
+        "gzipBytes": 260
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "MW",
+      "pais": "Malawi",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 3,
+      "n2": 28,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 87,
+        "gzipBytes": 79
+      },
+      "tamanoN2": {
+        "crudoBytes": 841,
+        "gzipBytes": 341,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 841,
+          "gzipBytes": 341
+        }
+      }
+    },
+    {
+      "iso2": "MX",
+      "pais": "Mexico",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 32,
+      "n2": 2471,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 772,
+        "gzipBytes": 431
+      },
+      "tamanoN2": {
+        "crudoBytes": 71456,
+        "gzipBytes": 26640,
+        "estrategia": "shard-por-adm1",
+        "archivos": 32,
+        "mayorShard": {
+          "crudoBytes": 20241,
+          "gzipBytes": 5554
+        }
+      }
+    },
+    {
+      "iso2": "MY",
+      "pais": "Malaysia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 16,
+      "n2": 144,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 360,
+        "gzipBytes": 195
+      },
+      "tamanoN2": {
+        "crudoBytes": 3608,
+        "gzipBytes": 1403,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 3608,
+          "gzipBytes": 1403
+        }
+      }
+    },
+    {
+      "iso2": "MZ",
+      "pais": "Mozambique",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 11,
+      "n2": 164,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 299,
+        "gzipBytes": 183
+      },
+      "tamanoN2": {
+        "crudoBytes": 5036,
+        "gzipBytes": 1687,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 5036,
+          "gzipBytes": 1687
+        }
+      }
+    },
+    {
+      "iso2": "NA",
+      "pais": "Namibia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 14,
+      "n2": 47,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 404,
+        "gzipBytes": 197
+      },
+      "tamanoN2": {
+        "crudoBytes": 1446,
+        "gzipBytes": 584,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1446,
+          "gzipBytes": 584
+        }
+      }
+    },
+    {
+      "iso2": "NC",
+      "pais": "New Caledonia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 3,
+      "n2": 33,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 89,
+        "gzipBytes": 88
+      },
+      "tamanoN2": {
+        "crudoBytes": 737,
+        "gzipBytes": 396,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 737,
+          "gzipBytes": 396
+        }
+      }
+    },
+    {
+      "iso2": "NE",
+      "pais": "Niger",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 8,
+      "n2": 67,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 206,
+        "gzipBytes": 151
+      },
+      "tamanoN2": {
+        "crudoBytes": 2068,
+        "gzipBytes": 772,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2068,
+          "gzipBytes": 772
+        }
+      }
+    },
+    {
+      "iso2": "NF",
+      "pais": "Norfolk Island",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "NG",
+      "pais": "Nigeria",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 37,
+      "n2": 785,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 932,
+        "gzipBytes": 389
+      },
+      "tamanoN2": {
+        "crudoBytes": 18039,
+        "gzipBytes": 6134,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 18039,
+          "gzipBytes": 6134
+        }
+      }
+    },
+    {
+      "iso2": "NI",
+      "pais": "Nicaragua",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 17,
+      "n2": 153,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 579,
+        "gzipBytes": 253
+      },
+      "tamanoN2": {
+        "crudoBytes": 5730,
+        "gzipBytes": 1736,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 5730,
+          "gzipBytes": 1736
+        }
+      }
+    },
+    {
+      "iso2": "NL",
+      "pais": "The Netherlands",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 12,
+      "n2": 342,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 295,
+        "gzipBytes": 192
+      },
+      "tamanoN2": {
+        "crudoBytes": 11212,
+        "gzipBytes": 3514,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 11212,
+          "gzipBytes": 3514
+        }
+      }
+    },
+    {
+      "iso2": "NO",
+      "pais": "Norway",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 15,
+      "n2": 357,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 350,
+        "gzipBytes": 229
+      },
+      "tamanoN2": {
+        "crudoBytes": 7966,
+        "gzipBytes": 3083,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 7966,
+          "gzipBytes": 3083
+        }
+      }
+    },
+    {
+      "iso2": "NP",
+      "pais": "Nepal",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 7,
+      "n2": 77,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 208,
+        "gzipBytes": 138
+      },
+      "tamanoN2": {
+        "crudoBytes": 1795,
+        "gzipBytes": 667,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1795,
+          "gzipBytes": 667
+        }
+      }
+    },
+    {
+      "iso2": "NR",
+      "pais": "Nauru",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 14,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 411,
+        "gzipBytes": 173
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "NU",
+      "pais": "Niue",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "NZ",
+      "pais": "New Zealand",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 17,
+      "n2": 66,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 463,
+        "gzipBytes": 283
+      },
+      "tamanoN2": {
+        "crudoBytes": 2127,
+        "gzipBytes": 761,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2127,
+          "gzipBytes": 761
+        }
+      }
+    },
+    {
+      "iso2": "OM",
+      "pais": "Oman",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 11,
+      "n2": 61,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 324,
+        "gzipBytes": 184
+      },
+      "tamanoN2": {
+        "crudoBytes": 1607,
+        "gzipBytes": 674,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1607,
+          "gzipBytes": 674
+        }
+      }
+    },
+    {
+      "iso2": "PA",
+      "pais": "Panama",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 14,
+      "n2": 82,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 403,
+        "gzipBytes": 261
+      },
+      "tamanoN2": {
+        "crudoBytes": 2705,
+        "gzipBytes": 922,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2705,
+          "gzipBytes": 922
+        }
+      }
+    },
+    {
+      "iso2": "PE",
+      "pais": "Peru",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 26,
+      "n2": 196,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 659,
+        "gzipBytes": 358
+      },
+      "tamanoN2": {
+        "crudoBytes": 6587,
+        "gzipBytes": 2048,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 6587,
+          "gzipBytes": 2048
+        }
+      }
+    },
+    {
+      "iso2": "PF",
+      "pais": "French Polynesia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 5,
+      "n2": 48,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 159,
+        "gzipBytes": 127
+      },
+      "tamanoN2": {
+        "crudoBytes": 1115,
+        "gzipBytes": 435,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1115,
+          "gzipBytes": 435
+        }
+      }
+    },
+    {
+      "iso2": "PG",
+      "pais": "Papua New Guinea",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 22,
+      "n2": 87,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 709,
+        "gzipBytes": 294
+      },
+      "tamanoN2": {
+        "crudoBytes": 2127,
+        "gzipBytes": 995,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2127,
+          "gzipBytes": 995
+        }
+      }
+    },
+    {
+      "iso2": "PH",
+      "pais": "Philippines",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 17,
+      "n2": 87,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 499,
+        "gzipBytes": 260
+      },
+      "tamanoN2": {
+        "crudoBytes": 3090,
+        "gzipBytes": 961,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 3090,
+          "gzipBytes": 961
+        }
+      }
+    },
+    {
+      "iso2": "PK",
+      "pais": "Pakistan",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 7,
+      "n2": 157,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 183,
+        "gzipBytes": 151
+      },
+      "tamanoN2": {
+        "crudoBytes": 4886,
+        "gzipBytes": 1721,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 4886,
+          "gzipBytes": 1721
+        }
+      }
+    },
+    {
+      "iso2": "PL",
+      "pais": "Poland",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 16,
+      "n2": 380,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 427,
+        "gzipBytes": 250
+      },
+      "tamanoN2": {
+        "crudoBytes": 11755,
+        "gzipBytes": 3168,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 11755,
+          "gzipBytes": 3168
+        }
+      }
+    },
+    {
+      "iso2": "PM",
+      "pais": "Saint Pierre and Miquelon",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 2,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 60,
+        "gzipBytes": 74
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "PN",
+      "pais": "Pitcairn",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "PR",
+      "pais": "Puerto Rico",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 78,
+      "n2": 902,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 1791,
+        "gzipBytes": 746
+      },
+      "tamanoN2": {
+        "crudoBytes": 28544,
+        "gzipBytes": 6887,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 28544,
+          "gzipBytes": 6887
+        }
+      }
+    },
+    {
+      "iso2": "PS",
+      "pais": "Palestinian Territory",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 2,
+      "n2": 16,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 48,
+        "gzipBytes": 66
+      },
+      "tamanoN2": {
+        "crudoBytes": 373,
+        "gzipBytes": 220,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 373,
+          "gzipBytes": 220
+        }
+      }
+    },
+    {
+      "iso2": "PT",
+      "pais": "Portugal",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 20,
+      "n2": 308,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 449,
+        "gzipBytes": 269
+      },
+      "tamanoN2": {
+        "crudoBytes": 7919,
+        "gzipBytes": 2829,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 7919,
+          "gzipBytes": 2829
+        }
+      }
+    },
+    {
+      "iso2": "PW",
+      "pais": "Palau",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 16,
+      "n2": 1,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 366,
+        "gzipBytes": 212
+      },
+      "tamanoN2": {
+        "crudoBytes": 28,
+        "gzipBytes": 48,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 28,
+          "gzipBytes": 48
+        }
+      }
+    },
+    {
+      "iso2": "PY",
+      "pais": "Paraguay",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 18,
+      "n2": 246,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 541,
+        "gzipBytes": 282
+      },
+      "tamanoN2": {
+        "crudoBytes": 6887,
+        "gzipBytes": 2521,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 6887,
+          "gzipBytes": 2521
+        }
+      }
+    },
+    {
+      "iso2": "QA",
+      "pais": "Qatar",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 8,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 218,
+        "gzipBytes": 156
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "RE",
+      "pais": "Reunion",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 1,
+      "n2": 1,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 23,
+        "gzipBytes": 43
+      },
+      "tamanoN2": {
+        "crudoBytes": 24,
+        "gzipBytes": 44,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 24,
+          "gzipBytes": 44
+        }
+      }
+    },
+    {
+      "iso2": "RO",
+      "pais": "Romania",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 42,
+      "n2": 3181,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 1125,
+        "gzipBytes": 501
+      },
+      "tamanoN2": {
+        "crudoBytes": 96443,
+        "gzipBytes": 35764,
+        "estrategia": "shard-por-adm1",
+        "archivos": 42,
+        "mayorShard": {
+          "crudoBytes": 3575,
+          "gzipBytes": 1244
+        }
+      }
+    },
+    {
+      "iso2": "RS",
+      "pais": "Serbia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 2,
+      "n2": 25,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 52,
+        "gzipBytes": 70
+      },
+      "tamanoN2": {
+        "crudoBytes": 591,
+        "gzipBytes": 286,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 591,
+          "gzipBytes": 286
+        }
+      }
+    },
+    {
+      "iso2": "RU",
+      "pais": "Russia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 83,
+      "n2": 2648,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 2353,
+        "gzipBytes": 1018
+      },
+      "tamanoN2": {
+        "crudoBytes": 91545,
+        "gzipBytes": 35395,
+        "estrategia": "shard-por-adm1",
+        "archivos": 83,
+        "mayorShard": {
+          "crudoBytes": 3462,
+          "gzipBytes": 1006
+        }
+      }
+    },
+    {
+      "iso2": "RW",
+      "pais": "Rwanda",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 5,
+      "n2": 30,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 148,
+        "gzipBytes": 97
+      },
+      "tamanoN2": {
+        "crudoBytes": 939,
+        "gzipBytes": 304,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 939,
+          "gzipBytes": 304
+        }
+      }
+    },
+    {
+      "iso2": "SA",
+      "pais": "Saudi Arabia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 13,
+      "n2": 123,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 366,
+        "gzipBytes": 205
+      },
+      "tamanoN2": {
+        "crudoBytes": 3314,
+        "gzipBytes": 1236,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 3314,
+          "gzipBytes": 1236
+        }
+      }
+    },
+    {
+      "iso2": "SB",
+      "pais": "Solomon Islands",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 10,
+      "n2": 183,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 322,
+        "gzipBytes": 185
+      },
+      "tamanoN2": {
+        "crudoBytes": 4641,
+        "gzipBytes": 1595,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 4641,
+          "gzipBytes": 1595
+        }
+      }
+    },
+    {
+      "iso2": "SC",
+      "pais": "Seychelles",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 28,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 745,
+        "gzipBytes": 372
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "SD",
+      "pais": "Sudan",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 18,
+      "n2": 211,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 465,
+        "gzipBytes": 244
+      },
+      "tamanoN2": {
+        "crudoBytes": 5646,
+        "gzipBytes": 2055,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 5646,
+          "gzipBytes": 2055
+        }
+      }
+    },
+    {
+      "iso2": "SS",
+      "pais": "South Sudan",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 10,
+      "n2": 28,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 270,
+        "gzipBytes": 162
+      },
+      "tamanoN2": {
+        "crudoBytes": 836,
+        "gzipBytes": 440,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 836,
+          "gzipBytes": 440
+        }
+      }
+    },
+    {
+      "iso2": "SE",
+      "pais": "Sweden",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 21,
+      "n2": 290,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 521,
+        "gzipBytes": 294
+      },
+      "tamanoN2": {
+        "crudoBytes": 8745,
+        "gzipBytes": 2923,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 8745,
+          "gzipBytes": 2923
+        }
+      }
+    },
+    {
+      "iso2": "SG",
+      "pais": "Singapore",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "SH",
+      "pais": "Saint Helena",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 3,
+      "n2": 8,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 83,
+        "gzipBytes": 99
+      },
+      "tamanoN2": {
+        "crudoBytes": 213,
+        "gzipBytes": 149,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 213,
+          "gzipBytes": 149
+        }
+      }
+    },
+    {
+      "iso2": "SI",
+      "pais": "Slovenia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 212,
+      "n2": 17,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 8406,
+        "gzipBytes": 2193
+      },
+      "tamanoN2": {
+        "crudoBytes": 537,
+        "gzipBytes": 250,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 537,
+          "gzipBytes": 250
+        }
+      }
+    },
+    {
+      "iso2": "SJ",
+      "pais": "Svalbard and Jan Mayen",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 2,
+      "n2": 4,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 48,
+        "gzipBytes": 68
+      },
+      "tamanoN2": {
+        "crudoBytes": 96,
+        "gzipBytes": 88,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 96,
+          "gzipBytes": 88
+        }
+      }
+    },
+    {
+      "iso2": "SK",
+      "pais": "Slovakia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 8,
+      "n2": 79,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 242,
+        "gzipBytes": 152
+      },
+      "tamanoN2": {
+        "crudoBytes": 2437,
+        "gzipBytes": 923,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2437,
+          "gzipBytes": 923
+        }
+      }
+    },
+    {
+      "iso2": "SL",
+      "pais": "Sierra Leone",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 5,
+      "n2": 16,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 149,
+        "gzipBytes": 112
+      },
+      "tamanoN2": {
+        "crudoBytes": 497,
+        "gzipBytes": 236,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 497,
+          "gzipBytes": 236
+        }
+      }
+    },
+    {
+      "iso2": "SM",
+      "pais": "San Marino",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 9,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 229,
+        "gzipBytes": 156
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "SN",
+      "pais": "Senegal",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 14,
+      "n2": 45,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 320,
+        "gzipBytes": 211
+      },
+      "tamanoN2": {
+        "crudoBytes": 1328,
+        "gzipBytes": 597,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1328,
+          "gzipBytes": 597
+        }
+      }
+    },
+    {
+      "iso2": "SO",
+      "pais": "Somalia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 18,
+      "n2": 87,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 379,
+        "gzipBytes": 227
+      },
+      "tamanoN2": {
+        "crudoBytes": 2060,
+        "gzipBytes": 795,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2060,
+          "gzipBytes": 795
+        }
+      }
+    },
+    {
+      "iso2": "SR",
+      "pais": "Suriname",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 10,
+      "n2": 68,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 324,
+        "gzipBytes": 166
+      },
+      "tamanoN2": {
+        "crudoBytes": 1812,
+        "gzipBytes": 693,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1812,
+          "gzipBytes": 693
+        }
+      }
+    },
+    {
+      "iso2": "ST",
+      "pais": "Sao Tome and Principe",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 2,
+      "n2": 7,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 57,
+        "gzipBytes": 73
+      },
+      "tamanoN2": {
+        "crudoBytes": 218,
+        "gzipBytes": 147,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 218,
+          "gzipBytes": 147
+        }
+      }
+    },
+    {
+      "iso2": "SV",
+      "pais": "El Salvador",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 14,
+      "n2": 44,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 428,
+        "gzipBytes": 221
+      },
+      "tamanoN2": {
+        "crudoBytes": 1633,
+        "gzipBytes": 411,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1633,
+          "gzipBytes": 411
+        }
+      }
+    },
+    {
+      "iso2": "SX",
+      "pais": "Sint Maarten",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "SY",
+      "pais": "Syria",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 14,
+      "n2": 61,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 306,
+        "gzipBytes": 207
+      },
+      "tamanoN2": {
+        "crudoBytes": 1923,
+        "gzipBytes": 703,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1923,
+          "gzipBytes": 703
+        }
+      }
+    },
+    {
+      "iso2": "SZ",
+      "pais": "Eswatini",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 4,
+      "n2": 38,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 108,
+        "gzipBytes": 97
+      },
+      "tamanoN2": {
+        "crudoBytes": 1015,
+        "gzipBytes": 459,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1015,
+          "gzipBytes": 459
+        }
+      }
+    },
+    {
+      "iso2": "TC",
+      "pais": "Turks and Caicos Islands",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "TD",
+      "pais": "Chad",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 23,
+      "n2": 133,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 564,
+        "gzipBytes": 326
+      },
+      "tamanoN2": {
+        "crudoBytes": 3391,
+        "gzipBytes": 1244,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 3391,
+          "gzipBytes": 1244
+        }
+      }
+    },
+    {
+      "iso2": "TF",
+      "pais": "French Southern Territories",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 5,
+      "n2": 5,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 140,
+        "gzipBytes": 141
+      },
+      "tamanoN2": {
+        "crudoBytes": 151,
+        "gzipBytes": 128,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 151,
+          "gzipBytes": 128
+        }
+      }
+    },
+    {
+      "iso2": "TG",
+      "pais": "Togo",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 5,
+      "n2": 30,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 111,
+        "gzipBytes": 105
+      },
+      "tamanoN2": {
+        "crudoBytes": 706,
+        "gzipBytes": 347,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 706,
+          "gzipBytes": 347
+        }
+      }
+    },
+    {
+      "iso2": "TH",
+      "pais": "Thailand",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 77,
+      "n2": 928,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 1907,
+        "gzipBytes": 794
+      },
+      "tamanoN2": {
+        "crudoBytes": 29429,
+        "gzipBytes": 8100,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 29429,
+          "gzipBytes": 8100
+        }
+      }
+    },
+    {
+      "iso2": "TJ",
+      "pais": "Tajikistan",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 5,
+      "n2": 75,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 145,
+        "gzipBytes": 139
+      },
+      "tamanoN2": {
+        "crudoBytes": 2341,
+        "gzipBytes": 897,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2341,
+          "gzipBytes": 897
+        }
+      }
+    },
+    {
+      "iso2": "TK",
+      "pais": "Tokelau",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 3,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 66,
+        "gzipBytes": 73
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "TL",
+      "pais": "Timor Leste",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 13,
+      "n2": 65,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 300,
+        "gzipBytes": 209
+      },
+      "tamanoN2": {
+        "crudoBytes": 1465,
+        "gzipBytes": 633,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1465,
+          "gzipBytes": 633
+        }
+      }
+    },
+    {
+      "iso2": "TM",
+      "pais": "Turkmenistan",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 6,
+      "n2": 57,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 121,
+        "gzipBytes": 111
+      },
+      "tamanoN2": {
+        "crudoBytes": 1842,
+        "gzipBytes": 644,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1842,
+          "gzipBytes": 644
+        }
+      }
+    },
+    {
+      "iso2": "TN",
+      "pais": "Tunisia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 24,
+      "n2": 264,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 764,
+        "gzipBytes": 310
+      },
+      "tamanoN2": {
+        "crudoBytes": 7195,
+        "gzipBytes": 2691,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 7195,
+          "gzipBytes": 2691
+        }
+      }
+    },
+    {
+      "iso2": "TO",
+      "pais": "Tonga",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 5,
+      "n2": 23,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 106,
+        "gzipBytes": 100
+      },
+      "tamanoN2": {
+        "crudoBytes": 542,
+        "gzipBytes": 246,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 542,
+          "gzipBytes": 246
+        }
+      }
+    },
+    {
+      "iso2": "TR",
+      "pais": "Turkey",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 81,
+      "n2": 974,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 1838,
+        "gzipBytes": 863
+      },
+      "tamanoN2": {
+        "crudoBytes": 28600,
+        "gzipBytes": 8327,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 28600,
+          "gzipBytes": 8327
+        }
+      }
+    },
+    {
+      "iso2": "TT",
+      "pais": "Trinidad and Tobago",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 15,
+      "n2": 36,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 474,
+        "gzipBytes": 271
+      },
+      "tamanoN2": {
+        "crudoBytes": 1089,
+        "gzipBytes": 427,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1089,
+          "gzipBytes": 427
+        }
+      }
+    },
+    {
+      "iso2": "TV",
+      "pais": "Tuvalu",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 8,
+      "n2": 1,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 180,
+        "gzipBytes": 120
+      },
+      "tamanoN2": {
+        "crudoBytes": 25,
+        "gzipBytes": 45,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 25,
+          "gzipBytes": 45
+        }
+      }
+    },
+    {
+      "iso2": "TW",
+      "pais": "Taiwan",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 4,
+      "n2": 22,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 84,
+        "gzipBytes": 71
+      },
+      "tamanoN2": {
+        "crudoBytes": 528,
+        "gzipBytes": 266,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 528,
+          "gzipBytes": 266
+        }
+      }
+    },
+    {
+      "iso2": "TZ",
+      "pais": "Tanzania",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 31,
+      "n2": 170,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 692,
+        "gzipBytes": 365
+      },
+      "tamanoN2": {
+        "crudoBytes": 4210,
+        "gzipBytes": 1595,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 4210,
+          "gzipBytes": 1595
+        }
+      }
+    },
+    {
+      "iso2": "UA",
+      "pais": "Ukraine",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 27,
+      "n2": 146,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 633,
+        "gzipBytes": 342
+      },
+      "tamanoN2": {
+        "crudoBytes": 4437,
+        "gzipBytes": 1614,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 4437,
+          "gzipBytes": 1614
+        }
+      }
+    },
+    {
+      "iso2": "UG",
+      "pais": "Uganda",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 4,
+      "n2": 122,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 117,
+        "gzipBytes": 88
+      },
+      "tamanoN2": {
+        "crudoBytes": 3697,
+        "gzipBytes": 1034,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 3697,
+          "gzipBytes": 1034
+        }
+      }
+    },
+    {
+      "iso2": "UM",
+      "pais": "United States Minor Outlying Islands",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 9,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 253,
+        "gzipBytes": 163
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "US",
+      "pais": "United States",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 51,
+      "n2": 3143,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 1208,
+        "gzipBytes": 640
+      },
+      "tamanoN2": {
+        "crudoBytes": 91645,
+        "gzipBytes": 32402,
+        "estrategia": "shard-por-adm1",
+        "archivos": 50,
+        "mayorShard": {
+          "crudoBytes": 7283,
+          "gzipBytes": 2300
+        }
+      }
+    },
+    {
+      "iso2": "UY",
+      "pais": "Uruguay",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 19,
+      "n2": 124,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 565,
+        "gzipBytes": 282
+      },
+      "tamanoN2": {
+        "crudoBytes": 3485,
+        "gzipBytes": 1308,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 3485,
+          "gzipBytes": 1308
+        }
+      }
+    },
+    {
+      "iso2": "UZ",
+      "pais": "Uzbekistan",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 14,
+      "n2": 221,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 383,
+        "gzipBytes": 207
+      },
+      "tamanoN2": {
+        "crudoBytes": 6590,
+        "gzipBytes": 2104,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 6590,
+          "gzipBytes": 2104
+        }
+      }
+    },
+    {
+      "iso2": "VA",
+      "pais": "Vatican",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "VC",
+      "pais": "Saint Vincent and the Grenadines",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 6,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 200,
+        "gzipBytes": 123
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "VE",
+      "pais": "Venezuela",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 25,
+      "n2": 335,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 589,
+        "gzipBytes": 341
+      },
+      "tamanoN2": {
+        "crudoBytes": 12194,
+        "gzipBytes": 3377,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 12194,
+          "gzipBytes": 3377
+        }
+      }
+    },
+    {
+      "iso2": "VG",
+      "pais": "British Virgin Islands",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "VI",
+      "pais": "U.S. Virgin Islands",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 3,
+      "n2": 20,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 100,
+        "gzipBytes": 77
+      },
+      "tamanoN2": {
+        "crudoBytes": 502,
+        "gzipBytes": 235,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 502,
+          "gzipBytes": 235
+        }
+      }
+    },
+    {
+      "iso2": "VN",
+      "pais": "Vietnam",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 34,
+      "n2": 723,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 955,
+        "gzipBytes": 449
+      },
+      "tamanoN2": {
+        "crudoBytes": 24514,
+        "gzipBytes": 6399,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 24514,
+          "gzipBytes": 6399
+        }
+      }
+    },
+    {
+      "iso2": "VU",
+      "pais": "Vanuatu",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 6,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 124,
+        "gzipBytes": 103
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "WF",
+      "pais": "Wallis and Futuna",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 3,
+      "n2": 5,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 59,
+        "gzipBytes": 66
+      },
+      "tamanoN2": {
+        "crudoBytes": 105,
+        "gzipBytes": 86,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 105,
+          "gzipBytes": 86
+        }
+      }
+    },
+    {
+      "iso2": "WS",
+      "pais": "Samoa",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 11,
+      "n2": 14,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 274,
+        "gzipBytes": 172
+      },
+      "tamanoN2": {
+        "crudoBytes": 398,
+        "gzipBytes": 194,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 398,
+          "gzipBytes": 194
+        }
+      }
+    },
+    {
+      "iso2": "YE",
+      "pais": "Yemen",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 22,
+      "n2": 333,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 544,
+        "gzipBytes": 328
+      },
+      "tamanoN2": {
+        "crudoBytes": 7972,
+        "gzipBytes": 2845,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 7972,
+          "gzipBytes": 2845
+        }
+      }
+    },
+    {
+      "iso2": "YT",
+      "pais": "Mayotte",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 17,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region",
+      "tamanoN1": {
+        "crudoBytes": 393,
+        "gzipBytes": 203
+      },
+      "tamanoN2": null
+    },
+    {
+      "iso2": "ZA",
+      "pais": "South Africa",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 9,
+      "n2": 52,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 228,
+        "gzipBytes": 154
+      },
+      "tamanoN2": {
+        "crudoBytes": 2491,
+        "gzipBytes": 683,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 2491,
+          "gzipBytes": 683
+        }
+      }
+    },
+    {
+      "iso2": "ZM",
+      "pais": "Zambia",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 10,
+      "n2": 108,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 287,
+        "gzipBytes": 171
+      },
+      "tamanoN2": {
+        "crudoBytes": 3230,
+        "gzipBytes": 1052,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 3230,
+          "gzipBytes": 1052
+        }
+      }
+    },
+    {
+      "iso2": "ZW",
+      "pais": "Zimbabwe",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 10,
+      "n2": 62,
+      "n2SinPadre": 0,
+      "nivelSugerido": "pais-region-municipio",
+      "tamanoN1": {
+        "crudoBytes": 306,
+        "gzipBytes": 171
+      },
+      "tamanoN2": {
+        "crudoBytes": 1865,
+        "gzipBytes": 663,
+        "estrategia": "un-archivo",
+        "archivos": 1,
+        "mayorShard": {
+          "crudoBytes": 1865,
+          "gzipBytes": 663
+        }
+      }
+    },
+    {
+      "iso2": "CS",
+      "pais": "Serbia and Montenegro",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    },
+    {
+      "iso2": "AN",
+      "pais": "Netherlands Antilles",
+      "fuente": "geonames",
+      "licencia": "CC-BY-4.0",
+      "atribucion": "Datos: GeoNames (https://www.geonames.org), licencia Creative Commons Atribución 4.0.",
+      "n1": 0,
+      "n2": 0,
+      "n2SinPadre": 0,
+      "nivelSugerido": "solo-pais",
+      "tamanoN1": null,
+      "tamanoN2": null
+    }
+  ]
+}

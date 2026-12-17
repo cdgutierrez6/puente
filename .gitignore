@@ -30,8 +30,10 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files: todo .env* queda fuera, EXCEPTO la plantilla sin secretos (.env.example), que es
+# la documentación versionada de las variables. Lo verifica src/__tests__/vercel-config.test.ts.
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +41,15 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# playwright (los sube CI como artefacto si un E2E falla)
+/test-results/
+/playwright-report/
+/blob-report/
+
+# artefactos de herramientas de calidad (Stryker, reportes, cobertura de CI local)
+/.stryker-tmp/
+/reports/
+coverage/
+playwright-report/
+test-results/

@@ -1,0 +1,33 @@
+name: Proponer una mejora
+description: Una idea para que Puente sea más útil, claro o accesible.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Puente solo añade; una propuesta que quite o reduzca algo existente se discute aquí antes de cualquier código.
+        Recuerda los principios: no hacer daño, cero datos inventados, sin promesas de rescate.
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué problema resuelve y para quién
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Qué propones
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas que consideraste
+    validations:
+      required: false
+  - type: checkboxes
+    id: contribuir
+    attributes:
+      label: Colaboración
+      options:
+        - label: Me gustaría implementarlo yo (abriré un PR siguiendo CONTRIBUTING.md).

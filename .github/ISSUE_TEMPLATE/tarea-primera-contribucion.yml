@@ -1,0 +1,25 @@
+name: Tarea para una primera contribución (mantenedor)
+description: Define una tarea pequeña y bien acotada para quien empieza.
+labels: ["good first issue", "help wanted"]
+body:
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      description: Qué debe quedar hecho, en una o dos frases.
+    validations:
+      required: true
+  - type: textarea
+    id: pistas
+    attributes:
+      label: Dónde empezar
+      description: Archivos concretos y la prueba que debe pasar.
+    validations:
+      required: true
+  - type: textarea
+    id: hecho
+    attributes:
+      label: Criterio de terminado
+      description: Comando verificable, p. ej. `npx vitest run ...`.
+    validations:
+      required: true

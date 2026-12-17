@@ -1,0 +1,40 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker-js/master/packages/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "coverageAnalysis": "perTest",
+  "vitest": {
+    "configFile": "vitest.mutation.config.ts"
+  },
+  "mutate": [
+    "src/core/privacy/**/*.ts",
+    "src/core/relay/**/*.ts",
+    "src/core/organizaciones/permisos.ts",
+    "!src/**/*.test.ts",
+    "!src/**/__tests__/**",
+    "!src/core/privacy/contract.ts",
+    "!src/core/relay/contract.ts",
+    "!src/core/privacy/purga.ts",
+    "!src/core/relay/cierre.ts",
+    "!src/core/relay/seguimiento.ts",
+    "!src/core/relay/servicio.ts"
+  ],
+  "thresholds": {
+    "high": 80,
+    "low": 60,
+    "break": 65
+  },
+  "reporters": [
+    "clear-text",
+    "html",
+    "json"
+  ],
+  "htmlReporter": {
+    "fileName": "reports/mutation/index.html"
+  },
+  "jsonReporter": {
+    "fileName": "reports/mutation/mutation.json"
+  },
+  "tempDirName": ".stryker-tmp",
+  "cleanTempDir": true,
+  "ignoreStatic": true
+}

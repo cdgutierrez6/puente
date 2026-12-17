@@ -1,6 +1,7 @@
 import type { EntradaTriage, ResultadoTriage, MotorTriage } from "./contract";
 import { motorReglas } from "./reglas";
 import { motorIA } from "./ia";
+import { TIMEOUT_IA_MS } from "./limites";
 import { tieneClaudeApi } from "../../lib/env";
 
 /**
@@ -47,20 +48,48 @@ function avisar(msg: string, err?: unknown): void {
   console.warn(`[triage] ${msg}${detalle ? `: ${detalle}` : ""}`);
 }
 
+/** Rechaza si `promesa` no resuelve en `ms`. El timer se limpia siempre (sin timers colgados). */
+function conTope<T>(promesa: Promise<T>, ms: number): Promise<T> {
+  let temporizador: ReturnType<typeof setTimeout>;
+  const tope = new Promise<never>((_, rechazar) => {
+    temporizador = setTimeout(() => rechazar(new Error(`La IA superó el tope de ${ms} ms.`)), ms);
+  });
+  return Promise.race([promesa, tope]).finally(() => clearTimeout(temporizador));
+}
+
+/**
+ * La IA nunca puede BAJAR una urgencia de vida que las reglas ya detectaron (atrapado, no respira,
+ * inconsciente…): un falso negativo cuesta una vida, un falso positivo cuesta una prioridad.
+ * Solo se escala hacia CRITICO_VIDA; en el resto de niveles manda el criterio de la IA.
+ */
+function aplicarPisoDeVida(ia: ResultadoTriage, reglas: ResultadoTriage): ResultadoTriage {
+  if (reglas.urgencia !== "CRITICO_VIDA" || ia.urgencia === "CRITICO_VIDA") return ia;
+  return {
+    ...ia,
+    urgencia: "CRITICO_VIDA",
+    flags: {
+      ...ia.flags,
+      atrapados: ia.flags.atrapados || reglas.flags.atrapados,
+      heridos: ia.flags.heridos || reglas.flags.heridos,
+    },
+  };
+}
+
 async function clasificar(entrada: EntradaTriage): Promise<ResultadoTriage> {
   const ahora = Date.now();
   const puedeUsarIA = tieneClaudeApi() && !breakerAbierto(ahora);
 
   if (puedeUsarIA) {
+    let porIA: ResultadoTriage | null = null;
     try {
-      const r = await motorIA.clasificar(entrada);
+      porIA = await conTope(motorIA.clasificar(entrada), TIMEOUT_IA_MS);
       registrarExito();
-      return r;
     } catch (err) {
       registrarFallo(Date.now());
       avisar("IA falló, usando fallback por reglas", err);
       // continúa al fallback
     }
+    if (porIA) return aplicarPisoDeVida(porIA, await motorReglas.clasificar(entrada));
   }
 
   // Fallback determinista (nunca lanza).

@@ -1,0 +1,130 @@
+/**
+ * Todo el texto fijo del asistente "Pedir ayuda" v2, en un solo sitio (es-CO, tuteo, frases cortas).
+ *
+ * Un test (`textos.test.ts`) pasa cada cadena por la lista negra de jerga y de promesas del
+ * glosario y exige que no haya patrocinio ni donaciones: este flujo es de emergencia y no vende nada
+ * (invariante 3 del juez). Quien añada una frase aquí queda cubierto sin acordarse de nada.
+ */
+
+export const TEXTO_WIZARD = {
+  titulo: "Pedir ayuda",
+  intro: "Elige con toques. Casi no tienes que escribir.",
+  escribirEnVezDeElegir: "Escribir en vez de elegir",
+  volverAElegir: "Volver a elegir con toques",
+  atras: "Atrás",
+  siguiente: "Siguiente",
+  enviarYa: "Enviar ya con esto",
+  enviar: "Enviar solicitud",
+  enviando: "Enviando tu solicitud…",
+  reintentar: "Reintentar",
+} as const;
+
+/** Título de cada paso. El índice 0 es el paso 1. Debe tener exactamente `TOTAL_PASOS` entradas. */
+export const TITULOS_PASO = [
+  "¿Dónde estás?",
+  "¿Qué necesitas?",
+  "¿Cuántas personas son?",
+  "¿Quieres dejar tu ubicación?",
+  "Revisa y envía",
+  "Solicitud enviada",
+] as const;
+
+export const TEXTO_LUGAR_PASO = {
+  pais: "País",
+  departamento: "Departamento",
+  municipio: "Municipio",
+  ayudaDepartamento: "Elige de la lista.",
+  sinLista:
+    "Si tu lugar no sale en la lista, prueba el formulario con texto: allí puedes buscar tu municipio escribiendo.",
+} as const;
+
+export const TEXTO_NECESIDAD = {
+  ayuda: "Toca todo lo que haga falta. Puedes elegir varias cosas.",
+  sinElegir: "Elige al menos una cosa para poder seguir.",
+  atajo: "Si es lo único que necesitas, puedes enviar ya.",
+} as const;
+
+export const TEXTO_PERSONAS = {
+  etiqueta: "Personas que necesitan ayuda",
+  ayudaContador: "Cuéntate a ti también.",
+  menos: "Una persona menos",
+  mas: "Una persona más",
+  hayAlguien: "¿Hay alguien de estos grupos? Toca los que apliquen.",
+  /** Cuando hay riesgo para la vida, el 123 va por encima de todo lo demás (invariante 2). */
+  peligro: "Si hay peligro para la vida ahora, llama primero a la línea de emergencias.",
+} as const;
+
+export const TEXTO_UBICACION = {
+  ayuda: "Es opcional. Sirve para que quien lea tu solicitud te encuentre más fácil.",
+  boton: "Usar mi ubicación",
+  buscando: "Buscando tu ubicación…",
+  lista: (radioM: number) => `Ubicación lista, con un margen de unos ${radioM} metros.`,
+  quitar: "No compartir mi ubicación",
+  noSePudo: "No pudimos saber dónde estás. No pasa nada: ya elegiste tu municipio.",
+  telefonoEtiqueta: "Teléfono (opcional)",
+  telefonoAyuda: "Solo si quieres que te llamen o te escriban. Puedes dejarlo en blanco.",
+} as const;
+
+export const TEXTO_REVISION = {
+  lugar: "Lugar",
+  necesidades: "Necesitas",
+  personas: "Personas",
+  ubicacion: "Ubicación",
+  telefono: "Teléfono",
+  ubicacionLista: "Se enviará tu ubicación.",
+  porOtraPersona: "Estoy pidiendo ayuda por otra persona",
+  consentimiento:
+    "Autorizo el uso de mis datos únicamente para coordinar esta ayuda, incluido su procesamiento por un servicio automatizado (IA) para clasificar la solicitud (Ley 1581 de 2012).",
+  sinConsentimiento: "Marca la casilla para poder enviar tu solicitud.",
+  alcance: "Un coordinador humano revisará tu solicitud. Puente no puede asegurar que alguien te responda.",
+  llamaPrimero: "Si el peligro es ahora, llama primero a la línea de emergencias.",
+} as const;
+
+export const TEXTO_FUERA_DE_COLOMBIA_WIZARD = {
+  titulo: "Puente solo atiende solicitudes en Colombia",
+  // Invariante 4 (debe decir EXPLÍCITAMENTE que no se registró nada): la frase vive en
+  // `content/solicitud-no-registrada.ts`, compartida con /sos y la demo; FueraDeColombia la importa de allí.
+  llamaPrimero: "Llama a la línea de emergencias de donde estás:",
+  organizaciones: "Para buscar organizaciones que ayudan, mira la guía de recursos.",
+  enlaceOrganizaciones: { href: "/recursos", texto: "Ver guía de recursos" },
+  cambiarPais: "Cambiar el país",
+} as const;
+
+export const TEXTO_DEMO = {
+  aviso: "Esto es una demostración: no escribas datos reales.",
+  titulo: "Así se vería tu solicitud",
+  /** Invariante 1: en demo no se guarda nada. Se dice sin rodeos. */
+  nadaSeGuardo: "No se guardó nada: en la demostración este asistente no crea ningún caso.",
+  nadieVa: "Nadie irá a ayudarte. En una emergencia de verdad, llama a la línea de emergencias.",
+  sinUbicacionNiTelefono: "En la demostración no se pide teléfono ni ubicación.",
+  verOtra: "Probar de nuevo",
+} as const;
+
+export const TEXTO_ERROR_ENVIO = {
+  /** Mismo texto que el formulario escrito: una sola frase para "no se envió". */
+  general: "No se envió. No perdiste lo escrito.",
+} as const;
+
+/** Todo el copy fijo en una lista plana: lo recorren los tests de jerga, promesas y patrocinio. */
+export function todosLosTextosDelWizard(): string[] {
+  const grupos: ReadonlyArray<Record<string, unknown>> = [
+    TEXTO_WIZARD,
+    TEXTO_LUGAR_PASO,
+    TEXTO_NECESIDAD,
+    TEXTO_PERSONAS,
+    TEXTO_UBICACION,
+    TEXTO_REVISION,
+    TEXTO_FUERA_DE_COLOMBIA_WIZARD,
+    TEXTO_DEMO,
+    TEXTO_ERROR_ENVIO,
+  ];
+  const textos: string[] = [...TITULOS_PASO];
+  for (const g of grupos) {
+    for (const valor of Object.values(g)) {
+      if (typeof valor === "string") textos.push(valor);
+      else if (typeof valor === "function") textos.push((valor as (n: number) => string)(120));
+      else if (valor && typeof valor === "object" && "texto" in valor) textos.push(String((valor as { texto: string }).texto));
+    }
+  }
+  return textos;
+}

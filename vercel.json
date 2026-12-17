@@ -1,0 +1,27 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run vercel-build",
+  "regions": [
+    "iad1"
+  ],
+  "functions": {
+    "src/app/api/cron/purga/route.ts": {
+      "maxDuration": 60
+    },
+    "src/app/api/cron/reinicio-demo/route.ts": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/purga",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/api/cron/reinicio-demo",
+      "schedule": "0 8 * * *"
+    }
+  ]
+}

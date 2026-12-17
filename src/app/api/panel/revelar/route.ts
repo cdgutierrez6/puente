@@ -1,26 +1,45 @@
-import { auth } from "@/lib/auth";
+import { operadorVigente } from "@/lib/usuario-vigente";
 import { servicioRevelacion } from "@/core/privacy/reveal";
 import { z } from "zod";
+import { consumirLimite, respuestaLimite } from "@/lib/ratelimit";
+import { ipDe, IP_DESCONOCIDA } from "@/lib/ip";
 
 /**
  * POST /api/panel/revelar — revela el contacto de un caso al equipo que lo reclamó.
- * Falla cerrado: exige sesión con rol >= VOLUNTARIO. La lógica de gate + auditoría vive en core.
+ * Falla cerrado: exige operador VIGENTE (rol >= VOLUNTARIO leído de la BD, no del JWT: un suspendido
+ * o degradado pierde acceso en la misma petición). La lógica de gate + auditoría vive en core.
  */
 const schema = z.object({
   casoId: z.string().uuid(),
   reclamoId: z.string().uuid(),
 });
 
-/** IP de auditoría desde una fuente de confianza del edge (x-real-ip), no del cliente. */
+/**
+ * IP de auditoría: la MISMA función que el rate-limit (`ipDe`), para que ambos vean al mismo
+ * cliente. Si no se pudo determinar se audita null, no un texto que parezca una IP.
+ */
 function ipAuditoria(req: Request): string | null {
-  return req.headers.get("x-real-ip");
+  const ip = ipDe(req);
+  return ip === IP_DESCONOCIDA ? null : ip;
 }
 
+/** Tope de transporte por usuario; el tope de negocio (cosecha de contactos) vive en core. */
+const LIMITE_REVELAR = { maximo: 30, ventanaMs: 5 * 60_000 };
+
 export async function POST(req: Request) {
-  const session = await auth();
-  if (!session?.user?.id || session.user.rol === "PUBLICO") {
+  const usuario = await operadorVigente();
+  if (!usuario) {
     return Response.json({ error: "No autorizado" }, { status: 401 });
   }
+
+  // Después de autenticar (el cupo es del usuario) y antes de validar o tocar la BD. Falla cerrado.
+  const limite = await consumirLimite({
+    ...LIMITE_REVELAR,
+    clave: `revelar:${usuario.id}`,
+    alFallar: "cerrar",
+    ambito: "revelar",
+  });
+  if (!limite.permitido) return respuestaLimite(limite, "Demasiadas revelaciones. Espera un momento.");
 
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
@@ -30,8 +49,8 @@ export async function POST(req: Request) {
   const resultado = await servicioRevelacion.revelarContacto({
     casoId: parsed.data.casoId,
     reclamoId: parsed.data.reclamoId,
-    usuarioId: session.user.id,
-    organizacionId: session.user.organizacionId,
+    usuarioId: usuario.id,
+    organizacionId: usuario.organizacionId,
     ip: ipAuditoria(req),
   });
 
