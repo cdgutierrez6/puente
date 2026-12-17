@@ -142,7 +142,7 @@ export const CAMINOS_PRUEBA: readonly CaminoPrueba[] = [
     id: "autoalojar",
     titulo: "Instalarlo en tu propio servidor",
     paraQuien: "Para organizaciones que quieren operar su copia y controlar dónde viven los datos.",
-    detalle: "Con Docker Compose o con la guía de un clic. Código abierto con licencia MIT.",
+    detalle: "Con Docker Compose o con la guía de un clic. Código abierto con licencia AGPL-3.0: puedes usarlo en tu organización; si lo modificas y lo ofreces como servicio por red, debes publicar tus cambios.",
     estado: "guia-sin-verificar",
     enlace: { texto: "Leer la guía de instalación", destino: { tipo: "externo", url: enRepo("docs/AUTOALOJAMIENTO.md") } },
   },
@@ -231,7 +231,7 @@ export const SEGURIDAD = {
     { texto: "Qué falta antes de recibir casos reales", destino: { tipo: "interno", ruta: "/confianza#estado-del-piloto" } },
     { texto: "Cómo reportar una falla de seguridad (SECURITY.md)", destino: { tipo: "externo", url: enRepo("SECURITY.md") } },
     { texto: "Cómo contribuir (CONTRIBUTING.md)", destino: { tipo: "externo", url: enRepo("CONTRIBUTING.md") } },
-    { texto: "Licencia MIT", destino: { tipo: "externo", url: enRepo("LICENSE") } },
+    { texto: "Licencia AGPL-3.0", destino: { tipo: "externo", url: enRepo("LICENSE") } },
   ],
 } as const;
 

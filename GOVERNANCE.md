@@ -43,7 +43,7 @@ El objetivo es que Puente no dependa de una sola persona:
    contribuyentes con PR fusionados, se puede crear un *fork* comunitario o pedir a GitHub la
    transferencia del repositorio.
 4. **Si el proyecto se abandona**, se publica un aviso en el README y se archiva el
-   repositorio en modo solo lectura. La licencia MIT permite a cualquiera continuarlo.
+   repositorio en modo solo lectura. La licencia AGPL-3.0 permite a cualquiera continuarlo (publicando sus cambios si lo ofrece como servicio).
 5. **Si se instala en producción para atender personas reales**, la operación de esa
    instancia se transfiere o se apaga de forma ordenada, y los datos personales se purgan
    según `docs/DEPLOY.md`; la continuidad del código no obliga a conservar datos.

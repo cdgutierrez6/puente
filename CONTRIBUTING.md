@@ -70,4 +70,4 @@ Si no hay ninguna abierta cuando llegues, escribe un issue contándonos qué te 
 ## Qué esperar
 
 Hay un solo mantenedor (ver [GOVERNANCE.md](GOVERNANCE.md)); la primera respuesta puede tardar
-unos días. Tu contribución se publica bajo la licencia [MIT](LICENSE) del proyecto.
+unos días. Tu contribución se publica bajo la licencia [AGPL-3.0](LICENSE) del proyecto.
