@@ -182,9 +182,25 @@ Puente es software abierto mantenido por una sola persona ([`GOVERNANCE.md`](GOV
 financia tiempo de desarrollo, auditoría de seguridad e infraestructura. **Es apoyo al software, no
 una donación a personas damnificadas.**
 
-- [Patrocinar en GitHub Sponsors](https://github.com/sponsors/cdgutierrez6), desde 3 USD al mes.
-- Si su organización quiere probar Puente, abra un issue con la plantilla de propuesta.
-- Código, documentación y revisión son igual de bienvenidos: empiece por [`CONTRIBUTING.md`](CONTRIBUTING.md).
+**Sin dinero, de menos a más esfuerzo:**
+
+- **10 segundos:** dar una estrella al repositorio y compartirlo con quien coordine ayuda en su comunidad.
+- **10 minutos:** probar la [demostración](https://puente-ayuda.vercel.app) y contar qué no se entiende, con
+  las [plantillas de issue](https://github.com/cdgutierrez6/puente/issues/new/choose) (error o propuesta).
+- **Con su oficio:** si es médico, paramédico o rescatista, los textos de orientación para una persona atrapada
+  son provisionales y ninguno ha sido revisado; si es abogado, falta la revisión de privacidad y de habeas
+  data (Ley 1581); también se necesita revisión de accesibilidad. Cuéntenos qué puede revisar en un issue.
+- **Código:** empiece por [`CONTRIBUTING.md`](CONTRIBUTING.md). Las tareas aptas para empezar se etiquetan
+  `good first issue` y `help wanted`; hay [tareas abiertas para empezar](https://github.com/cdgutierrez6/puente/issues?q=is%3Aopen+label%3A%22good+first+issue%22+OR+label%3A%22help+wanted%22). Si ninguna le sirve, abra un issue contando qué le gustaría hacer.
+- **Organizaciones:** si la suya quiere probar Puente o proponer un piloto, abra un issue con la plantilla de
+  propuesta, o auto-alójelo con [`docs/AUTOALOJAMIENTO.md`](docs/AUTOALOJAMIENTO.md). Hoy ninguna organización lo usa.
+- **Una vulnerabilidad, en privado:** siga [`SECURITY.md`](SECURITY.md); el reporte privado está activado en GitHub.
+
+**Con dinero:**
+
+- [Patrocinar en GitHub Sponsors](https://github.com/sponsors/cdgutierrez6), desde 3 USD al mes. En qué se
+  usaría el dinero y cómo se rinde cuentas: [`/apoyar`](https://puente-ayuda.vercel.app/apoyar) y el libro público
+  [`data/fondos.csv`](data/fondos.csv).
 
 Ninguna pantalla de solicitud, seguimiento o emergencia lleva enlaces de apoyo, y no los llevará.
 
