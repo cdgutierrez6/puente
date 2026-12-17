@@ -191,7 +191,7 @@ una donación a personas damnificadas.**
   son provisionales y ninguno ha sido revisado; si es abogado, falta la revisión de privacidad y de habeas
   data (Ley 1581); también se necesita revisión de accesibilidad. Cuéntenos qué puede revisar en un issue.
 - **Código:** empiece por [`CONTRIBUTING.md`](CONTRIBUTING.md). Las tareas aptas para empezar se etiquetan
-  `good first issue` y `help wanted`; hoy no hay ninguna abierta, así que abra un issue contando qué le gustaría hacer.
+  `good first issue` y `help wanted`; hay [tareas abiertas para empezar](https://github.com/cdgutierrez6/puente/issues?q=is%3Aopen+label%3A%22good+first+issue%22+OR+label%3A%22help+wanted%22). Si ninguna le sirve, abra un issue contando qué le gustaría hacer.
 - **Organizaciones:** si la suya quiere probar Puente o proponer un piloto, abra un issue con la plantilla de
   propuesta, o auto-alójelo con [`docs/AUTOALOJAMIENTO.md`](docs/AUTOALOJAMIENTO.md). Hoy ninguna organización lo usa.
 - **Una vulnerabilidad, en privado:** siga [`SECURITY.md`](SECURITY.md); el reporte privado está activado en GitHub.

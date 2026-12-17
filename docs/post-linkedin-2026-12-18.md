@@ -100,6 +100,7 @@ Qué logra el apoyo, con costos y fuentes: https://puente-ayuda.vercel.app/apoya
 Apoyar en GitHub Sponsors: https://github.com/sponsors/cdgutierrez6
 Actualización de diciembre: https://github.com/cdgutierrez6/puente/blob/HEAD/docs/actualizaciones/2026-12.md
 Cómo contribuir: https://github.com/cdgutierrez6/puente/blob/HEAD/CONTRIBUTING.md
+Tareas para empezar (hay 6 abiertas): https://github.com/cdgutierrez6/puente/issues
 Contar un problema o proponer una mejora: https://github.com/cdgutierrez6/puente/issues/new/choose
 Esto no es una donación a damnificados.
 ```

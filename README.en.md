@@ -193,7 +193,7 @@ donation to disaster victims.**
   review (Colombian Law 1581) is still missing; accessibility review is also needed. Tell us what you can
   review in an issue.
 - **Code:** start with [`CONTRIBUTING.md`](CONTRIBUTING.md). Starter tasks are labeled `good first issue` and
-  `help wanted`; none is open today, so open an issue saying what you would like to do.
+  `help wanted`; there are [open starter tasks](https://github.com/cdgutierrez6/puente/issues?q=is%3Aopen+label%3A%22good+first+issue%22+OR+label%3A%22help+wanted%22). If none fits, open an issue saying what you would like to do.
 - **Organizations:** if yours wants to try Puente or propose a pilot, open an issue with the proposal
   template, or self-host it with [`docs/AUTOALOJAMIENTO.md`](docs/AUTOALOJAMIENTO.md) (Spanish). No
   organization uses it today.
