@@ -82,8 +82,8 @@ export const TEXTO_REVISION = {
 
 export const TEXTO_FUERA_DE_COLOMBIA_WIZARD = {
   titulo: "Puente solo atiende solicitudes en Colombia",
-  /** Invariante 4: debe decir EXPLÍCITAMENTE que no se registró nada. */
-  noRegistrada: "Tu solicitud NO fue registrada en Puente: aquí no se crea ningún caso.",
+  // Invariante 4 (debe decir EXPLÍCITAMENTE que no se registró nada): la frase vive en
+  // `content/solicitud-no-registrada.ts`, compartida con /sos y la demo; FueraDeColombia la importa de allí.
   llamaPrimero: "Llama a la línea de emergencias de donde estás:",
   organizaciones: "Para buscar organizaciones que ayudan, mira la guía de recursos.",
   enlaceOrganizaciones: { href: "/recursos", texto: "Ver guía de recursos" },

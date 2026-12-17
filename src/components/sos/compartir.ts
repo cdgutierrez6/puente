@@ -32,9 +32,3 @@ export function enlaceSms(mensaje: string): string {
 export function enlaceWhatsApp(mensaje: string): string {
   return `https://wa.me/?text=${encodeURIComponent(mensaje)}`;
 }
-
-/** País del evento desde el parámetro `?pais=`. Solo acepta dos letras; cualquier otra cosa es Colombia. */
-export function paisDesdeParametro(valor: string | string[] | undefined): string {
-  const bruto = Array.isArray(valor) ? valor[0] : valor;
-  return bruto && /^[A-Za-z]{2}$/.test(bruto) ? bruto.toUpperCase() : "CO";
-}

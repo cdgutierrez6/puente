@@ -4,7 +4,7 @@ import {
   MENSAJE_DATOS_EN_DEMO,
   MENSAJE_SOLICITUD_NO_DISPONIBLE_EN_DEMO,
 } from "../demo";
-import { TEXTO_NO_REGISTRADA } from "@/components/sos/textos";
+import { TEXTO_NO_REGISTRADA } from "@/content/solicitud-no-registrada";
 import type { EntradaSolicitud } from "../schema";
 
 const base: EntradaSolicitud = {

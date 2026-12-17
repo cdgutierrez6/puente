@@ -1,3 +1,4 @@
+import { CLAVE_BORRADOR } from "@/lib/almacen-seguimiento";
 import { MAX_TEXTO } from "./constantes";
 
 /**
@@ -11,7 +12,8 @@ import { MAX_TEXTO } from "./constantes";
  * navegador/otra versión del código, nunca se asume bien formado.
  */
 
-export const CLAVE_BORRADOR = "puente:borrador-solicitud";
+// La clave vive en lib/almacen-seguimiento (la comparte "borrar mi caso"); se reexporta para no mover a sus importadores.
+export { CLAVE_BORRADOR };
 
 /** 24 h: cubre "lo escribí anoche y se cortó la luz" sin dejar texto sensible para siempre. */
 export const TTL_BORRADOR_MS = 24 * 60 * 60 * 1000;

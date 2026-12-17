@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { AvisoPlegable } from "@/components/AvisoPlegable";
 import { getIncidenteActivo } from "@/core/incidentes/activo";
 
 /**
@@ -18,8 +19,11 @@ const incidenteActivoCacheado = unstable_cache(() => getIncidenteActivo(), ["inc
  *
  * FAIL-SAFE: si la DB falla o tarda, devuelve null en vez de lanzar — un aviso de seguridad
  * JAMÁS debe derribar el contenido de vida (líneas 123, /recursos) que vive en la misma página.
+ *
+ * `plegable` (shell v2): en celular se reduce a una fila con "Ver detalles" para no gastar la
+ * pantalla; el texto completo sigue en el documento. Por defecto (v1) no cambia nada.
  */
-export async function SimulacroBanner() {
+export async function SimulacroBanner({ plegable = false }: { plegable?: boolean } = {}) {
   let incidente = null;
   try {
     incidente = await incidenteActivoCacheado();
@@ -30,13 +34,23 @@ export async function SimulacroBanner() {
   }
   if (!incidente?.esSimulacro) return null;
 
+  const texto = (
+    <>
+      SIMULACRO / DEMOSTRACIÓN — «{incidente.nombre}». Los casos y el mapa son datos de prueba,
+      no una emergencia real.
+    </>
+  );
+
   return (
     <div
       role="status"
-      className="bg-amber-400 py-1.5 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-center text-xs leading-snug font-medium text-amber-950 sm:text-sm"
+      className={`bg-amber-400 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-center text-xs leading-snug font-medium text-amber-950 sm:text-sm ${plegable ? "py-1.5 max-[480px]:py-0" : "py-1.5"}`}
     >
-      SIMULACRO / DEMOSTRACIÓN — «{incidente.nombre}». Los casos y el mapa son datos de prueba,
-      no una emergencia real.
+      {plegable ? (
+        <AvisoPlegable resumen={<span className="font-semibold">SIMULACRO / DEMOSTRACIÓN</span>}>{texto}</AvisoPlegable>
+      ) : (
+        texto
+      )}
     </div>
   );
 }

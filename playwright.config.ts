@@ -56,7 +56,8 @@ const incluirV2 = ["1", "true"].includes(process.env.PUENTE_E2E_V2 ?? "");
  *   npx playwright install --with-deps webkit
  *   PUENTE_E2E_V2=1 PUENTE_E2E_WEBKIT=1 npx playwright test --project=v2-iphone-13
  * En CI, activarlo exige añadir `webkit` al paso "Instalar ... de Playwright" de .github/workflows/ci.yml
- * y definir ambas variables en el paso "Ejecutar E2E"; hoy CI no define ninguna, así que no corre v2.
+ * y definir PUENTE_E2E_WEBKIT=1 en el paso "Ejecutar E2E v2"; hoy CI corre v2 y v2-pixel-7 (Chromium)
+ * pero NO `v2-iphone-13`.
  * `v2-pixel-7` usa Chromium (ya instalado en CI) y solo depende de PUENTE_E2E_V2.
  */
 const incluirWebkit = incluirV2 && ["1", "true"].includes(process.env.PUENTE_E2E_WEBKIT ?? "");
@@ -75,6 +76,8 @@ const ARCHIVOS_V2_MOVIL = [
   "v2/recursos-amenaza.spec.ts",
   "v2/vitrina.spec.ts",
   "v2/pais-shell.spec.ts",
+  "v2/chrome-movil.spec.ts",
+  "v2/borrar-caso.spec.ts",
 ];
 
 /** Entorno del proceso actual sin valores indefinidos, para extenderlo con la bandera del servidor. */

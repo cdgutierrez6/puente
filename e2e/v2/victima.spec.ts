@@ -130,7 +130,8 @@ test("caso simple: lugar, necesidad y revisión en 3 pantallas, sin teclear y si
   await expect123Visible(page);
 
   // Demo: aviso visible y sin campos de teléfono ni nombre.
-  await expect(page.getByText("Esto es una demostración: no escribas datos reales.")).toBeVisible();
+  // El aviso se pliega en celular (resumen visible) y va entero en escritorio: el texto está dos veces en el DOM, solo una a la vista.
+  await expect(page.getByText("Esto es una demostración: no escribas datos reales.").locator("visible=true")).toHaveCount(1);
   await expect(page.getByLabel(/Teléfono/)).toHaveCount(0);
   await expect(page.getByLabel(/Nombre/)).toHaveCount(0);
 
@@ -256,13 +257,13 @@ test("fuera de Colombia: el número local primero, dice que NO se registró y no
 
   const seccion = page.getByRole("region", { name: "Puente solo atiende solicitudes en Colombia" });
   await expect(seccion).toBeVisible();
-  await expect(seccion.getByText("Tu solicitud NO fue registrada en Puente: aquí no se crea ningún caso.")).toBeVisible();
+  await expect(seccion.getByText("Puente no registró ninguna solicitud: aquí NO se crea ningún caso.")).toBeVisible();
   await expect(seccion.getByText(/Llama a la línea de emergencias de donde estás/)).toBeVisible();
 
   // El teléfono de emergencia va ANTES que el aviso de "no registrada" en el documento.
   const orden = await seccion.evaluate((el) => {
     const tel = el.querySelector('a[href^="tel:"]');
-    const aviso = [...el.querySelectorAll("strong")].find((s) => /NO fue registrada/.test(s.textContent ?? ""));
+    const aviso = [...el.querySelectorAll("strong")].find((s) => /no registró ninguna solicitud/.test(s.textContent ?? ""));
     return {
       hayTel: !!tel,
       telAntes: !!tel && !!aviso && !!(tel.compareDocumentPosition(aviso) & Node.DOCUMENT_POSITION_FOLLOWING),

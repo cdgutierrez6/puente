@@ -1,5 +1,4 @@
-import { paisDesdeParametro } from "@/components/sos/compartir";
-import { numeroPrincipalParaMostrar, resolverNumerosEmergencia } from "@/content/emergencia";
+import { numeroPrincipalParaMostrar, paisDeParametro, resolverNumerosEmergencia } from "@/content/emergencia";
 import { esRutaActiva } from "./navegacion";
 
 /** Número del shell cuando no se sabe de otro lugar: Colombia, único país donde opera Puente. */
@@ -17,24 +16,6 @@ export function rutaHonraPais(pathname: string): boolean {
 }
 
 /**
- * Parámetro para "No encuentro mi lugar": un código que no está en el registro, así que
- * `resolverNumerosEmergencia` devuelve "sin-certeza" (112 de respaldo) y nunca el 123.
- */
-export const PAIS_NO_ENCONTRADO_PARAM = "XX";
-
-/**
- * Normaliza `?pais=` fallando CERRADO: ausente (undefined/null) es Colombia, el caso por defecto;
- * presente pero que no son dos letras ("MEX", "México", " MX", "M1", "") NO se adivina como
- * Colombia, porque ofrecer el 123 a alguien que escribió mal su país es el error peligroso.
- * Se devuelve PAIS_NO_ENCONTRADO_PARAM (112 de respaldo). Con varios valores manda el primero.
- */
-export function paisDeParametroSeguro(valor: string | string[] | null | undefined): string {
-  if (valor === undefined || valor === null) return "CO";
-  const bruto = Array.isArray(valor) ? valor[0] : valor;
-  return typeof bruto === "string" && /^[A-Za-z]{2}$/.test(bruto) ? bruto.toUpperCase() : PAIS_NO_ENCONTRADO_PARAM;
-}
-
-/**
  * Qué número ofrece el shell en una ruta. Solo las rutas de `RUTAS_QUE_HONRAN_PAIS` leen `?pais=`:
  * allí la persona dice que no está en Colombia, y el shell no puede seguir ofreciendo el 123 por
  * encima del número que la página sí resuelve. En otras rutas el parámetro no significa nada.
@@ -42,10 +23,8 @@ export function paisDeParametroSeguro(valor: string | string[] | null | undefine
  */
 export function numeroDelShellPara(pathname: string, paisParam: string | null): string {
   if (!rutaHonraPais(pathname)) return NUMERO_EMERGENCIA_SHELL;
-  // /sos conserva su contrato (`paisDesdeParametro`: lo mal formado es Colombia) para que el shell diga
-  // lo mismo que la página; /solicitar falla cerrado. Unificarlos es decisión de producto pendiente.
-  const pais = esRutaActiva(pathname, "/solicitar") ? paisDeParametroSeguro(paisParam) : paisDesdeParametro(paisParam ?? undefined);
-  return numeroPrincipalParaMostrar(resolverNumerosEmergencia(pais));
+  // La misma función que usan las páginas (`paisDeParametro`): el shell no puede decir otro número.
+  return numeroPrincipalParaMostrar(resolverNumerosEmergencia(paisDeParametro(paisParam)));
 }
 
 /**

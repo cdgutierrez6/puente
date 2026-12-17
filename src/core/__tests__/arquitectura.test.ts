@@ -7,6 +7,7 @@
 // Siguiente fase: composition root (src/server/container.ts) que inyecte lib/ en core/.
 import { describe, it, expect } from "vitest";
 import { join } from "node:path";
+import { especificadoresDeImport } from "../../test/invariantes/imports";
 import { RAIZ, aRutaRelativa, leer, listarArchivos } from "../../test/invariantes/repo";
 
 const RAIZ_CORE = join(RAIZ, "src", "core");
@@ -36,18 +37,12 @@ const DEUDA_CORE_A_LIB: Readonly<Record<string, readonly string[]>> = {
   "src/core/zones/mapa.ts": ["../../lib/db"],
 };
 
-/** Cubre `from "x"`, `import "x"`, `import("x")`, `require("x")` y `export … from "x"`, también multilínea. */
-const ESPECIFICADOR = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)["']([^"']+)["']/g;
-
 /** Un import de infraestructura: alias `@/lib…` o cualquier ruta que pase por un directorio `lib`. */
 const esImportDeLib = (especificador: string): boolean =>
   /^@\/lib(\/|$)/.test(especificador) || /(^|\/)lib(\/|$)/.test(especificador);
 
-/** Quita comentarios para no contar imports citados en la documentación de un archivo. */
-const sinComentarios = (fuente: string): string => fuente.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/.*$/gm, "$1");
-
 function importsDeLib(fuente: string): string[] {
-  return [...sinComentarios(fuente).matchAll(ESPECIFICADOR)].map((m) => m[1]).filter(esImportDeLib);
+  return especificadoresDeImport(fuente).filter(esImportDeLib);
 }
 
 function violacionesActuales(): Record<string, string[]> {

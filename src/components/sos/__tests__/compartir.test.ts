@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { encontrarJerga } from "@/content/glosario";
-import { componerMensajeCompartir, enlaceSms, enlaceWhatsApp, paisDesdeParametro } from "../compartir";
+import { componerMensajeCompartir, enlaceSms, enlaceWhatsApp } from "../compartir";
 
 describe("mensaje para compartir", () => {
   it("con ubicación lleva el código, el margen y el número", () => {
@@ -28,19 +28,5 @@ describe("mensaje para compartir", () => {
   it("codifica el texto en los enlaces (el '+' del código no se pierde)", () => {
     expect(enlaceSms("a+b c")).toBe("sms:?&body=a%2Bb%20c");
     expect(enlaceWhatsApp("a+b c")).toBe("https://wa.me/?text=a%2Bb%20c");
-  });
-});
-
-describe("paisDesdeParametro", () => {
-  it.each([
-    [undefined, "CO"],
-    ["", "CO"],
-    ["mx", "MX"],
-    [["ec", "pe"], "EC"],
-    ["COL", "CO"],
-    ["<script>", "CO"],
-    ["1a", "CO"],
-  ])("%j -> %s", (entrada, esperado) => {
-    expect(paisDesdeParametro(entrada as string | string[] | undefined)).toBe(esperado);
   });
 });

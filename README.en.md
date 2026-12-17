@@ -7,8 +7,9 @@ protecting the data of the person asking.
 [Español](README.md) · [Real pilot status](docs/DEUDA.md) · [How to contribute](CONTRIBUTING.md) · [MIT license](LICENSE)
 
 > **If you or someone near you is in danger, call 123 (Colombia's emergency number).** Puente is
-> not an emergency line. Today **nobody answers SOS alerts through Puente**: there is no SOS
-> button, no coordinator on duty, and no guarantee of a response. This version is a **demo with
+> not an emergency line. Today **nobody answers SOS alerts through Puente**: the `/sos` page only
+> sends you first to call the local emergency number, the alert to Puente is not sent in this demo,
+> and there is no coordinator on duty or guarantee of a response. This version is a **demo with
 > example data** and does not accept cases from real people.
 
 Most project documents under `docs/` are in Spanish, the language of the people this is for. Code
@@ -32,18 +33,18 @@ person who needs it. Puente is the coordination layer in the middle:
 
 - **It is not an emergency service** and does not replace 123.
 - **It does not promise rescue, arrival times, or "help is on the way".**
-- **It does not answer SOS alerts today.** That part will be built in levels and opened only when
-  real people are on duty (see [ADR-0003](docs/adr/0003-sos-puerta-de-entrada.md), status
-  *Proposed*).
+- **It does not answer SOS alerts today.** Level 0 exists (the `/sos` page, which sends you first
+  to call the local emergency number); the levels that alert a real person will open only when
+  people are on duty (see [ADR-0003](docs/adr/0003-sos-puerta-de-entrada.md), status *Proposed*).
 - **It is not a missing-persons finder** and it does not profile people: analysis is per zone and
   uses official public sources.
 - **It has no real cases, users or impact figures.** We do not publish numbers we cannot check.
 
 ## What works today and what does not exist yet
 
-"Works today" means: it is in the code and has tests, in demo mode. **There is no verified public
-deployment yet**, so none of this has been exercised with traffic or with real people. The
-evidence column says where to check it.
+"Works today" means: it is in the code and has tests, in demo mode. There is a **public demo** with
+example data (<https://puente-ayuda.vercel.app>), but none of this has been exercised with traffic
+or with real people. The evidence column says where to check it.
 
 ### Works today (demo mode)
 
@@ -59,15 +60,19 @@ evidence column says where to check it.
 | Personal data encrypted at write time (AES-256-GCM) for new writes, with declared limits | `src/core/privacy/cifrado.ts`; section "Reconciliación T0.4" of [`docs/DEUDA.md`](docs/DEUDA.md) |
 | Automatic deletion of expired data (scheduled job) | `src/app/api/cron/purga`, `vercel.json`; never run in a real deployment |
 | "Call 123" notice visible on public screens | `src/components/SafetyBanner.tsx` |
-| Demo mode with a persistent banner, no real data and no AI | `PUENTE_MODO=demo`; `src/lib/modo.ts` |
+| Demo mode with a notice at the top of every page (folded to one row on phones), no real data and no AI | `PUENTE_MODO=demo`; `src/lib/modo.ts`; `src/components/DemoBanner.tsx` |
+| Level-0 SOS page: the local emergency number comes first, no promise of rescue; includes the "I am trapped" guide with **provisional text, not signed off by an expert** | `src/app/(public)/sos`, `src/components/sos-atrapado` |
+| "Ask for help" assistant with lists instead of free text (country, and for Colombia region and municipality) | `src/components/solicitar-v2` |
+| Support and transparency pages: `/apoyar`, `/para-empresas`, `/transparencia`, `/hoja-de-ruta` | `src/app/(public)` |
 | Resources, FAQ and trust-status pages | `/recursos`, `/preguntas-frecuentes`, `/confianza` |
 
 ### Does not exist yet
 
 | Missing | Status |
 |---|---|
-| **Handling of SOS alerts** | **Nobody answers them. There is no SOS button and no coordinators on duty.** Design in [ADR-0003](docs/adr/0003-sos-puerta-de-entrada.md) |
-| Public online demo | No deployment. The guides exist but have not been run end to end |
+| **Handling of SOS alerts** | **Nobody answers them. There is a level-0 `/sos` page, but the alert to Puente is not sent in the demo and there are no coordinators on duty.** Design in [ADR-0003](docs/adr/0003-sos-puerta-de-entrada.md) |
+| Geography outside Colombia | Region and municipality lists are only published for Colombia. See [`docs/geografia-carga.md`](docs/geografia-carga.md) |
+| Expert review of the life-safety texts | No physician, rescuer or lawyer has reviewed them yet |
 | Accepting cases from real people | Blocked until [`docs/DEUDA.md`](docs/DEUDA.md) and the [`/confianza`](src/content/estado-piloto.ts) list are closed |
 | Coordinators and partner organizations | No agreements. This is human work, not code |
 | WhatsApp messaging | No number or account; `RELAY_WHATSAPP_ENABLED` is `false` |
@@ -178,8 +183,7 @@ Puente is open source maintained by one person ([`GOVERNANCE.md`](GOVERNANCE.md)
 development time, security review and infrastructure. **It supports the software; it is not a
 donation to disaster victims.**
 
-- [Sponsor on GitHub Sponsors](https://github.com/sponsors/cdgutierrez6). The profile is being
-  prepared; if the link does not open yet, it is not published yet.
+- [Sponsor on GitHub Sponsors](https://github.com/sponsors/cdgutierrez6), from 3 USD a month.
 - If your organization wants to try Puente, open an issue using the proposal template.
 - Code, documentation and review are equally welcome: start with [`CONTRIBUTING.md`](CONTRIBUTING.md).
 

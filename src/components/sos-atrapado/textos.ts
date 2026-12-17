@@ -21,10 +21,10 @@ import { AVISO_PENDIENTE_REVISION } from "@/content/guias/tipos";
 import {
   TEXTO_NADA_SE_GUARDA,
   TEXTO_NO_REEMPLAZA,
-  TEXTO_NO_REGISTRADA,
   TEXTO_SIN_AVISOS,
   TEXTO_SIN_RESPUESTA_ASEGURADA,
 } from "@/components/sos/textos";
+import { TEXTO_NO_REGISTRADA } from "@/content/solicitud-no-registrada";
 
 /** Rutas del modo atrapado. Una sola lista: los enlaces y los tests salen de aquí. */
 export const RUTAS_ATRAPADO = {

@@ -3,10 +3,9 @@ import { LlamarPrimero } from "@/components/sos-atrapado/LlamarPrimero";
 import { PantallaDictar } from "@/components/sos-atrapado/PantallaDictar";
 import { rutaConPais } from "@/components/sos-atrapado/rutas";
 import { RUTAS_ATRAPADO, TITULO_A4 } from "@/components/sos-atrapado/textos";
-import { paisDesdeParametro } from "@/components/sos/compartir";
 import { TEXTO_NADA_SE_GUARDA } from "@/components/sos/textos";
 import { PIE_TARJETA } from "@/content/atrapado/tarjeta-5-lineas";
-import { resolverNumerosEmergencia } from "@/content/emergencia";
+import { paisDeParametro, resolverNumerosEmergencia } from "@/content/emergencia";
 
 export const metadata: Metadata = {
   title: "Mi ubicación en letra grande",
@@ -17,7 +16,7 @@ export const metadata: Metadata = {
 
 /** A4 (T10.10). Los datos vienen del fragmento de la dirección: nunca llegan al servidor. */
 export default async function DictarAtrapadoPage({ searchParams }: { searchParams: Promise<{ pais?: string | string[] }> }) {
-  const pais = paisDesdeParametro((await searchParams).pais);
+  const pais = paisDeParametro((await searchParams).pais);
   const numeros = resolverNumerosEmergencia(pais);
   return (
     <main id="contenido" className="mx-auto w-full max-w-xl flex-1 space-y-8 px-4 py-8 sm:px-6">

@@ -2,10 +2,11 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { TEXTO_ENLACE_SALE_DE_PUENTE, TODOS_LOS_TEXTOS_SOS } from "@/components/sos/textos";
+import { cargarBorrador, guardarBorrador } from "@/components/solicitar/borrador";
 import { componerMensajeCompartir } from "@/components/sos/compartir";
 import { codificarPlusCode } from "@/lib/pluscode";
 import { esRutaConMiCaso, pestanasInferiores } from "@/components/shell-v2/navegacion";
-import { CLAVE_SEGUIMIENTO, CLAVE_ULTIMO_CASO, olvidarCasoEnEsteTelefono } from "@/lib/almacen-seguimiento";
+import { CLAVE_BORRADOR, CLAVE_SEGUIMIENTO, CLAVE_ULTIMO_CASO, olvidarCasoEnEsteTelefono } from "@/lib/almacen-seguimiento";
 import { RAIZ, encontrarPatrocinio, sinComentarios } from "./utiles";
 
 /**
@@ -69,19 +70,47 @@ describe("'Mi caso': la credencial solo se pinta donde aporta y se puede borrar"
   it("BarraInferior decide por ruta y ofrece borrar con la función de la fuente única", () => {
     const fuente = leerFuente("src/components/shell-v2/BarraInferior.tsx");
     expect(fuente).toContain("esRutaConMiCaso(pathname)");
-    expect(fuente).toContain("olvidarCasoEnEsteTelefono(window.localStorage)");
+    // El borrado vive en UN módulo (`caso-guardado`), compartido con el control de escritorio.
+    expect(fuente).toContain("borrarCasoGuardado()");
+    expect(leerFuente("src/components/shell-v2/caso-guardado.ts")).toContain("olvidarCasoEnEsteTelefono(window.localStorage)");
     expect(fuente).toContain("Borrar este caso de este teléfono");
     // No promete lo que no hace: el borrado es local, el caso sigue en Puente.
     expect(fuente).toContain("El caso en Puente no se borra");
   });
 
-  it("borrar quita las dos claves del almacén y de nada más", () => {
+  it("el control de escritorio decide por la MISMA ruta, borra por la misma función y no promete más", () => {
+    const fuente = leerFuente("src/components/shell-v2/BorrarCasoEscritorio.tsx");
+    expect(fuente).toContain("esRutaConMiCaso(pathname)");
+    expect(fuente).toContain("borrarCasoGuardado()");
+    expect(fuente).not.toContain("olvidarCasoEnEsteTelefono"); // nada duplicado: solo el módulo compartido lo llama
+    expect(fuente).not.toContain("localStorage");
+    expect(fuente).toContain("El caso en Puente no se borra");
+  });
+
+  it("borrar quita el caso, el token y el borrador sin enviar, y de nada más", () => {
     const almacen = new Map([
       [CLAVE_ULTIMO_CASO, "c"],
       [CLAVE_SEGUIMIENTO, "t"],
+      [CLAVE_BORRADOR, '{"v":1}'],
       ["otra", "x"],
     ]);
     olvidarCasoEnEsteTelefono({ removeItem: (k) => void almacen.delete(k) });
     expect([...almacen.keys()]).toEqual(["otra"]);
+  });
+
+  it("el borrador que guarda el asistente se guarda bajo la MISMA clave que 'borrar mi caso' quita", () => {
+    // Si alguien renombra la clave en un solo lado, el texto libre de la persona sobreviviría al borrado.
+    const datos = new Map<string, string>();
+    const almacen = {
+      getItem: (k: string) => datos.get(k) ?? null,
+      setItem: (k: string, v: string) => void datos.set(k, v),
+      removeItem: (k: string) => void datos.delete(k),
+    };
+    guardarBorrador(almacen, { texto: "estoy en el techo", municipio: { codDane: "86001", etiqueta: "Mocoa — Putumayo" }, via: "AUTO_REPORTE" });
+    expect(cargarBorrador(almacen)).not.toBeNull();
+    expect(datos.has(CLAVE_BORRADOR)).toBe(true);
+    olvidarCasoEnEsteTelefono(almacen);
+    expect(datos.size).toBe(0);
+    expect(cargarBorrador(almacen)).toBeNull();
   });
 });

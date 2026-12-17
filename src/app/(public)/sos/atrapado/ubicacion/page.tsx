@@ -3,10 +3,10 @@ import { EnviarUbicacion } from "@/components/sos-atrapado/EnviarUbicacion";
 import { LlamarPrimero } from "@/components/sos-atrapado/LlamarPrimero";
 import { rutaConPais } from "@/components/sos-atrapado/rutas";
 import { RUTAS_ATRAPADO, TEXTO_SIN_RED, TITULO_A2 } from "@/components/sos-atrapado/textos";
-import { paisDesdeParametro } from "@/components/sos/compartir";
-import { TEXTO_NADA_SE_GUARDA, TEXTO_NO_REGISTRADA } from "@/components/sos/textos";
+import { TEXTO_NADA_SE_GUARDA } from "@/components/sos/textos";
+import { TEXTO_NO_REGISTRADA } from "@/content/solicitud-no-registrada";
 import { PIE_TARJETA } from "@/content/atrapado/tarjeta-5-lineas";
-import { resolverNumerosEmergencia } from "@/content/emergencia";
+import { paisDeParametro, resolverNumerosEmergencia } from "@/content/emergencia";
 
 export const metadata: Metadata = {
   title: "Enviar mi ubicación por mensaje",
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 
 /** A2 (T10.10). La ubicación se calcula en el teléfono y solo sale si la persona toca "enviar". */
 export default async function UbicacionAtrapadoPage({ searchParams }: { searchParams: Promise<{ pais?: string | string[] }> }) {
-  const pais = paisDesdeParametro((await searchParams).pais);
+  const pais = paisDeParametro((await searchParams).pais);
   const numeros = resolverNumerosEmergencia(pais);
   return (
     <main id="contenido" className="mx-auto w-full max-w-xl flex-1 space-y-8 px-4 py-8 sm:px-6">

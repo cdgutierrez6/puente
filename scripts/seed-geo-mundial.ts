@@ -30,7 +30,7 @@ async function main() {
     return;
   }
   console.log("Invariante Municipio <-> GeoUnidad: OK.");
-  console.log(`Fuente: ${DANE_DIVIPOLA.atribucion}`);
+  console.log(DANE_DIVIPOLA.atribucion); // ya empieza por "Fuente:"
 }
 
 main()

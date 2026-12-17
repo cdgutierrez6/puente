@@ -78,9 +78,10 @@ test("B0 sin peligro: llama y avisa, y los consejos sin firma NO se muestran (se
   await expect(page.getByRole("heading", { name: "Llama y avisa" })).toBeVisible();
 
   // Los chips son de un toque y anuncian su estado (aria-pressed); tocar de nuevo lo quita.
-  const chip = page.getByRole("button", { pressed: false }).first();
+  // Acotado a <main>: en celular el primer botón de la PÁGINA es el "Ver detalles" del aviso de demo.
+  const chip = page.getByRole("main").getByRole("button", { pressed: false }).first();
   await chip.click();
-  await expect(page.getByRole("button", { pressed: true }).first()).toBeVisible();
+  await expect(page.getByRole("main").getByRole("button", { pressed: true }).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Siguiente" }).click();
   await expect(page.getByRole("heading", { name: "Mientras llega el personal" })).toBeVisible();

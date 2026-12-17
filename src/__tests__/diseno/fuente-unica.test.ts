@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { URL_REPOSITORIO, URL_SPONSORS, urlEnRepo } from "@/content/enlaces-proyecto";
 import {
   CLAVES_DEL_CASO,
+  CLAVE_BORRADOR,
   CLAVE_SEGUIMIENTO,
   CLAVE_ULTIMO_CASO,
   olvidarCasoEnEsteTelefono,
@@ -86,9 +87,9 @@ describe("claves del almacén de seguimiento", () => {
     for (const c of CLAVES_DEL_CASO) expect(c).toMatch(/^puente:/);
   });
 
-  it("'borrar este caso de este teléfono' quita las dos claves y nada más", () => {
+  it("'borrar este caso de este teléfono' quita el caso, su token y el borrador, y nada más", () => {
     const removeItem = vi.fn();
     olvidarCasoEnEsteTelefono({ removeItem });
-    expect(removeItem.mock.calls.map((c) => c[0]).sort()).toEqual([CLAVE_SEGUIMIENTO, CLAVE_ULTIMO_CASO].sort());
+    expect(removeItem.mock.calls.map((c) => c[0]).sort()).toEqual([CLAVE_SEGUIMIENTO, CLAVE_ULTIMO_CASO, CLAVE_BORRADOR].sort());
   });
 });

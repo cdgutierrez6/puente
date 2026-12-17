@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { LineaEmergencia, paisDesdeParametro } from "@/components/sos";
+import { LineaEmergencia } from "@/components/sos";
 import {
   TEXTO_NADA_SE_GUARDA,
   TEXTO_NO_REEMPLAZA,
-  TEXTO_NO_REGISTRADA,
   TEXTO_SIN_AVISOS,
   TEXTO_SIN_RESPUESTA_ASEGURADA,
 } from "@/components/sos/textos";
 import { FlujoCerca } from "@/components/sos-cerca/FlujoCerca";
 import { TEXTO_APOYO_NO_PRINCIPAL, TITULO_CERCA } from "@/components/sos-cerca/textos";
-import { resolverNumerosEmergencia } from "@/content/emergencia";
+import { paisDeParametro, resolverNumerosEmergencia } from "@/content/emergencia";
+import { TEXTO_NO_REGISTRADA } from "@/content/solicitud-no-registrada";
 import { resolverConsejos } from "@/content/guias/resolver";
 
 export const metadata: Metadata = {
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
  * El país sale del EVENTO (`?pais=`), nunca del idioma del navegador; sin dato, Colombia.
  */
 export default async function SosCercaPage({ searchParams }: { searchParams: Promise<{ pais?: string | string[] }> }) {
-  const pais = paisDesdeParametro((await searchParams).pais);
+  const pais = paisDeParametro((await searchParams).pais);
   const numeros = resolverNumerosEmergencia(pais);
   const numero =
     numeros.estado === "sin-certeza" ? numeros.respaldoGlobal.join(" o ") : numeros.registro.numeroPrincipal;
