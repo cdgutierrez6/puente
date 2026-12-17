@@ -183,9 +183,27 @@ Puente is open source maintained by one person ([`GOVERNANCE.md`](GOVERNANCE.md)
 development time, security review and infrastructure. **It supports the software; it is not a
 donation to disaster victims.**
 
-- [Sponsor on GitHub Sponsors](https://github.com/sponsors/cdgutierrez6), from 3 USD a month.
-- If your organization wants to try Puente, open an issue using the proposal template.
-- Code, documentation and review are equally welcome: start with [`CONTRIBUTING.md`](CONTRIBUTING.md).
+**Without money, from least to most effort:**
+
+- **10 seconds:** star the repository and share it with someone who coordinates aid in your community.
+- **10 minutes:** try the [demo](https://puente-ayuda.vercel.app) and tell us what is unclear, using the
+  [issue templates](https://github.com/cdgutierrez6/puente/issues/new/choose) (bug or proposal).
+- **With your profession:** if you are a physician, paramedic or rescuer, the guidance texts for a trapped
+  person are provisional and none has been reviewed; if you are a lawyer, the privacy and data-protection
+  review (Colombian Law 1581) is still missing; accessibility review is also needed. Tell us what you can
+  review in an issue.
+- **Code:** start with [`CONTRIBUTING.md`](CONTRIBUTING.md). Starter tasks are labeled `good first issue` and
+  `help wanted`; none is open today, so open an issue saying what you would like to do.
+- **Organizations:** if yours wants to try Puente or propose a pilot, open an issue with the proposal
+  template, or self-host it with [`docs/AUTOALOJAMIENTO.md`](docs/AUTOALOJAMIENTO.md) (Spanish). No
+  organization uses it today.
+- **A vulnerability, in private:** follow [`SECURITY.md`](SECURITY.md); private reporting is enabled on GitHub.
+
+**With money:**
+
+- [Sponsor on GitHub Sponsors](https://github.com/sponsors/cdgutierrez6), from 3 USD a month. How the money
+  would be used and how accounts are published: [`/apoyar`](https://puente-ayuda.vercel.app/apoyar) and the
+  public ledger [`data/fondos.csv`](data/fondos.csv).
 
 No request, tracking or emergency screen carries support links, and none will.
 

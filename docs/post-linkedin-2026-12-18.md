@@ -1,6 +1,6 @@
 # Post de LinkedIn para publicar el 18 de diciembre de 2026
 
-Dos variantes del mismo mensaje. Elige una, no publiques las dos. Los enlaces van en el **primer
+Tres variantes del mismo mensaje (la C es la más completa). Elige una, no publiques varias. Los enlaces van en el **primer
 comentario**, no en el cuerpo del post (LinkedIn castiga los enlaces externos en el texto).
 
 Hito que se pide apoyar: **«Entorno de piloto: plan de hosting sin riesgo de pausa y datos
@@ -58,7 +58,40 @@ Los enlaces van en el primer comentario.
 
 ---
 
-## Primer comentario (igual para ambas variantes)
+## Variante C: completa («todo lo que hay, lo que falta y cómo ayudar»)
+
+Construí Puente: software abierto para coordinar la ayuda cuando ocurre un desastre. Lo hago solo,
+desde Colombia.
+
+Quiero contarle todo, incluido lo que falta.
+
+Lo que hay hoy (una demostración técnica, con datos de ejemplo):
+• Un mapa de necesidades por zona. Nunca muestra personas: solo zonas con al menos 5 solicitudes.
+• Una pantalla de emergencia que primero le muestra el número de emergencias local.
+• Un modo para quien está atrapado, con textos provisionales.
+• Un panel para organizaciones, donde la conversación con la persona no expone su teléfono.
+• Más de 3.000 pruebas automáticas y licencia AGPL-3.0.
+
+Lo que NO hay: ninguna organización lo usa, ningún médico ni rescatista ha revisado los textos de
+orientación, ningún abogado ha revisado la privacidad, solo Colombia tiene región y municipio, y los
+números de emergencia de otros países aún se están verificando. No reemplaza al 123. Es el paso previo
+a un piloto.
+
+Para llegar a un piloto necesito ayuda, y hay una forma para cada quien:
+• 10 segundos: una estrella al código y compartir este post.
+• 10 minutos: probar la demo y contarme qué no se entiende.
+• Con su oficio: médico, rescatista, abogado o desarrollador, revisando un texto o un pedazo de código.
+• Si coordina ayuda en una organización: probarlo o proponer un piloto.
+• Con dinero: desde 3 USD al mes en GitHub Sponsors. Se usaría para mantener la demo en línea y para
+  revisiones de seguridad y legales. Es apoyo al software, no una donación a damnificados.
+
+Todo lo que entre o salga queda anotado en un libro público.
+
+Los enlaces van en el primer comentario.
+
+---
+
+## Primer comentario (igual para todas las variantes)
 
 ```
 Código y estado real: https://github.com/cdgutierrez6/puente
@@ -66,6 +99,8 @@ Demo (datos de ejemplo): https://puente-ayuda.vercel.app
 Qué logra el apoyo, con costos y fuentes: https://puente-ayuda.vercel.app/apoyar
 Apoyar en GitHub Sponsors: https://github.com/sponsors/cdgutierrez6
 Actualización de diciembre: https://github.com/cdgutierrez6/puente/blob/HEAD/docs/actualizaciones/2026-12.md
+Cómo contribuir: https://github.com/cdgutierrez6/puente/blob/HEAD/CONTRIBUTING.md
+Contar un problema o proponer una mejora: https://github.com/cdgutierrez6/puente/issues/new/choose
 Esto no es una donación a damnificados.
 ```
 
