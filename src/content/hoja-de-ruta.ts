@@ -98,7 +98,8 @@ export const HOJA_DE_RUTA: readonly ItemHojaDeRuta[] = [
     area: "pedir-ayuda",
     titulo: "Seguir el caso con un enlace personal, sin crear cuenta",
     estado: "hecho",
-    detalle: "Quien pidió ayuda puede volver a ver el estado de su solicitud con un enlace propio.",
+    detalle:
+      "El enlace personal para ver el estado de la solicitud está hecho en el código, con pruebas. La demostración no guarda solicitudes, así que no entrega ninguno: solo se puede ver el caso de ejemplo del recorrido.",
     evidencia: [{ tipo: "codigo", ruta: "src/app/seguimiento/[token]", etiqueta: "Pantalla de seguimiento" }],
   },
   {
@@ -107,7 +108,7 @@ export const HOJA_DE_RUTA: readonly ItemHojaDeRuta[] = [
     titulo: "Rediseño de la interfaz: más claro, con botones grandes y sin depender del color",
     estado: "en-curso",
     detalle:
-      "Los componentes base y el menú nuevo ya existen y se activan con una bandera; la interfaz anterior sigue siendo la que se ve por defecto. Falta probarla en navegador y con personas.",
+      "Los componentes base y el menú nuevo ya están en el código, detrás de un interruptor de configuración (PUENTE_UI). La demostración en línea ya se sirve con la interfaz nueva; si el interruptor no se define, el código arranca con la anterior. Falta probarla con personas y en más navegadores.",
     evidencia: [
       { tipo: "codigo", ruta: "src/components/shell-v2", etiqueta: "Cabecera y menú nuevos" },
       { tipo: "codigo", ruta: "src/components/ui", etiqueta: "Componentes base" },
@@ -129,10 +130,23 @@ export const HOJA_DE_RUTA: readonly ItemHojaDeRuta[] = [
   {
     id: "pantalla-sos",
     area: "pedir-ayuda",
-    titulo: "Pantalla de SOS (\"Avisar a Puente\")",
+    titulo: "Pantalla de SOS: llamar primero y compartir tu ubicación con alguien de confianza",
+    estado: "hecho",
+    detalle:
+      "La pantalla /sos (nivel 0) muestra primero el número local de emergencia, y hay guías para quien está atrapado o ve a alguien atrapado cerca. Solo son páginas y llamadas: no crean casos ni guardan nada, y no avisan a Puente. En modo demo, sin probar con personas.",
+    evidencia: [
+      { tipo: "codigo", ruta: "src/app/(public)/sos", etiqueta: "Pantallas de SOS" },
+      { tipo: "prueba", ruta: "src/app/(public)/sos/__tests__/sos.test.ts", etiqueta: "Pruebas de la pantalla de SOS" },
+      { tipo: "adr", ruta: "docs/adr/0003-sos-puerta-de-entrada.md", etiqueta: "ADR-0003: el SOS como puerta de entrada" },
+    ],
+  },
+  {
+    id: "aviso-a-puente",
+    area: "pedir-ayuda",
+    titulo: "Avisar a Puente desde el SOS (alertas atendidas por personas)",
     estado: "no-existe",
     detalle:
-      "La pantalla /sos de nivel 0 ya existe: muestra primero el número de emergencia y deja compartir tu ubicación con una persona de confianza. Lo que NO existe es el aviso a Puente (nivel 1 y 2): nadie atiende alertas y solo se abrirá cuando haya personas reales de turno.",
+      "No existe el aviso a Puente (niveles 1 y 2 del ADR-0003): nadie atiende alertas, así que ninguna pantalla lo ofrece. Solo se abrirá cuando haya personas reales de turno.",
     evidencia: [{ tipo: "adr", ruta: "docs/adr/0003-sos-puerta-de-entrada.md", etiqueta: "ADR-0003: el SOS como puerta de entrada" }],
   },
 
@@ -142,7 +156,7 @@ export const HOJA_DE_RUTA: readonly ItemHojaDeRuta[] = [
     area: "coordinacion",
     titulo: "Mapa público por zona, nunca por persona",
     estado: "hecho",
-    detalle: "El mapa solo muestra zonas con al menos 5 solicitudes, para que nadie pueda identificar a una persona.",
+    detalle: "El mapa solo muestra zonas con al menos 5 solicitudes, para que sea más difícil identificar a alguien.",
     evidencia: [
       { tipo: "adr", ruta: "docs/adr/0002-mapa-k-anonimato.md", etiqueta: "ADR-0002: mapa por zonas" },
       { tipo: "codigo", ruta: "src/core/zones", etiqueta: "Código del mapa" },
@@ -284,10 +298,25 @@ export const HOJA_DE_RUTA: readonly ItemHojaDeRuta[] = [
   {
     id: "paginas-de-apoyo-y-empresas",
     area: "proyecto-abierto",
-    titulo: "Páginas para apoyar el proyecto y para que una empresa lo evalúe",
-    estado: "no-existe",
-    detalle: "Están planeadas. Apoyar el software no es donar a las personas damnificadas, y esa diferencia se dirá en la página.",
-    evidencia: [{ tipo: "plan", ruta: "docs/investigacion-2026-12/20-plan-maestro.md", etiqueta: "Plan de trabajo" }],
+    titulo: "Páginas para apoyar el proyecto (/apoyar) y para que una empresa lo evalúe (/para-empresas)",
+    estado: "hecho",
+    detalle:
+      "Las dos páginas existen y tienen pruebas. /apoyar dice que apoyar el software no es donar a las personas damnificadas. No hay empresas evaluándolo ni convenios.",
+    evidencia: [
+      { tipo: "codigo", ruta: "src/app/(public)/apoyar", etiqueta: "Página de apoyo" },
+      { tipo: "codigo", ruta: "src/app/(public)/para-empresas", etiqueta: "Página para empresas" },
+      { tipo: "prueba", ruta: "src/app/(public)/apoyar/__tests__/apoyar.test.ts", etiqueta: "Pruebas de la página de apoyo" },
+      { tipo: "prueba", ruta: "src/app/(public)/para-empresas/__tests__/para-empresas.test.ts", etiqueta: "Pruebas de la página para empresas" },
+    ],
+  },
+  {
+    id: "costos-verificados",
+    area: "proyecto-abierto",
+    titulo: "Costos publicados confirmados en su fuente",
+    estado: "en-curso",
+    detalle:
+      "/apoyar muestra los costos de infraestructura como estimados, cada uno con su fuente. Falta que una persona abra cada fuente y confirme el precio.",
+    evidencia: [{ tipo: "codigo", ruta: "src/content/apoyo-hitos.ts", etiqueta: "Costos, fuentes y estado de verificación" }],
   },
   {
     id: "simulacro-de-campo",
