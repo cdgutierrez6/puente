@@ -131,6 +131,18 @@ describe("ilustraciones hechas con IA", () => {
     for (const f of figuras) expect(f).toMatch(/width="1600" height="900"/);
   });
 
+  it("las fuentes para teléfono de la foto del héroe no ofrecen las variantes grandes (datos móviles)", () => {
+    const fuentes = [...figuras[0]!.matchAll(/<source[^>]*>/g)].map((m) => m[0]);
+    const deTelefono = fuentes.filter((f) => f.includes('media="(max-width: 639.98px)"'));
+    expect(deTelefono).toHaveLength(2);
+    // El navegador toma la PRIMERA fuente que encaja: si las de teléfono no van antes, no sirven.
+    expect(fuentes.slice(0, 2)).toEqual(deTelefono);
+    for (const f of deTelefono) {
+      expect(f).toContain("-800.");
+      expect(f).not.toMatch(/-(1200|1600)\./);
+    }
+  });
+
   it("cada variante existe, pesa menos de 250 KB y no trae EXIF ni XMP", () => {
     for (const { nombre } of Object.values(ILUSTRACIONES)) {
       for (const ancho of ANCHOS) {

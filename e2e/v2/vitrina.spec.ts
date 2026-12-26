@@ -118,7 +118,7 @@ test.describe("teléfono 390x844: la foto en la primera pantalla", () => {
   });
 });
 
-for (const [ancho, alto] of [[390, 844], [1280, 800]] as const) {
+for (const [ancho, alto] of [[360, 800], [390, 844], [1280, 800]] as const) {
   test.describe(`${ancho}x${alto}`, () => {
     test.use({ viewport: { width: ancho, height: alto } });
 

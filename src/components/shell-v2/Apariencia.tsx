@@ -13,7 +13,7 @@ export async function Apariencia() {
     <form action={fijarApariencia}>
       <fieldset className="m-0 border-0 p-0">
         <legend className="px-3 pb-1 text-sm font-semibold text-tinta-suave-2">Apariencia</legend>
-        <div className="grid grid-cols-2 gap-2 px-3">
+        <div className="grid grid-cols-2 gap-2 px-3 lg:grid-cols-4">
           {OPCIONES_APARIENCIA.map(({ valor, etiqueta }) => (
             <button
               key={valor}

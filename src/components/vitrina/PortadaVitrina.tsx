@@ -37,11 +37,12 @@ export function PortadaVitrina() {
         {/*
          * Tres bloques en el DOM (título, foto, resto) para que en el teléfono la foto salga justo tras
          * el título con UNA sola <img>. Desde `sm` la foto vuelve al final y en `lg` es la segunda columna.
+         * Bajo `sm` los márgenes van apretados: a 360×800 la aclaración del apoyo debe verse entera (E2E).
          */}
-        <div className="relative mx-auto flex max-w-5xl flex-col px-4 pt-4 pb-6 sm:px-6 sm:py-12 lg:grid lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-center lg:gap-x-10 lg:py-16">
+        <div className="relative mx-auto flex max-w-5xl flex-col px-4 pt-2 pb-6 sm:px-6 sm:py-12 lg:grid lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-center lg:gap-x-10 lg:py-16">
           <div>
             <p className="text-sm font-semibold tracking-wide text-accion">{HEROE.etiqueta}</p>
-            <p className="mt-2 text-sm">
+            <p className="mt-1 text-sm sm:mt-2">
               {LINEA_EMERGENCIA.pregunta}{" "}
               <LlamadaDelHeroe />{" "}
               <NotaNumeroDeColombia />
@@ -55,27 +56,27 @@ export function PortadaVitrina() {
                 </li>
               ))}
             </ul>
-            <h1 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">{HEROE.titulo}</h1>
+            <h1 className="font-display mt-2 sm:mt-3 text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">{HEROE.titulo}</h1>
           </div>
           <ImagenIlustrativa
             imagen={ILUSTRACIONES.entrega}
             sizes="(min-width: 1024px) 450px, calc(100vw - 2rem)"
             prioritaria
             anchoMaximoTelefono={800}
-            className="mt-3 sm:order-last sm:mt-6 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0"
+            className="mt-2 sm:order-last sm:mt-6 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0"
             // En el teléfono se recorta (vitrina.css) para que quepa en la primera pantalla.
             claseImagen="vit-foto-heroe"
           />
           <div className="flex flex-col lg:col-start-1 lg:row-start-2">
             {/* En el teléfono va después de los botones (orden visual): así «Apoyar» cabe bajo la foto. */}
             <p className="order-last mt-4 max-w-prose text-base leading-relaxed sm:order-none sm:text-lg">{HEROE.descripcion}</p>
-            <div className="mt-3 flex flex-col gap-3 sm:mt-4 sm:flex-row sm:flex-wrap sm:items-start">
+            <div className="mt-2 flex flex-col gap-3 sm:mt-4 sm:flex-row sm:flex-wrap sm:items-start">
               {/* La aclaración va en la misma columna que el botón de dinero: se ven juntos en la primera pantalla. */}
               <div className="sm:w-[17rem]">
                 <Boton href={URL_SPONSORS} tamano="grande" icono="corazon" rel="noopener noreferrer" anchoCompleto>
                   {ACCIONES_HEROE.apoyar}
                 </Boton>
-                <p className="mt-2 text-sm">
+                <p className="mt-1 text-sm sm:mt-2">
                   {HEROE.aclaracionApoyo}{" "}
                   {/* Enlace dentro de la frase (no de 44 px): así la aclaración entera cabe en la primera pantalla. */}
                   <Link href={HEROE.enlaceAyudar.href} className={ENLACE_EN_FRASE}>

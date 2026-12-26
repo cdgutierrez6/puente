@@ -69,6 +69,25 @@ for (const ancho of [320, 768, 1280, 1920]) {
   });
 }
 
+// En escritorio no debe haber opciones escondidas tras un desplazamiento que nada anuncia.
+for (const [ancho, alto] of [[1280, 800], [1366, 768]] as const) {
+  test(`menú abierto a ${ancho}x${alto}: se ve entero, sin desplazar el panel`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: alto });
+    await irA(page, "/");
+    await page.getByText("Menú", { exact: true }).click();
+    const nav = page.getByRole("navigation", { name: "Menú de Puente" });
+    // Sin --menu-arriba (evento `toggle`, asíncrono) rige un tope de reserva más holgado: se espera la medida.
+    await expect(page.locator("details", { has: nav })).toHaveAttribute("style", /--menu-arriba/);
+    const medida = await nav.locator("..").evaluate((panel) => ({
+      contenido: panel.scrollHeight,
+      visible: panel.clientHeight,
+      borde: panel.getBoundingClientRect().bottom,
+    }));
+    expect(medida.contenido).toBeLessThanOrEqual(medida.visible);
+    expect(medida.borde).toBeLessThanOrEqual(alto);
+  });
+}
+
 test("Apariencia: elegir Oscuro persiste en cookie y se pinta desde el servidor", async ({ page, context }) => {
   await irA(page, "/");
   await page.getByText("Menú", { exact: true }).click();
