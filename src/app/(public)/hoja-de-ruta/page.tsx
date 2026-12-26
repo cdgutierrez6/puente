@@ -1,3 +1,4 @@
+import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ListaHojaDeRuta } from "./ListaHojaDeRuta";
@@ -22,7 +23,8 @@ export default function HojaDeRutaPage() {
         <p>
           «Hecho en la demo» quiere decir que está en el código y tiene pruebas automáticas.{" "}
           <strong>No quiere decir que se haya probado con personas reales</strong>: esta versión es una
-          demostración con datos de ejemplo y no atiende emergencias. Ante un peligro, llama al 123.
+          demostración con datos de ejemplo y no atiende emergencias. Ante un peligro, llama al{" "}
+          <EnlaceEmergenciaDelLugar className="underline" />.
         </p>
         <p className="text-sm text-gray-700">
           No ponemos fechas de entrega: preferimos no prometer lo que no controlamos. Los enlaces apuntan a

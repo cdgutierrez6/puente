@@ -53,18 +53,18 @@ describe("filtro por departamento", () => {
 });
 
 describe("el país se conserva al navegar", () => {
-  it("solo entre rutas que lo honran y nunca con Colombia", () => {
-    expect(hrefConPaisDelShell("/sos", "/solicitar", "VE")).toBe("/sos?pais=VE");
-    expect(hrefConPaisDelShell("/sos", "/solicitar", null)).toBe("/sos");
-    expect(hrefConPaisDelShell("/mapa", "/solicitar", "VE")).toBe("/mapa");
-    expect(hrefConPaisDelShell("/sos", "/mapa", "VE")).toBe("/sos");
+  it("en cualquier ruta interna y nunca con Colombia", () => {
+    expect(hrefConPaisDelShell("/sos", "VE")).toBe("/sos?pais=VE");
+    expect(hrefConPaisDelShell("/sos", null)).toBe("/sos");
+    expect(hrefConPaisDelShell("/mapa", "VE")).toBe("/mapa?pais=VE");
+    expect(hrefConPaisDelShell("/sos", "CO")).toBe("/sos");
   });
 });
 
 describe("números del shell", () => {
   it("sin certeza del número local ofrece los de respaldo, nunca el 123", () => {
-    expect(numerosDelShellPara("/solicitar", "MX")).toEqual(["112", "911"]);
-    expect(numerosDelShellPara("/solicitar", "CO")).toEqual(["123"]);
-    expect(numerosDelShellPara("/solicitar", null)).toEqual(["123"]);
+    expect(numerosDelShellPara("VE")).toEqual(["112", "911"]);
+    expect(numerosDelShellPara("CO")).toEqual(["123"]);
+    expect(numerosDelShellPara(null)).toEqual(["123"]);
   });
 });

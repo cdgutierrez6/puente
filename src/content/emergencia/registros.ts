@@ -39,7 +39,37 @@ const COLOMBIA: EmergencyNumberRecord = {
 };
 
 /**
- * Registros curados a mano. Los sembrados desde libphonenumber (confianza media) se generan con
- * `scripts/emergencia/sembrar-libphonenumber.ts` y se incorporarán cuando se revisen.
+ * Número de otro país leído de la página oficial de su gobierno. Va con confianza "media" a
+ * propósito: lo leyó un agente, no una persona de Puente, así que la pantalla muestra el número local
+ * primero CON el aviso y los de respaldo (112 y 911). Quien lo confirme a mano lo sube a "alta".
+ * Agregar un país exige su fuente oficial: sin ella, el país sigue en "sin certeza".
  */
-export const REGISTROS_EMERGENCIA: readonly EmergencyNumberRecord[] = [COLOMBIA];
+function deFuenteOficial(iso2: string, numero: string, fuentePrimariaUrl: string): EmergencyNumberRecord {
+  return {
+    iso2,
+    numeroPrincipal: numero,
+    servicios: [{ tipo: "general", numero, etiqueta: "Número de emergencias" }],
+    confianza: "media",
+    fuentePrimariaUrl,
+    fechaConsulta: "2026-12-26",
+    verificadoPor: "Lectura de la página oficial por un agente; falta la confirmación de una persona",
+    proximaRevision: "2027-06-26",
+  };
+}
+
+/**
+ * Registros curados a mano (Colombia) y leídos de fuente oficial (el resto). Los sembrados desde
+ * libphonenumber se generan con `scripts/emergencia/sembrar-libphonenumber.ts` y se incorporarán
+ * cuando se revisen.
+ */
+export const REGISTROS_EMERGENCIA: readonly EmergencyNumberRecord[] = [
+  COLOMBIA,
+  // "Sistema de Emergencias 9-1-1, tiene cobertura en todo el territorio Nacional".
+  deFuenteOficial("CR", "911", "https://911.go.cr/"),
+  // "Llamar al número único de emergencias 911".
+  deFuenteOficial("EC", "911", "https://www.gob.ec/ecu-911/tramites/solicitud-atencion-emergencia-traves-diferentes-mecanismos-alerta"),
+  // "En España el número general de acceso a los servicios de urgencia es el 112."
+  deFuenteOficial("ES", "112", "https://administracion.gob.es/tu-espacio-europeo/derechos-obligaciones/ciudadanos/asistencia-sanitaria/numeros-urgencia"),
+  // Secretariado Ejecutivo (SEGOB): emergencias 9-1-1 nacional.
+  deFuenteOficial("MX", "911", "https://www.gob.mx/911"),
+];

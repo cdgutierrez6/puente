@@ -7,7 +7,7 @@ interface Props {
   totalCentavos: number | null;
 }
 
-const ENLACE = "inline-flex min-h-11 items-center font-semibold underline underline-offset-2 break-all";
+const ENLACE = "inline-flex min-h-11 items-center font-semibold underline underline-offset-2 wrap-anywhere";
 
 /** "https://vercel.com/pricing" -> "vercel.com" (el texto del enlace dice a dónde va). */
 const dominio = (url: string) => new URL(url).hostname.replace(/^www\./, "");

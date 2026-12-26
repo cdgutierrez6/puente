@@ -27,9 +27,17 @@ export function MenuPlegable({ etiqueta, children }: { etiqueta: string; childre
     return () => document.removeEventListener("pointerdown", alTocarFuera);
   }, []);
 
+  // El alto del panel depende de dónde quedó el botón: con los avisos arriba, un tope fijo lo sacaba
+  // de la pantalla y había que mover dos barras de desplazamiento. Sin JavaScript rige el tope del CSS.
+  const medirHueco = () => {
+    const el = ref.current;
+    if (el?.open) el.style.setProperty("--menu-arriba", `${Math.round(el.getBoundingClientRect().bottom)}px`);
+  };
+
   return (
     <details
       ref={ref}
+      onToggle={medirHueco}
       onKeyDown={(e) => {
         if (e.key !== "Escape" || !ref.current?.open) return;
         ref.current.open = false;

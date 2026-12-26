@@ -4,7 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 import type { HiloVictima } from "@/core/relay/contract";
 
 // RelayComposer y ActualizarSeguimiento usan useRouter: en un render de servidor sin app montada no existe.
-vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: () => {} }) }));
+// La llamada de "Peligro ahora" lee la ruta y ?pais= para ofrecer el número del país elegido.
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: () => {} }),
+  usePathname: () => "/seguimiento/t",
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 import { SeguimientoV2 } from "../SeguimientoV2";
 import { resumenEstado } from "../resumenEstado";

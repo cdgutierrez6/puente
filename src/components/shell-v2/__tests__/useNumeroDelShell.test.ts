@@ -28,8 +28,8 @@ beforeEach(() => {
 afterEach(() => fijarPaisActivo(undefined));
 
 describe("useNumeroDelShell lee el store del asistente, no solo la URL", () => {
-  it("México fijado por el asistente con la URL todavía sin ?pais= => 112, nunca 123", () => {
-    fijarPaisActivo("MX");
+  it("Un país sin número registrado, fijado por el asistente con la URL todavía sin ?pais= => 112, nunca 123", () => {
+    fijarPaisActivo("VE");
     expect(useNumeroDelShell()).toBe("112");
   });
   it("'No encuentro mi lugar' (XX) fijado => 112", () => {
@@ -42,7 +42,7 @@ describe("useNumeroDelShell lee el store del asistente, no solo la URL", () => {
     expect(useNumeroDelShell()).toBe("123");
   });
   it("sin país fijado manda la URL (recarga, enlace compartido)", () => {
-    router.pais = "MX";
+    router.pais = "VE";
     expect(useNumeroDelShell()).toBe("112");
   });
   it("un ?pais= presente pero inválido cae a 112, nunca a 123", () => {

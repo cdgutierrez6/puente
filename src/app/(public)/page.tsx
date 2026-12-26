@@ -1,3 +1,4 @@
+import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
 import Link from "next/link";
 import { Grano } from "@/components/demo/Grano";
 import { RecorridoDemo } from "@/components/demo/RecorridoDemo";
@@ -139,6 +140,7 @@ export default function Home() {
         <h2 id="dudas" className="text-2xl font-bold tracking-tight sm:text-3xl">
           Dudas frecuentes
         </h2>
+        <AvisoLineasDeColombia />
         <div className="mt-6 space-y-3">
           {FAQ_INICIO.map((f) => (
             <details key={f.q} className="rounded-control border border-gray-200 bg-white p-4">

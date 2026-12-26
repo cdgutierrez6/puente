@@ -1,12 +1,13 @@
+import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
 import Link from "next/link";
 import { Grano } from "@/components/demo/Grano";
 import { RecorridoDemo } from "@/components/demo/RecorridoDemo";
 import { pasosRecorrido } from "@/components/demo/pasos";
 import { ENLACE_CASO_EJEMPLO, RUTA_CASO_EJEMPLO } from "@/core/demo/caso-ejemplo";
-import { Boton, Icono } from "@/components/ui";
+import { Boton } from "@/components/ui";
 import { COMO_FUNCIONA, ENLACE_ESTADO_PILOTO, FAQ_INICIO, HECHOS_CONFIANZA, RESPUESTA_DIRECTA, TARJETAS_ROL } from "@/content/inicio";
-import { NUMERO_EMERGENCIA_SHELL } from "@/components/shell-v2";
 import { NotaNumeroDeColombia } from "@/components/NotaNumeroDeColombia";
+import { LlamadaDelHeroe } from "./LlamadaDelHeroe";
 import { ACCIONES_HEROE, ACCIONES_URGENTES, APOYO, HECHOS_COMPROBABLES, HEROE, LINEA_EMERGENCIA, PARA_EMPRESAS, SECCION_DEMO } from "./contenido";
 import { ANCLA_DEMO, RUTA_EMPRESAS, URL_SPONSORS } from "./enlaces";
 import { HeroePuente } from "./HeroePuente";
@@ -34,14 +35,7 @@ export function PortadaVitrina() {
             <p className="text-sm font-semibold tracking-wide text-accion">{HEROE.etiqueta}</p>
             <p className="mt-2 text-sm">
               {LINEA_EMERGENCIA.pregunta}{" "}
-              <a
-                href={`tel:${NUMERO_EMERGENCIA_SHELL}`}
-                aria-label={LINEA_EMERGENCIA.etiquetaAccesible}
-                className="inline-flex min-h-11 items-center gap-1 font-bold underline underline-offset-2"
-              >
-                <Icono nombre="telefono" tamano={16} />
-                {LINEA_EMERGENCIA.accion}
-              </a>{" "}
+              <LlamadaDelHeroe />{" "}
               <NotaNumeroDeColombia />
             </p>
             <ul aria-label="Ayuda urgente" className="m-0 mt-1 grid max-w-sm list-none grid-cols-2 gap-2 p-0">
@@ -194,6 +188,7 @@ export function PortadaVitrina() {
         <h2 id="dudas" className={TITULO_SECCION}>
           Dudas frecuentes
         </h2>
+        <AvisoLineasDeColombia />
         <div className="mt-6 space-y-3">
           {FAQ_INICIO.map((f) => (
             <details key={f.q} className="rounded-control border border-linea-suave bg-papel p-4">

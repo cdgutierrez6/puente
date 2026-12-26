@@ -15,7 +15,8 @@ for (const [nombre, vista] of [["celular", VISTA_MOVIL], ["escritorio", VISTA_ES
     test("el mapa asoma en la primera pantalla y la lista enseña su primera fila sin bajar", async ({ page }) => {
       /** Borde inferior útil: la barra inferior fija tapa el final de la ventana. */
       const fondoUtil = async () => {
-        const barra = page.getByRole("link", { name: "Llamar" }).last();
+        // La barra y no cualquier enlace "Llamar…": el aviso DEMO y la cabecera del mapa también llaman.
+        const barra = page.locator('nav[aria-label="Acciones rápidas"] a[href^="tel:"]');
         const caja = (await barra.isVisible()) ? await barra.boundingBox() : null;
         return caja ? caja.y : vista.alto;
       };

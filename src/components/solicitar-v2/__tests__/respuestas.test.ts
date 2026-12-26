@@ -52,8 +52,8 @@ describe("fichas: mapeo 1:1 con CategoriaNecesidad", () => {
     expect(FICHA_VULNERABILIDAD.map((f) => f.clave).sort()).toEqual(Object.keys(FLAGS_VULNERABILIDAD_VACIAS).sort());
     for (const f of FICHA_VULNERABILIDAD) expect(NOMBRES_ICONO).toContain(f.icono);
   });
-  it("hay un título por paso", () => {
-    expect(TITULOS_PASO).toHaveLength(TOTAL_PASOS);
+  it("hay un título por paso y uno para la confirmación", () => {
+    expect(TITULOS_PASO).toHaveLength(TOTAL_PASOS + 1);
   });
   it("Colombia es la primera opción de país y no se repite ningún código", () => {
     expect(OPCIONES_PAIS[0].codigo).toBe("CO");
@@ -144,15 +144,15 @@ describe("utilidades", () => {
 });
 
 describe("recorrido y contador (D2)", () => {
-  it("datos reales: 1..5, total 6, el número mostrado es el paso (flujo sin cambios)", () => {
+  it("datos reales: 1..5, total 5, el número mostrado es el paso (flujo sin cambios)", () => {
     expect(recorridoDePasos(false)).toEqual([1, 2, 3, 4, 5]);
-    expect(totalPasos(false)).toBe(6);
+    expect(totalPasos(false)).toBe(5);
     expect(TOTAL_PASOS).toBe(totalPasos(false));
     for (const p of [1, 2, 3, 4, 5] as const) expect(numeroDePaso(p, false)).toBe(p);
   });
-  it("demo: sin paso 4, total 5, revisión es el 4", () => {
+  it("demo: sin paso 4, total 4, revisión es el 4", () => {
     expect(recorridoDePasos(true)).toEqual([1, 2, 3, 5]);
-    expect(totalPasos(true)).toBe(5);
+    expect(totalPasos(true)).toBe(4);
     expect(numeroDePaso(PASO_REVISION, true)).toBe(4);
   });
   it("INVARIANTE: al avanzar los números mostrados son consecutivos, sin saltos visibles", () => {
@@ -183,7 +183,7 @@ describe("recorrido y contador (D2)", () => {
       expect(p).toBe(PASO_LUGAR);
     }
   });
-  it("el texto del contador en demo es 'Paso 4 de 5' en la revisión", () => {
-    expect(textoPaso(numeroDePaso(PASO_REVISION, true), totalPasos(true))).toBe("Paso 4 de 5");
+  it("el texto del contador en demo es 'Paso 4 de 4' en la revisión", () => {
+    expect(textoPaso(numeroDePaso(PASO_REVISION, true), totalPasos(true))).toBe("Paso 4 de 4");
   });
 });

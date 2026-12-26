@@ -1,3 +1,4 @@
+import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
 import type { Metadata } from "next";
 import { FAQ } from "@/content/informacion";
 
@@ -10,6 +11,7 @@ export default function FaqPage() {
   return (
     <main id="contenido" className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-bold">Preguntas frecuentes</h1>
+      <AvisoLineasDeColombia />
       <div className="mt-6 space-y-3">
         {FAQ.map((f, i) => (
           <details key={i} className="rounded-lg border p-4">

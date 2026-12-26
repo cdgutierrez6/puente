@@ -19,8 +19,8 @@ const pintar = (el: Parameters<typeof renderToStaticMarkup>[0]) => renderToStati
 
 describe("asistente: primera pantalla", () => {
   const html = pintar(createElement(WizardSolicitud, { modoDemo: false }));
-  it("muestra 'Paso 1 de 6', el título y el enlace a escribir en vez de elegir", () => {
-    expect(html).toContain("Paso 1 de 6");
+  it("muestra 'Paso 1 de 5', el título y el enlace a escribir en vez de elegir", () => {
+    expect(html).toContain("Paso 1 de 5");
     expect(html).toContain("Pedir ayuda");
     expect(html).toContain("¿Dónde estás?");
     expect(html).toContain(`href="${HREF_FORMULARIO_ESCRITO}"`);
@@ -33,8 +33,8 @@ describe("asistente: primera pantalla", () => {
   it("no hay patrocinio ni 'pánico' en pantalla", () => {
     expect(html).not.toMatch(/patrocin|sponsor|donar|p[aá]nico/i);
   });
-  it("en demo el contador cuenta 5 pantallas (no se pide ubicación ni teléfono)", () => {
-    expect(pintar(createElement(WizardSolicitud, { modoDemo: true }))).toContain("Paso 1 de 5");
+  it("en demo el contador cuenta 4 pasos (no se pide ubicación ni teléfono)", () => {
+    expect(pintar(createElement(WizardSolicitud, { modoDemo: true }))).toContain("Paso 1 de 4");
   });
   it("con ?pais=MX el asistente arranca con México (el shell y el asistente dicen lo mismo al recargar)", () => {
     const mx = pintar(createElement(WizardSolicitud, { modoDemo: false, paisInicial: "MX" }));

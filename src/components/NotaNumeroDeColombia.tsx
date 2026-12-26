@@ -1,15 +1,22 @@
-import { ENLACE_OTRO_PAIS, ETIQUETA_EN_COLOMBIA, RUTA_CAMBIAR_PAIS } from "@/content/emergencia/cambiar-pais";
+"use client";
+
+import { useHrefConPais, usePaisDelShell } from "@/components/shell-v2/useNumeroDelShell";
+import { ATRIBUTO_CAMBIA_PAIS, ENLACE_OTRO_PAIS, ETIQUETA_EN_COLOMBIA, RUTA_CAMBIAR_PAIS } from "@/content/emergencia/cambiar-pais";
+import { etiquetaDeLugar } from "@/content/emergencia/nombre-pais";
 
 /**
- * Acompaña a un número de emergencia de Colombia donde no se sabe el país de la persona: dice de
- * dónde es y cómo cambiarlo, para que nunca se lea como el número de otro país.
- * `<a>` y no `<Link>`: la carga completa hace que el navegador salte a la sección de países.
+ * Acompaña a un número de emergencia donde la pantalla no tiene selector de país: dice de dónde es y
+ * cómo cambiarlo, para que nunca se lea como el número de otro país.
+ * `<a>` y no `<Link>`, y marcado para que `ConservarPais` no lo intercepte: la carga completa hace que
+ * el navegador salte a la sección de países y cierra el menú. El país actual lo añade el propio enlace.
  */
 export function NotaNumeroDeColombia({ className = "" }: { className?: string }) {
+  const pais = usePaisDelShell();
+  const conPais = useHrefConPais();
   return (
     <span className={className}>
-      {ETIQUETA_EN_COLOMBIA}.{" "}
-      <a href={RUTA_CAMBIAR_PAIS} className="inline-block min-h-6 font-semibold underline underline-offset-2">
+      {pais === "CO" ? ETIQUETA_EN_COLOMBIA : etiquetaDeLugar(pais)}.{" "}
+      <a href={conPais(RUTA_CAMBIAR_PAIS)} {...{ [ATRIBUTO_CAMBIA_PAIS]: true }} className="inline-block min-h-6 font-semibold underline underline-offset-2">
         {ENLACE_OTRO_PAIS}
       </a>
     </span>

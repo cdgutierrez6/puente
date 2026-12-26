@@ -62,7 +62,7 @@ export const MENSAJE_REGISTRO_ORG_EN_DEMO =
 
 export const MENSAJE_TEXTO_LIBRE_EN_DEMO =
   "Esta es una versión de demostración: no se aceptan datos personales (teléfono, cédula, correo ni " +
-  "dirección) en los mensajes. Quítalos y vuelve a enviar. Si es una emergencia real, llama al 123.";
+  "dirección) en los mensajes. Quítalos y vuelve a enviar. Si es una emergencia real, llama al 123 en Colombia.";
 
 /**
  * Problemas de un texto libre en demo (lista vacía = admisible). Los problemas traen el nombre del
