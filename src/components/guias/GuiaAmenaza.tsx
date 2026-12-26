@@ -1,4 +1,4 @@
-import { resolverNumerosEmergencia } from "@/content/emergencia/resolver";
+import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import { EnlaceAutoridad } from "./EnlaceAutoridad";
 import { TITULO_DE_FASE, type GuiaDeAmenaza } from "./armar-guia";
 import { AVISO_PENDIENTE_REVISION } from "@/content/guias/tipos";
@@ -7,22 +7,12 @@ import { AVISO_PENDIENTE_REVISION } from "@/content/guias/tipos";
 export const AVISO_WEB_ES_APOYO =
   "Esta página es un apoyo para leer con calma. Si estás atrapado o hay peligro ahora, llama primero; no dependas de esta página.";
 
-/** Número local primero (invariante del juez). Colombia: el servicio del evento es el del país. */
+/** Número local primero (invariante del juez): el del país que eligió la persona, Colombia sin dato. */
 function LineaEmergenciaPrimero() {
-  const numeros = resolverNumerosEmergencia("CO");
-  const numero = numeros.estado === "sin-certeza" ? numeros.respaldoGlobal.join(" o ") : numeros.registro.numeroPrincipal;
   return (
     <section aria-label="Emergencia" className="rounded-lg border-2 border-gray-900 p-4">
       <p className="font-semibold">
-        Si hay riesgo para la vida, llama primero al{" "}
-        {numeros.estado === "sin-certeza" ? (
-          <strong>{numero}</strong>
-        ) : (
-          <a href={`tel:${numero}`} aria-label={`Llamar a emergencias, ${numero}`} className="underline">
-            {numero}
-          </a>
-        )}
-        .
+        Si hay riesgo para la vida, llama primero al <EnlaceEmergenciaDelLugar className="underline" />.
       </p>
       <p className="mt-1 text-sm text-gray-700">{AVISO_WEB_ES_APOYO}</p>
     </section>

@@ -42,8 +42,8 @@ type Final = { tipo: "demo" } | { tipo: "enviado"; datos: ResultadoSolicitud };
 
 /**
  * Asistente para pedir ayuda (T3.6): lugar, necesidad, personas, ubicación, revisión y envío. Mismo
- * `POST /api/solicitudes` que el formulario escrito; la última pantalla es la confirmación. Son 6
- * pantallas; en demo son 5 porque no se pide ubicación ni teléfono y el contador no cuenta el paso 4.
+ * `POST /api/solicitudes` que el formulario escrito; la última pantalla es la confirmación. Son 5
+ * pasos y la confirmación; en demo son 4 porque no se pide ubicación ni teléfono y el contador no cuenta el paso 4.
  *
  * Caso simple en 3 pantallas: lugar -> necesidad -> revisión (el atajo "Enviar ya con esto" salta
  * personas y ubicación). Nada se guarda en el navegador mientras se llena: no hay borrador, así que
@@ -111,8 +111,13 @@ export function WizardSolicitud({ modoDemo, paisInicial }: { modoDemo: boolean; 
   // Al cambiar de paso se sube hasta el contador: las opciones ganan el alto que ocupaban los avisos.
   // Corre después del foco que pone `Paso` en el título (los efectos del hijo van primero).
   const inicioPasoRef = useRef<HTMLDivElement>(null);
+  const avisoDemoRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (enfocar) inicioPasoRef.current?.scrollIntoView({ block: "start" });
+    if (!enfocar) return;
+    // En pantallas anchas la franja DEMO queda fija arriba: se sube hasta el aviso "Demostración"
+    // entero para que no quede medio tapado. En celular no tapa y ese alto es de las opciones.
+    const aviso = window.matchMedia("(min-width: 481px)").matches ? avisoDemoRef.current : null;
+    (aviso ?? inicioPasoRef.current)?.scrollIntoView({ block: "start" });
   }, [paso, enfocar]);
 
   function irA(destino: PasoWizard) {
@@ -197,14 +202,16 @@ export function WizardSolicitud({ modoDemo, paisInicial }: { modoDemo: boolean; 
       </header>
 
       {modoDemo && (
-        <Aviso variante="aviso" titulo="Demostración">
-          {/* En celular se pliega, pero la advertencia clave ("no escribas datos reales") queda SIEMPRE a la vista
-              como resumen: es el último recordatorio justo donde se escribe. En escritorio va entero, sin botón. */}
-          <AvisoPlegable resumen={TEXTO_DEMO.aviso}>
-            <p>{TEXTO_DEMO.aviso}</p>
-            <p>{TEXTO_DEMO.sinUbicacionNiTelefono}</p>
-          </AvisoPlegable>
-        </Aviso>
+        <div ref={avisoDemoRef} className="scroll-mt-16">
+          <Aviso variante="aviso" titulo="Demostración">
+            {/* En celular se pliega, pero la advertencia clave ("no escribas datos reales") queda SIEMPRE a la vista
+                como resumen: es el último recordatorio justo donde se escribe. En escritorio va entero, sin botón. */}
+            <AvisoPlegable resumen={TEXTO_DEMO.aviso}>
+              <p>{TEXTO_DEMO.aviso}</p>
+              <p>{TEXTO_DEMO.sinUbicacionNiTelefono}</p>
+            </AvisoPlegable>
+          </Aviso>
+        </div>
       )}
 
       <div ref={inicioPasoRef} className="scroll-mt-16">
@@ -212,7 +219,7 @@ export function WizardSolicitud({ modoDemo, paisInicial }: { modoDemo: boolean; 
       </div>
 
       {paso === PASO_LUGAR && <PasoLugar r={r} cambiar={cambiar} error={error} enfocar={enfocar} />}
-      {paso === PASO_NECESIDAD && <PasoNecesidad r={r} cambiar={cambiar} error={error} enfocar={enfocar} />}
+      {paso === PASO_NECESIDAD && <PasoNecesidad r={r} cambiar={cambiar} error={error} enfocar={enfocar} modoDemo={modoDemo} />}
       {paso === PASO_PERSONAS && <PasoPersonas r={r} cambiar={cambiar} enfocar={enfocar} />}
       {paso === PASO_UBICACION && (
         <PasoUbicacion

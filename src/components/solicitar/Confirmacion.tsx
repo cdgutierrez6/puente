@@ -1,5 +1,6 @@
 "use client";
 
+import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { enlaceSeguimiento } from "./texto";
@@ -65,10 +66,7 @@ export function Confirmacion({ resultado, modoDemo }: { resultado: ResultadoSoli
         {resultado.prioridadNivel === "CRITICO" && (
           <p role="alert" className="mt-3 rounded-lg bg-red-700 p-3 text-sm font-semibold text-white">
             Si el peligro es AHORA, no esperes:{" "}
-            <a href="tel:123" className="underline">
-              llama al 123
-            </a>
-            .
+            llama al <EnlaceEmergenciaDelLugar className="underline" />.
           </p>
         )}
 

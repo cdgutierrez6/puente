@@ -1,3 +1,4 @@
+import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { URL_REPOSITORIO, urlEvidencia } from "@/content/hoja-de-ruta";
@@ -43,7 +44,7 @@ export default function TransparenciaPage() {
         <p>
           <strong>Hoy no hay datos de personas reales.</strong> La versión pública es una demostración: sus
           casos son de ejemplo y no cuentan como actividad. Puente no es un servicio de emergencias; ante un
-          peligro, llama al 123.
+          peligro, llama al <EnlaceEmergenciaDelLugar className="underline" />.
         </p>
       </div>
 

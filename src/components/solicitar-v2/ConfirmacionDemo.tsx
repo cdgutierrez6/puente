@@ -2,8 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Aviso, Boton } from "../ui";
-import { LineaEmergencia } from "../sos/LineaEmergencia";
-import { resolverNumerosEmergencia } from "../../content/emergencia";
+import { LineaEmergenciaDelLugar } from "../sos/LineaEmergenciaDelLugar";
 import { TEXTO_DEMO } from "./textos";
 
 /**
@@ -24,7 +23,7 @@ export function ConfirmacionDemo({ onReiniciar }: { onReiniciar: () => void }) {
         <p>{TEXTO_DEMO.nadaSeGuardo}</p>
         <p className="mt-1">{TEXTO_DEMO.nadieVa}</p>
       </Aviso>
-      <LineaEmergencia numeros={resolverNumerosEmergencia("CO")} />
+      <LineaEmergenciaDelLugar />
       <Boton variante="secundario" anchoCompleto onClick={onReiniciar}>
         {TEXTO_DEMO.verOtra}
       </Boton>

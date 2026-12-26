@@ -8,6 +8,8 @@ import { join, relative, sep } from "node:path";
 vi.mock("@/components/SimulacroBanner", () => ({ SimulacroBanner: () => null }));
 vi.mock("next/font/google", () => ({ Geist: () => ({ variable: "f1" }), Geist_Mono: () => ({ variable: "f2" }), Lexend: () => ({ variable: "f3" }), Source_Sans_3: () => ({ variable: "f4" }) }));
 // connection() solo existe dentro de una petición de Next; aquí se resuelve al instante.
+// El router solo existe en el navegador; el layout raíz lo usa para conservar el país (ConservarPais).
+vi.mock("next/navigation", async (original) => ({ ...(await original<typeof import("next/navigation")>()), useRouter: () => ({ push() {} }) }));
 vi.mock("next/server", () => ({ connection: async () => undefined }));
 const modo = vi.hoisted(() => ({ esModoDemo: vi.fn(() => true) }));
 vi.mock("@/lib/modo", () => modo);

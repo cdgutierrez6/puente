@@ -13,6 +13,7 @@ import {
   ingresosDelMes,
   resumirLibro,
   ultimaFechaDelLibro,
+  urlNivelSponsors,
   type Movimiento,
 } from "@/content/apoyo";
 import {
@@ -136,18 +137,19 @@ export function ApoyoVista({ libro, metaCostoMensualCentavos, precioOrganizacion
         <h2 id="titulo-montos" className="text-2xl font-bold">Cómo apoyar</h2>
         <p className="mt-2 text-gray-800">
           El apoyo se hace en GitHub Sponsors, una plataforma externa. Aquí no pedimos ni guardamos datos
-          de pago. Los tres montos llevan al mismo perfil: el nivel se elige allí y GitHub pide tener cuenta.
+          de pago. Cada monto es un aporte mensual y abre ese nivel en GitHub, que pide iniciar sesión.
         </p>
         <ul className="mt-4 grid gap-3 sm:grid-cols-3">
           {MONTOS_SPONSORS_USD.map((monto) => (
             <li key={monto}>
               <a
-                href={URL_SPONSORS}
+                href={urlNivelSponsors(monto)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block rounded-xl border-2 border-gray-900 bg-white p-4 text-center"
               >
                 <span className="block text-2xl font-bold">{monto} USD</span>
+                <span className="block text-sm">al mes</span>
                 <span className="text-sm underline underline-offset-2">Ir a GitHub Sponsors (abre otra página)</span>
               </a>
             </li>

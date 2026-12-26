@@ -1,6 +1,7 @@
 import { CATEGORIAS_NECESIDAD, FLAGS_VULNERABILIDAD_VACIAS, type CategoriaNecesidad, type FlagsVulnerabilidad } from "../../core/domain/enums";
 import { MAX_PERSONAS_EN_TEXTO } from "./componerTexto";
-import type { LugarElegido, OpcionLugar } from "../lugar/tipos";
+import { OPCIONES_PAIS } from "../../content/emergencia/paises";
+import type { LugarElegido } from "../lugar/tipos";
 import type { NombreIcono } from "../ui/iconos";
 import { TEXTO_NECESIDAD, TEXTO_REVISION, TEXTO_LUGAR_PASO } from "./textos";
 
@@ -27,9 +28,12 @@ export function recorridoDePasos(modoDemo: boolean): readonly PasoWizard[] {
     : [PASO_LUGAR, PASO_NECESIDAD, PASO_PERSONAS, PASO_UBICACION, PASO_REVISION];
 }
 
-/** Pantallas del recorrido + la de confirmación final. Datos reales: 6; demo: 5. */
+/**
+ * Pasos que la persona llena (datos reales: 5; demo: 4). La confirmación no es un paso: no muestra
+ * contador, y contarla dejaba "4 de 5" en la pantalla donde ya se envía.
+ */
 export function totalPasos(modoDemo: boolean): number {
-  return recorridoDePasos(modoDemo).length + 1;
+  return recorridoDePasos(modoDemo).length;
 }
 
 /** Total con datos reales. Se conserva exportado (textos, tests); es `totalPasos(false)`. */
@@ -43,34 +47,7 @@ export function numeroDePaso(paso: PasoWizard, modoDemo: boolean): number {
 /** Único país donde Puente recibe solicitudes hasta que la decisión D8 cambie. */
 export const PAIS_ATENDIDO = "CO";
 
-/**
- * Países que se ofrecen en la lista (código ISO 3166-1 alfa-2 y nombre). No es un censo: es lo
- * bastante largo para que alguien de fuera encuentre el suyo sin escribir; los demás eligen
- * "No encuentro mi lugar", que lleva al mismo aviso. Colombia va primero y viene elegida.
- */
-export const OPCIONES_PAIS: readonly OpcionLugar[] = [
-  { codigo: "CO", nombre: "Colombia" },
-  { codigo: "AR", nombre: "Argentina" },
-  { codigo: "BO", nombre: "Bolivia" },
-  { codigo: "BR", nombre: "Brasil" },
-  { codigo: "CL", nombre: "Chile" },
-  { codigo: "CR", nombre: "Costa Rica" },
-  { codigo: "CU", nombre: "Cuba" },
-  { codigo: "EC", nombre: "Ecuador" },
-  { codigo: "SV", nombre: "El Salvador" },
-  { codigo: "ES", nombre: "España" },
-  { codigo: "US", nombre: "Estados Unidos" },
-  { codigo: "GT", nombre: "Guatemala" },
-  { codigo: "HN", nombre: "Honduras" },
-  { codigo: "MX", nombre: "México" },
-  { codigo: "NI", nombre: "Nicaragua" },
-  { codigo: "PA", nombre: "Panamá" },
-  { codigo: "PY", nombre: "Paraguay" },
-  { codigo: "PE", nombre: "Perú" },
-  { codigo: "DO", nombre: "República Dominicana" },
-  { codigo: "UY", nombre: "Uruguay" },
-  { codigo: "VE", nombre: "Venezuela" },
-];
+export { OPCIONES_PAIS };
 
 export interface Respuestas {
   pais: LugarElegido | null;

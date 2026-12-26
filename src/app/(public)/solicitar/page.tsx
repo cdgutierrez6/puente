@@ -15,7 +15,7 @@ export const metadata: Metadata = {
  * Ambos se leen en cada petición (el layout raíz es dinámico), igual que el DemoBanner.
  *
  * - v1 (por defecto): el formulario escrito de siempre, sin cambios.
- * - v2: el asistente (6 pasos; 5 en demo). `?modo=escribir` ("Escribir en vez de elegir") abre el formulario
+ * - v2: el asistente (5 pasos; 4 en demo, más la confirmación). `?modo=escribir` ("Escribir en vez de elegir") abre el formulario
  *   escrito, que es el MISMO componente v1: no se duplica ni se quita nada.
  */
 export default async function SolicitarPage({ searchParams }: { searchParams: Promise<{ modo?: string | string[]; pais?: string | string[] }> }) {

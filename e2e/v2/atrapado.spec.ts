@@ -119,7 +119,8 @@ for (const ruta of PAGINAS) {
     await irA(page, ruta);
     if (ruta.endsWith("/ubicacion")) {
       await page.getByRole("button", { name: "Buscar mi ubicación" }).click();
-      await expect(page.getByText("Tu código de ubicación")).toBeVisible();
+      // El mismo título está también en un h2 solo para lectores de pantalla: se mira el del resultado.
+      await expect(page.getByRole("status").getByText("Tu código de ubicación")).toBeVisible();
     }
     expect(hallazgos(), `peticiones de ${ruta}`).toEqual([]);
     const almacenamiento = await page.evaluate(() => ({ local: localStorage.length, sesion: sessionStorage.length }));

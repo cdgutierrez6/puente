@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Geist, Geist_Mono, Lexend, Source_Sans_3 } from "next/font/google";
 import { DemoBanner } from "@/components/DemoBanner";
 import { EnlaceSaltar } from "@/components/EnlaceSaltar";
+import { ConservarPais } from "@/components/shell-v2/ConservarPais";
 import { ATRIBUTO_UI, esUiV2 } from "@/lib/ui-version";
 import {
   COLOR_MARCA,
@@ -109,6 +110,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${lexend.variable} ${sourceSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <ConservarPais />
         {/* Va ANTES del aviso de demo: ese aviso tiene enlaces y, si el skip link viniera después, el
             primer Tab caería en ellos (WCAG 2.4.1/2.4.3). Es el ÚNICO "Saltar al contenido" del sitio. */}
         <EnlaceSaltar />

@@ -1,3 +1,4 @@
+import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
 import type { Metadata } from "next";
 import { TRANSPARENCIA } from "@/content/informacion";
 import { ETIQUETA_ESTADO, PUNTOS_PILOTO, type EstadoPunto } from "@/content/estado-piloto";
@@ -22,6 +23,7 @@ export default function ConfianzaPage() {
   return (
     <main id="contenido" className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-6">
       <h1 className="text-3xl font-bold">Privacidad y confianza</h1>
+      <AvisoLineasDeColombia />
       <div className="mt-6 space-y-4 text-gray-800">
         {TRANSPARENCIA.split("\n\n").map((p, i) => (
           <p key={i}>{p}</p>

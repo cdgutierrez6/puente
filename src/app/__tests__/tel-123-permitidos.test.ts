@@ -12,13 +12,8 @@ import { join, relative, sep } from "node:path";
  * resuelto; si de verdad es Colombia-only, anadelo aqui CON su razon y que lo revise quien aprueba.
  */
 const PERMITIDOS: Record<string, string> = {
-  "app/(public)/demo/page.tsx": "pagina de la demo: los casos de ejemplo son de Colombia",
-  "app/(public)/demo/panel/page.tsx": "guia de la demo del panel: Colombia",
   "app/error.tsx": "pagina de error estatica, sin pais; el producto opera solo en Colombia",
   "app/global-error.tsx": "ultimo recurso sin layout ni hooks; Colombia",
-  "app/not-found.tsx": "404 estatico, sin pais; Colombia",
-  "app/seguimiento/[token]/page.tsx": "seguimiento de un Caso ya creado, y solo se crean en Colombia",
-  "components/solicitar/Confirmacion.tsx": "confirmacion de un Caso creado: Colombia",
 };
 
 const RAIZ = join(process.cwd(), "src");

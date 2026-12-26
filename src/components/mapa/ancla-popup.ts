@@ -1,0 +1,51 @@
+/**
+ * Hacia qué lado abrir el detalle de una zona para no tapar los marcadores vecinos (un marcador
+ * tapado no se puede pulsar sin cerrar antes el detalle). Puro: se prueba sin MapLibre.
+ */
+
+export interface Punto {
+  x: number;
+  y: number;
+}
+
+/** Ancla de MapLibre: el lado del detalle que queda pegado al marcador. */
+export type AnclaPopup = "bottom" | "top" | "left" | "right";
+
+export interface Tamano {
+  ancho: number;
+  alto: number;
+}
+
+/** Medio marcador: un vecino cuenta como tapado aunque el detalle solo le pise el borde. */
+const RADIO_MARCADOR_PX = 14;
+
+/** Esquina de la caja del detalle con cada ancla. El orden decide los empates: arriba es lo habitual. */
+const CAJAS: readonly [AnclaPopup, (p: Punto, t: Tamano, separacion: number) => [number, number]][] = [
+  ["bottom", (p, t, s) => [p.x - t.ancho / 2, p.y - t.alto - s]],
+  ["top", (p, t, s) => [p.x - t.ancho / 2, p.y + s]],
+  ["left", (p, t, s) => [p.x + s, p.y - t.alto / 2]],
+  ["right", (p, t, s) => [p.x - t.ancho - s, p.y - t.alto / 2]],
+];
+
+export function elegirAnclaPopup(
+  marcador: Punto,
+  vecinos: readonly Punto[],
+  lienzo: Tamano,
+  detalle: Tamano,
+  separacion: number,
+): AnclaPopup {
+  const puntaje = (izq: number, arriba: number) => {
+    const tapados = vecinos.filter(
+      (v) =>
+        v.x >= izq - RADIO_MARCADOR_PX &&
+        v.x <= izq + detalle.ancho + RADIO_MARCADOR_PX &&
+        v.y >= arriba - RADIO_MARCADOR_PX &&
+        v.y <= arriba + detalle.alto + RADIO_MARCADOR_PX,
+    ).length;
+    const seSale = izq < 0 || arriba < 0 || izq + detalle.ancho > lienzo.ancho || arriba + detalle.alto > lienzo.alto;
+    // Salirse del mapa (texto cortado) es peor que tapar cualquier cantidad de vecinos.
+    return tapados + (seSale ? vecinos.length + 1 : 0);
+  };
+  const [mejor] = CAJAS.map(([ancla, esquina]) => ({ ancla, valor: puntaje(...esquina(marcador, detalle, separacion)) })).sort((a, b) => a.valor - b.valor);
+  return mejor.ancla;
+}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { LineaEmergencia } from "@/components/sos";
+import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
+import { LineaEmergenciaDelLugar } from "@/components/sos/LineaEmergenciaDelLugar";
 import { ListaPrevia, TarjetaAtrapado, construirTarjeta, INTRO_PREPARA, TEXTO_EMERGENCIA_PRIMERO, TITULO_PREPARA } from "@/components/prepara";
-import { resolverNumerosEmergencia } from "@/content/emergencia";
 
 export const metadata: Metadata = {
   title: `${TITULO_PREPARA} · Puente`,
@@ -15,14 +15,14 @@ export const metadata: Metadata = {
  * emergencia va primero; no hay patrocinio ni promesas. La tarjeta sale de `construirTarjeta`.
  */
 export default function PreparaTuTelefonoPage() {
-  const numeros = resolverNumerosEmergencia("CO");
   const tarjeta = construirTarjeta();
   return (
     <main id="contenido" className="mx-auto w-full max-w-xl flex-1 space-y-8 px-4 py-8 sm:px-6">
       <div className="space-y-4">
         <h1 className="text-3xl font-bold">{TITULO_PREPARA}</h1>
         <p className="text-base">{TEXTO_EMERGENCIA_PRIMERO}</p>
-        <LineaEmergencia numeros={numeros} />
+        <LineaEmergenciaDelLugar />
+        <AvisoLineasDeColombia que="pagina" />
         <p className="text-base">{INTRO_PREPARA}</p>
       </div>
       <ListaPrevia />

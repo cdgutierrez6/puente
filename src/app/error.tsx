@@ -27,7 +27,7 @@ export default function Error({
       <p role="alert" className="mt-4 rounded-control bg-red-700 px-4 py-3 text-sm font-semibold text-white">
         ¿Riesgo para la vida ahora?{" "}
         <a href="tel:123" className="inline-block min-h-6 underline">
-          Llama al 123
+          Llama al 123 en Colombia
         </a>
         .
       </p>

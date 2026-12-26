@@ -1,6 +1,5 @@
 import { Aviso } from "../ui";
-import { LineaEmergencia } from "../sos/LineaEmergencia";
-import { resolverNumerosEmergencia } from "../../content/emergencia";
+import { LineaEmergenciaDelLugar } from "../sos/LineaEmergenciaDelLugar";
 import { TEXTO_PERSONAS } from "./textos";
 
 /**
@@ -12,7 +11,7 @@ export function AvisoPeligro() {
   return (
     <Aviso variante="emergencia" titulo="Si hay peligro ahora">
       <div className="mt-2 space-y-3">
-        <LineaEmergencia numeros={resolverNumerosEmergencia("CO")} />
+        <LineaEmergenciaDelLugar />
         <p>{TEXTO_PERSONAS.peligro}</p>
       </div>
     </Aviso>

@@ -39,11 +39,11 @@ describe("WizardSolicitud sincroniza el país con la URL", () => {
 describe("ContadorPasos (D2)", () => {
   const texto = (paso: number, modoDemo: boolean) =>
     renderToString(createElement(ContadorPasos, { paso: paso as never, modoDemo }));
-  it("demo: la revisión (paso interno 5) se muestra 'Paso 4 de 5', sin salto", () => {
-    expect(texto(PASO_REVISION, true)).toContain("Paso 4 de 5");
+  it("demo: la revisión (paso interno 5) se muestra 'Paso 4 de 4', sin salto", () => {
+    expect(texto(PASO_REVISION, true)).toContain("Paso 4 de 4");
   });
-  it("no demo: la revisión sigue siendo 'Paso 5 de 6' y la ubicación 'Paso 4 de 6'", () => {
-    expect(texto(PASO_REVISION, false)).toContain("Paso 5 de 6");
-    expect(texto(PASO_UBICACION, false)).toContain("Paso 4 de 6");
+  it("no demo: la revisión sigue siendo 'Paso 5 de 5' y la ubicación 'Paso 4 de 5'", () => {
+    expect(texto(PASO_REVISION, false)).toContain("Paso 5 de 5");
+    expect(texto(PASO_UBICACION, false)).toContain("Paso 4 de 5");
   });
 });

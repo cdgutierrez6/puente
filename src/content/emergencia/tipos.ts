@@ -19,7 +19,7 @@ export interface ServicioEmergencia {
 
 /**
  * alta: curado a mano contra fuente primaria (exige fuentePrimariaUrl y fechaConsulta).
- * media: sembrado desde libphonenumber, sin curar. baja/desconocida: no se confía en él.
+ * media: sin confirmar por una persona (libphonenumber, o fuente oficial leída por un agente). baja/desconocida: no se confía en él.
  */
 export type Confianza = "alta" | "media" | "baja" | "desconocida";
 
