@@ -11,8 +11,19 @@ import {
   formatearUsd,
   ingresosDelMes,
   resumirLibro,
+  ultimaFechaDelLibro,
   type Movimiento,
 } from "@/content/apoyo";
+import {
+  COSTO_ESTIMADO_MENSUAL_CENTAVOS,
+  HITOS,
+  LINEAS_DE_COSTO,
+  TEXTOS_RENDICION,
+  pieDeCuentas,
+} from "@/content/apoyo-hitos";
+import { URL_CONTRIBUIR } from "./contribuir";
+import { HitosApoyo } from "./HitosApoyo";
+import { TablaCostos } from "./TablaCostos";
 
 interface Props {
   libro: readonly Movimiento[];
@@ -34,6 +45,7 @@ const ENLACE_EXTERNO = "font-semibold underline underline-offset-2";
 export function ApoyoVista({ libro, metaCostoMensualCentavos, precioOrganizacionUsd, mesActual }: Props) {
   const resumen = resumirLibro(libro);
   const ingresosMes = ingresosDelMes(libro, mesActual);
+  const ultimaFecha = ultimaFechaDelLibro(libro);
 
   return (
     <main id="contenido" className="mx-auto w-full max-w-2xl flex-1 px-4 py-10 sm:px-6">
@@ -51,9 +63,29 @@ export function ApoyoVista({ libro, metaCostoMensualCentavos, precioOrganizacion
         </Link>
       </p>
 
+      {/* Ancla, no enlace de dinero: lleva a «Cómo apoyar» sin hacer scroll por los hitos. */}
+      <p className="mt-4">
+        <a href="#titulo-montos" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">
+          {TEXTOS_RENDICION.verEnlaceApoyar}
+        </a>
+      </p>
+
+      <section id="que-logra" aria-labelledby="titulo-que-logra" className="mt-10">
+        <h2 id="titulo-que-logra" className="text-2xl font-bold">{TEXTOS_RENDICION.tituloSeccion}</h2>
+        <p className="mt-2 text-gray-800">{TEXTOS_RENDICION.introSeccion}</p>
+        <p role="note" className="mt-4 rounded-lg border border-gray-400 bg-gray-50 p-4 text-gray-900">
+          {TEXTOS_RENDICION.avisoHonestidad}
+        </p>
+        <h3 className="mt-6 text-xl font-bold">{TEXTOS_RENDICION.tituloHitos}</h3>
+        <HitosApoyo hitos={HITOS} />
+      </section>
+
       <section aria-labelledby="titulo-destino" className="mt-10">
         <h2 id="titulo-destino" className="text-2xl font-bold">En qué se usaría el dinero</h2>
-        <p className="mt-2 text-gray-800">Estos son los destinos previstos, en orden de importancia:</p>
+        <p className="mt-2 text-gray-800">
+          {TEXTOS_RENDICION.destinosIntro}{" "}
+          <a href="#que-logra" className="underline underline-offset-2">«{TEXTOS_RENDICION.tituloSeccion}»</a>:
+        </p>
         <ul className="mt-3 list-disc space-y-1 pl-5 text-gray-800">
           {DESTINOS_PREVISTOS.map((d) => (
             <li key={d}>{d}</li>
@@ -95,25 +127,29 @@ export function ApoyoVista({ libro, metaCostoMensualCentavos, precioOrganizacion
       <section aria-labelledby="titulo-meta" className="mt-10">
         <h2 id="titulo-meta" className="text-2xl font-bold">Meta</h2>
         {metaCostoMensualCentavos === null ? (
-          <p className="mt-2 text-gray-800">
-            Todavía no publicamos una meta porque aún no tenemos el costo mensual real de mantener la
-            demostración. No ponemos cifras que no podamos comprobar.
-          </p>
+          <p className="mt-2 text-gray-800">{TEXTOS_RENDICION.metaSinPublicar}</p>
         ) : (
           <div className="mt-2 text-gray-800">
             <p>
-              Costo mensual de mantener la demostración y las verificaciones: {formatearUsd(metaCostoMensualCentavos)}. Este mes
+              Costo mensual estimado de infraestructura: {formatearUsd(metaCostoMensualCentavos)}. Este mes
               se han registrado {formatearUsd(ingresosMes)} en el libro de fondos.
+              {ingresosMes === 0 && <> {TEXTOS_RENDICION.sinIngresos}</>}
             </p>
             <meter
               className="mt-3 h-3 w-full"
               min={0}
               max={metaCostoMensualCentavos}
               value={Math.min(ingresosMes, metaCostoMensualCentavos)}
-              aria-label="Ingresos del mes frente al costo mensual"
+              aria-label="Ingresos del mes frente al costo mensual estimado"
             />
+            <p className="mt-2 text-sm text-gray-700">{TEXTOS_RENDICION.metaExplicacion}</p>
           </div>
         )}
+        {metaCostoMensualCentavos === null && <p className="mt-2 text-sm text-gray-700">{TEXTOS_RENDICION.metaExplicacion}</p>}
+        <TablaCostos
+          lineas={LINEAS_DE_COSTO}
+          totalCentavos={metaCostoMensualCentavos === null ? null : COSTO_ESTIMADO_MENSUAL_CENTAVOS}
+        />
       </section>
 
       <section aria-labelledby="titulo-no-hace" className="mt-10">
@@ -132,6 +168,23 @@ export function ApoyoVista({ libro, metaCostoMensualCentavos, precioOrganizacion
           No sabemos si tu aporte se puede descontar de impuestos: consúltalo con tu contador. Si tu
           empresa necesita factura, todavía no tenemos cómo darla.
         </p>
+      </section>
+
+      <section aria-labelledby="titulo-experto" className="mt-10">
+        <h2 id="titulo-experto" className="text-2xl font-bold">{TEXTOS_RENDICION.tituloExperto}</h2>
+        <p className="mt-2 text-gray-800">{TEXTOS_RENDICION.experto}</p>
+        <ul className="mt-2">
+          <li>
+            <a href={URL_REPOSITORIO} target="_blank" rel="noopener noreferrer" className={ENLACE_EXTERNO + " inline-flex min-h-11 items-center"}>
+              {TEXTOS_RENDICION.codigo} (abre otra página)
+            </a>
+          </li>
+          <li>
+            <a href={URL_CONTRIBUIR} target="_blank" rel="noopener noreferrer" className={ENLACE_EXTERNO + " inline-flex min-h-11 items-center"}>
+              {TEXTOS_RENDICION.contribuir} (abre otra página)
+            </a>
+          </li>
+        </ul>
       </section>
 
       <section aria-labelledby="titulo-sin-dinero" className="mt-10">
@@ -156,6 +209,9 @@ export function ApoyoVista({ libro, metaCostoMensualCentavos, precioOrganizacion
           <a href={URL_LIBRO_EN_GITHUB} target="_blank" rel="noopener noreferrer" className={ENLACE_EXTERNO}>
             Ver el archivo (abre otra página)
           </a>
+        </p>
+        <p className="mt-2 text-sm text-gray-700">
+          {ultimaFecha === null ? TEXTOS_RENDICION.sinMovimientos : `Última actualización: ${ultimaFecha}.`}
         </p>
         {libro.length === 0 ? (
           <p className="mt-4 rounded-lg border border-gray-300 bg-gray-50 p-4 text-gray-900">
@@ -205,6 +261,7 @@ export function ApoyoVista({ libro, metaCostoMensualCentavos, precioOrganizacion
             <dd className="font-bold">{formatearUsd(resumen.saldoCentavos)}</dd>
           </div>
         </dl>
+        <p className="mt-4 text-sm text-gray-700">{pieDeCuentas()}</p>
       </section>
     </main>
   );

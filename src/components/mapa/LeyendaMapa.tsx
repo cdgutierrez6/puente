@@ -43,8 +43,8 @@ export function LeyendaMapa({ zonas }: { zonas?: readonly ZonaMapa[] }) {
       </ul>
       <p className="mt-3 text-xs text-gray-700">
         El número dentro de cada marcador es el total de solicitudes activas en la zona; el tamaño crece con ese
-        volumen. Solo se muestran zonas con al menos {UMBRAL_K_ANONIMATO} solicitudes, para que nadie pueda ser
-        identificado. No hay datos personales.
+        volumen. Solo se muestran zonas con al menos {UMBRAL_K_ANONIMATO} solicitudes, para que sea más difícil
+        identificar a alguien. No hay datos personales.
       </p>
     </section>
   );

@@ -5,10 +5,11 @@
  * Reglas que este archivo protege (hay tests en src/app/(public)/apoyar/__tests__):
  *  - El único destino de dinero es GitHub Sponsors: Puente no cobra ni recibe pagos por su cuenta.
  *  - Los montos 3/10/25 USD ya existen en el perfil de Sponsors: se conservan, solo se añade.
- *  - Ninguna cifra sin fuente: la meta es `null` hasta que se conozca el costo real, y mientras
- *    sea `null` la página no dibuja barra de meta.
+ *  - Ninguna cifra sin fuente: la meta se calcula desde apoyo-hitos.ts (con fuente y fecha) y es
+ *    `null` mientras no se apruebe publicarla; con `null` la página no dibuja barra de meta.
  *  - Los totales de la página salen del CSV versionado; no se escriben a mano en ningún sitio.
  */
+import { LINEAS_DE_COSTO, type LineaDeCosto } from "./apoyo-hitos";
 import { URL_REPOSITORIO, URL_SPONSORS, urlEnRepo } from "./enlaces-proyecto";
 
 /** Enlaces: viven en enlaces-proyecto.ts (una sola fuente); se reexportan para no romper imports. */
@@ -27,10 +28,22 @@ export const MONTOS_SPONSORS_USD = [3, 10, 25] as const;
 export const TIER_ORGANIZACION: { precioUsd: number | null } = { precioUsd: null };
 
 /**
- * Costo mensual REAL de mantener la demo y la verificación automática, en centavos de USD.
- * `null` = todavía no lo tenemos: sin costo real no hay meta ni barra (informe 12, sección 8.4).
+ * Decisión del dueño del proyecto: ¿se publica ya la meta de costo estimado? Hasta que la apruebe
+ * (propuesta en el informe de rendición), la meta sigue sin publicarse y la página no dibuja barra.
+ * Cambiarla a `true` es la ÚNICA edición necesaria para activar la barra.
  */
-export const META_COSTO_MENSUAL_CENTAVOS: number | null = null;
+export const PUBLICAR_META_MENSUAL: boolean = false;
+
+/**
+ * Meta mensual en centavos de USD: el costo ESTIMADO de infraestructura (no el gasto de hoy, que
+ * es cero), calculado como suma de las líneas de apoyo-hitos.ts y nunca escrito a mano.
+ * `null` = meta sin publicar: sin meta no hay barra (informe 12, sección 8.4).
+ */
+export function calcularMeta(publicar: boolean, lineas: readonly LineaDeCosto[]): number | null {
+  return publicar ? lineas.reduce((total, l) => total + l.centavos, 0) : null;
+}
+
+export const META_COSTO_MENSUAL_CENTAVOS: number | null = calcularMeta(PUBLICAR_META_MENSUAL, LINEAS_DE_COSTO);
 
 /* ------------------------------------------------------------------------------------------
  * Libro de fondos
@@ -106,6 +119,11 @@ export function ingresosDelMes(movimientos: readonly Movimiento[], mes: string):
     .reduce((total, m) => total + m.montoCentavos, 0);
 }
 
+/** Fecha (AAAA-MM-DD) del último movimiento del libro, o `null` si está vacío. Dato, no texto a mano. */
+export function ultimaFechaDelLibro(movimientos: readonly Movimiento[]): string | null {
+  return movimientos.reduce<string | null>((max, m) => (max === null || m.fecha > max ? m.fecha : max), null);
+}
+
 const FORMATO_USD = new Intl.NumberFormat("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** 123456 -> "1.234,56 USD" (formato es-CO). */
@@ -119,7 +137,7 @@ export function formatearUsd(centavos: number): string {
 
 /** Aviso permanente de /apoyar. Si se cambia, cambia en la página y en el test a la vez. */
 export const AVISO_NO_ES_DONAR_A_DAMNIFICADOS =
-  "Apoyar el software no es donar a damnificados. Tu aporte mantiene en pie a Puente (servidores, revisiones de seguridad, traducciones). No llega a las personas afectadas por un desastre.";
+  "Apoyar el software no es donar a damnificados. Tu aporte está pensado para mantener en pie a Puente (por ejemplo servidores y, si alcanza, revisiones y traducciones). No llega a las personas afectadas por un desastre.";
 
 /** Frase de /ayudar, acotada: dice a quién nunca se le pide dinero y dónde vive el apoyo opcional. */
 export const FRASE_AYUDAR_NUNCA_PIDE_DINERO =
@@ -139,6 +157,7 @@ export const LO_QUE_TU_DINERO_NO_HACE: readonly string[] = [
   "No cambia a quién se atiende primero.",
   "No es una inversión ni da derechos sobre el proyecto.",
   "No es una donación a damnificados.",
+  "No compra soporte privado, ni prioridad, ni garantía de fechas o de resultados en emergencias reales.",
 ];
 
 export const FORMAS_SIN_DINERO: readonly string[] = [
