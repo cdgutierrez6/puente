@@ -43,7 +43,8 @@ export function MenuPlegable({ etiqueta, children }: { etiqueta: string; childre
         ref.current.open = false;
         ref.current.querySelector("summary")?.focus();
       }}
-      className="group"
+      // En escritorio es el ancestro posicionado del panel: así cuelga del botón y no del borde de la ventana.
+      className="group md:relative"
     >
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border-2 border-linea px-4 text-base font-semibold text-tinta-2 hover:bg-hueso [&::-webkit-details-marker]:hidden">
         {etiqueta}

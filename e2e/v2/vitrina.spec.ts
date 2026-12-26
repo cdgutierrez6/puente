@@ -4,6 +4,7 @@ import { expectAccesible } from "../support/axe";
 import { expect123Visible, expectSinScrollHorizontal } from "../support/invariantes";
 import { irA } from "../support/navegacion";
 import { SELECTOR_UI_V2 } from "../support/ui-version";
+import { ROTULO_IA } from "../../src/components/vitrina/imagenes";
 
 /**
  * Portada-vitrina (T2.1; E2E pendiente de la Ronda 2, cerrado en T10.26). Corre solo en el proyecto
@@ -69,6 +70,17 @@ test("es la vitrina de la v2 y no la portada de persona afectada", async ({ page
   await expect(page.locator(SELECTOR_UI_V2), "el servidor no está en PUENTE_UI=v2").toBeAttached();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Conectamos a quien necesita ayuda");
   await expect(page.getByRole("link", { name: /Probar la demo/ })).toBeVisible();
+});
+
+test("cada ilustración carga y muestra a la vista que fue creada con IA", async ({ page }) => {
+  await irA(page, "/");
+  const figuras = page.locator("main figure").filter({ has: page.locator("picture") });
+  await expect(figuras).toHaveCount(3);
+  for (const figura of await figuras.all()) {
+    await figura.scrollIntoViewIfNeeded();
+    await expect(figura.getByText(ROTULO_IA, { exact: true })).toBeVisible();
+    await expect.poll(() => figura.locator("img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+  }
 });
 
 for (const vista of VISTAS) {

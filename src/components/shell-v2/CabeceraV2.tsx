@@ -41,11 +41,11 @@ export function CabeceraV2() {
           </nav>
           <BorrarCasoEscritorio />
           <MenuPlegable etiqueta="Menú">
-            <div className="absolute inset-x-0 top-full z-40 max-h-[max(12rem,calc(100dvh-var(--menu-arriba,7rem)-5rem))] overflow-y-auto overscroll-contain border-b border-linea-suave bg-papel p-3 shadow-elev-3 md:inset-x-auto md:right-4 md:w-96 md:rounded-b-2xl md:border md:border-t-0">
+            <div className="absolute inset-x-0 top-full z-40 max-h-[max(12rem,calc(100dvh-var(--menu-arriba,7rem)-5rem))] overflow-y-auto overscroll-contain border-b border-linea-suave bg-papel p-3 shadow-elev-3 md:inset-x-auto md:right-0 md:mt-2 md:w-[36rem] md:max-w-[calc(100vw-2rem)] md:rounded-2xl md:border">
               <div className="mb-2 border-b border-linea-suave pb-2">
                 <PaisEnMenu />
               </div>
-              <nav aria-label="Menú de Puente" className="flex flex-col gap-3">
+              <nav aria-label="Menú de Puente" className="flex flex-col gap-3 md:grid md:grid-cols-2 md:items-start md:gap-x-4">
                 {GRUPOS_MENU.map((g) => (
                   <section key={g.id} aria-labelledby={`menu-${g.id}`}>
                     <h2 id={`menu-${g.id}`} className="px-3 pb-1 text-sm font-semibold text-tinta-suave-2">

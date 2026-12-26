@@ -1,18 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ALIARSE, ALTO_CAPTURA, ANCHO_CAPTURA, CAPTURAS, CONTRIBUIR, CORRELO } from "@/content/participar";
+import { ENLACE_TEXTO as ENLACE, RESUMEN_DETALLE, TITULO_SECCION as TITULO } from "./estilos";
 
-const TITULO = "font-display text-2xl font-bold tracking-tight text-balance sm:text-3xl";
-const ENLACE = "inline-flex min-h-11 items-center font-semibold text-accion underline underline-offset-2";
 
-/** Capturas de la demo, cómo correrla y cómo sumarse. Sin petición de dinero: esa vive en «apoyo». */
-export function Participar() {
+/** Pantallas de la demo, dentro de «Míralo funcionar». */
+export function Capturas() {
   return (
-    <>
-      <section aria-labelledby="capturas-titulo" className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-        <h2 id="capturas-titulo" className={TITULO}>
+      <div className="mt-10">
+        <h3 id="capturas-titulo" className="font-display text-xl font-bold">
           Ya está en línea
-        </h2>
+        </h3>
         <p className="mt-2 text-tinta-suave-2">
           Son pantallas de esta demostración, con datos de ejemplo.{" "}
           <Link href="/demo" className={ENLACE}>
@@ -36,10 +34,16 @@ export function Participar() {
             </li>
           ))}
         </ul>
-      </section>
+      </div>
+  );
+}
 
-      <section aria-labelledby="correlo-titulo" className="border-t border-linea-suave bg-hueso">
-        <div className="mx-auto grid max-w-5xl gap-10 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-2">
+/** Cómo correrlo y cómo contribuir: plegado, para no cansar a quien no programa. Sin petición de dinero. */
+export function ParaQuienPrograma() {
+  return (
+      <details className="border-t border-linea-suave bg-hueso">
+        <summary className={`${RESUMEN_DETALLE} mx-auto max-w-5xl px-4 py-4 sm:px-6`}>Para quien programa: córrelo y contribuye</summary>
+        <div className="mx-auto grid max-w-5xl gap-10 px-4 pb-10 sm:px-6 lg:grid-cols-2">
           <div className="min-w-0">
             <h2 id="correlo-titulo" className={TITULO}>
               {CORRELO.titulo}
@@ -73,7 +77,6 @@ export function Participar() {
             </ul>
           </div>
         </div>
-      </section>
-    </>
+      </details>
   );
 }

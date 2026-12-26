@@ -1,5 +1,6 @@
 import { expect, test } from "../support/fixtures";
 import { expectAccesible } from "../support/axe";
+import { expectSinScrollHorizontal } from "../support/invariantes";
 import { irA } from "../support/navegacion";
 import { CLAVE_SEGUIMIENTO } from "../../src/lib/almacen-seguimiento";
 
@@ -41,6 +42,25 @@ test("el menú abre y cierra con teclado y lleva a una página (el foco vuelve a
   await expect(page).toHaveURL(/\/mapa$/);
   await expect(page.getByRole("navigation", { name: "Menú de Puente" })).toBeHidden();
 });
+
+// El panel cuelga del botón en escritorio; antes se pegaba al borde de la ventana (a 1920 px, a 400 px del botón).
+for (const ancho of [320, 768, 1920]) {
+  test(`menú abierto a ${ancho} px: el panel queda donde debe y sin desborde lateral`, async ({ page }) => {
+    await page.setViewportSize({ width: ancho, height: 800 });
+    await irA(page, "/");
+    const menu = page.getByText("Menú", { exact: true });
+    await menu.click();
+    const panel = await page.getByRole("navigation", { name: "Menú de Puente" }).locator("..").boundingBox();
+    const boton = await menu.boundingBox();
+    if (ancho < 768) {
+      expect(panel!.width).toBeCloseTo(await page.evaluate(() => document.documentElement.clientWidth), 0);
+    } else {
+      expect(Math.abs(panel!.x + panel!.width - (boton!.x + boton!.width))).toBeLessThanOrEqual(1);
+      expect(panel!.x).toBeGreaterThanOrEqual(0);
+    }
+    await expectSinScrollHorizontal(page);
+  });
+}
 
 test("Apariencia: elegir Oscuro persiste en cookie y se pinta desde el servidor", async ({ page, context }) => {
   await irA(page, "/");
