@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
+import { Chevron } from "@/components/ui/Chevron";
 import { esRutaDeAyuda } from "./rutas-de-ayuda";
 
 /**
@@ -43,13 +44,12 @@ export function MenuPlegable({ etiqueta, children }: { etiqueta: string; childre
         ref.current.open = false;
         ref.current.querySelector("summary")?.focus();
       }}
-      className="group"
+      // En escritorio es el ancestro posicionado del panel: así cuelga del botón y no del borde de la ventana.
+      className="group md:relative"
     >
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-lg border-2 border-linea px-4 text-base font-semibold text-tinta-2 hover:bg-hueso [&::-webkit-details-marker]:hidden">
         {etiqueta}
-        <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="transition-transform group-open:rotate-180 motion-reduce:transition-none">
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        <Chevron className="group-open:rotate-180" />
       </summary>
       {children}
     </details>

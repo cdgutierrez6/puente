@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -11,10 +11,12 @@ import { PortadaVitrina } from "../PortadaVitrina";
 import { HeroePuente } from "../HeroePuente";
 import * as contenido from "../contenido";
 import { URL_SPONSORS } from "../enlaces";
+import { ANCHOS, ILUSTRACIONES, ROTULO_IA, rutaDeImagen } from "../imagenes";
 
 const html = renderToStaticMarkup(createElement(PortadaVitrina));
 const carpeta = join(__dirname, "..");
-const fuente = (f: string) => readFileSync(join(carpeta, f), "utf8");
+// Sin CR: con `core.autocrlf` (Windows) las expresiones de abajo dejaban de reconocer los bloques.
+const fuente = (f: string) => readFileSync(join(carpeta, f), "utf8").replace(/\r\n/g, "\n");
 
 describe("enlace del 123 de la portada", () => {
   it("su nombre accesible CONTIENE el texto visible (WCAG 2.5.3)", () => {
@@ -48,8 +50,15 @@ describe("PortadaVitrina", () => {
     expect(iTel).toBeLessThan(html.indexOf("<h1"));
   });
 
-  it("orden de CTA: probar la demo, apoyar, empresas", () => {
-    const orden = [contenido.ACCIONES_HEROE.probar, contenido.ACCIONES_HEROE.apoyar, contenido.ACCIONES_HEROE.empresas].map((t) => html.indexOf(t));
+  it("la foto del héroe va en el documento justo después del h1 y antes del apoyo (teléfono)", () => {
+    const iFoto = html.indexOf("/portada/entrega-");
+    expect(iFoto).toBeGreaterThan(html.indexOf("</h1>"));
+    expect(iFoto).toBeLessThan(html.indexOf(contenido.HEROE.descripcion));
+    expect(iFoto).toBeLessThan(html.indexOf(contenido.ACCIONES_HEROE.apoyar));
+  });
+
+  it("orden de CTA: apoyar, probar la demo, empresas", () => {
+    const orden = [contenido.ACCIONES_HEROE.apoyar, contenido.ACCIONES_HEROE.probar, contenido.ACCIONES_HEROE.empresas].map((t) => html.indexOf(t));
     expect(orden.every((i) => i > -1)).toBe(true);
     expect([...orden].sort((a, b) => a - b)).toEqual(orden);
   });
@@ -61,6 +70,10 @@ describe("PortadaVitrina", () => {
 
   it("la invitación a apoyar lleva siempre la aclaración 'no es donar a damnificados'", () => {
     expect(html).toContain(contenido.APOYO.aclaracion);
+    // Y pegada al botón del héroe: después de «Apoyar» y antes de cualquier otra acción.
+    const i = html.indexOf(contenido.HEROE.aclaracionApoyo);
+    expect(i).toBeGreaterThan(html.indexOf(contenido.ACCIONES_HEROE.apoyar));
+    expect(i).toBeLessThan(html.indexOf(contenido.ACCIONES_HEROE.probar));
   });
 
   it("embebe el recorrido de 60 s", () => {
@@ -82,8 +95,8 @@ describe("PortadaVitrina", () => {
     // Permitidos: 60 s, el 123, las líneas 119/132/144 que ya cita la FAQ, pasos y "5 casos" del mapa.
     expect(numeros).toEqual([]);
     expect(texto).not.toMatch(/testimonio|nos usan|confían en nosotros|\bclientes\b/i);
-    // Las únicas imágenes son capturas del propio producto: ni logos de terceros ni fotos de personas.
-    for (const [img] of html.matchAll(/<img [^>]*>/g)) expect(decodeURIComponent(img)).toContain("/capturas/");
+    // Solo hay capturas del producto e ilustraciones de IA rotuladas: ni logos de terceros ni fotos reales.
+    for (const [img] of html.matchAll(/<img [^>]*>/g)) expect(decodeURIComponent(img)).toMatch(/\/(capturas|portada)\//);
   });
 
   it("la vitrina no menciona los tiers de Sponsors (viven en /apoyar)", () => {
@@ -91,8 +104,55 @@ describe("PortadaVitrina", () => {
   });
 
   it("sin rojo de marca ni de paleta (el rojo es solo de emergencia)", () => {
-    for (const f of ["PortadaVitrina.tsx", "HeroePuente.tsx", "vitrina.css"]) {
+    for (const f of ["PortadaVitrina.tsx", "HeroePuente.tsx", "Sumate.tsx", "ComoFunciona.tsx", "ImagenIlustrativa.tsx", "dibujos.tsx", "Participar.tsx", "ResumenDetalle.tsx", "PuenteAlEntrar.tsx", "vitrina.css"]) {
       expect(fuente(f).replace(/\/\*[\s\S]*?\*\/|(?<![:"'])\/\/.*$/gm, ""), f).not.toMatch(/\b(?:bg|text|border|fill|stroke)-(?:red|marca|rose)|-emergencia|#(?:b9|d9|b4|8a)[0-9a-f]{4}/i);
+    }
+  });
+});
+
+describe("ilustraciones hechas con IA", () => {
+  const figuras = [...html.matchAll(/<figure[^>]*>[\s\S]*?<\/figure>/g)].map((m) => m[0]).filter((f) => f.includes("/portada/"));
+
+  it("son tres, y CADA una lleva a la vista el rótulo exacto", () => {
+    expect(ROTULO_IA).toBe("Imagen ilustrativa creada con IA: así queremos que se use Puente");
+    expect(figuras).toHaveLength(3);
+    for (const figura of figuras) expect(figura).toMatch(new RegExp(`<figcaption[^>]*>${ROTULO_IA}</figcaption>`));
+  });
+
+  it("no hay ninguna imagen de /portada/ fuera de una figura rotulada", () => {
+    const sinFiguras = figuras.reduce((resto, f) => resto.replace(f, ""), html);
+    expect(sinFiguras).not.toMatch(/<(img|source)[^>]*\/portada\//);
+  });
+
+  it("solo la del héroe carga con prioridad; las demás, perezosas y con dimensiones", () => {
+    expect(figuras.filter((f) => /fetchpriority="high"/i.test(f))).toHaveLength(1);
+    expect(figuras[0]).toContain('loading="eager"');
+    for (const f of figuras.slice(1)) expect(f).toContain('loading="lazy"');
+    for (const f of figuras) expect(f).toMatch(/width="1600" height="900"/);
+  });
+
+  it("las fuentes para teléfono de la foto del héroe no ofrecen las variantes grandes (datos móviles)", () => {
+    const fuentes = [...figuras[0]!.matchAll(/<source[^>]*>/g)].map((m) => m[0]);
+    const deTelefono = fuentes.filter((f) => f.includes('media="(max-width: 639.98px)"'));
+    expect(deTelefono).toHaveLength(2);
+    // El navegador toma la PRIMERA fuente que encaja: si las de teléfono no van antes, no sirven.
+    expect(fuentes.slice(0, 2)).toEqual(deTelefono);
+    for (const f of deTelefono) {
+      expect(f).toContain("-800.");
+      expect(f).not.toMatch(/-(1200|1600)\./);
+    }
+  });
+
+  it("cada variante existe, pesa menos de 250 KB y no trae EXIF ni XMP", () => {
+    for (const { nombre } of Object.values(ILUSTRACIONES)) {
+      for (const ancho of ANCHOS) {
+        for (const formato of ["avif", "webp"] as const) {
+          const archivo = join(process.cwd(), "public", rutaDeImagen(nombre, ancho, formato));
+          expect(existsSync(archivo), archivo).toBe(true);
+          expect(statSync(archivo).size, archivo).toBeLessThan(250 * 1024);
+          expect(readFileSync(archivo).toString("latin1"), archivo).not.toMatch(/Exif\0|<x:xmpmeta/);
+        }
+      }
     }
   });
 });

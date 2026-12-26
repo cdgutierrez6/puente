@@ -7,7 +7,12 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
 
 ## [Sin publicar]
 
+### Cambiado
+- Portada de la demo: «Apoyar» pasa a ser el botón principal y «Probar la demo» el secundario; menos
+  texto a la vista (detalles plegados) y tres ilustraciones creadas con IA, rotuladas como tales.
+
 ### Corregido
+- En escritorio, el menú se abre junto al botón «Menú» y no en el borde de la ventana.
 - El paso 4 de `/demo` lleva al panel de ejemplo y no al inicio de sesión.
 - En `/apoyar`, cada monto abre su nivel mensual en GitHub Sponsors.
 - El menú ya no se sale de la pantalla del celular; enlaces del pie de 44 px; comandos de la portada
