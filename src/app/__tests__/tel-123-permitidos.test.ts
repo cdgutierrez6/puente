@@ -14,8 +14,6 @@ import { join, relative, sep } from "node:path";
 const PERMITIDOS: Record<string, string> = {
   "app/error.tsx": "pagina de error estatica, sin pais; el producto opera solo en Colombia",
   "app/global-error.tsx": "ultimo recurso sin layout ni hooks; Colombia",
-  "app/seguimiento/[token]/page.tsx": "seguimiento de un Caso ya creado, y solo se crean en Colombia",
-  "components/solicitar/Confirmacion.tsx": "confirmacion de un Caso creado: Colombia",
 };
 
 const RAIZ = join(process.cwd(), "src");

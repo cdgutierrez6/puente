@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
 import { ContactoPrivado } from "@/components/ContactoPrivado";
 import { Aviso, Boton } from "@/components/ui";
 import { PUNTOS_PILOTO } from "@/content/estado-piloto";
@@ -60,6 +61,7 @@ export default function ParaEmpresasPage() {
       <header className="space-y-4">
         <h1 className="text-3xl font-bold sm:text-4xl">{ENCABEZADO.titulo}</h1>
         <p className="text-lg text-gray-800">{ENCABEZADO.bajada}</p>
+        <AvisoLineasDeColombia />
         <div className="flex flex-wrap gap-3">
           {esModoDemo() ? (
             <Boton href="/demo" variante="primario">

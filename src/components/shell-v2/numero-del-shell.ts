@@ -63,6 +63,8 @@ export function paisEfectivoDelShell(pathname: string, paisUrl: string | null, p
 export function hrefConPaisDelShell(href: string, pais: string | null): string {
   if (!pais || !esPaisFueraDeColombia(pais) || !href.startsWith("/") || href.startsWith("//")) return href;
   const url = new URL(href, "http://puente.invalid");
+  // `new URL` normaliza "/..//otro.sitio" a "//otro.sitio", que al navegar saldría del sitio.
+  if (url.pathname.startsWith("//")) return href;
   if (url.searchParams.has("pais") || url.pathname.startsWith("/api/")) return href;
   url.searchParams.set("pais", paisDeParametro(pais));
   return `${url.pathname}${url.search}${url.hash}`;

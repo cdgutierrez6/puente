@@ -46,7 +46,7 @@ export default function GlobalError({
           >
             ¿Riesgo para la vida ahora?{" "}
             <a href="tel:123" style={{ color: "#fff", textDecoration: "underline" }}>
-              Llama al 123
+              Llama al 123 en Colombia
             </a>
             .
           </p>

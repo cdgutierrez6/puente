@@ -18,6 +18,7 @@ import { ListaPaises } from "@/components/sos/ListaPaises";
 import { Boton } from "@/components/ui";
 import { TEXTO_NO_REGISTRADA } from "@/content/solicitud-no-registrada";
 import { ELEGIR_PAIS_PARAM } from "@/content/emergencia/cambiar-pais";
+import { etiquetaDeLugar } from "@/content/emergencia/nombre-pais";
 import { numeroPrincipalParaMostrar, paisDeParametro, resolverNumerosEmergencia } from "@/content/emergencia";
 
 export const metadata: Metadata = {
@@ -86,7 +87,9 @@ export default async function SosPage({
             {TEXTO_FUERA_DE_COLOMBIA}
           </p>
           <p>{TEXTO_NO_REGISTRADA}</p>
-          {respaldo.estado === "sin-certeza" && (
+          {pais !== "CO" && numeros.estado !== "sin-certeza" ? (
+            <p>El número {etiquetaDeLugar(pais)} está arriba, al comienzo de esta página.</p>
+          ) : respaldo.estado === "sin-certeza" && (
             <>
               <p>{respaldo.aviso}</p>
               <ul className="space-y-1">

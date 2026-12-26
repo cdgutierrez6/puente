@@ -6,6 +6,11 @@ import { RUTAS_CON_SELECTOR_DE_PAIS, hrefConPaisDelShell, numeroDelShellPara, nu
 const principal = (c: string) => numeroPrincipalParaMostrar(resolverNumerosEmergencia(c));
 
 describe("numeroDelShellPara: el país de ?pais= manda en todas las rutas", () => {
+  it("no convierte una ruta rara en un salto a otro sitio", () => {
+    for (const href of ["/..//evil.example", "/.//evil.example", "/%2e%2e//evil.example"]) {
+      expect(hrefConPaisDelShell(href, "MX")).toBe(href);
+    }
+  });
   it("declara /sos y /solicitar", () => {
     expect([...RUTAS_CON_SELECTOR_DE_PAIS]).toEqual(["/sos", "/solicitar"]);
     expect(rutaConSelectorDePais("/solicitar")).toBe(true);

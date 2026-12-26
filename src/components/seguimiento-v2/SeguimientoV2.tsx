@@ -4,8 +4,7 @@ import { LineaEstado } from "@/components/seguimiento/LineaEstado";
 import { HoraRelativa } from "@/components/seguimiento/HoraRelativa";
 import { ActualizarSeguimiento } from "@/components/seguimiento/ActualizarSeguimiento";
 import { AvisoSinNotificaciones } from "@/components/seguimiento/AvisoSinNotificaciones";
-import { LineaEmergencia } from "@/components/sos/LineaEmergencia";
-import { resolverNumerosEmergencia } from "@/content/emergencia";
+import { LineaEmergenciaDelLugar } from "@/components/sos/LineaEmergenciaDelLugar";
 import { descripcionPrioridad } from "@/content/glosario";
 import { AVISO_EJEMPLO_SOLO_LECTURA } from "@/core/demo/caso-ejemplo";
 import { RespuestasRapidas } from "./RespuestasRapidas";
@@ -93,7 +92,7 @@ export function SeguimientoV2({ token, caso, hilos, ahoraIso, soloPrueba = false
         <h2 id="peligro-ahora" className="text-base font-bold">
           {TEXTO_SEGUIMIENTO.peligroAhora}
         </h2>
-        <LineaEmergencia numeros={resolverNumerosEmergencia("CO")} />
+        <LineaEmergenciaDelLugar />
         <p className="rounded-lg bg-gray-50 p-3 text-sm text-gray-700">{TEXTO_SEGUIMIENTO.nuncaDinero}</p>
       </section>
     </main>

@@ -110,9 +110,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${lexend.variable} ${sourceSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <ConservarPais />
         {/* Va ANTES del aviso de demo: ese aviso tiene enlaces y, si el skip link viniera después, el
             primer Tab caería en ellos (WCAG 2.4.1/2.4.3). Es el ÚNICO "Saltar al contenido" del sitio. */}
-        <ConservarPais />
         <EnlaceSaltar />
         <DemoBanner />
         {children}

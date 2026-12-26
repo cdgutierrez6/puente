@@ -1,3 +1,4 @@
+import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import type { Metadata } from "next";
 import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
 import { LINEAS_EMERGENCIA, RECURSOS, GUIA_SEGURIDAD } from "@/content/informacion";
@@ -18,9 +19,9 @@ export default function RecursosPage() {
       <h1 className="text-3xl font-bold">Recursos y emergencias</h1>
       <p className="mt-2 text-gray-700">
         Si hay riesgo para la vida, llama <strong>primero</strong> a una línea de{" "}
-        <strong>emergencia</strong> (marcadas abajo). Puente coordina ayuda, no reemplaza al 123.
+        <strong>emergencia</strong> (marcadas abajo). Puente coordina ayuda, no reemplaza al <EnlaceEmergenciaDelLugar className="underline" />.
       </p>
-      <AvisoLineasDeColombia />
+      <AvisoLineasDeColombia que="lista" />
 
       <section className="mt-6 grid gap-3 sm:grid-cols-2">
         {[...LINEAS_EMERGENCIA]

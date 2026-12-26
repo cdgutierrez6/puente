@@ -1,5 +1,6 @@
 "use client";
 
+import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CLAVE_SEGUIMIENTO, CLAVE_ULTIMO_CASO } from "@/lib/almacen-seguimiento";
 import { ConfirmacionDemo } from "../solicitar-v2/ConfirmacionDemo";
@@ -361,7 +362,7 @@ export function FormularioSolicitud({
         {modoDemo ? (
           <div role="note" className="rounded-lg border border-amber-500 bg-amber-50 p-3 text-sm text-amber-950">
             <p className="font-semibold">Esto es una demo: no se guarda nada.</p>
-            <p className="mt-1">Nadie va a atender lo que escribas. Si es una emergencia real, llama al 123.</p>
+            <p className="mt-1">Nadie va a atender lo que escribas. Si es una emergencia real, llama al <EnlaceEmergenciaDelLugar className="underline" />.</p>
             <p className="mt-1 font-semibold">Demostración: no ingreses datos reales.</p>
             <p className="mt-1">
               Por eso no te pedimos nombre, teléfono, dirección ni ubicación. Tampoco los escribas en el

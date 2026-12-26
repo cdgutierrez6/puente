@@ -1,3 +1,4 @@
+import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { servicioRelay } from "@/lib/relay";
@@ -58,9 +59,7 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
           <p className="mt-2 text-sm">
             Espera un momento y vuelve a abrir tu enlace. Tu caso sigue guardado. Si el peligro es ahora,
             llama al{" "}
-            <a href="tel:123" className="font-semibold underline">
-              123
-            </a>
+            <EnlaceEmergenciaDelLugar className="font-semibold underline" />
             .
           </p>
         </div>
@@ -76,9 +75,7 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
           <h1 className="text-xl font-bold">Enlace inválido o vencido</h1>
           <p className="mt-2 text-sm">
             Este enlace de seguimiento no es válido. Si necesitas ayuda urgente, llama al{" "}
-            <a href="tel:123" className="font-semibold underline">
-              123
-            </a>
+            <EnlaceEmergenciaDelLugar className="font-semibold underline" />
             .
           </p>
         </div>
@@ -157,9 +154,7 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
 
       <p className="mt-8 rounded-lg bg-gray-50 p-3 text-xs text-gray-500">
         Puente nunca te pedirá dinero ni datos de pago. Si el peligro es AHORA, llama al{" "}
-        <a href="tel:123" className="underline">
-          123
-        </a>
+        <EnlaceEmergenciaDelLugar className="underline" />
         .
       </p>
     </main>

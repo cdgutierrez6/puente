@@ -38,7 +38,7 @@ export const GUION_90_SEGUNDOS: readonly TramoGuion[] = [
     titulo: "Qué es Puente",
     texto:
       "Puente junta a quien necesita ayuda tras un desastre con quien puede darla. Esta es una demostración: " +
-      "todos los casos y personas son de ejemplo. Si necesitas ayuda de verdad, llama al 123.",
+      "todos los casos y personas son de ejemplo. Si necesitas ayuda de verdad, llama al 123 en Colombia.",
     href: null,
     etiquetaEnlace: null,
   },

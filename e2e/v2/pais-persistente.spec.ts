@@ -1,5 +1,13 @@
 import { expect, test } from "../support/fixtures";
-import { irA } from "../support/navegacion";
+import { EJEMPLOS_RUTAS_DINAMICAS, RUTAS_NUEVAS_R2, RUTAS_NUEVAS_R3, irA } from "../support/navegacion";
+
+/** Pantallas públicas con texto propio; `/no-existe` cubre la de 404. */
+const RUTAS_CON_TEXTO = [
+  "/", "/solicitar", "/solicitar?modo=escribir", "/mapa", "/demo", "/demo/panel", "/ayudar", "/ayudar/registro",
+  "/preguntas-frecuentes", "/confianza", "/recursos", "/no-existe",
+  "/seguimiento/demo-seguimiento-ejemplo-solo-lectura-00001",
+  ...RUTAS_NUEVAS_R2, ...RUTAS_NUEVAS_R3, ...EJEMPLOS_RUTAS_DINAMICAS, "/recursos/inundacion",
+];
 
 /** El país elegido acompaña a la persona, y lo que arregló la ronda 2 en /sos/atrapado y /solicitar. */
 test.describe("país persistente y recorrido de la ronda 2", () => {
@@ -19,6 +27,41 @@ test.describe("país persistente y recorrido de la ronda 2", () => {
     await irA(page, "/recursos?pais=MX");
     await expect(page.getByText("Las líneas de esta lista son de Colombia.")).toBeVisible();
     await expect(page.getByRole("main").locator('a[href="tel:123"]').first()).toBeVisible();
+  });
+
+  test("con país extranjero, ninguna ruta pública presenta el 123 sin decir que es de Colombia", async ({ page, vigilante }) => {
+    vigilante.permitirConsola(/status of 404/); // de /no-existe, que ES la pantalla a revisar.
+    test.setTimeout(150_000);
+    for (const ruta of RUTAS_CON_TEXTO) {
+      await irA(page, `${ruta}${ruta.includes("?") ? "&" : "?"}pais=MX`);
+      // Una ruta o bien rotula la página entera (aviso), o bien cada mención del 123 dice "Colombia".
+      const sinRotulo = () =>
+        page.evaluate(() => {
+          if (document.querySelector("[data-aviso-colombia]")) return [];
+          const textos: string[] = [];
+          const arbol = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          for (let nodo = arbol.nextNode(); nodo; nodo = arbol.nextNode()) {
+            const padre = nodo.parentElement!;
+            if (padre.closest("script, style, template, noscript") || !/\b123\b/.test(nodo.textContent ?? "")) continue;
+            const bloque = padre.closest("p, li, h1, h2, h3, summary, label, div")?.textContent ?? "";
+            if (!bloque.includes("Colombia")) textos.push(bloque.slice(0, 160));
+          }
+          return textos;
+        });
+      // Suave: una corrida enseña TODAS las rutas que faltan, no solo la primera.
+      await expect.configure({ soft: true }).poll(sinRotulo, { message: ruta }).toEqual([]);
+    }
+  });
+
+  test("'¿Estás en otro país?' con país ya elegido lo conserva y cierra el menú", async ({ page }) => {
+    await irA(page, "/sos?pais=MX");
+    await page.getByRole("banner").locator("summary").first().click();
+    const otroPais = page.getByRole("banner").getByRole("link", { name: /Estás en otro país/ });
+    await otroPais.click();
+    await expect(page).toHaveURL(/elegir=pais&pais=MX/);
+    await expect(otroPais).toBeHidden();
+    await expect(page.getByText("El número para México está arriba")).toBeVisible();
+    await expect(page.getByText("No tenemos confirmado el número de emergencias")).toHaveCount(0);
   });
 
   test("/sos/atrapado permite cambiar de país y volver a Colombia", async ({ page }) => {

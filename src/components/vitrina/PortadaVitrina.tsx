@@ -1,3 +1,4 @@
+import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
 import Link from "next/link";
 import { Grano } from "@/components/demo/Grano";
 import { RecorridoDemo } from "@/components/demo/RecorridoDemo";
@@ -187,6 +188,7 @@ export function PortadaVitrina() {
         <h2 id="dudas" className={TITULO_SECCION}>
           Dudas frecuentes
         </h2>
+        <AvisoLineasDeColombia />
         <div className="mt-6 space-y-3">
           {FAQ_INICIO.map((f) => (
             <details key={f.q} className="rounded-control border border-linea-suave bg-papel p-4">
