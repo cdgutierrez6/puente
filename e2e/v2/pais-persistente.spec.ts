@@ -43,11 +43,30 @@ test.describe("país persistente y recorrido de la ronda 2", () => {
     }
   });
 
-  test("/solicitar en demo: 4 pasos, detalle en 'Otra cosa' y municipios completos al escribir", async ({ page }) => {
-    await irA(page, "/solicitar?modo=escribir");
-    const respuesta = await page.request.get("/api/geo/CO");
-    expect(respuesta.ok()).toBe(true);
+  test("/solicitar en demo: 4 pasos y detalle en 'Otra cosa'", async ({ page }) => {
     await irA(page, "/solicitar");
     await expect(page.getByText("Paso 1 de 4")).toBeVisible();
+    const departamento = page.getByLabel("Departamento");
+    const caldas = departamento.locator("option", { hasText: /^caldas$/i });
+    await expect(caldas).toHaveCount(1);
+    await departamento.selectOption((await caldas.getAttribute("value"))!);
+    const municipio = page.getByLabel(/^Municipio/);
+    if ((await municipio.evaluate((el) => el.tagName)) === "SELECT") {
+      const manizales = municipio.locator("option", { hasText: /^manizales$/i });
+      await municipio.selectOption((await manizales.getAttribute("value"))!);
+    } else {
+      await municipio.fill("Manizales");
+      await page.getByRole("option", { name: /manizales/i }).first().click();
+    }
+    await page.getByRole("button", { name: "Siguiente" }).click();
+    await page.getByText("Otra cosa", { exact: true }).click();
+    await page.getByLabel(/Qué otra cosa necesitas/).fill("[Ejemplo] pañales");
+    await expect(page.getByLabel(/Qué otra cosa necesitas/)).toHaveValue("[Ejemplo] pañales");
+  });
+
+  test("/solicitar escribiendo ofrece municipios de todo el país", async ({ page }) => {
+    await irA(page, "/solicitar?modo=escribir");
+    const departamentos = page.getByLabel(/^Departamento/);
+    await expect(departamentos.locator("option")).toHaveCount(34);
   });
 });
