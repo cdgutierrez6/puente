@@ -13,7 +13,7 @@ import type { NumerosParaMostrar } from "@/content/emergencia";
 import { REVISIONES } from "@/content/guias/revisiones";
 import { rellenarPlaceholders, resolverConsejos, type ConsejoMostrable, type ContextoGuia, type DatosGuia } from "@/content/guias/resolver";
 import { lineasDeTarjeta, ROTULO_TARJETA } from "@/content/atrapado/tarjeta-5-lineas";
-import { TEXTO_SIN_GUIA_PARA_ESTE_LUGAR } from "./textos";
+import { TEXTO_LLAMAR_Y_DECIR_DONDE, TEXTO_SIN_GUIA_PARA_ESTE_LUGAR } from "./textos";
 
 /**
  * Datos del modo atrapado para el resolver. Se pasan explícitos (en vez de depender de
@@ -26,7 +26,7 @@ export const DATOS_ATRAPADO: DatosGuia = { consejos: CONSEJOS_ATRAPADO, revision
 export type ClaveVista = "inicio" | EscenarioId | `vehiculo/${SubescenarioVehiculo}`;
 
 export interface VistaEscenario {
-  /** ¿Se muestran las 5 líneas de "Haz esto ahora"? */
+  /** ¿Se muestran las 5 líneas de "Haz esto ahora"? Si no, queda solo la de llamar. */
   mostrarTarjeta: boolean;
   /** Segunda pregunta (solo "En un vehículo", antes de responder). */
   pregunta: { texto: string; opciones: readonly Chip[] } | null;
@@ -40,6 +40,11 @@ export interface GuiaAtrapadoPreparada {
   /** Líneas de la tarjeta mínima (vacío si el lugar no tiene guía revisada). */
   lineasTarjeta: string[];
   rotuloTarjeta: string;
+  /**
+   * Lo único que queda bajo "Haz esto ahora" cuando la tarjeta no aplica. Ningún consejo de la guía de
+   * sismos pasa a otro escenario sin firma (decisión pendiente de Cristian o de un experto).
+   */
+  lineaLlamar: string;
   /** Texto cuando no hay tarjeta para este lugar. */
   sinTarjeta: string;
   vistas: Record<ClaveVista, VistaEscenario>;
@@ -123,6 +128,7 @@ export function prepararGuiaAtrapado(ctx: ContextoGuia, numeros: NumerosParaMost
   }
   return {
     lineasTarjeta,
+    lineaLlamar: rellenar(TEXTO_LLAMAR_Y_DECIR_DONDE, numero),
     rotuloTarjeta: ROTULO_TARJETA,
     sinTarjeta: rellenar(TEXTO_SIN_GUIA_PARA_ESTE_LUGAR, numero),
     vistas,

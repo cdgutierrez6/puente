@@ -3,7 +3,13 @@
 import { useState } from "react";
 import { ESCENARIOS, type EscenarioId, type SubescenarioVehiculo } from "@/content/atrapado/chips";
 import type { ClaveVista, GuiaAtrapadoPreparada } from "./guia-atrapado";
-import { AYUDA_DONDE_ESTAS, BOTON_VOLVER_A_OPCIONES, TITULO_DONDE_ESTAS, TITULO_HAZ_ESTO } from "./textos";
+import {
+  AYUDA_DONDE_ESTAS,
+  BOTON_VOLVER_A_OPCIONES,
+  TEXTO_SIN_CONSEJOS_EXTRA,
+  TITULO_DONDE_ESTAS,
+  TITULO_HAZ_ESTO,
+} from "./textos";
 
 const CLASE_CHIP =
   "flex min-h-[56px] w-full items-center rounded-[12px] border-2 px-4 text-left text-base font-semibold border-[var(--color-accion,#0b5563)] focus-visible:outline-2 focus-visible:outline-offset-2";
@@ -20,6 +26,8 @@ export function HazEstoAhora({ guia }: { guia: GuiaAtrapadoPreparada }) {
   const clave: ClaveVista = escenario === null ? "inicio" : escenario === "vehiculo" && vehiculo ? `vehiculo/${vehiculo}` : escenario;
   const vista = guia.vistas[clave];
 
+  const lineas = vista.mostrarTarjeta ? guia.lineasTarjeta : [];
+
   const volver = () => {
     setEscenario(null);
     setVehiculo(null);
@@ -27,25 +35,23 @@ export function HazEstoAhora({ guia }: { guia: GuiaAtrapadoPreparada }) {
 
   return (
     <>
-      {vista.mostrarTarjeta && (
-        <section aria-labelledby="titulo-haz-esto" className="space-y-3">
-          <h2 id="titulo-haz-esto" className="text-2xl font-bold">
-            {TITULO_HAZ_ESTO}
-          </h2>
-          {guia.lineasTarjeta.length > 0 ? (
-            <>
-              <ul className="list-disc space-y-2 pl-6 text-xl">
-                {guia.lineasTarjeta.map((l) => (
-                  <li key={l}>{l}</li>
-                ))}
-              </ul>
-              <p className="text-base">{guia.rotuloTarjeta}</p>
-            </>
-          ) : (
-            <p className="text-xl">{guia.sinTarjeta}</p>
-          )}
-        </section>
-      )}
+      <section aria-labelledby="titulo-haz-esto" className="space-y-3">
+        <h2 id="titulo-haz-esto" className="text-2xl font-bold">
+          {TITULO_HAZ_ESTO}
+        </h2>
+        {lineas.length > 0 ? (
+          <>
+            <ul className="list-disc space-y-2 pl-6 text-xl">
+              {lineas.map((l) => (
+                <li key={l}>{l}</li>
+              ))}
+            </ul>
+            <p className="text-base">{guia.rotuloTarjeta}</p>
+          </>
+        ) : (
+          <p className="text-xl">{vista.mostrarTarjeta ? guia.sinTarjeta : guia.lineaLlamar}</p>
+        )}
+      </section>
 
       <section aria-labelledby="titulo-donde" className="space-y-3">
         <h2 id="titulo-donde" className="text-xl font-bold">
@@ -90,6 +96,9 @@ export function HazEstoAhora({ guia }: { guia: GuiaAtrapadoPreparada }) {
               </ul>
             )}
             {vista.soloLlamar && <p className="text-xl">{vista.soloLlamar}</p>}
+            {!vista.pregunta && !vista.soloLlamar && vista.consejos.length === 0 && (
+              <p className="text-lg">{guia.lineasTarjeta.length > 0 ? TEXTO_SIN_CONSEJOS_EXTRA : guia.sinTarjeta}</p>
+            )}
             <button type="button" className={CLASE_CHIP} onClick={volver}>
               {BOTON_VOLVER_A_OPCIONES}
             </button>

@@ -15,7 +15,7 @@ export function LeyendaMapa({ zonas }: { zonas?: readonly ZonaMapa[] }) {
       <ul className="mt-3 grid gap-3 sm:grid-cols-3 lg:grid-cols-1">
         {ORDEN_NIVELES.map((nivel) => (
           <li key={nivel} className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center"><MuestraMarcador nivel={nivel} texto="n" /></span>
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center"><MuestraMarcador nivel={nivel} /></span>
             <span className="text-sm">
               <strong className="block">
                 {NIVELES[nivel].etiqueta}

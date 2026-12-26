@@ -28,7 +28,7 @@ const LITERALES = {
 } as const;
 
 const DUENOS: Record<keyof typeof LITERALES, string[]> = {
-  repositorio: ["src/content/enlaces-proyecto.ts"],
+  repositorio: ["src/content/enlaces-codigo.ts"],
   sponsors: ["src/content/enlaces-proyecto.ts"],
   ultimoCaso: ["src/lib/almacen-seguimiento.ts"],
   seguimiento: ["src/lib/almacen-seguimiento.ts"],

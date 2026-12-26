@@ -28,12 +28,14 @@ async function hrefsGlobales(page: Page): Promise<string[]> {
 }
 
 async function esperarTodosEn(page: Page, numero: string) {
+  // Sin número local verificado el shell ofrece los dos de respaldo (112 y 911); con él, solo ese.
+  const permitidos = numero === "112" ? ["tel:112", "tel:911"] : [`tel:${numero}`];
   await expect.poll(() => hrefsGlobales(page), { message: `todos los enlaces globales en tel:${numero}` }).toEqual(
     expect.arrayContaining([`tel:${numero}`]),
   );
   await expect
-    .poll(async () => (await hrefsGlobales(page)).every((h) => h === `tel:${numero}`), {
-      message: `ningún enlace global distinto de tel:${numero}`,
+    .poll(async () => (await hrefsGlobales(page)).every((h) => permitidos.includes(h)), {
+      message: `ningún enlace global distinto de los números de ${numero}`,
     })
     .toBe(true);
 }
@@ -104,7 +106,11 @@ test.describe("el shell sigue el país del asistente de /solicitar", () => {
     await page.evaluate(() => {
       const w = window as unknown as { __tels: string[] };
       w.__tels = [];
-      const anotar = () => document.querySelectorAll<HTMLAnchorElement>('a[href^="tel:"]').forEach((a) => w.__tels.push(a.getAttribute("href") ?? ""));
+      // Solo cuenta lo pintado ya en /solicitar: mientras la ruta sigue en /mapa, el 123 es lo correcto.
+      const anotar = () => {
+        if (location.pathname !== "/solicitar") return;
+        document.querySelectorAll<HTMLAnchorElement>('a[href^="tel:"]').forEach((a) => w.__tels.push(a.getAttribute("href") ?? ""));
+      };
       new MutationObserver(anotar).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["href"] });
     });
     const navegó = await page.evaluate(() => {

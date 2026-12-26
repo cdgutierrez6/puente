@@ -1,6 +1,7 @@
 "use client";
 
-import { useNumeroDelShell } from "@/components/shell-v2/useNumeroDelShell";
+import { useNumeroDelShell, useNumeroSoloValeEnColombia } from "@/components/shell-v2/useNumeroDelShell";
+import { NotaNumeroDeColombia } from "@/components/NotaNumeroDeColombia";
 
 /**
  * Banda de seguridad de vida (123-first). Puente NO es una línea de emergencia; su latencia
@@ -18,6 +19,7 @@ import { useNumeroDelShell } from "@/components/shell-v2/useNumeroDelShell";
  */
 export function SafetyBanner() {
   const numero = useNumeroDelShell();
+  const soloColombia = useNumeroSoloValeEnColombia();
   return (
     <div
       role="region"
@@ -50,6 +52,12 @@ export function SafetyBanner() {
           {`Llama al ${numero}`}
         </a>
       </div>
+      {/* Línea aparte y DESPUÉS del botón: la llamada sigue siendo lo primero que se toca. */}
+      {soloColombia && (
+        <p className="mx-auto max-w-5xl text-center text-xs">
+          {numero} <NotaNumeroDeColombia />
+        </p>
+      )}
     </div>
   );
 }

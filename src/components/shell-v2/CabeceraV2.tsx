@@ -21,7 +21,7 @@ import { TITULO_DE_GRUPO_EN_RUTAS_DE_AYUDA, esEnlaceAEsconderEnAyuda } from "./r
 export function CabeceraV2() {
   return (
     <header className="relative border-b border-linea-suave bg-papel pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
-      <div className="mx-auto flex min-h-14 max-w-5xl items-center justify-between gap-3">
+      <div className="mx-auto flex min-h-14 max-w-5xl max-[480px]:min-h-12 items-center justify-between gap-3">
         <Link
           href="/"
           aria-label={`${NOMBRE_SITIO}: ir al inicio`}

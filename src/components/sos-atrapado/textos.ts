@@ -61,6 +61,11 @@ export const TITULO_HAZ_ESTO = "Haz esto ahora";
 export const TITULO_DONDE_ESTAS = "¿Dónde estás?";
 export const AYUDA_DONDE_ESTAS = "Toca una opción para ver qué hacer en tu caso.";
 export const BOTON_VOLVER_A_OPCIONES = "Volver a todas las opciones";
+export const TEXTO_SIN_CONSEJOS_EXTRA =
+  "Todavía no tenemos consejos específicos revisados para este caso. Sigue lo de «Haz esto ahora» y llama a la línea de emergencias.";
+/** Frase ya usada en los textos de este modo; aquí va sola cuando la tarjeta no aplica. */
+export const TEXTO_LLAMAR_Y_DECIR_DONDE = "Llama al {NUMERO_EMERGENCIA} y di dónde estás.";
+export const BOTON_CERRAR_PANEL = "Cerrar esta parte";
 
 export const TITULO_AVISO_HONESTO = "Antes de seguir";
 /** Puente no atiende nada desde aquí: se dice completo, sin suavizar. */
@@ -154,6 +159,9 @@ export const TODOS_LOS_TEXTOS_ATRAPADO: readonly string[] = [
   TITULO_DONDE_ESTAS,
   AYUDA_DONDE_ESTAS,
   BOTON_VOLVER_A_OPCIONES,
+  TEXTO_SIN_CONSEJOS_EXTRA,
+  TEXTO_LLAMAR_Y_DECIR_DONDE,
+  BOTON_CERRAR_PANEL,
   TITULO_AVISO_HONESTO,
   ...TEXTOS_AVISO_HONESTO,
   TEXTO_APOYO_NO_PRINCIPAL,

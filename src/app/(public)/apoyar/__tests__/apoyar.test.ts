@@ -25,6 +25,7 @@ import {
 import { encontrarJerga } from "@/content/glosario";
 import { HITOS, LINEAS_DE_COSTO, urlDeEvidencia } from "@/content/apoyo-hitos";
 import { URL_CONTRIBUIR } from "../contribuir";
+import { URL_ISSUES } from "@/content/enlaces-proyecto";
 
 const URLS_DE_RENDICION = [
   ...LINEAS_DE_COSTO.flatMap((l) => [...l.precioFuentes, ...l.contextoFuentes]),
@@ -58,7 +59,7 @@ describe("/apoyar: solo un enlace externo de dinero, sin formularios ni recursos
   it("todo enlace externo es el de Sponsors, el código o el libro, y abre sin dar referencia", () => {
     const externos = [...html.matchAll(/<a [^>]*href="(https?:[^"]+)"[^>]*>/g)];
     // Además de los tres enlaces originales, solo las fuentes y evidencias que salen de los datos.
-    const permitidos = new Set([URL_SPONSORS, URL_REPOSITORIO, URL_LIBRO_EN_GITHUB, ...URLS_DE_RENDICION, URL_CONTRIBUIR]);
+    const permitidos = new Set([URL_SPONSORS, URL_REPOSITORIO, URL_LIBRO_EN_GITHUB, ...URLS_DE_RENDICION, URL_CONTRIBUIR, URL_ISSUES]);
     expect(externos.length).toBeGreaterThan(0);
     for (const [etiqueta, href] of externos) {
       expect(permitidos.has(href), href).toBe(true);

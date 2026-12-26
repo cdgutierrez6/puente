@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ErrorZonas, AvisoTilesFallidos, CargandoZonas, SinZonas } from "../EstadosMapa";
 import { LeyendaMapa } from "../LeyendaMapa";
 import { ListaZonas } from "../ListaZonas";
-import { UMBRAL_K_ANONIMATO, type ZonaMapa } from "../zonas";
+import { UMBRAL_K_ANONIMATO, filtrarZonas, type ZonaMapa } from "../zonas";
 
 const z = (nombre: string, total: number, criticos = 0, desactualizados = 0): ZonaMapa => ({
   codMpio: nombre,
@@ -57,6 +57,26 @@ describe("LeyendaMapa", () => {
   });
   it("declara el piso de k-anonimato con el valor real", () => {
     expect(out).toContain(`al menos ${UMBRAL_K_ANONIMATO} solicitudes`);
+  });
+});
+
+describe("filtros", () => {
+  const zonas = [z("Bogotá", 9, 3), z("Medellín", 12), z("Armenia", 5)];
+  const nombres = (f: Parameters<typeof filtrarZonas>[1]) => filtrarZonas(zonas, f).map((x) => x.nombre);
+
+  it("por nivel y por municipio, sin importar tildes ni mayúsculas", () => {
+    expect(nombres({ nivel: null, texto: "" })).toEqual(["Bogotá", "Medellín", "Armenia"]);
+    expect(nombres({ nivel: "critico", texto: "" })).toEqual(["Bogotá"]);
+    expect(nombres({ nivel: null, texto: "MEDELLIN" })).toEqual(["Medellín"]);
+    expect(nombres({ nivel: "activa", texto: "bog" })).toEqual([]);
+  });
+
+  it("solo oculta zonas: las cifras que quedan son las publicadas (no crea subgrupos bajo el piso k)", () => {
+    for (const x of filtrarZonas(zonas, { nivel: null, texto: "a" })) expect(zonas).toContain(x);
+  });
+
+  it("la leyenda no muestra una letra suelta dentro del marcador", () => {
+    expect(html(createElement(LeyendaMapa))).not.toMatch(/>n</);
   });
 });
 

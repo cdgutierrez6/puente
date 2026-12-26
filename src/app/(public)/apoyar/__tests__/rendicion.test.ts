@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { ApoyoVista } from "../ApoyoVista";
 import { HitosApoyo } from "../HitosApoyo";
 import { TablaCostos } from "../TablaCostos";
-import { formatearUsd, LO_QUE_TU_DINERO_NO_HACE, URL_SPONSORS } from "@/content/apoyo";
+import { formatearUsd, LO_QUE_TU_DINERO_NO_HACE, MONTOS_SPONSORS_USD, URL_SPONSORS } from "@/content/apoyo";
 import { COSTO_ESTIMADO_MENSUAL_CENTAVOS, ETIQUETA_ESTADO, HITOS, LINEAS_DE_COSTO, TEXTOS_RENDICION } from "@/content/apoyo-hitos";
 
 const texto = (h: string) => h.replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/g, " ").replace(/\s+/g, " ");
@@ -98,10 +98,17 @@ describe("/apoyar: promesas y jerarquía", () => {
 
 describe("/apoyar: dinero y accesibilidad", () => {
   const html = vista();
-  it("sigue habiendo un solo enlace de dinero (GitHub Sponsors) y ningún formulario", () => {
-    expect(html.split(`href="${URL_SPONSORS}"`).length - 1).toBe(1);
+  it("sigue habiendo un solo destino de dinero (GitHub Sponsors: acceso arriba, cada monto y «Cómo apoyar») y ningún formulario", () => {
+    // Dos botones más un enlace por cada monto; todos a la misma dirección, sin parámetros inventados.
+    const enlaces = 2 + MONTOS_SPONSORS_USD.length;
+    expect(html.split(`href="${URL_SPONSORS}"`).length - 1).toBe(enlaces);
+    expect(html.indexOf(`href="${URL_SPONSORS}"`)).toBeLessThan(html.indexOf(TEXTOS_RENDICION.tituloHitos));
     expect(html).not.toMatch(/<form|<input|<button|<script/);
-    expect(html.match(/github\.com\/sponsors/g)?.length).toBe(1);
+    expect(html.match(/github\.com\/sponsors/g)?.length).toBe(enlaces);
+  });
+  it("las secciones largas van plegadas sin perder contenido", () => {
+    expect(html.match(/<summary/g)!.length).toBeGreaterThanOrEqual(7);
+    for (const t of ["En qué se usaría el dinero", "Meta y costos", "Libro de fondos", "Si prefieres no dar dinero"]) expect(html).toContain(t);
   });
   it("añade la línea de lo que el dinero no compra, sin quitar las anteriores", () => {
     expect(LO_QUE_TU_DINERO_NO_HACE).toContain("No da acceso a casos ni a datos de personas.");

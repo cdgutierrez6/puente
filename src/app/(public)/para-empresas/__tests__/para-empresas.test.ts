@@ -106,8 +106,10 @@ describe("/para-empresas: honestidad y do no harm", () => {
 
   it("el enlace a la demostración solo existe en modo demo (fuera responde 404)", () => {
     expect(html()).toContain('href="/demo"');
+    expect(html()).toContain('href="/demo/panel"'); // el paso 2 lleva directo al panel de ejemplo
     modo.esModoDemo.mockReturnValue(false);
     expect(html()).not.toContain('href="/demo"');
+    expect(html()).not.toContain('href="/demo/panel"');
   });
 
   it("no pone enlaces a patrocinio dentro de rutas de emergencia: aquí solo /apoyar, una vez por sección de apoyo", () => {

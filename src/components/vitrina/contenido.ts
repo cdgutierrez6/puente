@@ -27,6 +27,12 @@ export const LINEA_EMERGENCIA = {
   etiquetaAccesible: "Llama al 123, línea de emergencias",
 } as const;
 
+/** Lo urgente, arriba de todo en la portada: sin abrir el menú ni bajar. */
+export const ACCIONES_URGENTES = [
+  { etiqueta: "Pedir ayuda", href: "/solicitar", variante: "primario" },
+  { etiqueta: "Emergencia", href: "/sos", variante: "secundario" },
+] as const;
+
 export const SECCION_DEMO = {
   titulo: "Míralo funcionar en 60 segundos",
   aviso: "Todo lo que verás son casos ficticios. No escribas datos reales.",
@@ -65,6 +71,7 @@ export const APOYO = {
   aclaracion:
     "Apoyar el software no es donar a las personas afectadas por un desastre: ese apoyo mantiene el código, no llega a quien pide ayuda.",
   etiquetaCta: "Apoyar en GitHub Sponsors",
+  enlaceUso: { etiqueta: "En qué se usa el apoyo", href: "/apoyar" },
   enlaceDonar: { etiqueta: "Si quieres ayudar a personas afectadas, empieza aquí", href: "/ayudar" },
 } as const;
 

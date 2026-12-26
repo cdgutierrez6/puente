@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const ruta = vi.hoisted(() => ({ actual: null as string | null }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined, set: () => undefined }) }));
-vi.mock("next/navigation", () => ({ usePathname: () => ruta.actual }));
+vi.mock("next/navigation", () => ({ usePathname: () => ruta.actual, useSearchParams: () => new URLSearchParams() }));
 
 import { CabeceraV2 } from "../CabeceraV2";
 import { GRUPOS_MENU } from "../navegacion";
@@ -33,9 +33,9 @@ describe("rutas de ayuda", () => {
     expect(esRutaDeAyuda(null)).toBe(false);
   });
 
-  it("los tres enlaces de patrocinio del menú están en la lista (si alguien añade uno, que lo clasifique)", () => {
+  it("los enlaces de patrocinio del menú están en la lista (si alguien añade uno, que lo clasifique)", () => {
     const delMenu = GRUPOS_MENU.flatMap((g) => g.enlaces).map((e) => e.href);
-    for (const h of ["/para-empresas", "/hoja-de-ruta", "/transparencia"]) {
+    for (const h of ["/apoyar", "/para-empresas", "/hoja-de-ruta", "/transparencia"]) {
       expect(delMenu).toContain(h);
       expect(esEnlaceAEsconderEnAyuda(h), h).toBe(true);
     }

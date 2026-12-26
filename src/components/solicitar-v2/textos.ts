@@ -75,6 +75,9 @@ export const TEXTO_REVISION = {
   porOtraPersona: "Estoy pidiendo ayuda por otra persona",
   consentimiento:
     "Autorizo el uso de mis datos únicamente para coordinar esta ayuda, incluido su procesamiento por un servicio automatizado (IA) para clasificar la solicitud (Ley 1581 de 2012).",
+  detalleEtiqueta: "¿Algo más que quieras contar? (opcional)",
+  detalleAyuda: "Por ejemplo, qué falta o cómo llegar. No escribas números de documento ni claves.",
+  detalleAyudaDemo: "Es una demostración: no escribas datos reales. No se envía nada.",
   sinConsentimiento: "Marca la casilla para poder enviar tu solicitud.",
   alcance: "Un coordinador humano revisará tu solicitud. Puente no puede asegurar que alguien te responda.",
   llamaPrimero: "Si el peligro es ahora, llama primero a la línea de emergencias.",

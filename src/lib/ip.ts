@@ -22,7 +22,8 @@ function ultimoHop(valor: string): string {
   return hops[hops.length - 1] ?? "";
 }
 
-export function ipDe(req: Request): string {
+/** Acepta solo las cabeceras para servir también a un Server Component, que no tiene `Request`. */
+export function ipDe(req: Pick<Request, "headers">): string {
   for (const nombre of ["x-vercel-forwarded-for", "x-real-ip", "x-forwarded-for"]) {
     const valor = req.headers.get(nombre);
     if (!valor) continue;

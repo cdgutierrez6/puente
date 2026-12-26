@@ -57,6 +57,8 @@ export const RUTAS_PUBLICAS = [
  */
 export const TOKEN_SEGUIMIENTO_DEMO = "demo-seguimiento-ejemplo-sin-datos-reales-1";
 export const RUTA_SEGUIMIENTO_DEMO = `/seguimiento/${TOKEN_SEGUIMIENTO_DEMO}`;
+/** Alias de solo lectura del mismo caso (el que enlazan la portada y /solicitar). */
+export const RUTA_EJEMPLO_SOLO_LECTURA = "/seguimiento/demo-seguimiento-ejemplo-solo-lectura-00001";
 
 /** Mínimo de zonas que el seed demo debe publicar en el mapa (k-anonimato k=5 respetado). */
 export const ZONAS_MINIMAS_DEMO = 5;

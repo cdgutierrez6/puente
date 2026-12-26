@@ -69,8 +69,8 @@ export const PASOS_EVALUACION: readonly PasoEvaluacion[] = [
     minutos: 10,
     titulo: "Entra al panel de coordinación",
     detalle: "Tómate un caso de ejemplo y revisa cómo se coordina. Los datos se reinician; no hay personas reales.",
-    accion: "Ver la demostración",
-    destino: { tipo: "interno", ruta: "/demo", soloDemo: true },
+    accion: "Entrar al panel de ejemplo",
+    destino: { tipo: "interno", ruta: "/demo/panel", soloDemo: true },
   },
   {
     id: "seguridad",
@@ -273,6 +273,24 @@ export const CONTACTO = {
     "Por ahora la forma de escribirnos es abrir un tema en GitHub. Es público: cuéntanos qué quieres probar sin incluir datos personales ni información confidencial de tu organización.",
   enlace: { texto: "Abrir un tema en GitHub", url: `${URL_REPOSITORIO}/issues/new` },
   provisional: "Este canal es provisional. Cuando haya un correo propio, se cambiará aquí.",
+  /** Solo se muestra mientras `CONTACTO_PRIVADO` (participar.ts) siga vacío. */
+  sinCanalPrivado:
+    "Todavía no tenemos un canal privado para conversaciones de organizaciones (ni correo ni formulario). Si lo que quieres contar no puede ser público, no lo escribas todavía.",
+  tituloComoEscribir: "Cómo escribirnos hoy",
+  comoEscribir: [
+    "Necesitas una cuenta de GitHub, que es gratuita.",
+    "Abre un tema y cuenta qué tipo de organización son y qué quieren probar.",
+    "No pongas nombres de personas, teléfonos, correos ni datos internos: cualquiera puede leerlo.",
+  ],
+  tituloOtrasVias: "Otras vías que ya existen",
+  otrasVias: [
+    { texto: "Ver los temas ya abiertos, por si tu pregunta ya está", destino: { tipo: "externo", url: `${URL_REPOSITORIO}/issues` } },
+    {
+      texto: "Reportar en privado una falla de seguridad (solo para seguridad)",
+      destino: { tipo: "externo", url: `${URL_REPOSITORIO}/security/advisories/new` },
+    },
+    { texto: "Apoyar el código sin escribir a nadie", destino: { tipo: "interno", ruta: "/apoyar" } },
+  ] satisfies { texto: string; destino: DestinoPaso }[],
 } as const;
 
 /** Enlaces del cierre de la página. */
@@ -303,5 +321,8 @@ export function textosDeLaPagina(): string[] {
     ...APOYO_EMPRESAS.sinDinero,
     CONTACTO.texto,
     CONTACTO.provisional,
+    CONTACTO.sinCanalPrivado,
+    ...CONTACTO.comoEscribir,
+    ...CONTACTO.otrasVias.map((v) => v.texto),
   ];
 }

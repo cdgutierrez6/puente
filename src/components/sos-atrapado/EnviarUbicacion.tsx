@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Aviso, Boton, clasesBoton } from "@/components/ui";
+import { ATRIBUTO_EN_PAGINA } from "@/components/sos/AvisoSinConexion";
 import { enlaceSms } from "@/components/sos/compartir";
 import { MOTIVO_SIN_UBICACION } from "@/components/sos/textos";
 import { CHIPS_HERIDOS, CHIPS_PELIGROS, CHIPS_PERSONAS } from "@/content/atrapado/chips";
@@ -73,7 +74,17 @@ function GrupoUnico({ nombre, leyenda, opciones, valor, alCambiar }: {
  * app de mensajes, copiar o compartir). El estado del mensaje solo puede ser "Sin enviar" o "Abre
  * tu mensaje": Puente no puede saber si el mensaje salió (09 §11 #15).
  */
-export function EnviarUbicacion({ pais }: { pais: string }) {
+export function EnviarUbicacion({
+  pais,
+  onDatos,
+  onDictar,
+}: {
+  pais: string;
+  /** Recibe lo escrito y la ubicación leída (mismo formato que el enlace de "letra grande"). */
+  onDatos?: (fragmento: string) => void;
+  /** Si viene, "letra grande" se abre aquí mismo, sin pedir otra página (puede no haber señal). */
+  onDictar?: () => void;
+}) {
   const { estado, solicitar } = useLecturaUbicacion();
   const hojaDisponible = useSyncExternalStore(sinSuscripcion, puedeCompartir, () => false);
   const [referencia, setReferencia] = useState("");
@@ -108,7 +119,9 @@ export function EnviarUbicacion({ pais }: { pais: string }) {
     peligros,
     telefono: telefono || undefined,
   };
-  const enlaceDictar = rutaConPais(RUTAS_ATRAPADO.dictar, pais, codificarFragmento(datosDictado));
+  const fragmento = codificarFragmento(datosDictado);
+  const enlaceDictar = rutaConPais(RUTAS_ATRAPADO.dictar, pais, fragmento);
+  useEffect(() => onDatos?.(fragmento), [fragmento, onDatos]);
 
   async function copiar() {
     try {
@@ -245,7 +258,18 @@ export function EnviarUbicacion({ pais }: { pais: string }) {
             {BOTON_COMPARTIR}
           </Boton>
         )}
-        <a href={enlaceDictar} className={clasesBoton("secundario", "grande", true)}>
+        <a
+          href={enlaceDictar}
+          className={clasesBoton("secundario", "grande", true)}
+          {...(onDictar && { [ATRIBUTO_EN_PAGINA]: true })}
+          onClick={
+            onDictar &&
+            ((e) => {
+              e.preventDefault();
+              onDictar();
+            })
+          }
+        >
           {BOTON_DICTAR}
         </a>
         <p role="status" className="text-base">

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { operadorVigente } from "@/lib/usuario-vigente";
 import { servicioRelay } from "@/lib/relay";
 import { RelayComposer } from "@/components/RelayComposer";
+import { esModoDemo } from "@/lib/modo";
 
 export const dynamic = "force-dynamic";
 
@@ -79,6 +80,12 @@ export default async function HiloRelayOrgPage({ params }: { params: Promise<{ s
         )}
       </ul>
 
+      {esModoDemo() && (
+        <p className="mt-4 text-sm text-gray-700">
+          Demostración: lo que escribas se ve en este panel. El enlace público del caso de ejemplo muestra
+          solo la conversación de muestra.
+        </p>
+      )}
       <RelayComposer endpoint={`/api/panel/relay/${sesionId}`} />
     </main>
   );

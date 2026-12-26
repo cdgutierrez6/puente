@@ -1,14 +1,14 @@
 import { expect, test } from "../support/fixtures";
 import { expectBannerDemo } from "../support/invariantes";
 import { abrirMenuAcciones, filaDelCasoDelRecorrido } from "../support/panel";
-import { RUTA_SEGUIMIENTO_DEMO, VISTA_ESCRITORIO } from "../support/matriz";
+import { RUTA_EJEMPLO_SOLO_LECTURA, RUTA_SEGUIMIENTO_DEMO, VISTA_ESCRITORIO } from "../support/matriz";
 import { expectSinTelefonos, registrarRespuestas } from "../support/telefonos";
 
 /**
  * Recorrido del coordinador de ejemplo (sesión creada por e2e/setup): tomar un caso, abrir el
- * hilo mediado, escribir, verlo como la víctima y devolver el caso. Serial: cada paso depende del
- * estado que dejó el anterior, y el último devuelve la BD a como estaba (el caso se libera) para
- * que una segunda corrida local encuentre los mismos casos disponibles.
+ * hilo mediado, escribir, verlo como la víctima (y no en el enlace de solo lectura) y devolver el
+ * caso. Serial: cada paso depende del estado que dejó el anterior, y el último devuelve la BD a como
+ * estaba (el caso se libera) para que una segunda corrida local encuentre los mismos casos disponibles.
  */
 test.use({ viewport: { width: VISTA_ESCRITORIO.ancho, height: VISTA_ESCRITORIO.alto } });
 test.describe.configure({ mode: "serial" });
@@ -155,6 +155,30 @@ test("conversar en el caso de ejemplo y verlo desde el seguimiento de la víctim
   await expect(page.getByText(respuesta)).toBeVisible();
   await expect(page.getByText(respuesta).locator("xpath=following-sibling::p")).toContainText("La persona");
   await expectSinTelefonos(page, red);
+});
+
+test("el enlace de solo lectura no muestra lo escrito en el ejemplo ni guarda respuestas", async ({ browser, baseURL }) => {
+  const visita = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 } });
+  const pagina = await visita.newPage();
+  const red = registrarRespuestas(pagina);
+  const envios: string[] = [];
+  pagina.on("request", (r) => {
+    if (r.method() === "POST") envios.push(r.url());
+  });
+  await pagina.goto(RUTA_EJEMPLO_SOLO_LECTURA);
+  await expect(pagina.getByText("¿Siguen sin techo esta noche?")).toBeVisible();
+  // El test anterior dejó en el hilo un mensaje de la organización y otro de la persona.
+  await expect(pagina.getByText(/somos el equipo de ejemplo|Gracias, seguimos sin techo/)).toHaveCount(0);
+
+  await escribirYEnviar(pagina, "Prueba que no sale del navegador.");
+  await expect(pagina.getByText("Solo tú ves esto")).toBeVisible();
+  expect(envios).toEqual([]);
+  await expectSinTelefonos(pagina, red);
+
+  // Tampoco por la API, saltándose la pantalla.
+  const directo = await pagina.request.post(`/api${RUTA_EJEMPLO_SOLO_LECTURA}`, { data: {} });
+  expect(directo.status()).toBe(403);
+  await visita.close();
 });
 
 test("un mensaje con enlace externo se bloquea y se explica por qué", async ({ page, vigilante }) => {

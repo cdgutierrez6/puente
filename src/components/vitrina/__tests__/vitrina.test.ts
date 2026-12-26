@@ -76,12 +76,14 @@ describe("PortadaVitrina", () => {
     const texto = html.replace(/<[^>]*>/g, " ");
     // "AGPL-3.0" es el nombre de la licencia, no una cifra: se excluye ese identificador exacto
     // para no ampliar la lista de números permitidos (que debilitaría esta guarda).
-    const sinNombreDeLicencia = texto.replaceAll("AGPL-3.0", " ");
+    // Igual con el nombre de la cuenta en la URL del repositorio (comando `git clone`).
+    const sinNombreDeLicencia = texto.replaceAll("AGPL-3.0", " ").replaceAll("cdgutierrez6", " ");
     const numeros = (sinNombreDeLicencia.match(/\d+/g) ?? []).filter((n) => !["60", "123", "119", "132", "144", "1", "2", "3", "4", "5"].includes(n));
     // Permitidos: 60 s, el 123, las líneas 119/132/144 que ya cita la FAQ, pasos y "5 casos" del mapa.
     expect(numeros).toEqual([]);
     expect(texto).not.toMatch(/testimonio|nos usan|confían en nosotros|\bclientes\b/i);
-    expect(html).not.toMatch(/<img/);
+    // Las únicas imágenes son capturas del propio producto: ni logos de terceros ni fotos de personas.
+    for (const [img] of html.matchAll(/<img [^>]*>/g)) expect(decodeURIComponent(img)).toContain("/capturas/");
   });
 
   it("la vitrina no menciona los tiers de Sponsors (viven en /apoyar)", () => {

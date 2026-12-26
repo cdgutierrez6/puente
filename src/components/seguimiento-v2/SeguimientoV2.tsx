@@ -7,6 +7,7 @@ import { AvisoSinNotificaciones } from "@/components/seguimiento/AvisoSinNotific
 import { LineaEmergencia } from "@/components/sos/LineaEmergencia";
 import { resolverNumerosEmergencia } from "@/content/emergencia";
 import { descripcionPrioridad } from "@/content/glosario";
+import { AVISO_EJEMPLO_SOLO_LECTURA } from "@/core/demo/caso-ejemplo";
 import { RespuestasRapidas } from "./RespuestasRapidas";
 import { resumenEstado } from "./resumenEstado";
 import { TEXTO_SEGUIMIENTO } from "./textos";
@@ -17,6 +18,8 @@ interface Props {
   hilos: readonly HiloVictima[];
   /** Reloj del servidor, para que "hace 5 min" coincida al hidratar. */
   ahoraIso: string;
+  /** Caso de ejemplo público: las respuestas se prueban en el navegador y no se envían. */
+  soloPrueba?: boolean;
 }
 
 /**
@@ -24,7 +27,7 @@ interface Props {
  * estado, las respuestas rápidas por botones y el número de emergencia a la vista.
  * Aquí NO hay patrocinio ni donaciones ni promesas de tiempo (invariantes del proyecto).
  */
-export function SeguimientoV2({ token, caso, hilos, ahoraIso }: Props) {
+export function SeguimientoV2({ token, caso, hilos, ahoraIso, soloPrueba = false }: Props) {
   const entradaEstado = { estadoVerificacion: caso.estadoVerificacion, cantidadHilos: hilos.length };
   return (
     <main id="contenido" className="mx-auto w-full max-w-xl px-4 py-8 sm:px-6">
@@ -77,8 +80,9 @@ export function SeguimientoV2({ token, caso, hilos, ahoraIso }: Props) {
             </ul>
             {h.estado === "ABIERTA" && (
               <>
-                <RespuestasRapidas endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} />
-                <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} />
+                {soloPrueba && <p className="mt-3 text-sm text-gray-700">{AVISO_EJEMPLO_SOLO_LECTURA}</p>}
+                <RespuestasRapidas endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloPrueba} />
+                <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloPrueba} />
               </>
             )}
           </div>

@@ -278,9 +278,9 @@ export const HOJA_DE_RUTA: readonly ItemHojaDeRuta[] = [
     id: "comprobacion-automatica",
     area: "proyecto-abierto",
     titulo: "Comprobaciones automáticas en cada cambio (pruebas, tipos y revisión de dependencias)",
-    estado: "en-curso",
+    estado: "hecho",
     detalle:
-      "El flujo está escrito, pero aún no se ha ejecutado en GitHub con los cambios más recientes, así que no hay insignia de resultado.",
+      "El flujo se ejecuta en GitHub con cada cambio y cualquiera puede ver sus resultados en la pestaña Actions del repositorio.",
     evidencia: [{ tipo: "codigo", ruta: ".github/workflows/ci.yml", etiqueta: "Flujo de comprobación" }],
   },
   {
@@ -289,7 +289,7 @@ export const HOJA_DE_RUTA: readonly ItemHojaDeRuta[] = [
     titulo: "Probar Puente en un clic y montarlo en servidor propio",
     estado: "en-curso",
     detalle:
-      "Las guías y el entorno de pruebas existen, pero no se han seguido de punta a punta en una máquina ajena. No hay demostración pública en línea verificada.",
+      "Las guías y el entorno de pruebas existen, pero no se han seguido de punta a punta en una máquina ajena. Sí hay una demostración pública en línea, con datos de ejemplo.",
     evidencia: [
       { tipo: "documento", ruta: "docs/AUTOALOJAMIENTO.md", etiqueta: "Guía de autoalojamiento" },
       { tipo: "documento", ruta: "docs/SANDBOX.md", etiqueta: "Entorno de pruebas" },

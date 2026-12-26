@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { FormularioSolicitud } from "@/components/solicitar/FormularioSolicitud";
-import { HREF_ASISTENTE, WizardSolicitud, elegirFormulario } from "@/components/solicitar-v2";
+import { FormularioEscrito, WizardSolicitud, elegirFormulario } from "@/components/solicitar-v2";
 import { paisDeParametro } from "@/content/emergencia";
 import { esModoDemo } from "@/lib/modo";
 import { esUiV2 } from "@/lib/ui-version";
-import { TEXTO_WIZARD } from "@/components/solicitar-v2/textos";
 
 export const metadata: Metadata = {
   title: "Pedir ayuda",
@@ -30,16 +28,6 @@ export default async function SolicitarPage({ searchParams }: { searchParams: Pr
   const paisInicial = sp.pais === undefined ? undefined : paisDeParametro(sp.pais);
 
   if (formulario === "asistente") return <WizardSolicitud modoDemo={modoDemo} paisInicial={paisInicial} />;
-  return (
-    <>
-      {uiV2 && (
-        <p className="mx-auto w-full max-w-md px-5 pt-4">
-          <Link href={HREF_ASISTENTE} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">
-            {TEXTO_WIZARD.volverAElegir}
-          </Link>
-        </p>
-      )}
-      <FormularioSolicitud modoDemo={modoDemo} sinGuardar={uiV2 && modoDemo} />
-    </>
-  );
+  if (uiV2) return <FormularioEscrito modoDemo={modoDemo} paisInicial={paisInicial} />;
+  return <FormularioSolicitud modoDemo={modoDemo} />;
 }

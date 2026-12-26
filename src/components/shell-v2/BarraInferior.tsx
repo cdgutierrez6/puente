@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icono } from "@/components/ui";
-import { useNumeroDelShell } from "./useNumeroDelShell";
+import { ETIQUETA_EN_COLOMBIA } from "@/content/emergencia/cambiar-pais";
+import { useHrefConPais, useNumeroDelShell, useNumeroSoloValeEnColombia } from "./useNumeroDelShell";
 import { borrarCasoGuardado, hayTokenUsable, useTokenGuardado } from "./caso-guardado";
 import { esRutaActiva, esRutaConMiCaso, esRutaPersonaAfectada, pestanasInferiores } from "./navegacion";
 
@@ -74,6 +75,8 @@ function BorrarCasoEnEsteTelefono() {
 export function BarraInferior() {
   const pathname = usePathname() ?? "";
   const numero = useNumeroDelShell();
+  const lugar = useNumeroSoloValeEnColombia() ? ` ${ETIQUETA_EN_COLOMBIA}` : "";
+  const conPais = useHrefConPais();
   const visible = esRutaPersonaAfectada(pathname);
   const guardado = useTokenGuardado();
   // "Mi caso" (su enlace lleva el token) solo se pinta donde aporta: /seguimiento y /solicitar.
@@ -137,9 +140,9 @@ export function BarraInferior() {
             return (
               <li key={p.clave} className="flex-1">
                 <Link
-                  href={p.href}
+                  href={conPais(p.href)}
                   aria-current={activa ? "page" : undefined}
-                  aria-label={p.esLlamada ? `Llamar al ${numero}` : undefined}
+                  aria-label={p.esLlamada ? `Llamar al ${numero}${lugar}` : undefined}
                   className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-sm font-semibold ${
                     activa ? "bg-hueso text-accion underline decoration-2 underline-offset-4" : "text-tinta-2"
                   }`}

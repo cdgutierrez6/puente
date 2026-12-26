@@ -11,6 +11,7 @@ import {
 } from "@prisma/client";
 import { prisma as prismaDefault } from "../../lib/db";
 import { log } from "../../lib/log";
+import { IDS_MENSAJES_CASO_EJEMPLO } from "../demo/constantes";
 import { problemasDeTextoLibreDemo } from "../demo/guardias";
 import { esPrivilegiado as rolEsPrivilegiado } from "../organizaciones/permisos";
 import { baseAutorizaPii } from "../privacy/consentimiento";
@@ -306,7 +307,7 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
       return { ok: true, mensajes };
     },
 
-    async listarHilosVictima({ casoId }): Promise<HiloVictima[]> {
+    async listarHilosVictima({ casoId, soloSembrados = false }): Promise<HiloVictima[]> {
       // Gate de PII en el CORE (fuente única), no en la página: si la PII se purgó o el consentimiento
       // ya no autoriza el tratamiento, no se listan hilos. (La víctima lee su propia data; por eso no
       // se gatea por estado del reclamo/aprobación de la org — sí puede ver el historial de un hilo cerrado.)
@@ -334,11 +335,12 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
       });
       const out: HiloVictima[] = [];
       for (const s of sesiones) {
+        const mensajes = await mensajesDe(db, cifrador, s.id);
         out.push({
           sesionId: s.id,
           estado: s.estado,
           organizacion: s.organizacion?.nombre ?? null,
-          mensajes: await mensajesDe(db, cifrador, s.id),
+          mensajes: soloSembrados ? mensajes.filter((m) => IDS_MENSAJES_CASO_EJEMPLO.has(m.id)) : mensajes,
         });
       }
       return out;

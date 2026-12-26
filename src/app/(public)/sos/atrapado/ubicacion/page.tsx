@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { EnviarUbicacion } from "@/components/sos-atrapado/EnviarUbicacion";
+import { AvisoSinConexion } from "@/components/sos/AvisoSinConexion";
+import { HerramientasUbicacion } from "@/components/sos-atrapado/HerramientasUbicacion";
 import { LlamarPrimero } from "@/components/sos-atrapado/LlamarPrimero";
 import { rutaConPais } from "@/components/sos-atrapado/rutas";
 import { RUTAS_ATRAPADO, TEXTO_SIN_RED, TITULO_A2 } from "@/components/sos-atrapado/textos";
@@ -25,7 +26,8 @@ export default async function UbicacionAtrapadoPage({ searchParams }: { searchPa
         <h1 className="text-3xl font-bold">{TITULO_A2}</h1>
         <LlamarPrimero numeros={numeros} />
       </div>
-      <EnviarUbicacion pais={pais} />
+      <AvisoSinConexion />
+      <HerramientasUbicacion pais={pais} soloMensaje />
       <p className="text-base">
         {TEXTO_NADA_SE_GUARDA} {TEXTO_NO_REGISTRADA} {TEXTO_SIN_RED}
       </p>
