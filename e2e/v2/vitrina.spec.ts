@@ -84,6 +84,40 @@ test("cada ilustración carga y muestra a la vista que fue creada con IA", async
   }
 });
 
+/** La foto del héroe, entera y con su rótulo de IA, visible sin desplazarse. */
+async function expectFotoEnPrimeraPantalla(page: Page): Promise<void> {
+  const figura = page.locator("main figure").first();
+  await expect(figura.locator("img"), "la foto del héroe no cabe en la primera pantalla").toBeInViewport({ ratio: 1 });
+  await expect(figura.getByText(ROTULO_IA, { exact: true }), "el rótulo de IA no se ve").toBeInViewport({ ratio: 1 });
+}
+
+test.describe("teléfono 390x844: la foto en la primera pantalla", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("la foto sale justo después del título y se descarga una sola vez", async ({ page }) => {
+    const descargas: string[] = [];
+    page.on("request", (r) => {
+      if (r.url().includes("/portada/entrega-")) descargas.push(r.url());
+    });
+    await irA(page, "/");
+    await expectFotoEnPrimeraPantalla(page);
+    const titulo = await page.getByRole("heading", { level: 1 }).boundingBox();
+    const foto = await page.locator("main figure img").first().boundingBox();
+    const apoyar = await page.locator("main").getByRole("link", { name: "Apoyar en GitHub Sponsors" }).first().boundingBox();
+    expect(foto!.y).toBeGreaterThanOrEqual(titulo!.y + titulo!.height);
+    expect(foto!.y - (titulo!.y + titulo!.height), "algo se coló entre el título y la foto").toBeLessThanOrEqual(16);
+    expect(apoyar!.y).toBeGreaterThan(foto!.y + foto!.height);
+    expect(descargas).toHaveLength(1);
+  });
+
+  test("mutation: el chequeo falla si la foto vuelve al final del héroe", async ({ page }) => {
+    await irA(page, "/");
+    await expectFotoEnPrimeraPantalla(page); // control
+    await page.addStyleTag({ content: "main figure { order: 99; }" });
+    await expect(expectFotoEnPrimeraPantalla(page)).rejects.toThrow();
+  });
+});
+
 for (const [ancho, alto] of [[390, 844], [1280, 800]] as const) {
   test.describe(`${ancho}x${alto}`, () => {
     test.use({ viewport: { width: ancho, height: alto } });

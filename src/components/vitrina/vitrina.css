@@ -50,3 +50,15 @@
     transform: translateY(0);
   }
 }
+
+/*
+ * Foto del héroe en el teléfono (< sm): más baja que su 16:9, para que quepa en la primera pantalla
+ * bajo el título. El encuadre al 70 % recorta cielo y suelo y conserva las tres personas de cabeza a pies.
+ */
+@media (max-width: 639.98px) {
+  .vit-foto-heroe {
+    aspect-ratio: 9 / 4;
+    object-fit: cover;
+    object-position: 50% 70%;
+  }
+}

@@ -50,6 +50,13 @@ describe("PortadaVitrina", () => {
     expect(iTel).toBeLessThan(html.indexOf("<h1"));
   });
 
+  it("la foto del héroe va en el documento justo después del h1 y antes del apoyo (teléfono)", () => {
+    const iFoto = html.indexOf("/portada/entrega-");
+    expect(iFoto).toBeGreaterThan(html.indexOf("</h1>"));
+    expect(iFoto).toBeLessThan(html.indexOf(contenido.HEROE.descripcion));
+    expect(iFoto).toBeLessThan(html.indexOf(contenido.ACCIONES_HEROE.apoyar));
+  });
+
   it("orden de CTA: apoyar, probar la demo, empresas", () => {
     const orden = [contenido.ACCIONES_HEROE.apoyar, contenido.ACCIONES_HEROE.probar, contenido.ACCIONES_HEROE.empresas].map((t) => html.indexOf(t));
     expect(orden.every((i) => i > -1)).toBe(true);
