@@ -1,7 +1,7 @@
 /*
  * Movimiento del héroe "el puente que se completa". Reglas:
  *  - Sin `prefers-reduced-motion: no-preference` no hay NINGUNA animación: el puente se ve
- *    completo y estático (también sin JS: es CSS puro sobre SVG en línea).
+ *    completo y estático. Sin JavaScript, también: PuenteAlEntrar es quien activa el movimiento.
  *  - Solo `opacity`, `transform` y `stroke-dashoffset`: no mueven el layout (CLS 0) y el SVG no
  *    es candidato a LCP, así que no retrasa la métrica.
  *  - Cada movimiento dura < 300 ms; la secuencia entera, ~1,2 s, y ocurre una sola vez.
@@ -12,10 +12,17 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .vit-arco {
+  /* `data-puente` lo pone PuenteAlEntrar: "esperando" fuera de pantalla, "armando" al entrar. */
+  [data-puente="esperando"] .vit-arco {
+    stroke-dashoffset: 1;
+  }
+  [data-puente="esperando"] .vit-tablon {
+    opacity: 0;
+  }
+  [data-puente="armando"] .vit-arco {
     animation: vit-trazar 280ms ease-out both;
   }
-  .vit-tablon {
+  [data-puente="armando"] .vit-tablon {
     transform-box: fill-box;
     transform-origin: center;
     animation: vit-colocar 240ms ease-out both;

@@ -15,7 +15,8 @@ import { ANCHOS, ILUSTRACIONES, ROTULO_IA, rutaDeImagen } from "../imagenes";
 
 const html = renderToStaticMarkup(createElement(PortadaVitrina));
 const carpeta = join(__dirname, "..");
-const fuente = (f: string) => readFileSync(join(carpeta, f), "utf8");
+// Sin CR: con `core.autocrlf` (Windows) las expresiones de abajo dejaban de reconocer los bloques.
+const fuente = (f: string) => readFileSync(join(carpeta, f), "utf8").replace(/\r\n/g, "\n");
 
 describe("enlace del 123 de la portada", () => {
   it("su nombre accesible CONTIENE el texto visible (WCAG 2.5.3)", () => {
@@ -62,9 +63,10 @@ describe("PortadaVitrina", () => {
 
   it("la invitación a apoyar lleva siempre la aclaración 'no es donar a damnificados'", () => {
     expect(html).toContain(contenido.APOYO.aclaracion);
-    // Y pegada al botón del héroe, antes de la primera imagen.
-    expect(html.indexOf(contenido.HEROE.aclaracionApoyo)).toBeGreaterThan(-1);
-    expect(html.indexOf(contenido.HEROE.aclaracionApoyo)).toBeLessThan(html.indexOf("<picture"));
+    // Y pegada al botón del héroe: después de «Apoyar» y antes de cualquier otra acción.
+    const i = html.indexOf(contenido.HEROE.aclaracionApoyo);
+    expect(i).toBeGreaterThan(html.indexOf(contenido.ACCIONES_HEROE.apoyar));
+    expect(i).toBeLessThan(html.indexOf(contenido.ACCIONES_HEROE.probar));
   });
 
   it("embebe el recorrido de 60 s", () => {
@@ -95,7 +97,7 @@ describe("PortadaVitrina", () => {
   });
 
   it("sin rojo de marca ni de paleta (el rojo es solo de emergencia)", () => {
-    for (const f of ["PortadaVitrina.tsx", "HeroePuente.tsx", "Sumate.tsx", "ComoFunciona.tsx", "ImagenIlustrativa.tsx", "dibujos.tsx", "Participar.tsx", "vitrina.css"]) {
+    for (const f of ["PortadaVitrina.tsx", "HeroePuente.tsx", "Sumate.tsx", "ComoFunciona.tsx", "ImagenIlustrativa.tsx", "dibujos.tsx", "Participar.tsx", "ResumenDetalle.tsx", "PuenteAlEntrar.tsx", "vitrina.css"]) {
       expect(fuente(f).replace(/\/\*[\s\S]*?\*\/|(?<![:"'])\/\/.*$/gm, ""), f).not.toMatch(/\b(?:bg|text|border|fill|stroke)-(?:red|marca|rose)|-emergencia|#(?:b9|d9|b4|8a)[0-9a-f]{4}/i);
     }
   });

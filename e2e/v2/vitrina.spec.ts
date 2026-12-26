@@ -4,6 +4,7 @@ import { expectAccesible } from "../support/axe";
 import { expect123Visible, expectSinScrollHorizontal } from "../support/invariantes";
 import { irA } from "../support/navegacion";
 import { SELECTOR_UI_V2 } from "../support/ui-version";
+import { HEROE } from "../../src/components/vitrina/contenido";
 import { ROTULO_IA } from "../../src/components/vitrina/imagenes";
 
 /**
@@ -32,7 +33,7 @@ const VISTAS = [
 const ENLACE_123_PORTADA = 'main a[href="tel:123"]';
 
 /** Texto de los botones de la vitrina (src/components/vitrina/contenido.ts: ACCIONES_HEROE). */
-const ACCIONES = [/Probar la demo/, /Apoyar en GitHub Sponsors/, /Para empresas/];
+const ACCIONES = [/Apoyar en GitHub Sponsors/, /Probar la demo/, /Para empresas/];
 
 /** El 123 de la portada está dentro del área visible, sin hacer scroll. */
 async function expect123EnPrimeraPantalla(page: Page): Promise<void> {
@@ -81,6 +82,45 @@ test("cada ilustración carga y muestra a la vista que fue creada con IA", async
     await expect(figura.getByText(ROTULO_IA, { exact: true })).toBeVisible();
     await expect.poll(() => figura.locator("img").evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   }
+});
+
+for (const [ancho, alto] of [[390, 844], [1280, 800]] as const) {
+  test.describe(`${ancho}x${alto}`, () => {
+    test.use({ viewport: { width: ancho, height: alto } });
+
+    test("el botón de apoyo y su aclaración se ven juntos en la primera pantalla", async ({ page }) => {
+      await irA(page, "/");
+      const main = page.locator("main");
+      await expect(main.getByRole("link", { name: "Apoyar en GitHub Sponsors" }).first()).toBeInViewport({ ratio: 1 });
+      await expect(main.getByText(HEROE.aclaracionApoyo)).toBeInViewport({ ratio: 1 });
+      // El secundario no puede pagar el precio de la aclaración: también se ve sin desplazarse.
+      if (ancho >= 1024) await expect(main.getByRole("link", { name: /Probar la demo/ })).toBeInViewport({ ratio: 1 });
+    });
+  });
+}
+
+test.describe("lo plegado", () => {
+  test.use({ viewport: { width: 320, height: 568 } });
+
+  test("abierto conserva su contenido, pasa axe y no desborda a 320 px", async ({ page }, info) => {
+    await irA(page, "/");
+    const resumenes = page.locator("main details > summary");
+    for (const resumen of await resumenes.all()) await resumen.click();
+    await expect(page.locator("main details:not([open])")).toHaveCount(0);
+    await expect(page.getByLabel("Comandos para correr Puente")).toBeVisible();
+    await expect(page.locator("main dl").first()).toBeVisible();
+    await expectSinScrollHorizontal(page);
+    await expectAccesible(page, info);
+  });
+});
+
+test("el puente espera fuera de pantalla y se arma al llegar a él", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await irA(page, "/");
+  const puente = page.locator("main [data-puente]");
+  await expect(puente).toHaveAttribute("data-puente", "esperando");
+  await puente.scrollIntoViewIfNeeded();
+  await expect(puente).toHaveAttribute("data-puente", "armando");
 });
 
 for (const vista of VISTAS) {

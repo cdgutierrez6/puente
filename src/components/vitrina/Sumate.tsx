@@ -6,6 +6,7 @@ import { ENLACE_TEXTO, TITULO_SECCION } from "./estilos";
 import { HeroePuente } from "./HeroePuente";
 import { ImagenIlustrativa } from "./ImagenIlustrativa";
 import { ILUSTRACIONES } from "./imagenes";
+import { PuenteAlEntrar } from "./PuenteAlEntrar";
 
 const PUERTA = "flex flex-col gap-3 rounded-2xl border border-linea-suave bg-papel p-5 shadow-elev-2";
 
@@ -22,7 +23,9 @@ export function Sumate() {
             <h2 id="apoyo-titulo" className={TITULO_SECCION}>
               {APOYO.titulo}
             </h2>
-            <HeroePuente className="mt-4 h-auto w-full max-w-sm" />
+            <PuenteAlEntrar>
+              <HeroePuente className="mt-4 h-auto w-full max-w-sm" />
+            </PuenteAlEntrar>
           </div>
           <ImagenIlustrativa imagen={ILUSTRACIONES.vecinos} sizes="(min-width: 1024px) 460px, calc(100vw - 2rem)" />
         </div>

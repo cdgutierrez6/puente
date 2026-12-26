@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ALIARSE, ALTO_CAPTURA, ANCHO_CAPTURA, CAPTURAS, CONTRIBUIR, CORRELO } from "@/content/participar";
-import { ENLACE_TEXTO as ENLACE, RESUMEN_DETALLE, TITULO_SECCION as TITULO } from "./estilos";
+import { ENLACE_TEXTO as ENLACE, TITULO_SECCION as TITULO } from "./estilos";
+import { DETALLE, ResumenDetalle } from "./ResumenDetalle";
 
 
 /** Pantallas de la demo, dentro de «Míralo funcionar». */
@@ -41,8 +42,8 @@ export function Capturas() {
 /** Cómo correrlo y cómo contribuir: plegado, para no cansar a quien no programa. Sin petición de dinero. */
 export function ParaQuienPrograma() {
   return (
-      <details className="border-t border-linea-suave bg-hueso">
-        <summary className={`${RESUMEN_DETALLE} mx-auto max-w-5xl px-4 py-4 sm:px-6`}>Para quien programa: córrelo y contribuye</summary>
+      <details className={`${DETALLE} border-t border-linea-suave bg-hueso`}>
+        <ResumenDetalle className="mx-auto max-w-5xl px-4 py-4 sm:px-6">Para quien programa: córrelo y contribuye</ResumenDetalle>
         <div className="mx-auto grid max-w-5xl gap-10 px-4 pb-10 sm:px-6 lg:grid-cols-2">
           <div className="min-w-0">
             <h2 id="correlo-titulo" className={TITULO}>

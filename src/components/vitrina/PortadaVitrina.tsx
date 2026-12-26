@@ -12,10 +12,11 @@ import { ACCIONES_HEROE, ACCIONES_URGENTES, HECHOS_COMPROBABLES, HEROE, LINEA_EM
 import { ComoFunciona } from "./ComoFunciona";
 import { MapaDeZonas } from "./dibujos";
 import { ANCLA_DEMO, RUTA_EMPRESAS, URL_SPONSORS } from "./enlaces";
-import { ENLACE_TEXTO, RESUMEN_DETALLE, TITULO_SECCION } from "./estilos";
+import { ENLACE_EN_FRASE, ENLACE_TEXTO, TITULO_SECCION } from "./estilos";
 import { ImagenIlustrativa } from "./ImagenIlustrativa";
 import { ILUSTRACIONES } from "./imagenes";
 import { Capturas, ParaQuienPrograma } from "./Participar";
+import { DETALLE, ResumenDetalle } from "./ResumenDetalle";
 import { Sumate } from "./Sumate";
 import "./vitrina.css";
 
@@ -52,23 +53,27 @@ export function PortadaVitrina() {
             </ul>
             <h1 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">{HEROE.titulo}</h1>
             <p className="mt-4 max-w-prose text-base leading-relaxed sm:text-lg">{HEROE.descripcion}</p>
-            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Boton href={URL_SPONSORS} tamano="grande" icono="corazon" rel="noopener noreferrer">
-                {ACCIONES_HEROE.apoyar}
-              </Boton>
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start">
+              {/* La aclaración va en la misma columna que el botón de dinero: se ven juntos en la primera pantalla. */}
+              <div className="sm:w-[17rem]">
+                <Boton href={URL_SPONSORS} tamano="grande" icono="corazon" rel="noopener noreferrer" anchoCompleto>
+                  {ACCIONES_HEROE.apoyar}
+                </Boton>
+                <p className="mt-2 text-sm">
+                  {HEROE.aclaracionApoyo}{" "}
+                  {/* Enlace dentro de la frase (no de 44 px): así la aclaración entera cabe en la primera pantalla. */}
+                  <Link href={HEROE.enlaceAyudar.href} className={ENLACE_EN_FRASE}>
+                    {HEROE.enlaceAyudar.etiqueta}
+                  </Link>
+                </p>
+              </div>
               <Boton href={ANCLA_DEMO} variante="secundario" tamano="grande" icono="mapa">
                 {ACCIONES_HEROE.probar}
               </Boton>
-              <Boton href={RUTA_EMPRESAS} variante="fantasma" tamano="grande">
+              <Link href={RUTA_EMPRESAS} className={`${ENLACE_TEXTO} self-center sm:self-start`}>
                 {ACCIONES_HEROE.empresas}
-              </Boton>
-            </div>
-            <p className="mt-2 text-sm">
-              {HEROE.aclaracionApoyo}{" "}
-              <Link href={HEROE.enlaceAyudar.href} className={ENLACE_TEXTO}>
-                {HEROE.enlaceAyudar.etiqueta}
               </Link>
-            </p>
+            </div>
           </div>
           <ImagenIlustrativa imagen={ILUSTRACIONES.entrega} sizes="(min-width: 1024px) 450px, calc(100vw - 2rem)" prioritaria />
         </div>
@@ -119,8 +124,8 @@ export function PortadaVitrina() {
             </a>
           ))}
         </p>
-        <details>
-          <summary className={RESUMEN_DETALLE}>Ver detalle de licencia y pruebas</summary>
+        <details className={DETALLE}>
+          <ResumenDetalle>Ver detalle de licencia y pruebas</ResumenDetalle>
           <dl className="mt-2 space-y-3">
             {HECHOS_COMPROBABLES.map((h) => (
               <div key={h.titulo}>
