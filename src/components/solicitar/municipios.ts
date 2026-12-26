@@ -1,3 +1,4 @@
+import { archivoPaisValido } from "../lugar/datos";
 import { MAX_SUGERENCIAS, MIN_CONSULTA_MUNICIPIO } from "./constantes";
 
 /** Municipio tal como lo devuelve GET /api/municipios. */
@@ -81,4 +82,14 @@ export function municipiosDeRespuesta(cuerpo: unknown): Municipio[] {
       typeof (m as Municipio).nombre === "string" &&
       typeof (m as Municipio).depto === "string",
   );
+}
+
+/**
+ * La lista completa (DIVIPOLA) desde el archivo público de /api/geo, el mismo que usa el asistente:
+ * así el formulario escrito ofrece los mismos municipios. Vacío si la forma no encaja.
+ */
+export function municipiosDeGeo(cuerpo: unknown): Municipio[] {
+  const archivo = archivoPaisValido(cuerpo);
+  if (!archivo || archivo.particionado) return [];
+  return archivo.adm1.flatMap((d) => (archivo.grupos[d.codigo] ?? []).map(([codDane, nombre]) => ({ codDane, nombre, depto: d.nombre })));
 }

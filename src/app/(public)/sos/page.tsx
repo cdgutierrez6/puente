@@ -5,7 +5,6 @@ import { EnlaceCambiarPais } from "@/components/sos/EnlaceCambiarPais";
 import {
   ANCLA_FUERA_DE_COLOMBIA,
   ENLACE_OTRA_NECESIDAD,
-  TEXTO_ELEGIR_PAIS,
   TEXTO_FUERA_DE_COLOMBIA,
   TEXTO_NADA_SE_GUARDA,
   TEXTO_NO_REEMPLAZA,
@@ -15,7 +14,7 @@ import {
   TITULO_SOS,
 } from "@/components/sos/textos";
 import { EntradasAtrapado } from "@/components/sos-atrapado/EntradasAtrapado";
-import { OPCIONES_PAIS, PAIS_ATENDIDO } from "@/components/solicitar-v2/respuestas";
+import { ListaPaises } from "@/components/sos/ListaPaises";
 import { Boton } from "@/components/ui";
 import { TEXTO_NO_REGISTRADA } from "@/content/solicitud-no-registrada";
 import { ELEGIR_PAIS_PARAM } from "@/content/emergencia/cambiar-pais";
@@ -101,23 +100,7 @@ export default async function SosPage({
               </ul>
             </>
           )}
-          {/* Enlaces y no un <select>: cambian de país sin JavaScript y, sin señal, se retienen como los demás. */}
-          <nav aria-label={TEXTO_ELEGIR_PAIS}>
-            <p className="font-semibold">{TEXTO_ELEGIR_PAIS}</p>
-            <ul className="grid grid-cols-2 gap-x-4 sm:grid-cols-3">
-              {OPCIONES_PAIS.map((o) => (
-                <li key={o.codigo}>
-                  <a
-                    className="inline-flex min-h-11 items-center underline underline-offset-2"
-                    aria-current={o.codigo === pais ? "true" : undefined}
-                    href={o.codigo === PAIS_ATENDIDO ? "/sos" : `/sos?pais=${o.codigo}`}
-                  >
-                    {o.nombre}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <ListaPaises ruta="/sos" pais={pais} />
         </div>
       </details>
     </main>

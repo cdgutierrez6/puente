@@ -1,3 +1,4 @@
+import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -15,10 +16,7 @@ export default function NotFound() {
 
       <p className="mt-6 rounded-control bg-red-700 px-4 py-3 text-sm font-semibold text-white">
         ¿Riesgo para la vida ahora?{" "}
-        <a href="tel:123" className="inline-block min-h-6 underline">
-          Llama al 123
-        </a>
-        .
+        Llama al <EnlaceEmergenciaDelLugar className="inline-block min-h-6 underline" />.
       </p>
 
       <div className="mt-6 flex w-full flex-col gap-3 sm:flex-row sm:justify-center">

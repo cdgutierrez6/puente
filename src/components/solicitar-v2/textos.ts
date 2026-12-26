@@ -19,7 +19,7 @@ export const TEXTO_WIZARD = {
   reintentar: "Reintentar",
 } as const;
 
-/** Título de cada paso. El índice 0 es el paso 1. Debe tener exactamente `TOTAL_PASOS` entradas. */
+/** Título de cada paso (el índice 0 es el paso 1): `TOTAL_PASOS` entradas más la de la confirmación. */
 export const TITULOS_PASO = [
   "¿Dónde estás?",
   "¿Qué necesitas?",
@@ -42,6 +42,7 @@ export const TEXTO_NECESIDAD = {
   ayuda: "Toca todo lo que haga falta. Puedes elegir varias cosas.",
   sinElegir: "Elige al menos una cosa para poder seguir.",
   atajo: "Si es lo único que necesitas, puedes enviar ya.",
+  otraCosa: "¿Qué otra cosa necesitas? (opcional)",
 } as const;
 
 export const TEXTO_PERSONAS = {

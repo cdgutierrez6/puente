@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
 import { AvisoSinConexion } from "@/components/sos/AvisoSinConexion";
+import { ListaPaises } from "@/components/sos/ListaPaises";
 import { HazEstoAhora } from "@/components/sos-atrapado/HazEstoAhora";
 import { HerramientasUbicacion } from "@/components/sos-atrapado/HerramientasUbicacion";
 import { LlamarPrimero } from "@/components/sos-atrapado/LlamarPrimero";
 import { prepararGuiaAtrapado } from "@/components/sos-atrapado/guia-atrapado";
 import {
   AYUDA_LLAMAR,
+  RUTAS_ATRAPADO,
   TEXTO_APOYO_NO_PRINCIPAL,
   TEXTO_SIN_RED,
   TEXTOS_AVISO_HONESTO,
   TITULO_A1,
   TITULO_AVISO_HONESTO,
 } from "@/components/sos-atrapado/textos";
-import { TEXTO_NADA_SE_GUARDA } from "@/components/sos/textos";
+import { ENLACE_CAMBIAR_PAIS, TEXTO_NADA_SE_GUARDA } from "@/components/sos/textos";
 import { PIE_TARJETA } from "@/content/atrapado/tarjeta-5-lineas";
 import { paisDeParametro, resolverNumerosEmergencia } from "@/content/emergencia";
 
@@ -46,6 +48,10 @@ export default async function AtrapadoPage({ searchParams }: { searchParams: Pro
         <AvisoSinConexion />
         <HerramientasUbicacion pais={pais} />
         <p className="text-base">{AYUDA_LLAMAR}</p>
+        <details className="text-base">
+          <summary className="min-h-11 cursor-pointer font-semibold">{ENLACE_CAMBIAR_PAIS}</summary>
+          <ListaPaises ruta={RUTAS_ATRAPADO.inicio} pais={pais} />
+        </details>
         {/* A3 "Ayudar a que me encuentren" (T10.11): se añade aquí cuando exista su ruta y su bandera. */}
       </div>
 

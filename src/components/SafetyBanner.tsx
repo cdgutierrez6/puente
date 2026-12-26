@@ -1,6 +1,6 @@
 "use client";
 
-import { useNumeroDelShell, useNumeroSoloValeEnColombia } from "@/components/shell-v2/useNumeroDelShell";
+import { useNumeroDelShell, useNumeroConNotaDeLugar } from "@/components/shell-v2/useNumeroDelShell";
 import { NotaNumeroDeColombia } from "@/components/NotaNumeroDeColombia";
 
 /**
@@ -19,7 +19,7 @@ import { NotaNumeroDeColombia } from "@/components/NotaNumeroDeColombia";
  */
 export function SafetyBanner() {
   const numero = useNumeroDelShell();
-  const soloColombia = useNumeroSoloValeEnColombia();
+  const conNota = useNumeroConNotaDeLugar();
   return (
     <div
       role="region"
@@ -53,7 +53,7 @@ export function SafetyBanner() {
         </a>
       </div>
       {/* Línea aparte y DESPUÉS del botón: la llamada sigue siendo lo primero que se toca. */}
-      {soloColombia && (
+      {conNota && (
         <p className="mx-auto max-w-5xl text-center text-xs">
           {numero} <NotaNumeroDeColombia />
         </p>

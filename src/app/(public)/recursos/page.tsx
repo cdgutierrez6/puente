@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
 import { LINEAS_EMERGENCIA, RECURSOS, GUIA_SEGURIDAD } from "@/content/informacion";
 import { SelectorAmenaza } from "@/components/guias/SelectorAmenaza";
 import { esUiV2 } from "@/lib/ui-version";
@@ -19,6 +20,7 @@ export default function RecursosPage() {
         Si hay riesgo para la vida, llama <strong>primero</strong> a una línea de{" "}
         <strong>emergencia</strong> (marcadas abajo). Puente coordina ayuda, no reemplaza al 123.
       </p>
+      <AvisoLineasDeColombia />
 
       <section className="mt-6 grid gap-3 sm:grid-cols-2">
         {[...LINEAS_EMERGENCIA]

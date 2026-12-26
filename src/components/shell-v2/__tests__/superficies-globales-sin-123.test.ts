@@ -23,6 +23,7 @@ const SUPERFICIES_CON_HOOK = [
   "components/SafetyBanner.tsx",
   "components/shell-v2/BarraEmergencia.tsx",
   "components/EnlaceEmergenciaDelLugar.tsx",
+  "components/vitrina/LlamadaDelHeroe.tsx",
 ];
 /** Sin `tel:` propio: pasa el número del hook a `pestanasInferiores` (la pestaña "Llamar"). */
 const SUPERFICIES_QUE_PASAN_EL_HOOK = ["components/shell-v2/BarraInferior.tsx"];
@@ -35,7 +36,6 @@ const SIN_TEL_PROPIO = ["components/DemoBanner.tsx"];
 const IMPORTAN_CONSTANTE: Record<string, string> = {
   "components/shell-v2/numero-del-shell.ts": "la define",
   "components/shell-v2/index.ts": "la reexporta",
-  "components/vitrina/PortadaVitrina.tsx": "componente servidor sin país (portada, solo Colombia)",
 };
 
 function fuentes(dir: string): string[] {
@@ -93,6 +93,5 @@ const REVISADOS_OTROS = [
   "components/sos/LineaEmergencia.tsx",
   "components/sos-atrapado/LlamarPrimero.tsx",
   "components/ui/Boton.tsx",
-  "components/vitrina/PortadaVitrina.tsx",
   "components/guias/GuiaAmenaza.tsx",
 ];

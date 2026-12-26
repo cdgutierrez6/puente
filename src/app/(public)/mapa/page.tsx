@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { MapaPublico } from "@/components/mapa/MapaPublico";
+import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import { NotaNumeroDeColombia } from "@/components/NotaNumeroDeColombia";
 import { MapaConConmutador } from "@/components/seguimiento-v2";
 import { esUiV2 } from "@/lib/ui-version";
@@ -35,7 +36,8 @@ export default function MapaPage() {
       <header className="mb-4">
         <h1 className="text-2xl font-bold">Mapa de estado</h1>
         <p className="mt-1 text-sm text-gray-600">
-          Necesidades agregadas por municipio. Sin datos personales. Si es una emergencia, llama al 123{" "}
+          Necesidades agregadas por municipio. Sin datos personales. Si es una emergencia, llama al{" "}
+          <EnlaceEmergenciaDelLugar sinLugar className="font-semibold underline underline-offset-2" />{" "}
           <NotaNumeroDeColombia />
         </p>
       </header>

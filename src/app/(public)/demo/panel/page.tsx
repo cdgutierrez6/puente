@@ -1,3 +1,4 @@
+import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -37,9 +38,7 @@ export default function PanelDeEjemploPage() {
       </div>
       <p className="mt-6 text-sm text-gray-700">
         Si necesitas ayuda de verdad, llama al{" "}
-        <a href="tel:123" aria-label="Llamar al 123, línea de emergencias" className="font-bold underline">
-          123
-        </a>
+        <EnlaceEmergenciaDelLugar className="font-bold underline" />
         .{" "}
         <Link href="/demo" className="font-semibold text-marca underline">
           Volver al recorrido

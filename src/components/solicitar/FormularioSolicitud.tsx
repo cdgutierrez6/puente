@@ -73,7 +73,7 @@ export function FormularioSolicitud({
   const bloqueaEnvio = sinGuardarPedido || modoDemo;
   const sinBorrador = sinGuardarPedido;
   const [soloDemostracion, setSoloDemostracion] = useState(false);
-  const { municipios, estado: estadoMunicipios, reintentar: reintentarMunicipios } = useMunicipios();
+  const { municipios, estado: estadoMunicipios, reintentar: reintentarMunicipios } = useMunicipios(lugar ? "geo" : "api");
   const [texto, setTexto] = useState("");
   const [municipioTexto, setMunicipioTexto] = useState("");
   const [municipio, setMunicipio] = useState<MunicipioElegido | null>(null);

@@ -28,7 +28,9 @@ export function resolverNumerosEmergencia(
   const registro = paisDelEvento ? registros.find((r) => r.iso2 === normalizar(paisDelEvento)) : undefined;
   if (registro?.confianza === "alta") return { estado: "confirmado", registro };
   if (registro?.confianza === "media") {
-    return { estado: "sin-curar", registro, aviso: AVISO_NUMERO_SIN_CURAR, respaldoGlobal: RESPALDO_GLOBAL };
+    // El respaldo no repite el número local (un país cuyo número ya es 112 o 911).
+    const respaldoGlobal = RESPALDO_GLOBAL.filter((n) => n !== registro.numeroPrincipal);
+    return { estado: "sin-curar", registro, aviso: AVISO_NUMERO_SIN_CURAR, respaldoGlobal };
   }
   return { estado: "sin-certeza", aviso: AVISO_SIN_CERTEZA, respaldoGlobal: RESPALDO_GLOBAL };
 }
