@@ -28,11 +28,11 @@ export function ListaZonas({ zonas }: { zonas: readonly ZonaMapa[] }) {
           </caption>
           <thead className="bg-gray-50 text-xs text-gray-600 sm:uppercase sm:tracking-wide">
             <tr>
-              <th scope="col" className="px-2 py-2 sm:px-3 font-semibold">Zona</th>
-              <th scope="col" className="px-2 py-2 sm:px-3 font-semibold">Nivel</th>
-              <th scope="col" className="px-2 py-2 sm:px-3 text-right font-semibold">Solicitudes</th>
-              <th scope="col" className="hidden px-2 py-2 sm:px-3 text-right font-semibold sm:table-cell">Críticas</th>
-              <th scope="col" className="hidden px-2 py-2 sm:px-3 text-right font-semibold sm:table-cell">Desactualizadas</th>
+              <th scope="col" className="px-1.5 py-2 sm:px-3 font-semibold">Zona</th>
+              <th scope="col" className="px-1.5 py-2 sm:px-3 font-semibold">Nivel</th>
+              <th scope="col" className="px-1.5 py-2 sm:px-3 text-right font-semibold">Solicitudes</th>
+              <th scope="col" className="hidden px-1.5 py-2 sm:px-3 text-right font-semibold sm:table-cell">Críticas</th>
+              <th scope="col" className="hidden px-1.5 py-2 sm:px-3 text-right font-semibold sm:table-cell">Desactualizadas</th>
             </tr>
           </thead>
           <tbody>
@@ -40,7 +40,7 @@ export function ListaZonas({ zonas }: { zonas: readonly ZonaMapa[] }) {
               const nivel = nivelDeZona(z);
               return (
                 <tr key={z.codMpio} className="border-t border-gray-200">
-                  <th scope="row" className="px-2 py-2 sm:px-3 font-semibold">
+                  <th scope="row" className="px-1.5 py-2 sm:px-3 font-semibold">
                     {z.nombre}
                     {z.criticos + z.desactualizados > 0 && (
                       <span className="block text-xs font-normal text-gray-700 sm:hidden">
@@ -48,15 +48,15 @@ export function ListaZonas({ zonas }: { zonas: readonly ZonaMapa[] }) {
                       </span>
                     )}
                   </th>
-                  <td className="px-2 py-2 sm:px-3">
+                  <td className="px-1.5 py-2 sm:px-3">
                     <span className="inline-flex items-center gap-1 sm:gap-2">
                       <MuestraMarcador nivel={nivel} />
                       {NIVELES[nivel].etiqueta}
                     </span>
                   </td>
-                  <td className="px-2 py-2 sm:px-3 text-right tabular-nums">{z.total}</td>
-                  <td className="hidden px-2 py-2 sm:px-3 text-right tabular-nums sm:table-cell">{z.criticos}</td>
-                  <td className="hidden px-2 py-2 sm:px-3 text-right tabular-nums sm:table-cell">{z.desactualizados}</td>
+                  <td className="px-1.5 py-2 sm:px-3 text-right tabular-nums">{z.total}</td>
+                  <td className="hidden px-1.5 py-2 sm:px-3 text-right tabular-nums sm:table-cell">{z.criticos}</td>
+                  <td className="hidden px-1.5 py-2 sm:px-3 text-right tabular-nums sm:table-cell">{z.desactualizados}</td>
                 </tr>
               );
             })}
