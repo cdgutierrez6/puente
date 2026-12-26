@@ -1,5 +1,6 @@
 import { TOKEN_SEGUIMIENTO_DEMO } from "@/core/demo/constantes";
 import { TERMINOS } from "@/content/glosario";
+import { RUTA_PANEL_DE_EJEMPLO } from "@/core/demo/guion-90s";
 
 /**
  * Los 5 pasos del recorrido de 60 s. Se calculan en el SERVIDOR y se pasan al componente cliente
@@ -49,13 +50,14 @@ const TODOS: readonly PasoRecorrido[] = [
     clave: "tomar",
     titulo: `${TERMINOS.tomarCaso} y abre el hilo`,
     descripcion: `Dentro del panel, usa «${TERMINOS.tomarCaso}» en un caso de ejemplo y abre el hilo mediado: así se habla con quien pidió ayuda sin ver su teléfono.`,
-    href: "/panel",
-    etiquetaAccion: "Ir al panel",
+    // La puerta de ejemplo, no /panel: quien llega aquí sin haber entrado caería en el inicio de sesión.
+    href: RUTA_PANEL_DE_EJEMPLO,
+    etiquetaAccion: "Ir al panel de ejemplo",
   },
   {
     clave: "seguimiento",
     titulo: "Míralo como quien pidió ayuda",
-    descripcion: "Este es el enlace privado que recibe la persona: el estado de su caso y la conversación con quien la atiende.",
+    descripcion: "Este es el enlace privado que recibe la persona: el estado de su caso y la conversación con quien la atiende. Aquí ves lo que escribiste en el panel; el «caso de ejemplo» de la portada es este mismo caso en solo lectura.",
     href: `/seguimiento/${TOKEN_SEGUIMIENTO_DEMO}`,
     etiquetaAccion: "Ver el seguimiento",
   },

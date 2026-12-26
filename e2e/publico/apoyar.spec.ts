@@ -12,7 +12,7 @@ test.use({ viewport: { width: 320, height: 640 } });
 
 test("GitHub Sponsors visible, sin scroll horizontal a 320 px y accesible", async ({ page }, info) => {
   await irA(page, "/apoyar");
-  const sponsors = page.locator(`main a[href="${URL_SPONSORS}"]`);
+  const sponsors = page.locator(`main a[href^="${URL_SPONSORS}"]`);
   await expect(sponsors.first()).toBeVisible();
   for (const monto of ["3 USD", "10 USD", "25 USD"]) await expect(sponsors.filter({ hasText: monto })).toBeVisible();
   await expectSinScrollHorizontal(page);

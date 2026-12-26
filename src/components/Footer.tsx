@@ -1,11 +1,13 @@
 import Link from "next/link";
+import { versionDesplegada } from "@/lib/version";
 import { URL_CONTRIBUIR, URL_REPOSITORIO } from "@/content/enlaces-codigo";
 
 /** Pie de página con acceso a la información humanista + aviso de privacidad. */
 export function Footer() {
+  const version = versionDesplegada();
   return (
     <footer className="mt-10 border-t px-6 py-6 text-sm text-[var(--color-tinta-suave-2,#4b5563)]">
-      <nav className="flex flex-wrap gap-x-5 gap-y-2 font-medium">
+      <nav className="flex flex-wrap gap-x-5 font-medium [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center">
         <Link href="/recursos" className="hover:underline">Recursos y emergencias</Link>
         <Link href="/preguntas-frecuentes" className="hover:underline">Preguntas frecuentes</Link>
         <Link href="/ayudar" className="hover:underline">Cómo ayudar</Link>
@@ -19,6 +21,7 @@ export function Footer() {
         tu ayuda (Ley 1581 de 2012) y el contacto de las víctimas nunca es público. Datos por zona:
         DANE · SGC · UNGRD.
       </p>
+      {version && <p className="mt-2 text-xs">Versión desplegada: {version}</p>}
     </footer>
   );
 }

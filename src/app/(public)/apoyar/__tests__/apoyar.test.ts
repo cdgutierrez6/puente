@@ -15,6 +15,7 @@ import {
   URL_LIBRO_EN_GITHUB,
   URL_REPOSITORIO,
   URL_SPONSORS,
+  urlNivelSponsors,
   formatearUsd,
   ingresosDelMes,
   montoACentavos,
@@ -59,7 +60,7 @@ describe("/apoyar: solo un enlace externo de dinero, sin formularios ni recursos
   it("todo enlace externo es el de Sponsors, el código o el libro, y abre sin dar referencia", () => {
     const externos = [...html.matchAll(/<a [^>]*href="(https?:[^"]+)"[^>]*>/g)];
     // Además de los tres enlaces originales, solo las fuentes y evidencias que salen de los datos.
-    const permitidos = new Set([URL_SPONSORS, URL_REPOSITORIO, URL_LIBRO_EN_GITHUB, ...URLS_DE_RENDICION, URL_CONTRIBUIR, URL_ISSUES]);
+    const permitidos = new Set([URL_SPONSORS, ...MONTOS_SPONSORS_USD.map(urlNivelSponsors), URL_REPOSITORIO, URL_LIBRO_EN_GITHUB, ...URLS_DE_RENDICION, URL_CONTRIBUIR, URL_ISSUES]);
     expect(externos.length).toBeGreaterThan(0);
     for (const [etiqueta, href] of externos) {
       expect(permitidos.has(href), href).toBe(true);

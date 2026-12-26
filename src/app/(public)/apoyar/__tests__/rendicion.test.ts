@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { ApoyoVista } from "../ApoyoVista";
 import { HitosApoyo } from "../HitosApoyo";
 import { TablaCostos } from "../TablaCostos";
-import { formatearUsd, LO_QUE_TU_DINERO_NO_HACE, MONTOS_SPONSORS_USD, URL_SPONSORS } from "@/content/apoyo";
+import { formatearUsd, LO_QUE_TU_DINERO_NO_HACE, MONTOS_SPONSORS_USD, URL_SPONSORS, urlNivelSponsors } from "@/content/apoyo";
 import { COSTO_ESTIMADO_MENSUAL_CENTAVOS, ETIQUETA_ESTADO, HITOS, LINEAS_DE_COSTO, TEXTOS_RENDICION } from "@/content/apoyo-hitos";
 
 const texto = (h: string) => h.replace(/<[^>]+>/g, " ").replace(/&[a-z#0-9]+;/g, " ").replace(/\s+/g, " ");
@@ -99,9 +99,11 @@ describe("/apoyar: promesas y jerarquía", () => {
 describe("/apoyar: dinero y accesibilidad", () => {
   const html = vista();
   it("sigue habiendo un solo destino de dinero (GitHub Sponsors: acceso arriba, cada monto y «Cómo apoyar») y ningún formulario", () => {
-    // Dos botones más un enlace por cada monto; todos a la misma dirección, sin parámetros inventados.
+    // Dos botones más un enlace por cada monto; el único parámetro es el nivel real del perfil.
     const enlaces = 2 + MONTOS_SPONSORS_USD.length;
-    expect(html.split(`href="${URL_SPONSORS}"`).length - 1).toBe(enlaces);
+    // Dos botones al perfil y un enlace por monto, cada uno a su nivel.
+    expect(html.split(`href="${URL_SPONSORS}"`).length - 1).toBe(2);
+    for (const monto of MONTOS_SPONSORS_USD) expect(html).toContain(`href="${urlNivelSponsors(monto)}"`);
     expect(html.indexOf(`href="${URL_SPONSORS}"`)).toBeLessThan(html.indexOf(TEXTOS_RENDICION.tituloHitos));
     expect(html).not.toMatch(/<form|<input|<button|<script/);
     expect(html.match(/github\.com\/sponsors/g)?.length).toBe(enlaces);

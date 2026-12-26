@@ -7,6 +7,13 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
 
 ## [Sin publicar]
 
+### Corregido
+- El paso 4 de `/demo` lleva al panel de ejemplo y no al inicio de sesión.
+- En `/apoyar`, cada monto abre su nivel mensual en GitHub Sponsors.
+- El menú ya no se sale de la pantalla del celular; enlaces del pie de 44 px; comandos de la portada
+  y enlaces de costos sin desborde ni palabras partidas; el detalle del mapa evita tapar zonas vecinas.
+- El pie muestra la versión desplegada (solo donde Vercel informa el commit).
+
 ### Cambiado
 - **Licencia:** de MIT a AGPL-3.0-only. Quien ofrezca una versión modificada como servicio por
   red debe publicar el código de sus cambios. Las versiones hasta el commit `bee5c34`

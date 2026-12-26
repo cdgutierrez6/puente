@@ -46,7 +46,7 @@ export function Participar() {
             </h2>
             <p className="mt-2">{CORRELO.introduccion}</p>
             {/* Con scroll propio y enfocable: a 320 px el comando largo no debe ensanchar la página. */}
-            <pre tabIndex={0} aria-label="Comandos para correr Puente" className="mt-3 overflow-x-auto rounded-control border border-linea-suave bg-papel p-3 text-sm">
+            <pre tabIndex={0} aria-label="Comandos para correr Puente" className="mt-3 overflow-x-auto whitespace-pre-wrap wrap-anywhere rounded-control border border-linea-suave bg-papel p-3 text-sm">
               <code>{CORRELO.comandos.join("\n")}</code>
             </pre>
             <p className="mt-2 text-sm text-tinta-suave-2">{CORRELO.estado}</p>

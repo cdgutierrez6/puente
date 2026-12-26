@@ -22,6 +22,17 @@ export const URL_LIBRO_EN_GITHUB = urlEnRepo("data/fondos.csv");
 export const MONTOS_SPONSORS_USD = [3, 10, 25] as const;
 
 /**
+ * Identificador de cada nivel MENSUAL del perfil (leídos de la página pública de Sponsors el
+ * 2026-12-26). Si en GitHub se borra o recrea un nivel, su id cambia y hay que actualizarlo aquí.
+ */
+const ID_NIVEL_SPONSORS: Record<(typeof MONTOS_SPONSORS_USD)[number], number> = { 3: 697032, 10: 697033, 25: 697037 };
+
+/** Enlace que abre GitHub Sponsors con ese nivel ya elegido (GitHub pide iniciar sesión). */
+export function urlNivelSponsors(monto: (typeof MONTOS_SPONSORS_USD)[number]): string {
+  return `${URL_SPONSORS}/sponsorships?tier_id=${ID_NIVEL_SPONSORS[monto]}`;
+}
+
+/**
  * Tier para organizaciones. `precioUsd` es `null` porque el precio es una decisión pendiente del
  * dueño del proyecto (D9); inventar una cifra aquí sería publicar un dato sin fuente.
  */
