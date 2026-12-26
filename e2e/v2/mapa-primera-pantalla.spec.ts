@@ -35,3 +35,23 @@ for (const [nombre, vista] of [["celular", VISTA_MOVIL], ["escritorio", VISTA_ES
     });
   });
 }
+
+test("a 320 px la lista muestra entera la columna Solicitudes, sin desplazar de lado", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await irA(page, "/mapa");
+  await page.getByRole("button", { name: "Lista" }).click();
+  const region = page.getByRole("region", { name: "Tabla de zonas, desplazable" });
+  await expect(region.getByRole("columnheader", { name: "Solicitudes" })).toBeVisible();
+  expect(await region.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+});
+
+test("en / y /mapa el 123 se rotula como de Colombia y lleva a elegir otro país", async ({ page }) => {
+  for (const ruta of ["/", "/mapa"]) {
+    await irA(page, ruta);
+    const aviso = page.getByRole("region", { name: "Aviso de seguridad" });
+    await expect(aviso).toContainText("en Colombia");
+    await expect(page.getByRole("main")).toContainText("en Colombia");
+  }
+  await page.getByRole("main").getByRole("link", { name: "¿Estás en otro país?" }).click();
+  await expect(page.getByRole("navigation", { name: /país/i })).toBeVisible();
+});

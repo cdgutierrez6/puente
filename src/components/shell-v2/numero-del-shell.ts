@@ -16,6 +16,15 @@ export function rutaHonraPais(pathname: string): boolean {
 }
 
 /**
+ * Cierto donde el número del shell es el de Colombia porque la ruta no sabe dónde está la persona
+ * (/, /mapa…), aunque antes haya elegido otro país: allí el número debe ir rotulado "en Colombia"
+ * con la forma de cambiarlo (`NotaNumeroDeColombia`). Pura.
+ */
+export function numeroSoloValeEnColombia(pathname: string): boolean {
+  return !rutaHonraPais(pathname);
+}
+
+/**
  * Qué número ofrece el shell en una ruta. Solo las rutas de `RUTAS_QUE_HONRAN_PAIS` leen `?pais=`:
  * allí la persona dice que no está en Colombia, y el shell no puede seguir ofreciendo el 123 por
  * encima del número que la página sí resuelve. En otras rutas el parámetro no significa nada.

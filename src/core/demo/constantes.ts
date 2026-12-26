@@ -62,9 +62,9 @@ export const CLAVE_CASO_RECORRIDO = "66001:0";
 export const ID_CASO_EJEMPLO = idDemo(`caso:${CLAVE_CASO_RECORRIDO}`);
 
 /**
- * Mensajes SEMBRADOS del hilo del caso de ejemplo: los únicos que muestra su enlace público. Lo que un
- * visitante escriba desde el panel de la demo se ve en el panel, nunca en ese enlace. `datos.test.ts`
- * falla si el seed cambia sus mensajes sin actualizar esta lista.
+ * Mensajes SEMBRADOS del hilo del caso de ejemplo: los únicos que muestra su enlace de solo lectura
+ * (`TOKEN_EJEMPLO_SOLO_LECTURA`). `datos.test.ts` falla si el seed cambia sus mensajes sin
+ * actualizar esta lista.
  */
 export const IDS_MENSAJES_CASO_EJEMPLO: ReadonlySet<string> = new Set(
   [0, 1, 2, 3].map((n) => idDemo(`mensaje:abierto:${n}`)),

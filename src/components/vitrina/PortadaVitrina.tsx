@@ -6,6 +6,7 @@ import { ENLACE_CASO_EJEMPLO, RUTA_CASO_EJEMPLO } from "@/core/demo/caso-ejemplo
 import { Boton, Icono } from "@/components/ui";
 import { COMO_FUNCIONA, ENLACE_ESTADO_PILOTO, FAQ_INICIO, HECHOS_CONFIANZA, RESPUESTA_DIRECTA, TARJETAS_ROL } from "@/content/inicio";
 import { NUMERO_EMERGENCIA_SHELL } from "@/components/shell-v2";
+import { NotaNumeroDeColombia } from "@/components/NotaNumeroDeColombia";
 import { ACCIONES_HEROE, ACCIONES_URGENTES, APOYO, HECHOS_COMPROBABLES, HEROE, LINEA_EMERGENCIA, PARA_EMPRESAS, SECCION_DEMO } from "./contenido";
 import { ANCLA_DEMO, RUTA_EMPRESAS, URL_SPONSORS } from "./enlaces";
 import { HeroePuente } from "./HeroePuente";
@@ -40,7 +41,8 @@ export function PortadaVitrina() {
               >
                 <Icono nombre="telefono" tamano={16} />
                 {LINEA_EMERGENCIA.accion}
-              </a>
+              </a>{" "}
+              <NotaNumeroDeColombia />
             </p>
             <ul aria-label="Ayuda urgente" className="m-0 mt-1 grid max-w-sm list-none grid-cols-2 gap-2 p-0">
               {ACCIONES_URGENTES.map((a) => (

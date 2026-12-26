@@ -20,18 +20,19 @@ export function ListaZonas({ zonas }: { zonas: readonly ZonaMapa[] }) {
         aria-label="Tabla de zonas, desplazable"
         className="mt-3 overflow-x-auto rounded-tarjeta border border-gray-200"
       >
-        {/* En celular caben tres columnas; críticas y desactualizadas bajan al nombre de la zona. */}
+        {/* En celular caben tres columnas; críticas y desactualizadas bajan al nombre de la zona. A 320 px
+            solo entran las tres con menos relleno y sin encabezados en mayúsculas (lo fija un E2E). */}
         <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">
             Zonas ordenadas de la más crítica a la menos crítica, con su total de solicitudes activas.
           </caption>
-          <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-600">
+          <thead className="bg-gray-50 text-xs text-gray-600 sm:uppercase sm:tracking-wide">
             <tr>
-              <th scope="col" className="px-3 py-2 font-semibold">Zona</th>
-              <th scope="col" className="px-3 py-2 font-semibold">Nivel</th>
-              <th scope="col" className="px-3 py-2 text-right font-semibold">Solicitudes</th>
-              <th scope="col" className="hidden px-3 py-2 text-right font-semibold sm:table-cell">Críticas</th>
-              <th scope="col" className="hidden px-3 py-2 text-right font-semibold sm:table-cell">Desactualizadas</th>
+              <th scope="col" className="px-2 py-2 sm:px-3 font-semibold">Zona</th>
+              <th scope="col" className="px-2 py-2 sm:px-3 font-semibold">Nivel</th>
+              <th scope="col" className="px-2 py-2 sm:px-3 text-right font-semibold">Solicitudes</th>
+              <th scope="col" className="hidden px-2 py-2 sm:px-3 text-right font-semibold sm:table-cell">Críticas</th>
+              <th scope="col" className="hidden px-2 py-2 sm:px-3 text-right font-semibold sm:table-cell">Desactualizadas</th>
             </tr>
           </thead>
           <tbody>
@@ -39,7 +40,7 @@ export function ListaZonas({ zonas }: { zonas: readonly ZonaMapa[] }) {
               const nivel = nivelDeZona(z);
               return (
                 <tr key={z.codMpio} className="border-t border-gray-200">
-                  <th scope="row" className="px-3 py-2 font-semibold">
+                  <th scope="row" className="px-2 py-2 sm:px-3 font-semibold">
                     {z.nombre}
                     {z.criticos + z.desactualizados > 0 && (
                       <span className="block text-xs font-normal text-gray-700 sm:hidden">
@@ -47,15 +48,15 @@ export function ListaZonas({ zonas }: { zonas: readonly ZonaMapa[] }) {
                       </span>
                     )}
                   </th>
-                  <td className="px-3 py-2">
-                    <span className="inline-flex items-center gap-2">
+                  <td className="px-2 py-2 sm:px-3">
+                    <span className="inline-flex items-center gap-1 sm:gap-2">
                       <MuestraMarcador nivel={nivel} />
                       {NIVELES[nivel].etiqueta}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums">{z.total}</td>
-                  <td className="hidden px-3 py-2 text-right tabular-nums sm:table-cell">{z.criticos}</td>
-                  <td className="hidden px-3 py-2 text-right tabular-nums sm:table-cell">{z.desactualizados}</td>
+                  <td className="px-2 py-2 sm:px-3 text-right tabular-nums">{z.total}</td>
+                  <td className="hidden px-2 py-2 sm:px-3 text-right tabular-nums sm:table-cell">{z.criticos}</td>
+                  <td className="hidden px-2 py-2 sm:px-3 text-right tabular-nums sm:table-cell">{z.desactualizados}</td>
                 </tr>
               );
             })}

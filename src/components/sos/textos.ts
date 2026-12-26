@@ -33,7 +33,7 @@ export const TEXTO_OTRA_NECESIDAD = "¿No es una emergencia, sino que necesitas 
 export const ENLACE_OTRA_NECESIDAD = { href: "/solicitar", texto: "Pedir ayuda a Puente" } as const;
 
 export const ENLACE_CAMBIAR_PAIS = "¿No estás en Colombia? Cambiar";
-export const ANCLA_FUERA_DE_COLOMBIA = "fuera-de-colombia";
+export { ANCLA_FUERA_DE_COLOMBIA } from "../../content/emergencia/cambiar-pais";
 export const TEXTO_ELEGIR_PAIS = "Elige el país para ver sus números";
 
 /** Aviso al quedarse sin conexión en una pantalla de emergencia. No promete que la app funcione sin red. */

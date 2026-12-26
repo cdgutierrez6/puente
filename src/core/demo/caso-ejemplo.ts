@@ -4,20 +4,30 @@
  */
 
 /**
- * Token de seguimiento del caso de ejemplo para recorrer la vista de la víctima. Es público a
- * propósito (el recorrido de 60 s enlaza a él) y solo abre un caso ficticio. En BD solo vive su
+ * Token de seguimiento del caso de ejemplo, el del recorrido /demo: se puede escribir en su hilo para
+ * ver el ida y vuelta entre el panel y el enlace. Solo abre un caso ficticio. En BD solo vive su
  * sha256, igual que un token real.
  */
 export const TOKEN_SEGUIMIENTO_DEMO = "demo-seguimiento-ejemplo-sin-datos-reales-1";
 
-export const RUTA_CASO_EJEMPLO = `/seguimiento/${TOKEN_SEGUIMIENTO_DEMO}`;
+/**
+ * ALIAS de solo lectura del mismo caso, para los enlaces que ve cualquiera (portada, /solicitar):
+ * publica solo los mensajes sembrados y no recibe escrituras. No existe en la BD (el servidor lo
+ * resuelve a `TOKEN_SEGUIMIENTO_DEMO`). Tiene el formato de un token real (43 caracteres).
+ */
+export const TOKEN_EJEMPLO_SOLO_LECTURA = "demo-seguimiento-ejemplo-solo-lectura-00001";
 
-export const esCasoEjemplo = (token: string): boolean => token === TOKEN_SEGUIMIENTO_DEMO;
+export const RUTA_CASO_EJEMPLO = `/seguimiento/${TOKEN_EJEMPLO_SOLO_LECTURA}`;
 
 /**
- * El enlace del caso de ejemplo es público (sale en la portada): todo lo que se guardara en su hilo
- * lo vería cualquiera. Por eso es de SOLO LECTURA y responder es una prueba que no sale del navegador.
+ * FUENTE ÚNICA de qué caso abre el enlace de una URL y con qué permisos. La pantalla y la API la
+ * usan: un token que no es el alias se resuelve a sí mismo, con lectura y escritura.
  */
+export function resolverEnlaceSeguimiento(token: string): { tokenDelCaso: string; soloLectura: boolean } {
+  const soloLectura = token === TOKEN_EJEMPLO_SOLO_LECTURA;
+  return { tokenDelCaso: soloLectura ? TOKEN_SEGUIMIENTO_DEMO : token, soloLectura };
+}
+
 export const AVISO_EJEMPLO_SOLO_LECTURA =
   "Este es un caso de ejemplo de solo lectura. Puedes probar a responder: no se envía ni se guarda.";
 

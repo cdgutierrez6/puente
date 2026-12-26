@@ -1,7 +1,8 @@
 "use client";
 
 import { Fragment } from "react";
-import { useNumerosDelShell } from "@/components/shell-v2/useNumeroDelShell";
+import { useNumeroSoloValeEnColombia, useNumerosDelShell } from "@/components/shell-v2/useNumeroDelShell";
+import { ETIQUETA_EN_COLOMBIA } from "@/content/emergencia/cambiar-pais";
 
 /**
  * El número de emergencia en medio de una frase (p. ej. el aviso de demo). Lo decide la misma
@@ -10,7 +11,8 @@ import { useNumerosDelShell } from "@/components/shell-v2/useNumeroDelShell";
  */
 export function EnlaceEmergenciaDelLugar({ className }: { className?: string }) {
   const numeros = useNumerosDelShell();
-  return numeros.map((numero, i) => (
+  const soloColombia = useNumeroSoloValeEnColombia();
+  const enlaces = numeros.map((numero, i) => (
     <Fragment key={numero}>
       {i > 0 && " o al "}
       <a href={`tel:${numero}`} className={className}>
@@ -18,4 +20,6 @@ export function EnlaceEmergenciaDelLugar({ className }: { className?: string }) 
       </a>
     </Fragment>
   ));
+  // La forma de cambiar de país la da la barra de emergencia, que está en la misma pantalla.
+  return soloColombia ? <>{enlaces} {ETIQUETA_EN_COLOMBIA}</> : enlaces;
 }

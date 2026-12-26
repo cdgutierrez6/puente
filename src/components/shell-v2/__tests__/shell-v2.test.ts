@@ -24,7 +24,8 @@ import { fijarApariencia } from "../acciones";
 import { Apariencia } from "../Apariencia";
 import { COOKIE_APARIENCIA, OPCIONES_APARIENCIA, leerApariencia } from "../temas";
 import { BarraEmergencia } from "../BarraEmergencia";
-import { NUMERO_EMERGENCIA_SHELL, numeroDelShellPara } from "../numero-del-shell";
+import { NUMERO_EMERGENCIA_SHELL, numeroDelShellPara, numeroSoloValeEnColombia } from "../numero-del-shell";
+import { RUTA_CAMBIAR_PAIS } from "@/content/emergencia/cambiar-pais";
 import { BarraInferior } from "../BarraInferior";
 import { CabeceraV2 } from "../CabeceraV2";
 import { ENLACES_RAPIDOS, GRUPOS_MENU, esRutaActiva, esRutaPersonaAfectada, pestanasInferiores, rutaMiCaso } from "../navegacion";
@@ -213,5 +214,23 @@ describe("layout público: v1 intacto, v2 opcional", () => {
     expect([...orden].sort((a, b) => a - b)).toEqual(orden);
     expect(out).toContain('href="tel:123"');
     expect(out).toContain("<footer");
+  });
+});
+
+describe("el 123 nunca se presenta como número de otro país", () => {
+  it.each(["/", "/mapa", "/recursos", "/seguimiento/tok"])("en %s (no sabe el país) hay que aclarar que es de Colombia", (ruta) => {
+    expect(numeroSoloValeEnColombia(ruta)).toBe(true);
+  });
+
+  it.each(["/sos", "/sos/cerca", "/solicitar"])("en %s el número ya sigue al país elegido", (ruta) => {
+    expect(numeroSoloValeEnColombia(ruta)).toBe(false);
+  });
+
+  it("las dos barras de emergencia lo dicen y enlazan al selector de país", () => {
+    for (const barra of [BarraEmergencia, SafetyBanner]) {
+      const out = html(createElement(barra));
+      expect(texto(out)).toMatch(/en Colombia\s*\.\s*¿Estás en otro país\?/);
+      expect(out).toContain(`href="${RUTA_CAMBIAR_PAIS}"`);
+    }
   });
 });

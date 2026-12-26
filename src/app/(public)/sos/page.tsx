@@ -18,6 +18,7 @@ import { EntradasAtrapado } from "@/components/sos-atrapado/EntradasAtrapado";
 import { OPCIONES_PAIS, PAIS_ATENDIDO } from "@/components/solicitar-v2/respuestas";
 import { Boton } from "@/components/ui";
 import { TEXTO_NO_REGISTRADA } from "@/content/solicitud-no-registrada";
+import { ELEGIR_PAIS_PARAM } from "@/content/emergencia/cambiar-pais";
 import { numeroPrincipalParaMostrar, paisDeParametro, resolverNumerosEmergencia } from "@/content/emergencia";
 
 export const metadata: Metadata = {
@@ -33,8 +34,13 @@ export const metadata: Metadata = {
  * El país sale de la ubicación del EVENTO (`?pais=`), nunca del idioma del navegador. Sin dato:
  * Colombia, único país donde opera Puente.
  */
-export default async function SosPage({ searchParams }: { searchParams: Promise<{ pais?: string | string[] }> }) {
-  const pais = paisDeParametro((await searchParams).pais);
+export default async function SosPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ pais?: string | string[]; elegir?: string | string[] }>;
+}) {
+  const consulta = await searchParams;
+  const pais = paisDeParametro(consulta.pais);
   const numeros = resolverNumerosEmergencia(pais);
   const numeroParaCompartir = numeroPrincipalParaMostrar(numeros);
   const respaldo = resolverNumerosEmergencia(null);
@@ -73,7 +79,8 @@ export default async function SosPage({ searchParams }: { searchParams: Promise<
         </Boton>
       </section>
 
-      <details className="text-base">
+      {/* Quien llega a cambiar de país (desde /, /mapa…) la encuentra abierta en cualquier navegador. */}
+      <details className="text-base" open={consulta.elegir === ELEGIR_PAIS_PARAM}>
         <summary className="min-h-11 cursor-pointer font-semibold">Estoy fuera de Colombia</summary>
         <div className="mt-2 space-y-2">
           <p id={ANCLA_FUERA_DE_COLOMBIA} className="scroll-mt-16">

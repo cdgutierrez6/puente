@@ -7,7 +7,7 @@ import { hashToken } from "@/lib/token";
 import { esTokenSeguimientoValido } from "@/lib/ratelimit-claves";
 import { CUERPO_MAX } from "@/core/relay/contract";
 import { MENSAJE_TEXTO_LIBRE_EN_DEMO } from "@/core/demo/guardias";
-import { AVISO_EJEMPLO_SOLO_LECTURA, esCasoEjemplo } from "@/core/demo/caso-ejemplo";
+import { AVISO_EJEMPLO_SOLO_LECTURA, resolverEnlaceSeguimiento } from "@/core/demo/caso-ejemplo";
 
 /**
  * POST /api/seguimiento/[token] — la VÍCTIMA (autenticada por su token de seguimiento) responde en
@@ -26,9 +26,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   // vencido para no distinguir "mal formado" de "no existe".
   if (!esTokenSeguimientoValido(token)) return Response.json({ error: "Enlace inválido o vencido" }, { status: 404 });
 
-  // El caso de ejemplo no recibe escrituras. Va ANTES de los límites: así ningún visitante puede
+  // El alias de solo lectura no recibe escrituras. Va ANTES de los límites: así ningún visitante puede
   // gastar un cupo que compartirían todos.
-  if (esCasoEjemplo(token)) return Response.json({ error: AVISO_EJEMPLO_SOLO_LECTURA }, { status: 403 });
+  if (resolverEnlaceSeguimiento(token).soloLectura) return Response.json({ error: AVISO_EJEMPLO_SOLO_LECTURA }, { status: 403 });
 
   // Anti-flood grueso por IP (alto: no debe alcanzar a un albergue lleno de víctimas legítimas).
   // Ambos límites fallan CERRADO y responden 429/503 con Retry-After SIN tocar la BD de casos.

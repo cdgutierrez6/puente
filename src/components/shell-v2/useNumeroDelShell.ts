@@ -2,7 +2,7 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { hrefConPaisDelShell, numerosDelShellPara, paisEfectivoDelShell } from "./numero-del-shell";
+import { hrefConPaisDelShell, numeroSoloValeEnColombia, numerosDelShellPara, paisEfectivoDelShell } from "./numero-del-shell";
 import { leerPaisActivo, leerPaisActivoEnServidor, suscribirPaisActivo } from "./pais-activo";
 
 /**
@@ -22,6 +22,11 @@ export function useNumerosDelShell(): readonly string[] {
   const paisUrl = useSearchParams()?.get("pais") ?? null;
   const paisActivo = useSyncExternalStore(suscribirPaisActivo, leerPaisActivo, leerPaisActivoEnServidor);
   return numerosDelShellPara(pathname, paisEfectivoDelShell(pathname, paisUrl, paisActivo));
+}
+
+/** ¿Hay que aclarar que el número del shell es el de Colombia? (ver `numeroSoloValeEnColombia`). */
+export function useNumeroSoloValeEnColombia(): boolean {
+  return numeroSoloValeEnColombia(usePathname() ?? "");
 }
 
 /** Devuelve la función que añade a un enlace interno el país que manda en el shell (ver `hrefConPaisDelShell`). */

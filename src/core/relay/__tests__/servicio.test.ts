@@ -248,11 +248,11 @@ describe("enviarMensajeOrg — lint anti-estafa", () => {
   });
 });
 
-describe("listarHilosVictima — el enlace público del caso de ejemplo solo publica lo sembrado", () => {
+describe("listarHilosVictima — soloSembrados (enlace de solo lectura del ejemplo)", () => {
   const [SEMBRADO] = IDS_MENSAJES_CASO_EJEMPLO;
   const fila = (id: string) => ({ id, emisor: "ORG", cuerpo: id, creadoEn: AHORA, estadoEntrega: "ENTREGADO" });
 
-  async function idsPublicados(casoId: string) {
+  async function idsPublicados(soloSembrados?: boolean) {
     const db = {
       caso: {
         findUnique: vi.fn().mockResolvedValue({
@@ -265,15 +265,15 @@ describe("listarHilosVictima — el enlace público del caso de ejemplo solo pub
       relayMessage: { findMany: vi.fn().mockResolvedValue([fila(SEMBRADO), fila("escrito-por-un-visitante")]) },
     };
     const [hilo] = await crearServicioRelay({ prisma: db as unknown as PrismaClient, ahora: AHORA, modo: "demo" })
-      .listarHilosVictima({ casoId });
+      .listarHilosVictima({ casoId: ID_CASO_EJEMPLO, soloSembrados });
     return hilo.mensajes.map((m) => m.id);
   }
 
   it("oculta lo que un visitante escribió", async () => {
-    expect(await idsPublicados(ID_CASO_EJEMPLO)).toEqual([SEMBRADO]);
+    expect(await idsPublicados(true)).toEqual([SEMBRADO]);
   });
 
-  it("cualquier otro caso muestra la conversación completa", async () => {
-    expect(await idsPublicados("otro-caso")).toEqual([SEMBRADO, "escrito-por-un-visitante"]);
+  it("sin pedirlo (el enlace original del recorrido y todo caso real) muestra la conversación completa", async () => {
+    expect(await idsPublicados()).toEqual([SEMBRADO, "escrito-por-un-visitante"]);
   });
 });
