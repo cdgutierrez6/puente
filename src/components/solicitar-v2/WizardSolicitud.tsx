@@ -5,9 +5,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AvisoPlegable } from "../AvisoPlegable";
 import { Aviso, Boton } from "../ui";
 import { useUbicacion } from "../../lib/geoloc";
+import { ENLACE_CASO_EJEMPLO, RUTA_CASO_EJEMPLO } from "../../core/demo/caso-ejemplo";
 import { Confirmacion, type ResultadoSolicitud } from "../solicitar/Confirmacion";
 import type { ErrorEnvio } from "../solicitar/validacion";
 import { ContadorPasos } from "./ContadorPasos";
+import { atenderNavegacion, marcarEntrada, registrarPaso } from "./historial-pasos";
 import { ConfirmacionDemo } from "./ConfirmacionDemo";
 import { enviarSolicitud, guardarCredenciales, ubicacionDeEstado } from "./enviar";
 import { HREF_FORMULARIO_ESCRITO } from "./formulario";
@@ -82,7 +84,39 @@ export function WizardSolicitud({ modoDemo, paisInicial }: { modoDemo: boolean; 
     setError(null);
   }, []);
 
+  // Atrás/Adelante del navegador cambian de paso sin perder lo elegido (el componente sigue montado).
+  const situacionRef = useRef({ paso, r, modoDemo, hayConfirmacion: false });
+  useEffect(() => {
+    situacionRef.current = { paso, r, modoDemo, hayConfirmacion: final !== null };
+  });
+  useEffect(() => {
+    // La restauración de scroll del navegador pisaba el salto al título del paso al volver atrás.
+    const restauracion = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    marcarEntrada(window.history);
+    const alNavegar = (e: PopStateEvent) => {
+      const destino = atenderNavegacion(window.history, e.state, situacionRef.current);
+      if (destino === null) return;
+      setError(null);
+      setPaso(destino);
+      setEnfocar(true);
+    };
+    window.addEventListener("popstate", alNavegar);
+    return () => {
+      window.removeEventListener("popstate", alNavegar);
+      window.history.scrollRestoration = restauracion;
+    };
+  }, []);
+
+  // Al cambiar de paso se sube hasta el contador: las opciones ganan el alto que ocupaban los avisos.
+  // Corre después del foco que pone `Paso` en el título (los efectos del hijo van primero).
+  const inicioPasoRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (enfocar) inicioPasoRef.current?.scrollIntoView({ block: "start" });
+  }, [paso, enfocar]);
+
   function irA(destino: PasoWizard) {
+    if (destino !== paso) registrarPaso(window.history, paso, destino);
     setError(null);
     setPaso(destino);
     setEnfocar(true);
@@ -143,16 +177,23 @@ export function WizardSolicitud({ modoDemo, paisInicial }: { modoDemo: boolean; 
   // Atajo del caso simple: con lugar y necesidad ya hay lo mínimo; personas y ubicación son opcionales.
   const puedeEnviarYa = paso === PASO_NECESIDAD && r.categorias.length > 0;
 
+  // En el paso 1 va arriba; en los demás, al final: así las opciones quedan a la vista sin bajar.
+  const presentacion = (
+    <>
+      <p className="text-base">{T.intro}</p>
+      <p>
+        <a href={hrefConPais(HREF_FORMULARIO_ESCRITO, r.pais)} className="inline-flex min-h-11 items-center text-base font-semibold underline underline-offset-2">
+          {T.escribirEnVezDeElegir}
+        </a>
+      </p>
+    </>
+  );
+
   return (
     <main id="contenido" className="mx-auto flex w-full max-w-xl flex-col gap-5 px-4 pt-6 pb-4 sm:px-6">
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold">{T.titulo}</h1>
-        <p className="text-base">{T.intro}</p>
-        <p>
-          <a href={hrefConPais(HREF_FORMULARIO_ESCRITO, r.pais)} className="inline-flex min-h-11 items-center text-base font-semibold underline underline-offset-2">
-            {T.escribirEnVezDeElegir}
-          </a>
-        </p>
+        {paso === PASO_LUGAR && presentacion}
       </header>
 
       {modoDemo && (
@@ -166,7 +207,9 @@ export function WizardSolicitud({ modoDemo, paisInicial }: { modoDemo: boolean; 
         </Aviso>
       )}
 
-      <ContadorPasos paso={paso} modoDemo={modoDemo} />
+      <div ref={inicioPasoRef} className="scroll-mt-16">
+        <ContadorPasos paso={paso} modoDemo={modoDemo} />
+      </div>
 
       {paso === PASO_LUGAR && <PasoLugar r={r} cambiar={cambiar} error={error} enfocar={enfocar} />}
       {paso === PASO_NECESIDAD && <PasoNecesidad r={r} cambiar={cambiar} error={error} enfocar={enfocar} />}
@@ -196,9 +239,9 @@ export function WizardSolicitud({ modoDemo, paisInicial }: { modoDemo: boolean; 
         </div>
       )}
 
-      {/* Pie fijo en el móvil: los botones siempre al alcance del pulgar. Se pega ENCIMA de la barra inferior
-          (variable que fija BarraInferior); en md+ no hay barra y se pega al borde. */}
-      <div className="sticky bottom-[var(--alto-barra-inferior,0px)] md:bottom-0 -mx-4 flex flex-col gap-2 bg-[var(--color-papel,#ffffff)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6">
+      {/* Botones del paso, al final de las opciones y SIN fijar en ningún tamaño: una banda fija tapaba
+          opciones y la alerta de llamada, también en pantallas altas (e2e/v2/chrome-movil.spec.ts). */}
+      <div className="[&_button]:scroll-mb-[var(--alto-barra-inferior,0px)] -mx-4 flex flex-col gap-2 bg-[var(--color-papel,#ffffff)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:-mx-6 sm:px-6">
         {paso === PASO_REVISION ? (
           <Boton tamano="grande" anchoCompleto cargando={enviando} onClick={() => void enviar()}>
             {enviando ? T.enviando : T.enviar}
@@ -224,6 +267,16 @@ export function WizardSolicitud({ modoDemo, paisInicial }: { modoDemo: boolean; 
           {enviando ? T.enviando : ""}
         </p>
       </div>
+
+      {paso !== PASO_LUGAR && <div>{presentacion}</div>}
+      {/* Al final: arriba empujaría las opciones de «¿Dónde estás?» fuera de la primera pantalla. */}
+      {modoDemo && (
+        <p>
+          <a href={RUTA_CASO_EJEMPLO} className="inline-flex min-h-11 items-center text-base font-semibold underline underline-offset-2">
+            {ENLACE_CASO_EJEMPLO}
+          </a>
+        </p>
+      )}
     </main>
   );
 }

@@ -129,3 +129,23 @@ export function contarPorNivel(zonas: readonly Pick<ZonaMapa, "total" | "critico
   for (const z of zonas) cuentas[nivelDeZona(z)] += 1;
   return cuentas;
 }
+
+export interface FiltroZonas {
+  /** `null` = todos los niveles. */
+  nivel: NivelZona | null;
+  /** Parte del nombre del municipio, sin importar tildes ni mayúsculas. */
+  texto: string;
+}
+
+export const SIN_FILTRO: FiltroZonas = { nivel: null, texto: "" };
+
+const normalizar = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().trim();
+
+/**
+ * Solo OCULTA zonas ya publicadas: nunca parte sus cifras en subgrupos (p. ej. por tipo de
+ * necesidad), porque un subgrupo puede quedar por debajo del piso de k-anonimato.
+ */
+export function filtrarZonas(zonas: readonly ZonaMapa[], { nivel, texto }: FiltroZonas): ZonaMapa[] {
+  const buscado = normalizar(texto);
+  return zonas.filter((z) => (nivel === null || nivelDeZona(z) === nivel) && normalizar(z.nombre).includes(buscado));
+}

@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
+import { AvisoSinConexion } from "@/components/sos/AvisoSinConexion";
 import { HazEstoAhora } from "@/components/sos-atrapado/HazEstoAhora";
+import { HerramientasUbicacion } from "@/components/sos-atrapado/HerramientasUbicacion";
 import { LlamarPrimero } from "@/components/sos-atrapado/LlamarPrimero";
 import { prepararGuiaAtrapado } from "@/components/sos-atrapado/guia-atrapado";
-import { rutaConPais } from "@/components/sos-atrapado/rutas";
 import {
   AYUDA_LLAMAR,
-  BOTON_DICTAR,
-  BOTON_ENVIAR_UBICACION,
-  RUTAS_ATRAPADO,
   TEXTO_APOYO_NO_PRINCIPAL,
   TEXTO_SIN_RED,
   TEXTOS_AVISO_HONESTO,
@@ -15,7 +13,6 @@ import {
   TITULO_AVISO_HONESTO,
 } from "@/components/sos-atrapado/textos";
 import { TEXTO_NADA_SE_GUARDA } from "@/components/sos/textos";
-import { clasesBoton } from "@/components/ui";
 import { PIE_TARJETA } from "@/content/atrapado/tarjeta-5-lineas";
 import { paisDeParametro, resolverNumerosEmergencia } from "@/content/emergencia";
 
@@ -46,12 +43,8 @@ export default async function AtrapadoPage({ searchParams }: { searchParams: Pro
         <h1 className="text-2xl font-bold sm:text-3xl">{TITULO_A1}</h1>
         {/* La llamada va ANTES de todo lo demás: es lo primero que se puede enfocar y tocar. */}
         <LlamarPrimero numeros={numeros} />
-        <a href={rutaConPais(RUTAS_ATRAPADO.ubicacion, pais)} className={clasesBoton("primario", "grande", true)}>
-          {BOTON_ENVIAR_UBICACION}
-        </a>
-        <a href={rutaConPais(RUTAS_ATRAPADO.dictar, pais)} className={clasesBoton("secundario", "grande", true)}>
-          {BOTON_DICTAR}
-        </a>
+        <AvisoSinConexion />
+        <HerramientasUbicacion pais={pais} />
         <p className="text-base">{AYUDA_LLAMAR}</p>
         {/* A3 "Ayudar a que me encuentren" (T10.11): se añade aquí cuando exista su ruta y su bandera. */}
       </div>

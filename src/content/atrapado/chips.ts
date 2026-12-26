@@ -32,7 +32,7 @@ export const OPCIONES_VEHICULO = [
 export type SubescenarioVehiculo = (typeof OPCIONES_VEHICULO)[number]["id"];
 
 /** Cuando no se muestran consejos: solo llamar. `{NUMERO_EMERGENCIA}` lo resuelve el registro de números. */
-export const TEXTO_SOLO_LLAMAR = "Para este caso no mostramos consejos. Llama al {NUMERO_EMERGENCIA} y di dónde estás.";
+export const TEXTO_SOLO_LLAMAR = "Para este caso no mostramos consejos específicos. Llama al {NUMERO_EMERGENCIA} y di dónde estás.";
 
 /** C-A14: la honestidad de no rellenar con consejos de prensa (09 §0 #2). No es un consejo: no da instrucciones. */
 export const TEXTO_SIN_GUIA_OFICIAL =

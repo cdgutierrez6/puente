@@ -32,6 +32,14 @@ export const TEXTO_ENLACE_SALE_DE_PUENTE =
 export const TEXTO_OTRA_NECESIDAD = "¿No es una emergencia, sino que necesitas agua, comida o un lugar donde quedarte?";
 export const ENLACE_OTRA_NECESIDAD = { href: "/solicitar", texto: "Pedir ayuda a Puente" } as const;
 
+export const ENLACE_CAMBIAR_PAIS = "¿No estás en Colombia? Cambiar";
+export { ANCLA_FUERA_DE_COLOMBIA } from "../../content/emergencia/cambiar-pais";
+export const TEXTO_ELEGIR_PAIS = "Elige el país para ver sus números";
+
+/** Aviso al quedarse sin conexión en una pantalla de emergencia. No promete que la app funcione sin red. */
+export const TEXTO_SIN_CONEXION =
+  "Sin conexión. Quédate en esta página: abrir otra necesita internet. Para llamar no necesitas internet, sí señal de telefonía.";
+
 export const TEXTO_FUERA_DE_COLOMBIA = "Puente solo atiende solicitudes en Colombia. Si estás en otro lugar, llama a su línea de emergencias.";
 
 export const MOTIVO_SIN_UBICACION: Readonly<Record<MotivoSinUbicacion, string>> = {
@@ -55,5 +63,8 @@ export const TODOS_LOS_TEXTOS_SOS: readonly string[] = [
   TEXTO_OTRA_NECESIDAD,
   ENLACE_OTRA_NECESIDAD.texto,
   TEXTO_FUERA_DE_COLOMBIA,
+  ENLACE_CAMBIAR_PAIS,
+  TEXTO_ELEGIR_PAIS,
+  TEXTO_SIN_CONEXION,
   ...Object.values(MOTIVO_SIN_UBICACION),
 ];

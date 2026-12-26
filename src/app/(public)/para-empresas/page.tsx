@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ContactoPrivado } from "@/components/ContactoPrivado";
 import { Aviso, Boton } from "@/components/ui";
 import { PUNTOS_PILOTO } from "@/content/estado-piloto";
 import {
@@ -18,6 +19,7 @@ import {
   SEGURIDAD,
   type DestinoPaso,
 } from "@/content/empresas";
+import { ALIARSE, CONTACTO_PRIVADO, CONTRIBUIR } from "@/content/participar";
 import { esModoDemo } from "@/lib/modo";
 
 export const metadata: Metadata = {
@@ -196,6 +198,36 @@ export default function ParaEmpresasPage() {
         </ul>
       </section>
 
+      <section id="aliarse" aria-labelledby="titulo-aliarse" className="scroll-mt-20 space-y-3">
+        <h2 id="titulo-aliarse" className="text-2xl font-bold">
+          {ALIARSE.titulo}
+        </h2>
+        <p className="text-gray-800">{ALIARSE.introduccion}</p>
+        <ul className="list-disc space-y-1 pl-5 text-gray-800">
+          {ALIARSE.formas.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+        <p className="text-gray-800">{ALIARSE.limites}</p>
+      </section>
+
+      <section aria-labelledby="titulo-contribuir" className="space-y-3">
+        <h2 id="titulo-contribuir" className="text-2xl font-bold">
+          {CONTRIBUIR.titulo}
+        </h2>
+        <p className="text-gray-800">{CONTRIBUIR.introduccion}</p>
+        <ul>
+          {CONTRIBUIR.enlaces.map((e) => (
+            <li key={e.url}>
+              <a href={e.url} target="_blank" rel="noopener noreferrer" className={CLASE_ENLACE + " inline-flex min-h-11 items-center"}>
+                {e.texto}
+                <span className="sr-only"> (se abre en una pestaña nueva)</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section id="contacto" aria-labelledby="titulo-contacto" className="scroll-mt-20 space-y-3">
         <h2 id="titulo-contacto" className="text-2xl font-bold">
           {CONTACTO.titulo}
@@ -207,6 +239,21 @@ export default function ParaEmpresasPage() {
           </Boton>
         </p>
         <p className="text-sm text-gray-700">{CONTACTO.provisional}</p>
+        <ContactoPrivado canal={CONTACTO_PRIVADO} sinCanal={CONTACTO.sinCanalPrivado} clase={CLASE_ENLACE} />
+        <h3 className="text-lg font-semibold">{CONTACTO.tituloComoEscribir}</h3>
+        <ol className="list-decimal space-y-1 pl-5 text-gray-800">
+          {CONTACTO.comoEscribir.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ol>
+        <h3 className="text-lg font-semibold">{CONTACTO.tituloOtrasVias}</h3>
+        <ul className="list-disc space-y-1 pl-5">
+          {CONTACTO.otrasVias.map((v) => (
+            <li key={v.texto}>
+              <EnlaceDestino destino={v.destino}>{v.texto}</EnlaceDestino>
+            </li>
+          ))}
+        </ul>
         <p className="text-sm">
           <a href={ENLACES_CIERRE.pruebas.url} target="_blank" rel="noopener noreferrer" className={CLASE_ENLACE}>
             {ENLACES_CIERRE.pruebas.texto}

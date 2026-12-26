@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { URL_CONTRIBUIR, URL_REPOSITORIO } from "@/content/enlaces-codigo";
 
 /** Pie de página con acceso a la información humanista + aviso de privacidad. */
 export function Footer() {
@@ -9,9 +10,12 @@ export function Footer() {
         <Link href="/preguntas-frecuentes" className="hover:underline">Preguntas frecuentes</Link>
         <Link href="/ayudar" className="hover:underline">Cómo ayudar</Link>
         <Link href="/confianza" className="hover:underline">Privacidad y confianza</Link>
+        {/* AGPL §13: quien usa el programa por la red tiene que poder llegar a su código. */}
+        <a href={URL_REPOSITORIO} rel="noopener noreferrer" className="hover:underline">Código fuente (AGPL-3.0)</a>
+        <a href={URL_CONTRIBUIR} rel="noopener noreferrer" className="hover:underline">Cómo contribuir</a>
       </nav>
       <p className="mt-4 text-xs text-[var(--color-tinta-suave-2,#6b7280)]">
-        Puente coordina ayuda; no reemplaza a la Línea 123. Tus datos se usan solo para coordinar
+        Puente coordina ayuda; no reemplaza a la línea de emergencias. Tus datos se usan solo para coordinar
         tu ayuda (Ley 1581 de 2012) y el contacto de las víctimas nunca es público. Datos por zona:
         DANE · SGC · UNGRD.
       </p>

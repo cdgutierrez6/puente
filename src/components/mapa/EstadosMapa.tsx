@@ -26,7 +26,7 @@ export function SinZonas() {
       <p className="mx-auto mt-2 max-w-prose text-sm text-gray-700">
         Por privacidad, el mapa público solo muestra zonas con al menos {UMBRAL_K_ANONIMATO} solicitudes activas.
         Hoy ninguna zona llega a ese mínimo, o todavía no se ha abierto ningún evento. Si la necesidad es
-        urgente, llama al 123.
+        urgente, llama al 123 en Colombia.
       </p>
     </section>
   );
@@ -38,7 +38,7 @@ export function ErrorZonas({ onReintentar }: { onReintentar: () => void }) {
       <h2 className="text-lg font-bold text-red-900">No pudimos cargar el mapa</h2>
       <p className="mx-auto mt-2 max-w-prose text-sm text-red-900">
         Puede ser tu conexión o un problema temporal nuestro. No se perdió ningún dato. Si es una emergencia,
-        llama al 123.
+        llama al 123 en Colombia.
       </p>
       <button
         type="button"

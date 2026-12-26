@@ -1,7 +1,8 @@
 "use client";
 
 import { Icono } from "@/components/ui";
-import { useNumeroDelShell } from "./useNumeroDelShell";
+import { NotaNumeroDeColombia } from "@/components/NotaNumeroDeColombia";
+import { useNumeroSoloValeEnColombia, useNumerosDelShell } from "./useNumeroDelShell";
 
 /**
  * Versión v2 del aviso del 123. Sustituye a `SafetyBanner` SOLO en el aspecto: conserva el mismo
@@ -16,7 +17,8 @@ import { useNumeroDelShell } from "./useNumeroDelShell";
  * botón (44 px) más un margen mínimo. NO se recorta ni una palabra; el 123 es lo primero que se ve.
  */
 export function BarraEmergencia() {
-  const numero = useNumeroDelShell();
+  const [numero, ...respaldo] = useNumerosDelShell();
+  const soloColombia = useNumeroSoloValeEnColombia();
   return (
     <div
       role="region"
@@ -35,7 +37,23 @@ export function BarraEmergencia() {
           <Icono nombre="telefono" tamano={16} />
           Llama al {numero}
         </a>
+        {respaldo.map((otro) => (
+          <a
+            key={otro}
+            href={`tel:${otro}`}
+            aria-label={`o al ${otro}`}
+            className="-ml-1 inline-flex min-h-11 shrink-0 items-center rounded-full border-2 border-sobre-emergencia px-3 text-sm font-bold hover:opacity-90 sm:-ml-2"
+          >
+            o al {otro}
+          </a>
+        ))}
       </div>
+      {/* Línea aparte y DESPUÉS del botón: la llamada sigue siendo lo primero que se toca. */}
+      {soloColombia && (
+        <p className="mx-auto max-w-5xl text-center text-xs">
+          {numero} <NotaNumeroDeColombia />
+        </p>
+      )}
     </div>
   );
 }

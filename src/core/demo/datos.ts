@@ -13,6 +13,7 @@ import { calcularPrioridad } from "../triage/prioridad";
 import { hashToken } from "../../lib/token";
 import {
   PREFIJO_EJEMPLO,
+  CLAVE_CASO_RECORRIDO,
   TOKEN_SEGUIMIENTO_DEMO,
   idDemo,
   telefonoFicticio,
@@ -206,7 +207,6 @@ function escogerPlantilla(indiceGlobal: number, indiceEnMpio: number): Plantilla
 }
 
 /** Casos destacados: (clave) -> qué los hace especiales. El resto se genera por plantilla. */
-const CLAVE_CASO_RECORRIDO = "66001:0";
 const CLAVE_CASO_HILO_CERRADO = "66170:0";
 
 function plantillaRecorrido(): PlantillaCaso {

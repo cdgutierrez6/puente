@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { servicioRelay } from "@/lib/relay";
 import { casoPorSeguimiento } from "@/core/relay/seguimiento";
 import { RelayComposer } from "@/components/RelayComposer";
 import { consumirLimite } from "@/lib/ratelimit";
 import { hashToken } from "@/lib/token";
+import { ipDe } from "@/lib/ip";
+import { AVISO_EJEMPLO_SOLO_LECTURA, resolverEnlaceSeguimiento } from "@/core/demo/caso-ejemplo";
 import { LineaEstado } from "@/components/seguimiento/LineaEstado";
 import { HoraRelativa } from "@/components/seguimiento/HoraRelativa";
 import { ActualizarSeguimiento } from "@/components/seguimiento/ActualizarSeguimiento";
@@ -33,8 +36,11 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
 
   // Rate-limit por token (no por IP → no castiga a víctimas que comparten wifi en un albergue).
   // Falla CERRADO (si el limitador no responde tampoco se consulta el caso).
+  // Excepción: el alias de solo lectura lo abre cualquiera, así que su cupo es además por IP.
+  const { tokenDelCaso, soloLectura } = resolverEnlaceSeguimiento(token);
+  const porVisitante = soloLectura ? `:${ipDe({ headers: await headers() })}` : "";
   const limite = await consumirLimite({
-    clave: `relay-view:${hashToken(token)}`,
+    clave: `relay-view:${hashToken(token)}${porVisitante}`,
     maximo: 120,
     ventanaMs: 60_000,
     alFallar: "cerrar",
@@ -61,7 +67,7 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
       </main>
     );
   }
-  const caso = await casoPorSeguimiento(token);
+  const caso = await casoPorSeguimiento(tokenDelCaso);
 
   if (!caso) {
     return (
@@ -80,12 +86,12 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
     );
   }
 
-  const hilos = await servicioRelay.listarHilosVictima({ casoId: caso.id });
+  const hilos = await servicioRelay.listarHilosVictima({ casoId: caso.id, soloSembrados: soloLectura });
   // Reloj del servidor: HoraRelativa lo usa para su primer render y así coincide al hidratar.
   const ahoraIso = new Date().toISOString();
 
   // v2 (PUENTE_UI): misma carga de datos y mismo límite de uso; solo cambia la pantalla.
-  if (esUiV2()) return <SeguimientoV2 token={token} caso={caso} hilos={hilos} ahoraIso={ahoraIso} />;
+  if (esUiV2()) return <SeguimientoV2 token={token} caso={caso} hilos={hilos} ahoraIso={ahoraIso} soloPrueba={soloLectura} />;
 
   return (
     <main id="contenido" className="mx-auto max-w-md px-5 py-8">
@@ -140,7 +146,10 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
               )}
             </ul>
             {h.estado === "ABIERTA" && (
-              <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} />
+              <>
+                {soloLectura && <p className="mt-3 text-sm text-gray-700">{AVISO_EJEMPLO_SOLO_LECTURA}</p>}
+                <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloLectura} />
+              </>
             )}
           </div>
         ))}

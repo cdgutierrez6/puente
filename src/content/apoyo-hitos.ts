@@ -13,11 +13,17 @@
  *    cadencia, recompensas ni promesas (lo decide el dueño).
  *  - Este archivo no importa de apoyo.ts: apoyo.ts importa de aquí (así no hay ciclo).
  *
- * PENDIENTE DE CRISTIAN (o de quien tenga acceso a la web): abrir cada URL de `precioFuentes`,
- * confirmar el precio y, solo entonces, poner tipo "verificado" y `fechaVerificacion` con el día real
- * (y anotar aquí quién lo hizo). Si el precio no coincide, se corrige la cifra o queda "estimado".
+ * Quién verificó: asistente de IA, el día de FECHA_PRECIOS_LEIDOS, leyendo las páginas de
+ * `precioFuentes`. PENDIENTE: confirmar el precio del dominio (el registrador no lo publica ahí) y
+ * volver a leer las páginas si pasa mucho tiempo: los precios cambian.
  */
 import { URL_REPOSITORIO, urlEnRepo } from "./enlaces-proyecto";
+
+/**
+ * AAAA-MM-DD en que se abrieron las páginas de precios y se leyó la cifra (vercel.com, neon.com,
+ * stadiamaps.com y maptiler.com). La del registrador de dominios no mostraba precio.
+ */
+export const FECHA_PRECIOS_LEIDOS = "2026-12-26";
 
 /** AAAA-MM-DD del diseño del que se copiaron las cifras. NO es una fecha de consulta a la fuente. */
 export const FECHA_DISENO_COSTOS = "2026-12-17";
@@ -52,35 +58,35 @@ export const LINEAS_DE_COSTO: readonly LineaDeCosto[] = [
   {
     concepto: "Hosting Vercel, plan Pro (un asiento)",
     centavos: 2000,
-    tipo: "estimado",
+    tipo: "verificado",
     precioFuentes: ["https://vercel.com/pricing"],
     contextoFuentes: ["https://vercel.com/legal/terms"],
     fechaDelDato: FECHA_DISENO_COSTOS,
-    fechaVerificacion: null,
+    fechaVerificacion: FECHA_PRECIOS_LEIDOS,
     salvedad:
-      "Precio tomado del diseño; no se abrió la página para confirmarlo. Tampoco verificamos qué plan usa Puente hoy ni si el plan gratuito permite recibir patrocinios.",
+      "Es el precio de lista; el uso por encima del crédito incluido se cobra aparte. No verificamos qué plan usa Puente hoy ni si el plan gratuito permite recibir patrocinios.",
   },
   {
     concepto: "Base de datos Neon (Postgres), plan Launch",
     centavos: 1600,
-    tipo: "estimado",
+    tipo: "verificado",
     precioFuentes: ["https://neon.com/pricing"],
     contextoFuentes: [],
     fechaDelDato: FECHA_DISENO_COSTOS,
-    fechaVerificacion: null,
+    fechaVerificacion: FECHA_PRECIOS_LEIDOS,
     salvedad:
-      "Es el ejemplo de proyecto pequeño del proveedor, no una medición de Puente. No verificamos el plan actual ni la página.",
+      "El plan se cobra por uso y no tiene mínimo: la cifra es el ejemplo de proyecto pequeño que publica el proveedor, no una medición de Puente. No verificamos el plan actual.",
   },
   {
     concepto: "Teselas de mapa con uso comercial permitido (Stadia Maps, plan Starter)",
     centavos: 2000,
-    tipo: "estimado",
+    tipo: "verificado",
     precioFuentes: ["https://stadiamaps.com/pricing/", "https://www.maptiler.com/cloud/pricing/"],
     contextoFuentes: ["https://operations.osmfoundation.org/policies/tiles/"],
     fechaDelDato: FECHA_DISENO_COSTOS,
-    fechaVerificacion: null,
+    fechaVerificacion: FECHA_PRECIOS_LEIDOS,
     salvedad:
-      "Precio tomado del diseño, sin confirmar. La alternativa MapTiler Flex cuesta más según el diseño. No sabemos cuántas peticiones genera una sesión de mapa ni si hará falta pagar. La política de teselas de OpenStreetMap explica por qué no se usa su servidor comunitario; no es un precio.",
+      "Es el precio de lista mensual; la página indica que admite uso comercial. La alternativa MapTiler Flex cuesta más. No sabemos cuántas peticiones genera una sesión de mapa ni si hará falta pagar. La política de teselas de OpenStreetMap explica por qué no se usa su servidor comunitario; no es un precio.",
   },
   {
     concepto: "Dominio propio .com (precio anual dividido en doce meses)",
@@ -91,7 +97,7 @@ export const LINEAS_DE_COSTO: readonly LineaDeCosto[] = [
     fechaDelDato: FECHA_DISENO_COSTOS,
     fechaVerificacion: null,
     salvedad:
-      "Es un costo mayorista que cita un blog de revendedores (contexto, no fuente oficial); no sale de la página de Verisign. El precio final depende de dónde se registre.",
+      "La página del registrador no muestra un precio para estos dominios, así que sigue sin confirmar. La cifra es un costo mayorista que cita un blog de revendedores (contexto, no fuente oficial).",
   },
 ];
 
@@ -121,7 +127,7 @@ export interface Hito {
   /** `true` = hace falta una persona (revisar, decidir, firmar) que el dinero no reemplaza. */
   necesitaHumano: boolean;
   evidencia: readonly EvidenciaHito[];
-  /** Costo mensual ESTIMADO en centavos (precio de lista sin confirmar, ver LINEAS_DE_COSTO); `null` = no verificado. */
+  /** Costo mensual ESTIMADO en centavos (precio de lista; ver LINEAS_DE_COSTO); `null` = no verificado. */
   costoMensualCentavos: number | null;
   /** Página de donde sale el costo; obligatoria cuando hay costo. */
   costoFuentes: readonly string[];
@@ -172,7 +178,7 @@ export const HITOS: readonly Hito[] = [
     costoMensualCentavos: 2000,
     costoFuentes: ["https://vercel.com/pricing"],
     notaCosto:
-      "Precio del plan Pro tomado del diseño, sin confirmar en la página del proveedor. Los costos de Neon (estimado) y del proveedor de IA (no consultado) no están incluidos aquí.",
+      "Precio de lista del plan Pro leído en la página del proveedor; el uso extra se cobra aparte. Los costos de la base de datos (va en la tabla de costos) y del proveedor de IA (no consultado) no están incluidos aquí.",
   },
   {
     id: "mapa-con-clave",
@@ -191,7 +197,7 @@ export const HITOS: readonly Hito[] = [
     costoMensualCentavos: 2000,
     costoFuentes: ["https://stadiamaps.com/pricing/", "https://www.maptiler.com/cloud/pricing/"],
     notaCosto:
-      "Precio del plan tomado del diseño, sin confirmar en las páginas de los proveedores. No verificado cuántas peticiones consume una sesión ni si hará falta pagar.",
+      "Precio de lista del plan leído en las páginas de los proveedores. No verificado cuántas peticiones consume una sesión ni si hará falta pagar.",
   },
   {
     id: "revision-legal",
@@ -298,7 +304,7 @@ export const TEXTOS_RENDICION = {
   metaSinPublicar:
     "Todavía no publicamos una meta. Abajo está el cálculo del costo estimado de infraestructura, con sus fuentes; la meta se publicará cuando quien lleva el proyecto la apruebe.",
   metaExplicacion:
-    "Según lo que sabemos, Puente corre hoy en planes gratuitos, pero no verificamos el plan de cada proveedor. Este costo estimado es lo que costaría operar con garantías: hosting sin riesgo de pausa, una base de datos y un mapa que admiten uso comercial, y un dominio propio. Todas las líneas son estimadas: salen del diseño del proyecto y no son mediciones de Puente. No incluye la comisión de GitHub, impuestos, WhatsApp, abogado ni revisión de expertos. La barra compara los ingresos del libro de este mes con ese costo; no es un sueldo.",
+    "Según lo que sabemos, Puente corre hoy en planes gratuitos, pero no verificamos el plan de cada proveedor. Este costo estimado es lo que costaría operar con garantías: hosting sin riesgo de pausa, una base de datos y un mapa que admiten uso comercial, y un dominio propio. Cada línea dice si su precio de lista se leyó en la página del proveedor o si sigue estimado; ninguna es una medición de Puente. No incluye la comisión de GitHub, impuestos, WhatsApp, abogado ni revisión de expertos. La barra compara los ingresos del libro de este mes con ese costo; no es un sueldo.",
   sinIngresos: "Aún sin ingresos registrados este mes.",
   sinMovimientos: "Última actualización: sin movimientos registrados todavía.",
   tituloExperto: "Si eres experto",

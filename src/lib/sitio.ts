@@ -9,7 +9,7 @@ import { esModoDemo } from "./modo";
 export const NOMBRE_SITIO = "Puente";
 export const DESCRIPCION_SITIO =
   "Conecta solicitudes de auxilio con quienes pueden resolverlas. Coordinación de ayuda ante desastres en Colombia, pensada para el celular.";
-export const SLOGAN_SITIO = "Ayuda que llega a quien la necesita.";
+export const SLOGAN_SITIO = "Software libre para coordinar ayuda ante desastres.";
 
 /** Color de marca. Debe coincidir con `--color-marca` de globals.css (lo verifica un test). */
 export const COLOR_MARCA = "#b91c1c";

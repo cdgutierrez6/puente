@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import type { PrismaClient } from "@prisma/client";
 import { crearServicioRelay } from "../servicio";
 import { casoAptoParaContacto } from "../../privacy/contract";
+import { ID_CASO_EJEMPLO, IDS_MENSAJES_CASO_EJEMPLO } from "../../demo/constantes";
 
 /**
  * Unit del servicio de relay con un doble de Prisma (sin BD). Lo que se prueba aquí son las
@@ -244,5 +245,35 @@ describe("enviarMensajeOrg — lint anti-estafa", () => {
     });
     const r = await s.enviarMensajeOrg({ sesionId: "ses-1", usuario, cuerpo: "Ubicación: https://cruzroja.org.co/sede" });
     expect(r.ok).toBe(true);
+  });
+});
+
+describe("listarHilosVictima — soloSembrados (enlace de solo lectura del ejemplo)", () => {
+  const [SEMBRADO] = IDS_MENSAJES_CASO_EJEMPLO;
+  const fila = (id: string) => ({ id, emisor: "ORG", cuerpo: id, creadoEn: AHORA, estadoEntrega: "ENTREGADO" });
+
+  async function idsPublicados(soloSembrados?: boolean) {
+    const db = {
+      caso: {
+        findUnique: vi.fn().mockResolvedValue({
+          piiPurgadoEn: null,
+          baseLicitud: "INTERES_VITAL",
+          consentimiento: null,
+        }),
+      },
+      relaySession: { findMany: vi.fn().mockResolvedValue([{ id: "ses-1", estado: "ABIERTA", organizacion: null }]) },
+      relayMessage: { findMany: vi.fn().mockResolvedValue([fila(SEMBRADO), fila("escrito-por-un-visitante")]) },
+    };
+    const [hilo] = await crearServicioRelay({ prisma: db as unknown as PrismaClient, ahora: AHORA, modo: "demo" })
+      .listarHilosVictima({ casoId: ID_CASO_EJEMPLO, soloSembrados });
+    return hilo.mensajes.map((m) => m.id);
+  }
+
+  it("oculta lo que un visitante escribió", async () => {
+    expect(await idsPublicados(true)).toEqual([SEMBRADO]);
+  });
+
+  it("sin pedirlo (el enlace original del recorrido y todo caso real) muestra la conversación completa", async () => {
+    expect(await idsPublicados()).toEqual([SEMBRADO, "escrito-por-un-visitante"]);
   });
 });

@@ -3,6 +3,7 @@ import { expect, test } from "../support/fixtures";
 import { expectAccesible } from "../support/axe";
 import { expect123Visible, expectSinScrollHorizontal } from "../support/invariantes";
 import { SELECTOR_UI_V2 } from "../support/ui-version";
+import { DEPARTAMENTO, MUNICIPIO, elegirLugar, simularGeoColombia } from "../support/geo-ejemplo";
 
 /**
  * Recorrido v2 de la persona afectada: el asistente de 6 pasos de /solicitar (T3.6). Es el
@@ -32,31 +33,6 @@ const VISTAS = [
   { nombre: "1280 px", ancho: 1280, alto: 800 },
 ] as const;
 
-/** Archivo de ejemplo con la forma de `ArchivoPaisCompleto` (src/core/geo/lectura/formato.ts). */
-const GEO_CO_EJEMPLO = {
-  formato: 1,
-  version: "ejemplo-e2e",
-  pais: "CO",
-  particionado: false,
-  adm1: [{ codigo: "66", nombre: "Risaralda (ejemplo)", total: 2 }],
-  grupos: {
-    "66": [
-      ["66001", "Pereira (ejemplo)"],
-      ["66170", "Dosquebradas (ejemplo)"],
-    ],
-  },
-};
-
-const DEPARTAMENTO = "Risaralda (ejemplo)";
-const MUNICIPIO = "Pereira (ejemplo)";
-
-/** Sirve el listado de ejemplo en lugar de /api/geo/CO. Las demás rutas de /api/geo no se tocan. */
-async function simularGeoColombia(page: Page): Promise<void> {
-  await page.route(/\/api\/geo\/CO(\?.*)?$/, (ruta) =>
-    ruta.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify(GEO_CO_EJEMPLO) }),
-  );
-}
-
 /** Abre el asistente y comprueba que de verdad es la v2 (un servidor con la bandera equivocada pasaría en falso). */
 async function abrirAsistente(page: Page): Promise<void> {
   await simularGeoColombia(page);
@@ -64,11 +40,6 @@ async function abrirAsistente(page: Page): Promise<void> {
   await expect(page.locator(SELECTOR_UI_V2), "el servidor no está en PUENTE_UI=v2").toBeAttached();
   await expect(page.getByRole("heading", { level: 1, name: "Pedir ayuda" })).toBeVisible();
   await expect(page.getByRole("heading", { level: 2, name: "¿Dónde estás?" })).toBeVisible();
-}
-
-async function elegirLugar(page: Page): Promise<void> {
-  await page.getByLabel("Departamento", { exact: true }).selectOption({ label: DEPARTAMENTO });
-  await page.getByLabel("Municipio", { exact: true }).selectOption({ label: MUNICIPIO });
 }
 
 async function expectPaso(page: Page, titulo: string): Promise<void> {
@@ -311,4 +282,63 @@ test("si la lista de lugares no carga hay salida: reintentar y 'No encuentro mi 
   await simularGeoColombia(page);
   await page.getByRole("button", { name: "Reintentar" }).click();
   await expect(page.getByLabel("Departamento", { exact: true }).locator("option", { hasText: DEPARTAMENTO })).toHaveCount(1);
+});
+
+test("Atrás y Adelante del navegador: cambian de paso, muestran el título y conservan lo elegido", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await abrirAsistente(page);
+  await elegirLugar(page);
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await page.getByRole("button", { name: /^Agua/ }).click();
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expectPaso(page, "¿Cuántas personas son?");
+
+  await page.goBack();
+  await expectPaso(page, "¿Qué necesitas?");
+  await expect(page.getByRole("heading", { level: 2, name: "¿Qué necesitas?" })).toBeInViewport();
+  await expect(page.getByRole("button", { name: /^Agua/ })).toHaveAttribute("aria-pressed", "true");
+  await page.goForward();
+  await expectPaso(page, "¿Cuántas personas son?");
+});
+
+test("fuera de Colombia, Adelante no abre los pasos bloqueados", async ({ page }) => {
+  await abrirAsistente(page);
+  await elegirLugar(page);
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expectPaso(page, "¿Qué necesitas?");
+  await page.goBack();
+  await page.getByLabel("País", { exact: true }).selectOption({ label: "México" });
+  await page.goForward();
+  await expect(page.getByRole("heading", { level: 2, name: "¿Dónde estás?" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "¿Qué necesitas?" })).toHaveCount(0);
+});
+
+test("tras recargar a mitad, el «Atrás» de la pantalla vuelve al paso anterior", async ({ page }) => {
+  await abrirAsistente(page);
+  await elegirLugar(page);
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await page.getByRole("button", { name: /^Agua/ }).click();
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expectPaso(page, "¿Cuántas personas son?");
+
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 2, name: "¿Dónde estás?" })).toBeVisible();
+  await elegirLugar(page);
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await expectPaso(page, "¿Qué necesitas?");
+  await page.getByRole("button", { name: "Atrás" }).click();
+  await expectPaso(page, "¿Dónde estás?");
+});
+
+test("con la confirmación a la vista, un solo Atrás sale del asistente", async ({ page }) => {
+  await page.goto("/sos");
+  await abrirAsistente(page);
+  await elegirLugar(page);
+  await page.getByRole("button", { name: "Siguiente" }).click();
+  await page.getByRole("button", { name: /^Agua/ }).click();
+  await page.getByRole("button", { name: "Enviar ya con esto" }).click();
+  await page.getByRole("button", { name: "Enviar solicitud" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Así se vería tu solicitud" })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/sos$/);
 });

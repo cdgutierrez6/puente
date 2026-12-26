@@ -116,7 +116,11 @@ export interface ServicioRelay {
     usuario: { id: string; rol: string; organizacionId: string | null };
   }): Promise<{ ok: true; mensajes: MensajeRelay[] } | Rechazo>;
   /** Todos los hilos del caso de la víctima (autenticada por casoId). */
-  listarHilosVictima(input: { casoId: string }): Promise<HiloVictima[]>;
+  listarHilosVictima(input: {
+    casoId: string;
+    /** Enlace de solo lectura del caso de ejemplo: omite todo lo que no venga del seed. */
+    soloSembrados?: boolean;
+  }): Promise<HiloVictima[]>;
   /** Cierra un hilo (idempotente). El cierre transaccional por reclamo vive en core/relay/cierre.ts. */
   cerrarHilo(sesionId: string, motivo: string): Promise<void>;
 }
