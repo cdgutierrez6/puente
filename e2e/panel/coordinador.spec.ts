@@ -6,7 +6,7 @@ import { expectSinTelefonos, registrarRespuestas } from "../support/telefonos";
 
 /**
  * Recorrido del coordinador de ejemplo (sesión creada por e2e/setup): tomar un caso, abrir el
- * hilo mediado, escribir, verlo como la víctima y devolver el caso. Serial: cada paso depende del
+ * hilo mediado, escribir, comprobar que el enlace público no lo muestra y devolver el caso. Serial: cada paso depende del
  * estado que dejó el anterior, y el último devuelve la BD a como estaba (el caso se libera) para
  * que una segunda corrida local encuentre los mismos casos disponibles.
  */
@@ -118,7 +118,7 @@ async function escribirYEnviar(page: import("@playwright/test").Page, texto: str
   await enviar.click();
 }
 
-test("conversar en el caso de ejemplo y verlo desde el seguimiento de la víctima", async ({ page, browser, baseURL }) => {
+test("escribir en el caso de ejemplo desde el panel no llega al enlace público", async ({ page, browser, baseURL }) => {
   const red = registrarRespuestas(page);
   await page.goto("/panel");
 
@@ -137,23 +137,28 @@ test("conversar en el caso de ejemplo y verlo desde el seguimiento de la víctim
   await expect(page.getByText(deLaOrg)).toBeVisible();
   await expect(page.getByText(deLaOrg).locator("xpath=following-sibling::p")).toContainText("Tú");
 
-  // La víctima: contexto limpio, sin sesión, solo con el enlace privado.
+  // El enlace del ejemplo es público: no muestra lo escrito desde el panel ni guarda respuestas.
   const victima = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 } });
   const paginaVictima = await victima.newPage();
   const redVictima = registrarRespuestas(paginaVictima);
+  const envios: string[] = [];
+  paginaVictima.on("request", (r) => {
+    if (r.method() === "POST") envios.push(r.url());
+  });
   await paginaVictima.goto(RUTA_SEGUIMIENTO_DEMO);
-  await expect(paginaVictima.getByText(deLaOrg)).toBeVisible();
+  await expect(paginaVictima.getByText("¿Siguen sin techo esta noche?")).toBeVisible();
+  await expect(paginaVictima.getByText(deLaOrg)).toHaveCount(0);
 
   const respuesta = `Gracias, seguimos sin techo (${marca}).`;
   await escribirYEnviar(paginaVictima, respuesta);
-  await expect(paginaVictima.getByText(respuesta)).toBeVisible();
+  await expect(paginaVictima.getByText("Solo tú ves esto")).toBeVisible();
+  expect(envios).toEqual([]);
   await expectSinTelefonos(paginaVictima, redVictima);
-  await victima.close();
 
-  // Y vuelve al coordinador, como mensaje "de la persona".
-  await page.reload();
-  await expect(page.getByText(respuesta)).toBeVisible();
-  await expect(page.getByText(respuesta).locator("xpath=following-sibling::p")).toContainText("La persona");
+  // Tampoco por la API, saltándose la pantalla.
+  const directo = await paginaVictima.request.post(`/api${RUTA_SEGUIMIENTO_DEMO}`, { data: {} });
+  expect(directo.status()).toBe(403);
+  await victima.close();
   await expectSinTelefonos(page, red);
 });
 

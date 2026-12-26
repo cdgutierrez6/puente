@@ -22,6 +22,14 @@ export function etiquetaMunicipio(m: Municipio): string {
   return `${m.nombre} — ${m.depto}`;
 }
 
+/**
+ * ¿El municipio elegido es de otro departamento? Se compara por DATO, no por el texto de la etiqueta:
+ * "Norte de Santander" termina en "SANTANDER" y "Valle del Cauca" en "CAUCA".
+ */
+export function esDeOtroDepartamento(municipios: readonly Municipio[], codDane: string, depto: string): boolean {
+  return municipios.find((m) => m.codDane === codDane)?.depto !== depto;
+}
+
 /** Minúsculas y sin tildes: "bogota", "Bogotá" y "BOGOTÁ" son lo mismo para quien escribe con una mano. */
 export function normalizarBusqueda(s: string): string {
   return s

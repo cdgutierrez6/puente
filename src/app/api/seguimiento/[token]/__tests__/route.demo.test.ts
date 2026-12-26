@@ -9,6 +9,7 @@ import { casoPorSeguimiento } from "@/core/relay/seguimiento";
 import { _resetLimites } from "@/lib/ratelimit";
 import { MENSAJE_TEXTO_LIBRE_EN_DEMO } from "@/core/demo/guardias";
 import { generarToken } from "@/lib/token";
+import { TOKEN_SEGUIMIENTO_DEMO } from "@/core/demo/caso-ejemplo";
 
 /** Contrato HTTP del rechazo anti-PII del demo (la guarda en sí se prueba en core/relay/servicio.test.ts). */
 const SESION = "11111111-1111-1111-1111-111111111111";
@@ -34,5 +35,20 @@ describe("POST /api/seguimiento/[token] con datos personales en demo", () => {
     const j = await res.json();
     expect(j).toEqual({ ok: false, motivo: "DATOS_PERSONALES_EN_DEMO", error: MENSAJE_TEXTO_LIBRE_EN_DEMO });
     expect(JSON.stringify(j)).not.toContain(TELEFONO);
+  });
+});
+
+describe("POST /api/seguimiento/[token] en el caso de ejemplo público", () => {
+  it("es de solo lectura: 403 sin tocar la base, por muchas veces que se intente (no hay cupo que agotar)", async () => {
+    vi.mocked(casoPorSeguimiento).mockClear();
+    vi.mocked(servicioRelay.enviarMensajeVictima).mockClear();
+    for (let i = 0; i < 40; i++) {
+      const res = await POST(new Request("http://localhost/api/seguimiento/x", { method: "POST" }), {
+        params: Promise.resolve({ token: TOKEN_SEGUIMIENTO_DEMO }),
+      });
+      expect(res.status).toBe(403);
+    }
+    expect(casoPorSeguimiento).not.toHaveBeenCalled();
+    expect(servicioRelay.enviarMensajeVictima).not.toHaveBeenCalled();
   });
 });

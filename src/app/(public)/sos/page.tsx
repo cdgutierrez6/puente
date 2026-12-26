@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { CompartirUbicacion, LineaEmergencia } from "@/components/sos";
+import { AvisoSinConexion } from "@/components/sos/AvisoSinConexion";
+import { EnlaceCambiarPais } from "@/components/sos/EnlaceCambiarPais";
 import {
+  ANCLA_FUERA_DE_COLOMBIA,
   ENLACE_OTRA_NECESIDAD,
+  TEXTO_ELEGIR_PAIS,
   TEXTO_FUERA_DE_COLOMBIA,
   TEXTO_NADA_SE_GUARDA,
   TEXTO_NO_REEMPLAZA,
@@ -11,6 +15,7 @@ import {
   TITULO_SOS,
 } from "@/components/sos/textos";
 import { EntradasAtrapado } from "@/components/sos-atrapado/EntradasAtrapado";
+import { OPCIONES_PAIS, PAIS_ATENDIDO } from "@/components/solicitar-v2/respuestas";
 import { Boton } from "@/components/ui";
 import { TEXTO_NO_REGISTRADA } from "@/content/solicitud-no-registrada";
 import { numeroPrincipalParaMostrar, paisDeParametro, resolverNumerosEmergencia } from "@/content/emergencia";
@@ -35,11 +40,17 @@ export default async function SosPage({ searchParams }: { searchParams: Promise<
   const respaldo = resolverNumerosEmergencia(null);
 
   return (
-    <main id="contenido" className="mx-auto w-full max-w-xl flex-1 space-y-8 px-4 py-8 sm:px-6">
+    <main id="contenido" className="mx-auto w-full max-w-xl flex-1 lg:max-w-3xl space-y-8 px-4 py-8 sm:px-6">
       <div className="space-y-4">
         <h1 className="text-3xl font-bold">{TITULO_SOS}</h1>
         {/* La llamada va ANTES de cualquier texto explicativo: es lo primero que se puede tocar. */}
         <LineaEmergencia numeros={numeros} />
+        {pais === "CO" && (
+          <p>
+            <EnlaceCambiarPais />
+          </p>
+        )}
+        <AvisoSinConexion />
         <p className="text-base">
           <strong>{TEXTO_NO_REEMPLAZA}</strong> {TEXTO_SIN_RESPUESTA_ASEGURADA} {TEXTO_SIN_AVISOS}
         </p>
@@ -57,7 +68,7 @@ export default async function SosPage({ searchParams }: { searchParams: Promise<
           Si no es una emergencia
         </h2>
         <p className="text-base">{TEXTO_OTRA_NECESIDAD}</p>
-        <Boton href={ENLACE_OTRA_NECESIDAD.href} variante="primario" tamano="grande" anchoCompleto>
+        <Boton href={pais === "CO" ? ENLACE_OTRA_NECESIDAD.href : `${ENLACE_OTRA_NECESIDAD.href}?pais=${pais}`} variante="primario" tamano="grande" anchoCompleto>
           {ENLACE_OTRA_NECESIDAD.texto}
         </Boton>
       </section>
@@ -65,7 +76,9 @@ export default async function SosPage({ searchParams }: { searchParams: Promise<
       <details className="text-base">
         <summary className="min-h-11 cursor-pointer font-semibold">Estoy fuera de Colombia</summary>
         <div className="mt-2 space-y-2">
-          <p>{TEXTO_FUERA_DE_COLOMBIA}</p>
+          <p id={ANCLA_FUERA_DE_COLOMBIA} className="scroll-mt-16">
+            {TEXTO_FUERA_DE_COLOMBIA}
+          </p>
           <p>{TEXTO_NO_REGISTRADA}</p>
           {respaldo.estado === "sin-certeza" && (
             <>
@@ -81,6 +94,23 @@ export default async function SosPage({ searchParams }: { searchParams: Promise<
               </ul>
             </>
           )}
+          {/* Enlaces y no un <select>: cambian de país sin JavaScript y, sin señal, se retienen como los demás. */}
+          <nav aria-label={TEXTO_ELEGIR_PAIS}>
+            <p className="font-semibold">{TEXTO_ELEGIR_PAIS}</p>
+            <ul className="grid grid-cols-2 gap-x-4 sm:grid-cols-3">
+              {OPCIONES_PAIS.map((o) => (
+                <li key={o.codigo}>
+                  <a
+                    className="inline-flex min-h-11 items-center underline underline-offset-2"
+                    aria-current={o.codigo === pais ? "true" : undefined}
+                    href={o.codigo === PAIS_ATENDIDO ? "/sos" : `/sos?pais=${o.codigo}`}
+                  >
+                    {o.nombre}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
         </div>
       </details>
     </main>

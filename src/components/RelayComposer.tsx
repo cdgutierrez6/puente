@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { AVISO_RESPUESTA_DE_PRUEBA } from "@/core/demo/caso-ejemplo";
 
 const MOTIVOS: Record<string, string> = {
   RECLAMO_INACTIVO: "Esta conversación ya se cerró.",
@@ -27,17 +28,33 @@ const RAZONES: Record<string, string> = {
  * Caja de envío de un mensaje de relay. Genérica: la org apunta a /api/panel/relay/[sesionId]
  * (sin `sesionId` en el body), la víctima a /api/seguimiento/[token] (con `sesionId`). Al enviar,
  * refresca el hilo (server component) para mostrar el mensaje nuevo.
+ *
+ * `soloPrueba` (caso de ejemplo): no hay petición; lo escrito se muestra solo a quien lo escribió.
  */
-export function RelayComposer({ endpoint, sesionId }: { endpoint: string; sesionId?: string }) {
+export function RelayComposer({
+  endpoint,
+  sesionId,
+  soloPrueba = false,
+}: {
+  endpoint: string;
+  sesionId?: string;
+  soloPrueba?: boolean;
+}) {
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [prueba, setPrueba] = useState<string | null>(null);
   const router = useRouter();
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     const cuerpo = texto.trim();
     if (!cuerpo) return;
+    if (soloPrueba) {
+      setPrueba(cuerpo);
+      setTexto("");
+      return;
+    }
     setEnviando(true);
     setError(null);
     try {
@@ -73,6 +90,17 @@ export function RelayComposer({ endpoint, sesionId }: { endpoint: string; sesion
         className="w-full rounded-lg border border-gray-300 p-3 text-base"
         aria-label="Mensaje"
       />
+      {soloPrueba && (
+        // role=status vive siempre en el DOM para que el lector anuncie la respuesta de prueba.
+        <p role="status" className="whitespace-pre-wrap break-words text-sm">
+          {prueba && (
+            <>
+              <span className="block rounded-lg border border-dashed border-gray-400 p-2">{prueba}</span>
+              {AVISO_RESPUESTA_DE_PRUEBA}
+            </>
+          )}
+        </p>
+      )}
       {error && (
         <p role="alert" className="rounded-lg bg-amber-50 p-2 text-sm text-amber-800">
           {error}

@@ -73,8 +73,9 @@ describe("líneas de costo", () => {
     expect(LINEAS_DE_COSTO.some((l) => l.tipo === "estimado")).toBe(true);
   });
   it("el pie no afirma que se consultó nada mientras ninguna línea tenga fechaVerificacion", () => {
-    expect(pieDeCuentas()).not.toMatch(/oficiales|consultadas/i);
-    expect(pieDeCuentas()).toContain("estimadas");
+    const sinVerificar = LINEAS_DE_COSTO.map((l) => ({ ...l, tipo: "estimado" as const, fechaVerificacion: null }));
+    expect(pieDeCuentas(sinVerificar)).not.toMatch(/oficiales|consultadas/i);
+    expect(pieDeCuentas(sinVerificar)).toContain("estimadas");
     const confirmada = { ...LINEAS_DE_COSTO[0], tipo: "verificado" as const, fechaVerificacion: "2026-12-20" };
     expect(pieDeCuentas([confirmada])).toBe(TEXTOS_RENDICION.pieDeCuentasConfirmadas);
   });
@@ -130,7 +131,8 @@ describe("textos de la sección", () => {
   });
   it("el pie deriva la fecha del dato, no de un texto escrito a mano", () => {
     expect(fechaLarga("2026-12-17")).toBe("17 de diciembre de 2026");
-    expect(pieDeCuentas()).toContain("17 de diciembre de 2026");
+    const sinVerificar = LINEAS_DE_COSTO.map((l) => ({ ...l, tipo: "estimado" as const, fechaVerificacion: null }));
+    expect(pieDeCuentas(sinVerificar)).toContain("17 de diciembre de 2026");
   });
   it("no llevan números escritos en letras (la cifra vive en un campo con fuente)", () => {
     const palabraNumero = /\b(?:cero|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|doce|veinte|cien|mil|millón|millones)\b/i;

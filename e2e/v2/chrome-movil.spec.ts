@@ -1,7 +1,8 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { expectAccesible } from "../support/axe";
 import { irA } from "../support/navegacion";
+import { elegirLugar, simularGeoColombia } from "../support/geo-ejemplo";
 
 /**
  * Chrome superior compacto en celular (v2). Medido con el diseño anterior en 375x812: tres avisos
@@ -160,17 +161,52 @@ for (const vista of VISTAS) {
   });
 }
 
+/** true si en el centro del elemento el toque le llega a él (ninguna banda fija lo tapa). */
+const recibeElToque = (elemento: Locator) =>
+  elemento.evaluate((el) => {
+    const c = el.getBoundingClientRect();
+    const arriba = document.elementFromPoint(c.x + c.width / 2, c.y + c.height / 2);
+    return arriba !== null && (el === arriba || el.contains(arriba));
+  });
+
+test.describe("/solicitar: ninguna banda de botones tapa las opciones ni la alerta de llamada", () => {
+  for (const vista of [
+    { nombre: "430x960", ancho: 430, alto: 960 },
+    { nombre: "1920x1080", ancho: 1920, alto: 1080 },
+  ]) {
+    test(`${vista.nombre}: el pie del paso no es fijo y el tel: de la alerta recibe el toque`, async ({ page }) => {
+      await page.setViewportSize({ width: vista.ancho, height: vista.alto });
+      await simularGeoColombia(page);
+      await irA(page, "/solicitar");
+      const siguiente = page.getByRole("button", { name: "Siguiente" });
+      expect(await siguiente.evaluate((el) => getComputedStyle(el.parentElement as Element).position)).toBe("static");
+      await elegirLugar(page);
+      await siguiente.click();
+      const rescate = page.getByRole("button", { name: "Rescate o búsqueda" });
+      await rescate.click();
+      const alerta = page.getByRole("main").locator('a[href^="tel:"]').first();
+      await alerta.scrollIntoViewIfNeeded();
+      expect(await recibeElToque(alerta), "el tel: de la alerta está tapado").toBe(true);
+    });
+  }
+});
+
 test.describe("/solicitar en celular: el botón principal no queda bajo la barra inferior", () => {
   for (const vista of VISTAS) {
-    test(`${vista.nombre}: 'Siguiente' del paso 1 está entero a la vista y encima de la barra fija`, async ({ page }) => {
+    test(`${vista.nombre}: 'Siguiente' del paso 1, al final de las opciones, queda entero encima de la barra fija`, async ({ page }) => {
       await page.setViewportSize({ width: vista.ancho, height: vista.alto });
       await irA(page, "/solicitar");
       const siguiente = page.getByRole("button", { name: "Siguiente" });
       await expect(siguiente).toBeVisible();
       const barra = page.getByRole("navigation", { name: "Acciones rápidas" });
       await expect(barra).toBeVisible();
-      // El pie sticky se coloca por una variable que fija BarraInferior tras hidratar: se espera a que se asiente.
+      // Los botones van en el flujo (una banda fija tapaba opciones y la alerta de llamada): se baja hasta
+      // ellos y no deben quedar bajo la barra inferior, cuyo hueco se reserva al final del documento.
       await expect(async () => {
+        // Hasta el final del documento: ahí el botón solo queda libre si el hueco de la barra está reservado.
+        await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+        await siguiente.scrollIntoViewIfNeeded();
+        expect(await recibeElToque(siguiente), "otra capa recibe el toque de 'Siguiente'").toBe(true);
         const [b, nav] = await Promise.all([siguiente.boundingBox(), barra.boundingBox()]);
         expect(b && nav, "sin caja").toBeTruthy();
         expect((b?.y ?? 0) + (b?.height ?? 0), "el botón queda bajo la barra inferior").toBeLessThanOrEqual((nav?.y ?? 0) + 0.5);

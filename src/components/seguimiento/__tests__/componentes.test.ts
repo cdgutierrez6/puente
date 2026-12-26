@@ -21,6 +21,8 @@ describe("componentes de seguimiento", () => {
     expect(renderToStaticMarkup(createElement(AvisoSinNotificaciones))).toContain(
       "No enviamos notificaciones: vuelve a abrir este enlace",
     );
+    // Junto al aviso, la forma de no perder el enlace.
+    expect(renderToStaticMarkup(createElement(AvisoSinNotificaciones))).toContain("Copiar el enlace de mi caso");
   });
 
   it("HoraRelativa usa el reloj del servidor en el primer render y deja la hora absoluta en title", () => {

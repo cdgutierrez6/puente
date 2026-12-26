@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import {
   AVISO_NO_ES_DONAR_A_DAMNIFICADOS,
@@ -21,6 +22,8 @@ import {
   TEXTOS_RENDICION,
   pieDeCuentas,
 } from "@/content/apoyo-hitos";
+import { URL_ISSUES } from "@/content/enlaces-proyecto";
+import { ALIARSE } from "@/content/participar";
 import { URL_CONTRIBUIR } from "./contribuir";
 import { HitosApoyo } from "./HitosApoyo";
 import { TablaCostos } from "./TablaCostos";
@@ -38,7 +41,36 @@ interface Props {
 const ENLACE_EXTERNO = "font-semibold underline underline-offset-2";
 
 /**
- * Vista de /apoyar. Reglas de la pantalla (con tests): un solo enlace de dinero (GitHub
+ * Sección plegada: la página era muy larga en celular. Es <details> nativo (sin JavaScript): el
+ * contenido sigue en el HTML, se puede buscar y nada se quita.
+ */
+function Plegable({ id, titulo, children }: { id: string; titulo: string; children: ReactNode }) {
+  return (
+    <details className="border-t border-gray-300 py-1">
+      <summary className="min-h-12 cursor-pointer py-2">
+        <h2 id={id} className="inline text-xl font-bold">{titulo}</h2>
+      </summary>
+      <div className="pb-4">{children}</div>
+    </details>
+  );
+}
+
+/** El mismo botón arriba y en «Cómo apoyar»: un solo destino de dinero, escrito una vez. */
+function BotonSponsors() {
+  return (
+    <a
+      href={URL_SPONSORS}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex min-h-12 items-center rounded-lg bg-gray-900 px-5 py-2 font-semibold text-white"
+    >
+      Apoyar en GitHub Sponsors (abre otra página)
+    </a>
+  );
+}
+
+/**
+ * Vista de /apoyar. Reglas de la pantalla (con tests): un solo destino de dinero (GitHub
  * Sponsors), sin formularios ni recursos de terceros (la CSP los bloquearía y, además, Puente no
  * debe tocar pagos), y el aviso de "esto no es donar a damnificados" siempre visible arriba.
  */
@@ -63,6 +95,12 @@ export function ApoyoVista({ libro, metaCostoMensualCentavos, precioOrganizacion
         </Link>
       </p>
 
+      {/* Acceso directo arriba: en celular el botón de «Cómo apoyar» queda tras las tarjetas largas.
+          Va DESPUÉS del aviso: nadie llega al pago sin haber leído que no es donar a damnificados. */}
+      <p className="mt-4">
+        <BotonSponsors />
+      </p>
+
       {/* Ancla, no enlace de dinero: lleva a «Cómo apoyar» sin hacer scroll por los hitos. */}
       <p className="mt-4">
         <a href="#titulo-montos" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">
@@ -80,8 +118,8 @@ export function ApoyoVista({ libro, metaCostoMensualCentavos, precioOrganizacion
         <HitosApoyo hitos={HITOS} />
       </section>
 
-      <section aria-labelledby="titulo-destino" className="mt-10">
-        <h2 id="titulo-destino" className="text-2xl font-bold">En qué se usaría el dinero</h2>
+      <section aria-labelledby="titulo-destino">
+        <Plegable id="titulo-destino" titulo="En qué se usaría el dinero">
         <p className="mt-2 text-gray-800">
           {TEXTOS_RENDICION.destinosIntro}{" "}
           <a href="#que-logra" className="underline underline-offset-2">«{TEXTOS_RENDICION.tituloSeccion}»</a>:
@@ -91,18 +129,27 @@ export function ApoyoVista({ libro, metaCostoMensualCentavos, precioOrganizacion
             <li key={d}>{d}</li>
           ))}
         </ul>
+        </Plegable>
       </section>
 
       <section aria-labelledby="titulo-montos" className="mt-10">
         <h2 id="titulo-montos" className="text-2xl font-bold">Cómo apoyar</h2>
         <p className="mt-2 text-gray-800">
           El apoyo se hace en GitHub Sponsors, una plataforma externa. Aquí no pedimos ni guardamos datos
-          de pago.
+          de pago. Los tres montos llevan al mismo perfil: el nivel se elige allí y GitHub pide tener cuenta.
         </p>
         <ul className="mt-4 grid gap-3 sm:grid-cols-3">
           {MONTOS_SPONSORS_USD.map((monto) => (
-            <li key={monto} className="rounded-xl border border-gray-300 bg-white p-4 text-center">
-              <span className="text-2xl font-bold">{monto} USD</span>
+            <li key={monto}>
+              <a
+                href={URL_SPONSORS}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block rounded-xl border-2 border-gray-900 bg-white p-4 text-center"
+              >
+                <span className="block text-2xl font-bold">{monto} USD</span>
+                <span className="text-sm underline underline-offset-2">Ir a GitHub Sponsors (abre otra página)</span>
+              </a>
             </li>
           ))}
         </ul>
@@ -113,19 +160,12 @@ export function ApoyoVista({ libro, metaCostoMensualCentavos, precioOrganizacion
           También puedes ayudar con servicios en especie (por ejemplo, asesoría de un abogado), siempre que no condicione lo que hace Puente.
         </p>
         <p className="mt-5">
-          <a
-            href={URL_SPONSORS}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-12 items-center rounded-lg bg-gray-900 px-5 font-semibold text-white"
-          >
-            Apoyar en GitHub Sponsors (abre otra página)
-          </a>
+          <BotonSponsors />
         </p>
       </section>
 
-      <section aria-labelledby="titulo-meta" className="mt-10">
-        <h2 id="titulo-meta" className="text-2xl font-bold">Meta</h2>
+      <section aria-labelledby="titulo-meta">
+        <Plegable id="titulo-meta" titulo="Meta y costos">
         {metaCostoMensualCentavos === null ? (
           <p className="mt-2 text-gray-800">{TEXTOS_RENDICION.metaSinPublicar}</p>
         ) : (
@@ -150,6 +190,7 @@ export function ApoyoVista({ libro, metaCostoMensualCentavos, precioOrganizacion
           lineas={LINEAS_DE_COSTO}
           totalCentavos={metaCostoMensualCentavos === null ? null : COSTO_ESTIMADO_MENSUAL_CENTAVOS}
         />
+        </Plegable>
       </section>
 
       <section aria-labelledby="titulo-no-hace" className="mt-10">
@@ -161,17 +202,18 @@ export function ApoyoVista({ libro, metaCostoMensualCentavos, precioOrganizacion
         </ul>
       </section>
 
-      <section aria-labelledby="titulo-gobierno" className="mt-10">
-        <h2 id="titulo-gobierno" className="text-2xl font-bold">Quién decide y qué no sabemos</h2>
+      <section aria-labelledby="titulo-gobierno">
+        <Plegable id="titulo-gobierno" titulo="Quién decide y qué no sabemos">
         <p className="mt-2 text-gray-800">
           Hoy decide en qué se gasta la persona que lleva el proyecto (cdgutierrez6 en GitHub). No hay una entidad legal.
           No sabemos si tu aporte se puede descontar de impuestos: consúltalo con tu contador. Si tu
           empresa necesita factura, todavía no tenemos cómo darla.
         </p>
+        </Plegable>
       </section>
 
-      <section aria-labelledby="titulo-experto" className="mt-10">
-        <h2 id="titulo-experto" className="text-2xl font-bold">{TEXTOS_RENDICION.tituloExperto}</h2>
+      <section aria-labelledby="titulo-experto">
+        <Plegable id="titulo-experto" titulo={TEXTOS_RENDICION.tituloExperto}>
         <p className="mt-2 text-gray-800">{TEXTOS_RENDICION.experto}</p>
         <ul className="mt-2">
           <li>
@@ -185,10 +227,29 @@ export function ApoyoVista({ libro, metaCostoMensualCentavos, precioOrganizacion
             </a>
           </li>
         </ul>
+        </Plegable>
       </section>
 
-      <section aria-labelledby="titulo-sin-dinero" className="mt-10">
-        <h2 id="titulo-sin-dinero" className="text-2xl font-bold">Si prefieres no dar dinero</h2>
+      <section aria-labelledby="titulo-aliados">
+        <Plegable id="titulo-aliados" titulo="Empresas y contribuciones">
+        <p className="mt-2 text-gray-800">{ALIARSE.introduccion}</p>
+        <ul className="mt-2">
+          <li>
+            <Link href="/para-empresas#aliarse" className={ENLACE_EXTERNO + " inline-flex min-h-11 items-center"}>
+              {ALIARSE.titulo}
+            </Link>
+          </li>
+          <li>
+            <a href={URL_ISSUES} target="_blank" rel="noopener noreferrer" className={ENLACE_EXTERNO + " inline-flex min-h-11 items-center"}>
+              Tareas abiertas para contribuir (abre otra página)
+            </a>
+          </li>
+        </ul>
+        </Plegable>
+      </section>
+
+      <section aria-labelledby="titulo-sin-dinero">
+        <Plegable id="titulo-sin-dinero" titulo="Si prefieres no dar dinero">
         <ul className="mt-3 list-disc space-y-1 pl-5 text-gray-800">
           {FORMAS_SIN_DINERO.map((t) => (
             <li key={t}>{t}</li>
@@ -199,10 +260,11 @@ export function ApoyoVista({ libro, metaCostoMensualCentavos, precioOrganizacion
             Código del proyecto en GitHub (abre otra página)
           </a>
         </p>
+        </Plegable>
       </section>
 
-      <section id="libro-de-fondos" aria-labelledby="titulo-libro" className="mt-10">
-        <h2 id="titulo-libro" className="text-2xl font-bold">Libro de fondos</h2>
+      <section id="libro-de-fondos" aria-labelledby="titulo-libro">
+        <Plegable id="titulo-libro" titulo="Libro de fondos">
         <p className="mt-2 text-gray-800">
           Cada ingreso y cada gasto se anota en un archivo público. Esta tabla sale de ese archivo, así
           que puedes comprobarla.{" "}
@@ -262,6 +324,7 @@ export function ApoyoVista({ libro, metaCostoMensualCentavos, precioOrganizacion
           </div>
         </dl>
         <p className="mt-4 text-sm text-gray-700">{pieDeCuentas()}</p>
+        </Plegable>
       </section>
     </main>
   );

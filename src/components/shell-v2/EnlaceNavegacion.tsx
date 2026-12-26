@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { esRutaActiva } from "./navegacion";
+import { useHrefConPais } from "./useNumeroDelShell";
 
 /** "barra": enlace suelto de la cabecera. "menu": fila del menú desplegable. */
 type Variante = "barra" | "menu";
@@ -19,9 +20,10 @@ const CLASES: Record<Variante, string> = {
  */
 export function EnlaceNavegacion({ href, variante, children }: { href: string; variante: Variante; children: ReactNode }) {
   const activo = esRutaActiva(usePathname() ?? "", href);
+  const conPais = useHrefConPais();
   return (
     <Link
-      href={href}
+      href={conPais(href)}
       aria-current={activo ? "page" : undefined}
       className={`${CLASES[variante]} ${activo ? "font-bold underline decoration-2 underline-offset-4" : ""}`}
     >

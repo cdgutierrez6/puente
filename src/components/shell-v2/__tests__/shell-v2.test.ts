@@ -152,7 +152,8 @@ describe("Cabecera v2", () => {
   });
 
   it("no lleva enlaces de patrocinio (la cabecera sale también en pantallas de ayuda)", async () => {
-    expect(await renderAsync(createElement(CabeceraV2))).not.toMatch(/sponsors|\/apoyar/i);
+    // "/apoyar" está en el menú y se esconde según la ruta: eso lo prueba rutas-de-ayuda.test.ts.
+    expect(await renderAsync(createElement(CabeceraV2))).not.toMatch(/sponsors/i);
   });
 });
 

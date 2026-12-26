@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { esModoDemo } from "@/lib/modo";
 import { COLOR_MARCA, NOMBRE_SITIO, SLOGAN_SITIO } from "@/lib/sitio";
 
 export const alt = "Puente — coordinación de ayuda ante desastres en Colombia";
@@ -30,11 +31,11 @@ export default function OpengraphImage() {
           <div style={{ fontSize: 64, fontWeight: 800, letterSpacing: -1 }}>{NOMBRE_SITIO}</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <div style={{ fontSize: 84, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2 }}>
+          <div style={{ fontSize: 72, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2 }}>
             {SLOGAN_SITIO}
           </div>
           <div style={{ fontSize: 34, color: "#4b5563" }}>
-            Coordinación de auxilio ante desastres en Colombia
+            {esModoDemo() ? "Demostración con datos de ejemplo · Colombia" : "Coordinación de auxilio ante desastres en Colombia"}
           </div>
         </div>
         <div style={{ height: 14, width: "100%", background: COLOR_MARCA, borderRadius: 7 }} />

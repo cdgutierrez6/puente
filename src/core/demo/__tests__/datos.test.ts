@@ -3,7 +3,7 @@ import fc from "fast-check";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { UMBRAL_K_ANONIMATO } from "../../zones/contract";
-import { PREFIJO_EJEMPLO, esTelefonoFicticio } from "../constantes";
+import { ID_CASO_EJEMPLO, IDS_MENSAJES_CASO_EJEMPLO, PREFIJO_EJEMPLO, esTelefonoFicticio } from "../constantes";
 import { MUNICIPIOS_DEMO, construirDatosDemo } from "../datos";
 
 const AHORA = new Date("2026-12-15T12:00:00.000Z");
@@ -60,6 +60,12 @@ describe("construirDatosDemo — contenido", () => {
     expect(abierto.reclamoId).toBe(activo.id);
     expect(abierto.casoId).toBe(datos.casoRecorridoId);
     expect(new Set(abierto.mensajes.map((m) => m.emisor))).toEqual(new Set(["SISTEMA", "ORG", "VICTIMA"]));
+  });
+
+  it("los mensajes sembrados de ese hilo son exactamente los que publica el enlace del ejemplo", () => {
+    const abierto = datos.hilos.find((h) => h.estado === "ABIERTA")!;
+    expect(new Set(abierto.mensajes.map((m) => m.id))).toEqual(IDS_MENSAJES_CASO_EJEMPLO);
+    expect(datos.casoRecorridoId).toBe(ID_CASO_EJEMPLO);
   });
 
   it("solo el caso del recorrido tiene credencial de seguimiento, y es un AUTO_REPORTE con consentimiento", () => {

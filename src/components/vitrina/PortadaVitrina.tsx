@@ -2,12 +2,14 @@ import Link from "next/link";
 import { Grano } from "@/components/demo/Grano";
 import { RecorridoDemo } from "@/components/demo/RecorridoDemo";
 import { pasosRecorrido } from "@/components/demo/pasos";
+import { ENLACE_CASO_EJEMPLO, RUTA_CASO_EJEMPLO } from "@/core/demo/caso-ejemplo";
 import { Boton, Icono } from "@/components/ui";
 import { COMO_FUNCIONA, ENLACE_ESTADO_PILOTO, FAQ_INICIO, HECHOS_CONFIANZA, RESPUESTA_DIRECTA, TARJETAS_ROL } from "@/content/inicio";
 import { NUMERO_EMERGENCIA_SHELL } from "@/components/shell-v2";
-import { ACCIONES_HEROE, APOYO, HECHOS_COMPROBABLES, HEROE, LINEA_EMERGENCIA, PARA_EMPRESAS, SECCION_DEMO } from "./contenido";
+import { ACCIONES_HEROE, ACCIONES_URGENTES, APOYO, HECHOS_COMPROBABLES, HEROE, LINEA_EMERGENCIA, PARA_EMPRESAS, SECCION_DEMO } from "./contenido";
 import { ANCLA_DEMO, RUTA_EMPRESAS, URL_SPONSORS } from "./enlaces";
 import { HeroePuente } from "./HeroePuente";
+import { Participar } from "./Participar";
 
 const TITULO_SECCION = "font-display text-2xl font-bold tracking-tight text-balance sm:text-3xl";
 const ENLACE_TEXTO = "inline-flex min-h-11 items-center font-semibold text-accion underline underline-offset-2";
@@ -26,7 +28,7 @@ export function PortadaVitrina() {
       <section className="relative isolate overflow-hidden border-b border-linea-suave">
         <Grano />
         <div className="relative mx-auto grid max-w-5xl gap-6 px-4 py-6 sm:px-6 sm:py-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center lg:gap-12 lg:py-20">
-          <HeroePuente className="h-auto max-h-[110px] w-full max-w-sm justify-self-center [@media(max-height:30rem)]:order-last sm:max-h-none lg:order-2" />
+          <HeroePuente className="h-auto max-h-[110px] w-full max-w-sm justify-self-center max-sm:order-last [@media(max-height:30rem)]:order-last sm:max-h-none lg:order-2" />
           <div className="lg:order-1">
             <p className="text-sm font-semibold tracking-wide text-accion">{HEROE.etiqueta}</p>
             <p className="mt-2 text-sm">
@@ -40,9 +42,24 @@ export function PortadaVitrina() {
                 {LINEA_EMERGENCIA.accion}
               </a>
             </p>
-            <h1 className="font-display mt-2 text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">{HEROE.titulo}</h1>
+            <ul aria-label="Ayuda urgente" className="m-0 mt-1 grid max-w-sm list-none grid-cols-2 gap-2 p-0">
+              {ACCIONES_URGENTES.map((a) => (
+                <li key={a.href}>
+                  <Boton href={a.href} variante={a.variante} anchoCompleto>
+                    {a.etiqueta}
+                  </Boton>
+                </li>
+              ))}
+            </ul>
+            <h1 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">{HEROE.titulo}</h1>
             <p className="mt-4 max-w-prose text-base leading-relaxed sm:text-lg">{HEROE.descripcion}</p>
-            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            {/* La vitrina solo existe en modo demo, donde el caso de ejemplo está sembrado. */}
+            <p className="mt-2">
+              <Link href={RUTA_CASO_EJEMPLO} prefetch={false} className={ENLACE_TEXTO}>
+                {ENLACE_CASO_EJEMPLO}
+              </Link>
+            </p>
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Boton href={ANCLA_DEMO} tamano="grande" icono="mapa">
                 {ACCIONES_HEROE.probar}
               </Boton>
@@ -146,6 +163,8 @@ export function PortadaVitrina() {
         </ul>
       </section>
 
+      <Participar />
+
       <section id="apoyo" aria-labelledby="apoyo-titulo" className="border-y border-linea-suave bg-hueso">
         <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
           <h2 id="apoyo-titulo" className={TITULO_SECCION}>
@@ -159,6 +178,9 @@ export function PortadaVitrina() {
             <Boton href={URL_SPONSORS} icono="corazon" rel="noopener noreferrer">
               {APOYO.etiquetaCta}
             </Boton>
+            <Link href={APOYO.enlaceUso.href} className={ENLACE_TEXTO}>
+              {APOYO.enlaceUso.etiqueta}
+            </Link>
             <Link href={APOYO.enlaceDonar.href} className={ENLACE_TEXTO}>
               {APOYO.enlaceDonar.etiqueta}
             </Link>

@@ -51,6 +51,7 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
     enlaces: [
       { href: "/demo", etiqueta: "Probar la demo" },
       { href: "/confianza", etiqueta: "Privacidad y confianza" },
+      { href: "/apoyar", etiqueta: "Apoyar el proyecto" },
       { href: "/para-empresas", etiqueta: "Para empresas" },
       { href: "/hoja-de-ruta", etiqueta: "Hoja de ruta" },
       { href: "/transparencia", etiqueta: "Transparencia" },

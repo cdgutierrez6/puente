@@ -11,6 +11,7 @@ import {
 } from "@prisma/client";
 import { prisma as prismaDefault } from "../../lib/db";
 import { log } from "../../lib/log";
+import { ID_CASO_EJEMPLO, IDS_MENSAJES_CASO_EJEMPLO } from "../demo/constantes";
 import { problemasDeTextoLibreDemo } from "../demo/guardias";
 import { esPrivilegiado as rolEsPrivilegiado } from "../organizaciones/permisos";
 import { baseAutorizaPii } from "../privacy/consentimiento";
@@ -332,13 +333,16 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
           organizacion: { select: { nombre: true } },
         },
       });
+      // El enlace del caso de ejemplo es público: solo publica los mensajes sembrados.
+      const soloSembrados = casoId === ID_CASO_EJEMPLO;
       const out: HiloVictima[] = [];
       for (const s of sesiones) {
+        const mensajes = await mensajesDe(db, cifrador, s.id);
         out.push({
           sesionId: s.id,
           estado: s.estado,
           organizacion: s.organizacion?.nombre ?? null,
-          mensajes: await mensajesDe(db, cifrador, s.id),
+          mensajes: soloSembrados ? mensajes.filter((m) => IDS_MENSAJES_CASO_EJEMPLO.has(m.id)) : mensajes,
         });
       }
       return out;

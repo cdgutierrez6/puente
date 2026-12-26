@@ -3,6 +3,7 @@ import { expect, test } from "../support/fixtures";
 import { expectAccesible } from "../support/axe";
 import { expectSinScrollHorizontal } from "../support/invariantes";
 import { ESPERA_MENSAJE_GPS_FALLIDO_MS, esperarPaginaAsentada, irA } from "../support/navegacion";
+import { BOTON_DICTAR, BOTON_ENVIAR_UBICACION, TITULO_A2, TITULO_A4 } from "../../src/components/sos-atrapado/textos";
 
 /**
  * Modo "estoy atrapado/a" (T10.10): /sos, /sos/atrapado, /sos/atrapado/ubicacion y /dictar.
@@ -186,3 +187,18 @@ for (const vista of VISTAS) {
     });
   }
 }
+
+test("sin señal: 'enviar mi ubicación' y 'letra grande' se abren en la misma página", async ({ page, context }) => {
+  await simularUbicacion(page, "ok");
+  await irA(page, "/sos/atrapado");
+  await esperarPaginaAsentada(page);
+  await context.setOffline(true);
+
+  await page.getByRole("link", { name: BOTON_ENVIAR_UBICACION }).click();
+  await expect(page.getByRole("heading", { level: 2, name: TITULO_A2 })).toBeFocused();
+  await page.getByRole("link", { name: BOTON_DICTAR }).first().click();
+  await expect(page.getByRole("heading", { level: 2, name: TITULO_A4 })).toBeFocused();
+  await expect(page).toHaveURL(/\/sos\/atrapado$/);
+  await context.setOffline(false);
+});
+

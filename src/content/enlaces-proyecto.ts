@@ -7,16 +7,13 @@
  * URLs a mano en otro archivo: importa de aquí.
  */
 
-/** Código del proyecto, público y auditable. */
-export const URL_REPOSITORIO = "https://github.com/cdgutierrez6/puente";
+import { URL_REPOSITORIO } from "./enlaces-codigo";
+
+/** Se reexportan para no romper imports: viven en enlaces-codigo.ts. */
+export { URL_CONTRIBUIR, URL_REPOSITORIO, urlEnRepo } from "./enlaces-codigo";
+
+/** Tareas abiertas en las que alguien de fuera puede ayudar. */
+export const URL_ISSUES = `${URL_REPOSITORIO}/issues`;
 
 /** Único destino de dinero de todo el sitio (GitHub Sponsors). Nunca dentro de /sos ni /solicitar. */
 export const URL_SPONSORS = "https://github.com/sponsors/cdgutierrez6";
-
-/**
- * Enlace a un archivo del repositorio. Usa `HEAD` y no `master`/`main` para no depender del
- * nombre de la rama principal: si se renombra, los enlaces siguen funcionando.
- */
-export function urlEnRepo(ruta: string): string {
-  return `${URL_REPOSITORIO}/blob/HEAD/${ruta.replace(/^\/+/, "")}`;
-}

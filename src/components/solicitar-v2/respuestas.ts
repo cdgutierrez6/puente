@@ -85,6 +85,8 @@ export interface Respuestas {
   /** true = la persona pide por OTRA (TERCERO); entonces no se exige su consentimiento. */
   porOtraPersona: boolean;
   consentimiento: boolean;
+  /** Texto libre opcional que acompaña lo elegido con botones. */
+  detalle: string;
 }
 
 export const RESPUESTAS_INICIALES: Respuestas = {
@@ -98,7 +100,11 @@ export const RESPUESTAS_INICIALES: Respuestas = {
   telefono: "",
   porOtraPersona: false,
   consentimiento: false,
+  detalle: "",
 };
+
+/** Tope del texto libre opcional; muy por debajo de los 5000 que admite la API junto a lo compuesto. */
+export const MAX_DETALLE = 500;
 
 /** Un municipio de Colombia se envía por su código DANE de 5 dígitos (el contrato de la API). */
 const CODIGO_MUNICIPIO = /^\d{5}$/;

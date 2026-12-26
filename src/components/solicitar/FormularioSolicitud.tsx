@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { CLAVE_SEGUIMIENTO, CLAVE_ULTIMO_CASO } from "@/lib/almacen-seguimiento";
 import { ConfirmacionDemo } from "../solicitar-v2/ConfirmacionDemo";
+import { esDeOtroDepartamento } from "./municipios";
 import { ComboboxMunicipio } from "./ComboboxMunicipio";
 import { Confirmacion, type ResultadoSolicitud } from "./Confirmacion";
 import { MensajeCampo } from "./MensajeCampo";
@@ -52,9 +53,16 @@ const suscribirNada = () => () => {};
 export function FormularioSolicitud({
   modoDemo,
   sinGuardar: sinGuardarPedido = false,
+  lugar,
 }: {
   modoDemo: boolean;
   sinGuardar?: boolean;
+  /**
+   * Solo v2 (sin él, la v1 no cambia): añade país y departamento, y deja el botón de envío al final en
+   * vez de fijo (fijo quedaba bajo la barra inferior). Con `fueraDeColombia` el formulario se oculta
+   * (lo escrito se conserva) y no se puede enviar.
+   */
+  lugar?: { selectorPais: React.ReactNode; fueraDeColombia: React.ReactNode };
 }) {
   // Dos garantías distintas, a propósito:
   //  - `bloqueaEnvio`: en demo NUNCA se crea nada en el servidor (R3.0). El servidor también lo
@@ -81,6 +89,7 @@ export function FormularioSolicitud({
   const [errorEnvio, setErrorEnvio] = useState<ErrorEnvio | null>(null);
   const [borradorRestaurado, setBorradorRestaurado] = useState(false);
   const [listoParaGuardar, setListoParaGuardar] = useState(false);
+  const [departamento, setDepartamento] = useState("");
 
   // Clave de idempotencia estable por formulario: un reintento tras un fallo de red NO crea
   // un segundo caso (se genera una sola vez, se reusa hasta que un envío tenga éxito).
@@ -227,6 +236,17 @@ export function FormularioSolicitud({
   const descrito = (campo: keyof ErroresCampo, ...otros: string[]) =>
     [err(campo) ? `${campo}-error` : null, ...otros].filter(Boolean).join(" ") || undefined;
 
+  const departamentos = lugar ? [...new Set(municipios.map((m) => m.depto))] : [];
+  const municipiosVisibles = departamento ? municipios.filter((m) => m.depto === departamento) : municipios;
+
+  function elegirDepartamento(nuevo: string) {
+    setDepartamento(nuevo);
+    if (municipio && nuevo && esDeOtroDepartamento(municipios, municipio.codDane, nuevo)) {
+      setMunicipio(null);
+      setMunicipioTexto("");
+    }
+  }
+
   return (
     <main id="contenido" className="mx-auto max-w-md px-5 py-8">
       <h1 className="text-2xl font-bold tracking-tight">Pedir ayuda</h1>
@@ -241,7 +261,10 @@ export function FormularioSolicitud({
         </div>
       )}
 
-      <form onSubmit={enviar} className="mt-6 space-y-5" noValidate aria-busy={enviando}>
+      {lugar && <div className="mt-4">{lugar.selectorPais}</div>}
+      {lugar?.fueraDeColombia && <div className="mt-4">{lugar.fueraDeColombia}</div>}
+
+      <form hidden={Boolean(lugar?.fueraDeColombia)} onSubmit={enviar} className="mt-6 space-y-5" noValidate aria-busy={enviando}>
         <div>
           <label htmlFor="texto" className={CLASE_ETIQUETA}>
             ¿Qué necesitas? <span className="text-red-700">*</span>
@@ -284,13 +307,29 @@ export function FormularioSolicitud({
           <MensajeCampo id="texto-error" mensaje={err("texto")} />
         </div>
 
+        {lugar && (
+          <div>
+            <label htmlFor="departamento" className={CLASE_ETIQUETA}>
+              Departamento <span className="text-gray-700">(opcional, acorta la lista de municipios)</span>
+            </label>
+            <select id="departamento" value={departamento} onChange={(e) => elegirDepartamento(e.target.value)} className={claseCampo(false)}>
+              <option value="">Todos</option>
+              {departamentos.map((d) => (
+                <option key={d} value={d}>
+                  {d}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+
         <div>
           <label htmlFor="municipio" className={CLASE_ETIQUETA}>
             Municipio <span className="text-red-700">*</span>
           </label>
           <ComboboxMunicipio
             id="municipio"
-            municipios={municipios}
+            municipios={municipiosVisibles}
             estado={estadoMunicipios}
             onReintentar={reintentarMunicipios}
             valor={municipioTexto}
@@ -432,7 +471,13 @@ export function FormularioSolicitud({
         )}
 
         {/* Sticky en móvil: el botón principal siempre al alcance del pulgar, respetando la barra del sistema (safe-area). */}
-        <div className="sticky bottom-0 -mx-5 bg-white/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pb-0">
+        <div
+          className={
+            lugar
+              ? "pt-3"
+              : "sticky bottom-0 -mx-5 bg-white/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pb-0"
+          }
+        >
           <button
             type="submit"
             disabled={enviando}

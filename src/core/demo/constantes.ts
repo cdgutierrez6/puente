@@ -21,12 +21,7 @@ export const EMAIL_CONTACTO_ORG_DEMO = "contacto@ejemplo.invalid";
 
 export const NOMBRE_INCIDENTE_DEMO = "Simulacro — sismo (demostración)";
 
-/**
- * Token de seguimiento del caso de ejemplo para recorrer la vista de la víctima. Es público a
- * propósito (el recorrido de 60 s enlaza a él) y solo abre un caso ficticio. En BD solo vive su
- * sha256, igual que un token real.
- */
-export const TOKEN_SEGUIMIENTO_DEMO = "demo-seguimiento-ejemplo-sin-datos-reales-1";
+export { TOKEN_SEGUIMIENTO_DEMO } from "./caso-ejemplo";
 
 /**
  * Rango de teléfonos FICTICIOS: 3000000000–3000000999. Ningún número sembrado puede salir de aquí;
@@ -61,6 +56,19 @@ export function idDemo(clave: string): string {
   const x = h.subarray(0, 16).toString("hex");
   return `${x.slice(0, 8)}-${x.slice(8, 12)}-${x.slice(12, 16)}-${x.slice(16, 20)}-${x.slice(20, 32)}`;
 }
+
+/** El caso del recorrido (el de `TOKEN_SEGUIMIENTO_DEMO`): su clave en el seed y el id que produce. */
+export const CLAVE_CASO_RECORRIDO = "66001:0";
+export const ID_CASO_EJEMPLO = idDemo(`caso:${CLAVE_CASO_RECORRIDO}`);
+
+/**
+ * Mensajes SEMBRADOS del hilo del caso de ejemplo: los únicos que muestra su enlace público. Lo que un
+ * visitante escriba desde el panel de la demo se ve en el panel, nunca en ese enlace. `datos.test.ts`
+ * falla si el seed cambia sus mensajes sin actualizar esta lista.
+ */
+export const IDS_MENSAJES_CASO_EJEMPLO: ReadonlySet<string> = new Set(
+  [0, 1, 2, 3].map((n) => idDemo(`mensaje:abierto:${n}`)),
+);
 
 export const ID_INCIDENTE_DEMO = idDemo("incidente");
 export const ID_ORG_DEMO = idDemo("organizacion");

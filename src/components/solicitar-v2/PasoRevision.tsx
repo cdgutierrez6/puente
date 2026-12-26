@@ -7,6 +7,7 @@ import type { UbicacionParaEnviar } from "./enviar";
 import {
   FICHA_POR_CATEGORIA,
   FICHA_VULNERABILIDAD,
+  MAX_DETALLE,
   ORDEN_FICHAS,
   haySenalDePeligro,
   nombreDelLugar,
@@ -40,6 +41,24 @@ export function PasoRevision({ r, cambiar, ubicacion, modoDemo, error, enfocar }
       </dl>
 
       {haySenalDePeligro(r) && <AvisoPeligro />}
+
+      <div className="flex flex-col gap-1">
+        <label htmlFor="detalle" className="text-base font-semibold">
+          {T.detalleEtiqueta}
+        </label>
+        <p id="ayuda-detalle" className="text-sm">
+          {modoDemo ? T.detalleAyudaDemo : T.detalleAyuda}
+        </p>
+        <textarea
+          id="detalle"
+          rows={3}
+          maxLength={MAX_DETALLE}
+          aria-describedby="ayuda-detalle"
+          value={r.detalle}
+          onChange={(e) => cambiar({ detalle: e.target.value })}
+          className={`w-full rounded-[12px] border-2 border-[var(--color-linea,#6b665c)] bg-transparent p-3 text-base ${CLASE_FOCO}`}
+        />
+      </div>
 
       {!modoDemo && (
         <>

@@ -33,7 +33,10 @@ export function ubicacionDeEstado(estado: EstadoUbicacion): UbicacionParaEnviar 
 export function armarCuerpo(r: Respuestas, codMpio: string, ubicacion: UbicacionParaEnviar | null) {
   const telefono = r.telefono.trim();
   return {
-    texto: componerTexto({ categorias: r.categorias, personas: r.personas, vulnerabilidad: r.vulnerabilidad }),
+    // Lo elegido va primero (es lo que lee el triaje); lo escrito solo se añade.
+    texto: [componerTexto({ categorias: r.categorias, personas: r.personas, vulnerabilidad: r.vulnerabilidad }), r.detalle.trim()]
+      .filter(Boolean)
+      .join(" "),
     codMpio,
     viaIntake: r.porOtraPersona ? ("TERCERO" as const) : ("AUTO_REPORTE" as const),
     canal: "WEB" as const,
