@@ -1,3 +1,4 @@
+export { Chevron } from "./Chevron";
 export { Icono } from "./Icono";
 export { ICONOS, NOMBRES_ICONO, type NombreIcono } from "./iconos";
 export { Boton, clasesBoton, type VarianteBoton } from "./Boton";

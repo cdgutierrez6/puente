@@ -11,7 +11,10 @@ export const HEROE = {
   etiqueta: "Código abierto · hecho en Colombia",
   titulo: "Conectamos a quien necesita ayuda con quien puede darla.",
   descripcion:
-    "Puente es una herramienta para coordinar la ayuda en un desastre. Lo que ves aquí es una demostración con datos de ejemplo: pruébala en un minuto.",
+    "En un desastre, muchas manos quieren ayudar. Puente es software libre para coordinarlas. Hoy es una demostración con datos de ejemplo: pruébala en un minuto.",
+  /** Va pegada al botón de apoyo: quien ve una imagen de ayuda puede creer que su dinero llega allí. */
+  aclaracionApoyo: "Tu apoyo mantiene el software; no es una donación a personas afectadas.",
+  enlaceAyudar: { etiqueta: "Cómo ayudarlas", href: "/ayudar" },
 } as const;
 
 export const ACCIONES_HEROE = {
@@ -65,7 +68,8 @@ export const PARA_EMPRESAS = {
  * donación a las personas afectadas. Es el mayor riesgo de confianza de esta portada.
  */
 export const APOYO = {
-  titulo: "Código abierto y apoyo",
+  titulo: "Súmate",
+  subtitulo: "Sostén el software",
   texto:
     "Puente es software libre y lo mantiene una persona. Si quieres que siga existiendo, puedes apoyarlo en GitHub Sponsors.",
   aclaracion:
@@ -75,3 +79,11 @@ export const APOYO = {
   enlaceDonar: { etiqueta: "Si quieres ayudar a personas afectadas, empieza aquí", href: "/ayudar" },
 } as const;
 
+
+/** La otra puerta de «Súmate»: ayudar a personas, sin dinero. */
+export const PUERTA_PERSONAS = {
+  titulo: "Ayuda a personas",
+  texto: "Registra tu organización o colectivo y apoya casos.",
+  etiquetaCta: "Cómo ayudar",
+  href: "/ayudar",
+} as const;

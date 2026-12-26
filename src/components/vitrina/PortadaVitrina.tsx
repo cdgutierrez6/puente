@@ -5,20 +5,25 @@ import { RecorridoDemo } from "@/components/demo/RecorridoDemo";
 import { pasosRecorrido } from "@/components/demo/pasos";
 import { ENLACE_CASO_EJEMPLO, RUTA_CASO_EJEMPLO } from "@/core/demo/caso-ejemplo";
 import { Boton } from "@/components/ui";
-import { COMO_FUNCIONA, ENLACE_ESTADO_PILOTO, FAQ_INICIO, HECHOS_CONFIANZA, RESPUESTA_DIRECTA, TARJETAS_ROL } from "@/content/inicio";
+import { ENLACE_ESTADO_PILOTO, FAQ_INICIO, HECHOS_CONFIANZA, TARJETAS_ROL } from "@/content/inicio";
 import { NotaNumeroDeColombia } from "@/components/NotaNumeroDeColombia";
 import { LlamadaDelHeroe } from "./LlamadaDelHeroe";
-import { ACCIONES_HEROE, ACCIONES_URGENTES, APOYO, HECHOS_COMPROBABLES, HEROE, LINEA_EMERGENCIA, PARA_EMPRESAS, SECCION_DEMO } from "./contenido";
+import { ACCIONES_HEROE, ACCIONES_URGENTES, HECHOS_COMPROBABLES, HEROE, LINEA_EMERGENCIA, PARA_EMPRESAS, SECCION_DEMO } from "./contenido";
+import { ComoFunciona } from "./ComoFunciona";
+import { MapaDeZonas } from "./dibujos";
 import { ANCLA_DEMO, RUTA_EMPRESAS, URL_SPONSORS } from "./enlaces";
-import { HeroePuente } from "./HeroePuente";
-import { Participar } from "./Participar";
-
-const TITULO_SECCION = "font-display text-2xl font-bold tracking-tight text-balance sm:text-3xl";
-const ENLACE_TEXTO = "inline-flex min-h-11 items-center font-semibold text-accion underline underline-offset-2";
+import { ENLACE_EN_FRASE, ENLACE_TEXTO, TITULO_SECCION } from "./estilos";
+import { ImagenIlustrativa } from "./ImagenIlustrativa";
+import { ILUSTRACIONES } from "./imagenes";
+import { Capturas, ParaQuienPrograma } from "./Participar";
+import { DETALLE, ResumenDetalle } from "./ResumenDetalle";
+import { Sumate } from "./Sumate";
+import "./vitrina.css";
 
 /**
  * Portada-vitrina (PUENTE_MODO=demo + PUENTE_UI=v2): convierte una visita en prueba de la demo y,
- * después, en apoyo. Primario = probar, secundario = apoyar, terciario = empresas (informe 10 §10.2).
+ * después, en apoyo. Primario = apoyar, secundario = probar, terciario = empresas (decisión del dueño:
+ * portada de captación; antes el primario era probar).
  *
  * Invariante de seguridad: el 123 está en la barra del shell y, además, en la primera pantalla de
  * esta portada, para que una persona afectada que llegue a la demo por error lo encuentre sin
@@ -29,11 +34,15 @@ export function PortadaVitrina() {
     <main id="contenido" className="flex-1 bg-papel text-tinta-2">
       <section className="relative isolate overflow-hidden border-b border-linea-suave">
         <Grano />
-        <div className="relative mx-auto grid max-w-5xl gap-6 px-4 py-6 sm:px-6 sm:py-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-center lg:gap-12 lg:py-20">
-          <HeroePuente className="h-auto max-h-[110px] w-full max-w-sm justify-self-center max-sm:order-last [@media(max-height:30rem)]:order-last sm:max-h-none lg:order-2" />
-          <div className="lg:order-1">
+        {/*
+         * Tres bloques en el DOM (título, foto, resto) para que en el teléfono la foto salga justo tras
+         * el título con UNA sola <img>. Desde `sm` la foto vuelve al final y en `lg` es la segunda columna.
+         * Bajo `sm` los márgenes van apretados: a 360×800 la aclaración del apoyo debe verse entera (E2E).
+         */}
+        <div className="relative mx-auto flex max-w-5xl flex-col px-4 pt-2 pb-6 sm:px-6 sm:py-12 lg:grid lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-center lg:gap-x-10 lg:py-16">
+          <div>
             <p className="text-sm font-semibold tracking-wide text-accion">{HEROE.etiqueta}</p>
-            <p className="mt-2 text-sm">
+            <p className="mt-1 text-sm sm:mt-2">
               {LINEA_EMERGENCIA.pregunta}{" "}
               <LlamadaDelHeroe />{" "}
               <NotaNumeroDeColombia />
@@ -47,30 +56,48 @@ export function PortadaVitrina() {
                 </li>
               ))}
             </ul>
-            <h1 className="font-display mt-3 text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">{HEROE.titulo}</h1>
-            <p className="mt-4 max-w-prose text-base leading-relaxed sm:text-lg">{HEROE.descripcion}</p>
-            {/* La vitrina solo existe en modo demo, donde el caso de ejemplo está sembrado. */}
-            <p className="mt-2">
-              <Link href={RUTA_CASO_EJEMPLO} prefetch={false} className={ENLACE_TEXTO}>
-                {ENLACE_CASO_EJEMPLO}
-              </Link>
-            </p>
-            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              <Boton href={ANCLA_DEMO} tamano="grande" icono="mapa">
+            <h1 className="font-display mt-2 sm:mt-3 text-3xl font-extrabold tracking-tight text-balance sm:text-5xl">{HEROE.titulo}</h1>
+          </div>
+          <ImagenIlustrativa
+            imagen={ILUSTRACIONES.entrega}
+            sizes="(min-width: 1024px) 450px, calc(100vw - 2rem)"
+            prioritaria
+            anchoMaximoTelefono={800}
+            className="mt-2 sm:order-last sm:mt-6 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0"
+            // En el teléfono se recorta (vitrina.css) para que quepa en la primera pantalla.
+            claseImagen="vit-foto-heroe"
+          />
+          <div className="flex flex-col lg:col-start-1 lg:row-start-2">
+            {/* En el teléfono va después de los botones (orden visual): así «Apoyar» cabe bajo la foto. */}
+            <p className="order-last mt-4 max-w-prose text-base leading-relaxed sm:order-none sm:text-lg">{HEROE.descripcion}</p>
+            <div className="mt-2 flex flex-col gap-3 sm:mt-4 sm:flex-row sm:flex-wrap sm:items-start">
+              {/* La aclaración va en la misma columna que el botón de dinero: se ven juntos en la primera pantalla. */}
+              <div className="sm:w-[17rem]">
+                <Boton href={URL_SPONSORS} tamano="grande" icono="corazon" rel="noopener noreferrer" anchoCompleto>
+                  {ACCIONES_HEROE.apoyar}
+                </Boton>
+                <p className="mt-1 text-sm sm:mt-2">
+                  {HEROE.aclaracionApoyo}{" "}
+                  {/* Enlace dentro de la frase (no de 44 px): así la aclaración entera cabe en la primera pantalla. */}
+                  <Link href={HEROE.enlaceAyudar.href} className={ENLACE_EN_FRASE}>
+                    {HEROE.enlaceAyudar.etiqueta}
+                  </Link>
+                </p>
+              </div>
+              <Boton href={ANCLA_DEMO} variante="secundario" tamano="grande" icono="mapa">
                 {ACCIONES_HEROE.probar}
               </Boton>
-              <Boton href={URL_SPONSORS} variante="secundario" tamano="grande" icono="corazon" rel="noopener noreferrer">
-                {ACCIONES_HEROE.apoyar}
-              </Boton>
-              <Boton href={RUTA_EMPRESAS} variante="fantasma" tamano="grande">
+              <Link href={RUTA_EMPRESAS} className={`${ENLACE_TEXTO} self-center sm:self-start`}>
                 {ACCIONES_HEROE.empresas}
-              </Boton>
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      <section id="recorrido" aria-labelledby="demo-titulo" className="border-b border-linea-suave bg-hueso">
+      <ComoFunciona />
+
+      <section id="recorrido" aria-labelledby="demo-titulo" className="border-y border-linea-suave bg-hueso">
         <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
           <h2 id="demo-titulo" className={TITULO_SECCION}>
             {SECCION_DEMO.titulo}
@@ -79,68 +106,60 @@ export function PortadaVitrina() {
           <div className="mt-6">
             <RecorridoDemo pasos={pasosRecorrido({ entradaDemoDisponible: true })} />
           </div>
+          {/* La vitrina solo existe en modo demo, donde el caso de ejemplo está sembrado. */}
+          <p className="mt-3">
+            <Link href={RUTA_CASO_EJEMPLO} prefetch={false} className={ENLACE_TEXTO}>
+              {ENLACE_CASO_EJEMPLO}
+            </Link>
+          </p>
+          <Capturas />
         </div>
       </section>
 
-      <section aria-labelledby="que-es" className="mx-auto grid max-w-5xl gap-8 px-4 py-10 sm:px-6 sm:py-14 lg:grid-cols-[2fr_3fr] lg:gap-14">
-        <div>
-          <h2 id="que-es" className={TITULO_SECCION}>
-            Qué es Puente
-          </h2>
-          <p className="mt-3 leading-relaxed">{RESPUESTA_DIRECTA}</p>
-        </div>
-        <div>
-          <h3 className="font-display text-lg font-bold">Cómo funciona</h3>
-          <ol className="mt-4 border-l-2 border-linea-suave">
-            {COMO_FUNCIONA.map((paso, i) => (
-              <li key={paso.titulo} className="relative pb-6 pl-6 last:pb-0">
-                <span
-                  aria-hidden="true"
-                  className="absolute -left-[13px] top-0 grid size-6 place-items-center rounded-full bg-accion text-xs font-bold text-sobre-accion"
-                >
-                  {i + 1}
-                </span>
-                <h4 className="font-bold">{paso.titulo}</h4>
-                <p className="mt-1 text-tinta-suave-2">{paso.descripcion}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+      <Sumate />
 
-      <section aria-labelledby="confianza" className="border-y border-linea-suave bg-hueso">
-        <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+      <section aria-labelledby="confianza" className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 id="confianza" className={TITULO_SECCION}>
             Por qué puedes confiar
           </h2>
-          <ul className="mt-6 divide-y divide-linea-suave border-y border-linea-suave">
-            {HECHOS_CONFIANZA.map((h) => (
-              <li key={h.titulo} className="grid gap-1 py-4 sm:grid-cols-[1fr_2fr] sm:gap-6">
-                <h3 className="font-bold">{h.titulo}</h3>
-                <p className="text-tinta-suave-2">{h.descripcion}</p>
-              </li>
-            ))}
-            {HECHOS_COMPROBABLES.map((h) => (
-              <li key={h.titulo} className="grid gap-1 py-4 sm:grid-cols-[1fr_2fr] sm:gap-6">
-                <h3 className="font-bold">{h.titulo}</h3>
-                <p className="text-tinta-suave-2">
-                  {h.descripcion}{" "}
-                  <a href={h.href} rel="noopener noreferrer" className={ENLACE_TEXTO}>
-                    {h.etiquetaEnlace}
-                  </a>
-                </p>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-4">
-            <Link href={ENLACE_ESTADO_PILOTO} className={ENLACE_TEXTO}>
-              Qué falta antes de recibir casos reales
-            </Link>
-          </p>
+          <MapaDeZonas className="h-auto w-36" />
         </div>
+        <ul className="mt-6 divide-y divide-linea-suave border-y border-linea-suave">
+          {HECHOS_CONFIANZA.map((h) => (
+            <li key={h.titulo} className="grid gap-1 py-4 sm:grid-cols-[1fr_2fr] sm:gap-6">
+              <h3 className="font-bold">{h.titulo}</h3>
+              <p className="text-tinta-suave-2">{h.descripcion}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 flex flex-wrap gap-x-6">
+          {HECHOS_COMPROBABLES.map((h) => (
+            <a key={h.titulo} href={h.href} rel="noopener noreferrer" className={ENLACE_TEXTO}>
+              {h.etiquetaEnlace}
+            </a>
+          ))}
+        </p>
+        <details className={DETALLE}>
+          <ResumenDetalle>Ver detalle de licencia y pruebas</ResumenDetalle>
+          <dl className="mt-2 space-y-3">
+            {HECHOS_COMPROBABLES.map((h) => (
+              <div key={h.titulo}>
+                <dt className="font-bold">{h.titulo}</dt>
+                <dd className="m-0 text-tinta-suave-2">{h.descripcion}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+        <p className="mt-2">
+          <Link href={ENLACE_ESTADO_PILOTO} className={ENLACE_TEXTO}>
+            Qué falta antes de recibir casos reales
+          </Link>
+        </p>
       </section>
 
-      <section aria-labelledby="para-quien" className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+      <section aria-labelledby="para-quien" className="border-t border-linea-suave">
+        <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
         <h2 id="para-quien" className={TITULO_SECCION}>
           ¿Para quién es?
         </h2>
@@ -157,32 +176,10 @@ export function PortadaVitrina() {
             </li>
           ))}
         </ul>
-      </section>
-
-      <Participar />
-
-      <section id="apoyo" aria-labelledby="apoyo-titulo" className="border-y border-linea-suave bg-hueso">
-        <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-          <h2 id="apoyo-titulo" className={TITULO_SECCION}>
-            {APOYO.titulo}
-          </h2>
-          <p className="mt-3 leading-relaxed">{APOYO.texto}</p>
-          <p role="note" className="mt-4 rounded-control border-2 border-aviso bg-aviso-fondo p-4 font-semibold text-aviso">
-            {APOYO.aclaracion}
-          </p>
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center">
-            <Boton href={URL_SPONSORS} icono="corazon" rel="noopener noreferrer">
-              {APOYO.etiquetaCta}
-            </Boton>
-            <Link href={APOYO.enlaceUso.href} className={ENLACE_TEXTO}>
-              {APOYO.enlaceUso.etiqueta}
-            </Link>
-            <Link href={APOYO.enlaceDonar.href} className={ENLACE_TEXTO}>
-              {APOYO.enlaceDonar.etiqueta}
-            </Link>
-          </div>
         </div>
       </section>
+
+      <ParaQuienPrograma />
 
       <section aria-labelledby="dudas" className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
         <h2 id="dudas" className={TITULO_SECCION}>
