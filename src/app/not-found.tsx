@@ -22,13 +22,13 @@ export default function NotFound() {
       <div className="mt-6 flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
         <Link
           href="/"
-          className="rounded-control bg-marca px-5 py-3 font-semibold text-white hover:bg-marca-oscuro"
+          className="flex shrink-0 items-center justify-center whitespace-nowrap rounded-control bg-marca px-5 py-3 font-semibold text-white hover:bg-marca-oscuro"
         >
           Ir al inicio
         </Link>
         <Link
           href="/recursos"
-          className="rounded-control border-2 border-gray-900 px-5 py-3 font-semibold hover:bg-gray-50"
+          className="flex items-center justify-center rounded-control border-2 border-gray-900 px-5 py-3 font-semibold hover:bg-gray-50"
         >
           Recursos y líneas de emergencia
         </Link>

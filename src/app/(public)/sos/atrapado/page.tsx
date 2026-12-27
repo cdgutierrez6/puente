@@ -14,7 +14,7 @@ import {
   TITULO_A1,
   TITULO_AVISO_HONESTO,
 } from "@/components/sos-atrapado/textos";
-import { ENLACE_CAMBIAR_PAIS, TEXTO_NADA_SE_GUARDA } from "@/components/sos/textos";
+import { TEXTO_NADA_SE_GUARDA, textoCambiarPais } from "@/components/sos/textos";
 import { PIE_TARJETA } from "@/content/atrapado/tarjeta-5-lineas";
 import { paisDeParametro, resolverNumerosEmergencia } from "@/content/emergencia";
 
@@ -49,7 +49,7 @@ export default async function AtrapadoPage({ searchParams }: { searchParams: Pro
         <HerramientasUbicacion pais={pais} />
         <p className="text-base">{AYUDA_LLAMAR}</p>
         <details className="text-base">
-          <summary className="min-h-11 cursor-pointer font-semibold">{ENLACE_CAMBIAR_PAIS}</summary>
+          <summary className="min-h-11 cursor-pointer font-semibold">{textoCambiarPais(pais)}</summary>
           <ListaPaises ruta={RUTAS_ATRAPADO.inicio} pais={pais} />
         </details>
         {/* A3 "Ayudar a que me encuentren" (T10.11): se añade aquí cuando exista su ruta y su bandera. */}

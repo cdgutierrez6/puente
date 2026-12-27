@@ -60,6 +60,8 @@ export function DemoBanner() {
     <div
       role="region"
       aria-label="Aviso de versión de demostración"
+      // Lo mide el menú móvil para no quedar tapado mientras este aviso está pegado arriba.
+      data-aviso-fijo
       className={`sticky top-0 z-50 bg-gray-900 py-1 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-xs text-white shadow-elev-2 sm:text-sm ${v2 ? "max-[480px]:static max-[480px]:py-0" : ""}`}
     >
       {/* Solo v2: en celular se pliega a una fila (ver AvisoPlegable). v1 queda exactamente como estaba. */}

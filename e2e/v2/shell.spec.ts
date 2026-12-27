@@ -69,6 +69,26 @@ for (const ancho of [320, 768, 1280, 1920]) {
   });
 }
 
+// El aviso de simulacro llega por streaming y puede aparecer con el menú ya abierto.
+test("menú abierto: si una banda llega tarde, el panel se vuelve a medir y sigue cabiendo", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 800 });
+  await irA(page, "/");
+  await page.getByText("Menú", { exact: true }).click();
+  const nav = page.getByRole("navigation", { name: "Menú de Puente" });
+  await expect(page.locator("details", { has: nav })).toHaveAttribute("style", /--menu-arriba/);
+  await page.evaluate(() => {
+    const banda = document.createElement("div");
+    banda.style.cssText = "height:60px;flex:none";
+    document.querySelector("header")!.before(banda);
+  });
+  await expect
+    .poll(async () => {
+      const caja = await nav.locator("..").boundingBox();
+      return caja!.y + caja!.height;
+    })
+    .toBeLessThanOrEqual(800);
+});
+
 // En escritorio no debe haber opciones escondidas tras un desplazamiento que nada anuncia.
 for (const [ancho, alto] of [[1280, 800], [1366, 768]] as const) {
   test(`menú abierto a ${ancho}x${alto}: se ve entero, sin desplazar el panel`, async ({ page }) => {
