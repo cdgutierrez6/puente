@@ -1,7 +1,7 @@
 "use client";
 
 import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 import { useEffect, useRef, useState } from "react";
 import { enlaceSeguimiento } from "./texto";
 

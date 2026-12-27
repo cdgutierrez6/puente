@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 import { notFound } from "next/navigation";
 import { GuiaAmenaza } from "@/components/guias/GuiaAmenaza";
 import { SelectorRegionTsunami, regionValida } from "@/components/guias/SelectorRegionTsunami";

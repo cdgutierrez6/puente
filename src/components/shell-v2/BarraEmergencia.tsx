@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { Icono } from "@/components/ui";
 import { NotaNumeroDeColombia } from "@/components/NotaNumeroDeColombia";
 import { useNumeroConNotaDeLugar, useNumerosDelShell } from "./useNumeroDelShell";
@@ -16,9 +17,12 @@ import { useNumeroConNotaDeLugar, useNumerosDelShell } from "./useNumeroDelShell
  * En celular (<= 480 px) el texto baja a `text-xs` y el relleno se aprieta: la barra es del alto del
  * botón (44 px) más un margen mínimo. NO se recorta ni una palabra; el 123 es lo primero que se ve.
  */
-export function BarraEmergencia() {
+export function BarraEmergencia({ portadaRotulaElNumero = false }: { portadaRotulaElNumero?: boolean }) {
   const [numero, ...respaldo] = useNumerosDelShell();
   const conNota = useNumeroConNotaDeLugar();
+  // La portada-vitrina repite el número, su país y "¿Estás en otro país?" justo debajo: allí la barra
+  // dice el país en la misma frase, sin segunda fila ni segundo enlace, para no comerse la pantalla.
+  const esPortada = usePathname() === "/" && portadaRotulaElNumero;
   return (
     <div
       role="region"
@@ -29,6 +33,12 @@ export function BarraEmergencia() {
         <p className="min-w-0 text-sm leading-snug max-[480px]:text-xs max-[480px]:leading-tight sm:text-center">
           <span className="font-semibold">¿Hay riesgo para la vida ahora?</span>{" "}
           <span>Puente no reemplaza a la línea de emergencias.</span>
+          {conNota && esPortada && (
+            <span>
+              {" "}
+              {numero} <NotaNumeroDeColombia sinEnlace />
+            </span>
+          )}
         </p>
         <a
           href={`tel:${numero}`}
@@ -49,7 +59,7 @@ export function BarraEmergencia() {
         ))}
       </div>
       {/* Línea aparte y DESPUÉS del botón: la llamada sigue siendo lo primero que se toca. */}
-      {conNota && (
+      {conNota && !esPortada && (
         <p className="mx-auto max-w-5xl text-center text-xs">
           {numero} <NotaNumeroDeColombia />
         </p>

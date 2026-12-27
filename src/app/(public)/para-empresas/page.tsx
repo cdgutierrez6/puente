@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
 import { ContactoPrivado } from "@/components/ContactoPrivado";
 import { Aviso, Boton } from "@/components/ui";

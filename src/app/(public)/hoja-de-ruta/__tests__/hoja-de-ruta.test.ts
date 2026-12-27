@@ -83,6 +83,7 @@ describe("hoja de ruta: contenido", () => {
 export const RUTAS_PUBLICAS_A_ITEM: Readonly<Record<string, string>> = {
   "src/app/(public)/solicitar/page.tsx": "solicitud-de-ayuda",
   "src/app/seguimiento/[token]/page.tsx": "seguimiento-del-caso",
+  "src/app/seguimiento/page.tsx": "seguimiento-del-caso",
   "src/app/(public)/sos/page.tsx": "pantalla-sos",
   "src/app/(public)/sos/atrapado/page.tsx": "pantalla-sos",
   "src/app/(public)/sos/cerca/page.tsx": "pantalla-sos",

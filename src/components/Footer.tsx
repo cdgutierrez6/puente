@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 import { versionDesplegada } from "@/lib/version";
 import { URL_CONTRIBUIR, URL_REPOSITORIO } from "@/content/enlaces-codigo";
 

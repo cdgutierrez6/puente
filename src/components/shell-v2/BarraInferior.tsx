@@ -7,6 +7,7 @@ import { Icono } from "@/components/ui";
 import { ETIQUETA_EN_COLOMBIA } from "@/content/emergencia/cambiar-pais";
 import { useHrefConPais, useNumeroDelShell, useNumeroSoloValeEnColombia } from "./useNumeroDelShell";
 import { borrarCasoGuardado, hayTokenUsable, useTokenGuardado } from "./caso-guardado";
+import { despejarAlEnfocar } from "./despejar-foco";
 import { esRutaActiva, esRutaConMiCaso, esRutaPersonaAfectada, pestanasInferiores } from "./navegacion";
 
 /** Alto de la barra (3.5rem) más el área segura de gestos; el espaciador y el scroll-padding lo comparten. */
@@ -70,7 +71,8 @@ function BorrarCasoEnEsteTelefono() {
  *
  * Al ser fija tapa el final de la página, y un elemento enfocado bajo ella incumpliría WCAG 2.4.11
  * (foco no oculto). Por eso reserva espacio (espaciador) y le dice al navegador cuánto desplazar
- * (`scroll-padding-bottom`, puesto por JS: v1 y las rutas sin barra no lo heredan).
+ * (`scroll-padding-bottom`, puesto por JS: v1 y las rutas sin barra no lo heredan). Eso no basta: el
+ * navegador no desplaza un control que ya se ve A MEDIAS, así que además `despejarAlEnfocar` lo sube.
  */
 export function BarraInferior() {
   const pathname = usePathname() ?? "";
@@ -86,6 +88,7 @@ export function BarraInferior() {
   // La franja crece al abrir la confirmación (texto largo + 2 botones, más aún a 320 px): se MIDE en
   // vez de suponer 2.75rem, o taparía el último campo enfocado (WCAG 2.4.11).
   const franjaRef = useRef<HTMLDivElement>(null);
+  const barraRef = useRef<HTMLElement>(null);
   const [altoFranjaPx, setAltoFranjaPx] = useState<number | null>(null);
   useEffect(() => {
     const franja = franjaRef.current;
@@ -116,6 +119,12 @@ export function BarraInferior() {
     };
   }, [visible, altoTotal]);
 
+  useEffect(() => {
+    if (!visible) return;
+    // Lo más alto de lo fijo abajo: la franja "borrar" si está, si no la barra.
+    return despejarAlEnfocar(() => franjaRef.current ?? barraRef.current);
+  }, [visible]);
+
   if (!visible) return null;
 
   return (
@@ -131,6 +140,7 @@ export function BarraInferior() {
         </div>
       )}
       <nav
+        ref={barraRef}
         aria-label="Acciones rápidas"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-linea-suave bg-papel pb-[env(safe-area-inset-bottom)] shadow-elev-4 md:hidden"
       >

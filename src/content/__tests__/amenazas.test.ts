@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { autoridadDeAmenaza } from "@/components/guias/armar-guia";
 import { TIPOS_INCIDENTE } from "@/core/domain/enums";
 import { encontrarJerga } from "../glosario";
 import { FRASES_PROHIBIDAS } from "../guias/tipos";
@@ -140,6 +141,20 @@ describe("fuentes oficiales", () => {
       const urls = f.fuentesOficiales.map((x) => x.url);
       expect(new Set(urls).size, id).toBe(urls.length);
     }
+  });
+});
+
+describe("sismo y tsunami", () => {
+  it("no comparten ninguna fuente: cada guía manda a una página de su propia amenaza", () => {
+    const tsunami = new Set(CATALOGO_AMENAZAS.TSUNAMI.fuentesOficiales.map((f) => f.url));
+    expect(CATALOGO_AMENAZAS.SISMO.fuentesOficiales.map((f) => f.url).filter((u) => tsunami.has(u))).toEqual([]);
+  });
+
+  it("la autoridad que se muestra en /recursos/sismo es una página abierta del SGC sobre sismos", () => {
+    const fuente = autoridadDeAmenaza("SISMO");
+    expect(fuente?.url).toContain("sgc.gov.co");
+    expect(fuente?.url).toMatch(/sismo/i);
+    expect(fuente?.tipoAcceso).toBe("pagina_abierta");
   });
 });
 

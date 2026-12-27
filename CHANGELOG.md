@@ -10,8 +10,17 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
 ### Cambiado
 - Portada de la demo: «Apoyar» pasa a ser el botón principal y «Probar la demo» el secundario; menos
   texto a la vista (detalles plegados) y tres ilustraciones creadas con IA, rotuladas como tales.
+- Después: «Pedir ayuda» es la única acción principal de la portada, «Apoyar» pasa a contorno (mismo
+  destino) y se añade un enlace a `/apoyar`; las franjas de aviso ocupan menos.
 
 ### Corregido
+- `/seguimiento` sin código ya no responde 404: permite pegar el enlace o código y, en demo, abrir el
+  caso de ejemplo, que también se ofrece al terminar `/solicitar` en la demostración.
+- En el celular, un campo o botón enfocado con el teclado ya no queda bajo la barra inferior.
+- `/buscar-persona` ofrece el número del país elegido (123 en Colombia) y no 112/911 «sin confirmar».
+- `/recursos/sismo` enlaza la página del SGC sobre sismos y no la noticia de tsunamis.
+- Los enlaces internos llevan `?pais=` en su dirección (también al abrirlos en otra pestaña) y
+  `/solicitar` nombra el país en el aviso rojo cuando no es Colombia.
 - En escritorio, el menú se abre junto al botón «Menú» y no en el borde de la ventana.
 - El paso 4 de `/demo` lleva al panel de ejemplo y no al inicio de sesión.
 - En `/apoyar`, cada monto abre su nivel mensual en GitHub Sponsors.

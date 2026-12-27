@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { paisDeParametro } from "@/content/emergencia";
-import { hrefConPaisDelShell, numeroSoloValeEnColombia, numerosDelShellPara, paisEfectivoDelShell, rutaConSelectorDePais } from "./numero-del-shell";
+import { hrefConPaisDelShell, numeroSoloValeEnColombia, numerosDelShellPara, paisEfectivoDelShell, shellDiceElLugar } from "./numero-del-shell";
 import { leerPaisActivo, leerPaisActivoEnServidor, suscribirPaisActivo } from "./pais-activo";
 
 /**
@@ -35,11 +35,12 @@ export function useNumerosDelShell(): readonly string[] {
 }
 
 /**
- * ¿La barra debe decir de dónde es su número y cómo cambiarlo? Sí en toda ruta sin selector propio,
- * sea Colombia o el país elegido: así un país elegido antes nunca queda escondido.
+ * ¿La barra debe decir de dónde es su número y cómo cambiarlo? Sí en toda ruta sin selector propio
+ * (así un país elegido antes nunca queda escondido) y en /solicitar fuera de Colombia (ver `shellDiceElLugar`).
  */
 export function useNumeroConNotaDeLugar(): boolean {
-  return !rutaConSelectorDePais(usePathname() ?? "");
+  const { pathname, pais } = usePaisEfectivo();
+  return shellDiceElLugar(pathname, pais);
 }
 
 /** ¿Hay que aclarar que el número del shell es el de Colombia? (ver `numeroSoloValeEnColombia`). */

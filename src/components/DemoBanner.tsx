@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import { AvisoPlegable } from "@/components/AvisoPlegable";
 import { esModoDemo } from "@/lib/modo";

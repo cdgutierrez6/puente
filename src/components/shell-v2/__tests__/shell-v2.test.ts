@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createElement, type ReactNode } from "react";
 import { renderToReadableStream, renderToStaticMarkup } from "react-dom/server";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const cookieActual = vi.hoisted(() => ({ valor: undefined as string | undefined }));
 const ui = vi.hoisted(() => ({ v2: false }));
@@ -15,6 +15,11 @@ vi.mock("next/headers", () => ({
   }),
 }));
 vi.mock("@/lib/ui-version", () => ({ esUiV2: () => ui.v2, versionUi: () => (ui.v2 ? "v2" : "v1") }));
+const nav = vi.hoisted(() => ({ ruta: null as string | null }));
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  usePathname: () => nav.ruta,
+}));
 vi.mock("next/server", () => ({ connection: async () => undefined }));
 vi.mock("@/components/SimulacroBanner", () => ({ SimulacroBanner: () => null }));
 
@@ -231,5 +236,25 @@ describe("el 123 nunca se presenta como número de otro país", () => {
       expect(texto(out)).toMatch(/en Colombia\s*\.\s*¿Estás en otro país\?/);
       expect(out).toContain(`href="${RUTA_CAMBIAR_PAIS}"`);
     }
+  });
+});
+
+describe("la barra en la portada-vitrina (sin repetir lo que la portada dice debajo)", () => {
+  afterEach(() => {
+    nav.ruta = null;
+  });
+
+  it("conserva el número, su país y la llamada; solo suelta el enlace repetido", () => {
+    nav.ruta = "/";
+    const out = html(createElement(BarraEmergencia, { portadaRotulaElNumero: true }));
+    expect(texto(out)).toContain("Puente no reemplaza a la línea de emergencias. 123 en Colombia");
+    expect(out).toContain('href="tel:123"');
+    expect(out).not.toContain(`href="${RUTA_CAMBIAR_PAIS}"`);
+  });
+
+  it.each(["/mapa", "/recursos"])("en %s sigue ofreciendo cambiar de país", (actual) => {
+    nav.ruta = actual;
+    const out = html(createElement(BarraEmergencia, { portadaRotulaElNumero: true }));
+    expect(out).toContain(`href="${RUTA_CAMBIAR_PAIS}"`);
   });
 });

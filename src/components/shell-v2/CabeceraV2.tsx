@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 import { NOMBRE_SITIO } from "@/lib/sitio";
 import { Apariencia } from "./Apariencia";
 import { BorrarCasoEscritorio } from "./BorrarCasoEscritorio";
