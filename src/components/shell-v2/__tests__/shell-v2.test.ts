@@ -113,6 +113,7 @@ describe("mapa de navegación", () => {
 
   it("la barra inferior es solo de persona afectada (no de la portada ni del panel)", () => {
     for (const r of ["/solicitar", "/mapa", "/seguimiento/abc", "/recursos"]) expect(esRutaPersonaAfectada(r)).toBe(true);
+    for (const r of ["/sos", "/sos/atrapado", "/sos/atrapado/dictar", "/buscar-persona"]) expect(esRutaPersonaAfectada(r)).toBe(true);
     for (const r of ["/", "/ayudar", "/demo", "/ingresar", "/panel"]) expect(esRutaPersonaAfectada(r)).toBe(false);
   });
 });

@@ -3,12 +3,15 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Chevron } from "@/components/ui/Chevron";
+import { VARIABLE_ALTO_BARRA } from "./BarraInferior";
 import { esRutaDeAyuda } from "./rutas-de-ayuda";
 
 /**
  * Menú desplegable sobre `<details>`: abre y cierra sin JavaScript (con mala señal el menú sigue
  * sirviendo) y el navegador ya anuncia "expandido/contraído". El JS solo agrega lo que `<details>`
- * no hace: cerrar con Escape (devolviendo el foco al botón), al elegir un destino y al tocar fuera.
+ * no hace: cerrar con Escape (devolviendo el foco al botón), al elegir un destino, al tocar fuera y al
+ * salir del menú con el teclado. En celular pone además un fondo opaco: sin él, la página se veía (y se
+ * podía tocar) entre el final del panel y la barra inferior.
  */
 export function MenuPlegable({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
   const ref = useRef<HTMLDetailsElement>(null);
@@ -32,7 +35,19 @@ export function MenuPlegable({ etiqueta, children }: { etiqueta: string; childre
   // de la pantalla y había que mover dos barras de desplazamiento. Sin JavaScript rige el tope del CSS.
   const medirHueco = () => {
     const el = ref.current;
-    if (el?.open) el.style.setProperty("--menu-arriba", `${Math.round(el.getBoundingClientRect().bottom)}px`);
+    if (!el?.open) return;
+    // Se mide donde EMPIEZA el panel (en celular, el borde de la cabecera: unos px bajo el botón); con el
+    // borde del botón, el panel llegando hasta abajo se salía de la pantalla. +1 evita medio px de más.
+    const panel = el.querySelector("[data-fondo-menu] + *");
+    el.style.setProperty("--menu-arriba", `${Math.ceil((panel ?? el).getBoundingClientRect().top)}px`);
+    // Lo que ocupa la barra inferior (la fija ella; incluye la franja "borrar"). Sin barra, 0: el panel
+    // llega hasta abajo. Sin JavaScript no se define nada y el CSS reserva el hueco por defecto.
+    const barra = document.documentElement.style.getPropertyValue(VARIABLE_ALTO_BARRA);
+    el.style.setProperty("--menu-abajo", barra || "0px");
+  };
+
+  const cerrar = () => {
+    if (ref.current) ref.current.open = false;
   };
 
   return (
@@ -44,6 +59,11 @@ export function MenuPlegable({ etiqueta, children }: { etiqueta: string; childre
         ref.current.open = false;
         ref.current.querySelector("summary")?.focus();
       }}
+      // Al tabular fuera, el menú se cierra: si no, el foco quedaría escondido detrás de él (WCAG 2.4.11).
+      // Sin `relatedTarget` (Safari al tocar un enlace) no se cierra: el toque fuera ya lo cubre.
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) cerrar();
+      }}
       // En escritorio es el ancestro posicionado del panel: así cuelga del botón y no del borde de la ventana.
       className="group md:relative"
     >
@@ -51,6 +71,14 @@ export function MenuPlegable({ etiqueta, children }: { etiqueta: string; childre
         {etiqueta}
         <Chevron className="group-open:rotate-180" />
       </summary>
+      {/* Solo celular. Debajo del panel (z-30 < z-40) y de la barra inferior, que sigue usable. No cubre
+          lo de arriba: el aviso con el número de emergencia queda a la vista y se puede tocar. */}
+      <div
+        aria-hidden="true"
+        data-fondo-menu
+        onClick={cerrar}
+        className="fixed inset-x-0 top-[var(--menu-arriba,100%)] bottom-0 z-30 bg-papel md:hidden"
+      />
       {children}
     </details>
   );

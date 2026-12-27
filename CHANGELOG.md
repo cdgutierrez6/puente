@@ -7,6 +7,13 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
 
 ## [Sin publicar]
 
+### Corregido
+- En el celular, el menú abierto ya no deja ver ni tocar la página por debajo, llega hasta la barra
+  inferior y se cierra al salir con el teclado.
+- La barra inferior (Ayuda · Mapa · Llamar) también está en `/sos`, `/sos/atrapado` y `/buscar-persona`.
+- El seguimiento dice «Cargando el estado de tu caso…» mientras carga, y «Ir al inicio» de la página
+  404 ya no se parte en dos líneas.
+
 ### Cambiado
 - Portada de la demo: «Apoyar» pasa a ser el botón principal y «Probar la demo» el secundario; menos
   texto a la vista (detalles plegados) y tres ilustraciones creadas con IA, rotuladas como tales.
