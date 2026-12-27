@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import { BandasPublicas } from "@/components/BandasPublicas";
 import { Footer } from "@/components/Footer";
 import { BarraInferior, ShellV2 } from "@/components/shell-v2";
+import { elegirPortada } from "@/components/vitrina/elegir-portada";
+import { esModoDemo } from "@/lib/modo";
 import { esUiV2 } from "@/lib/ui-version";
 
 /**
@@ -20,7 +22,11 @@ export default async function PublicLayout({ children }: { children: ReactNode }
   const v2 = esUiV2();
   return (
     <>
-      {v2 ? <ShellV2 /> : <BandasPublicas />}
+      {v2 ? (
+        <ShellV2 portadaRotulaElNumero={elegirPortada({ demo: esModoDemo(), uiV2: v2 }) === "vitrina"} />
+      ) : (
+        <BandasPublicas />
+      )}
       {children}
       <Footer />
       {v2 ? <BarraInferior /> : null}

@@ -15,6 +15,8 @@ export const HEROE = {
   /** Va pegada al botón de apoyo: quien ve una imagen de ayuda puede creer que su dinero llega allí. */
   aclaracionApoyo: "Tu apoyo mantiene el software; no es una donación a personas afectadas.",
   enlaceAyudar: { etiqueta: "Cómo ayudarlas", href: "/ayudar" },
+  /** El botón de apoyo sale del sitio (Sponsors); este lleva a lo que Puente explica sobre ese dinero. */
+  enlaceUso: { etiqueta: "En qué se usa tu apoyo", href: "/apoyar" },
 } as const;
 
 export const ACCIONES_HEROE = {
@@ -32,6 +34,7 @@ export const LINEA_EMERGENCIA = {
 
 /** Lo urgente, arriba de todo en la portada: sin abrir el menú ni bajar. */
 export const ACCIONES_URGENTES = [
+  // La acción principal de la portada: es el ÚNICO botón relleno del héroe (un test lo vigila).
   { etiqueta: "Pedir ayuda", href: "/solicitar", variante: "primario" },
   { etiqueta: "Emergencia", href: "/sos", variante: "secundario" },
 ] as const;
