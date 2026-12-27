@@ -67,6 +67,44 @@ for (const { ancho, alto } of MOVILES) {
       });
     }
 
+    test("al desplazar o girar con el menú abierto, la página sigue sin asomar", async ({ page }) => {
+      await irA(page, "/solicitar");
+      const panel = page.getByRole("navigation", { name: "Menú de Puente" }).locator("..");
+      const details = page.locator("details", { has: panel });
+      await page.getByText("Menú", { exact: true }).click();
+      await expect(details).toHaveAttribute("style", /--menu-abajo/);
+
+      // Puntos de la franja entre el panel y la barra inferior que NO son del menú ni de la barra.
+      const intrusos = () =>
+        page.evaluate(() => {
+          const menu = document.querySelector("details:has(> [data-fondo-menu])")!;
+          const barra = document.querySelector('nav[aria-label="Acciones rápidas"]');
+          const desde = Math.max(0, menu.querySelector("[data-fondo-menu] + *")!.getBoundingClientRect().top + 1);
+          const fuera: string[] = [];
+          for (let y = desde; y < innerHeight; y += 4) {
+            const el = document.elementFromPoint(innerWidth / 2, y);
+            if (el && !menu.contains(el) && !barra?.contains(el)) fuera.push(`${Math.round(y)}:${el.tagName}`);
+          }
+          return fuera;
+        });
+
+      await page.evaluate(() => window.scrollTo(0, 150));
+      await expect.poll(intrusos, { message: "asoma tras desplazar" }).toEqual([]);
+      await page.setViewportSize({ width: alto, height: ancho });
+      if (alto < 768) await expect.poll(intrusos, { message: "asoma tras girar" }).toEqual([]);
+
+      // Si el panel sale entero de la pantalla, el menú se cierra en vez de dejarla en blanco.
+      await page.setViewportSize({ width: ancho, height: alto });
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await expect.poll(intrusos, { message: "asoma al final de la página" }).toEqual([]);
+      // El panel crece al desplazar: para que salga entero hace falta una página más larga que él.
+      await page.evaluate(() => {
+        document.body.style.paddingBottom = "3000px";
+        window.scrollTo(0, document.documentElement.scrollHeight);
+      });
+      await expect(panel).toBeHidden();
+    });
+
     test("tabular más allá del menú lo cierra (el foco no queda escondido detrás)", async ({ page }) => {
       await irA(page, "/solicitar");
       const panel = page.getByRole("navigation", { name: "Menú de Puente" });

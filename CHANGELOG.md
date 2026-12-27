@@ -7,13 +7,6 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
 
 ## [Sin publicar]
 
-### Corregido
-- En el celular, el menú abierto ya no deja ver ni tocar la página por debajo, llega hasta la barra
-  inferior y se cierra al salir con el teclado.
-- La barra inferior (Ayuda · Mapa · Llamar) también está en `/sos`, `/sos/atrapado` y `/buscar-persona`.
-- El seguimiento dice «Cargando el estado de tu caso…» mientras carga, y «Ir al inicio» de la página
-  404 ya no se parte en dos líneas.
-
 ### Cambiado
 - Portada de la demo: «Apoyar» pasa a ser el botón principal y «Probar la demo» el secundario; menos
   texto a la vista (detalles plegados) y tres ilustraciones creadas con IA, rotuladas como tales.
@@ -21,6 +14,11 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
   destino) y se añade un enlace a `/apoyar`; las franjas de aviso ocupan menos.
 
 ### Corregido
+- En el celular, el menú abierto ya no deja ver ni tocar la página por debajo, llega hasta la barra
+  inferior, sigue así al desplazar o girar la pantalla y se cierra al salir con el teclado.
+- La barra inferior (Ayuda · Mapa · Llamar) también está en `/sos`, `/sos/atrapado` y `/buscar-persona`.
+- El seguimiento dice «Cargando el estado de tu caso…» mientras carga, y «Ir al inicio» de la página
+  404 ya no se parte en dos líneas.
 - **Seguridad**: la guía de sismo de `/recursos` dice que no tiene la firma de un experto (con el número
   local) y `/recursos/sismo` dice lo mismo junto al enlace que lleva a ella. También con `PUENTE_UI=v1`.
 - Fuera de Colombia: `/buscar-persona` avisa que su lista es de Colombia, `/sos/atrapado` nombra el país

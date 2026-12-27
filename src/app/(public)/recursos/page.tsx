@@ -14,7 +14,8 @@ export const metadata: Metadata = {
 
 export default function RecursosPage() {
   // REGLA #6.0: lo añadido en la Ronda 3 (selector de amenazas y su ancla) es visible SOLO con
-  // PUENTE_UI=v2. Con v1 la página es la de antes; lo fija __tests__/ui-version.test.ts.
+  // PUENTE_UI=v2. Con v1 la página es la de antes, salvo los avisos de seguridad (guía sin firma de un
+  // experto y «son de Colombia» junto a ella), que salen siempre; lo fija __tests__/ui-version.test.ts.
   const v2 = esUiV2();
   return (
     <main id="contenido" className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">

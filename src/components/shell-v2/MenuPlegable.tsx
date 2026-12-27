@@ -6,11 +6,25 @@ import { Chevron } from "@/components/ui/Chevron";
 import { VARIABLE_ALTO_BARRA } from "./BarraInferior";
 import { esRutaDeAyuda } from "./rutas-de-ayuda";
 
+// El alto del panel depende de dónde quedó el botón: con los avisos arriba, un tope fijo lo sacaba
+// de la pantalla y había que mover dos barras de desplazamiento. Sin JavaScript rige el tope del CSS.
+function medirHueco(el: HTMLDetailsElement | null) {
+  if (!el?.open) return;
+  // Se mide donde EMPIEZA el panel (en celular, el borde de la cabecera: unos px bajo el botón); con el
+  // borde del botón, el panel llegando hasta abajo se salía de la pantalla. +1 evita medio px de más.
+  const panel = el.querySelector("[data-fondo-menu] + *");
+  el.style.setProperty("--menu-arriba", `${Math.ceil((panel ?? el).getBoundingClientRect().top)}px`);
+  // Lo que ocupa la barra inferior (la fija ella; incluye la franja "borrar"). Sin barra, 0: el panel
+  // llega hasta abajo. Sin JavaScript no se define nada y el CSS reserva el hueco por defecto.
+  const barra = document.documentElement.style.getPropertyValue(VARIABLE_ALTO_BARRA);
+  el.style.setProperty("--menu-abajo", barra || "0px");
+}
+
 /**
  * Menú desplegable sobre `<details>`: abre y cierra sin JavaScript (con mala señal el menú sigue
  * sirviendo) y el navegador ya anuncia "expandido/contraído". El JS solo agrega lo que `<details>`
  * no hace: cerrar con Escape (devolviendo el foco al botón), al elegir un destino, al tocar fuera y al
- * salir del menú con el teclado. En celular pone además un fondo opaco: sin él, la página se veía (y se
+ * salir del menú con el teclado, y volver a medir el hueco al desplazar o girar la pantalla. En celular pone además un fondo opaco: sin él, la página se veía (y se
  * podía tocar) entre el final del panel y la barra inferior.
  */
 export function MenuPlegable({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
@@ -31,29 +45,33 @@ export function MenuPlegable({ etiqueta, children }: { etiqueta: string; childre
     return () => document.removeEventListener("pointerdown", alTocarFuera);
   }, []);
 
-  // El alto del panel depende de dónde quedó el botón: con los avisos arriba, un tope fijo lo sacaba
-  // de la pantalla y había que mover dos barras de desplazamiento. Sin JavaScript rige el tope del CSS.
-  const medirHueco = () => {
-    const el = ref.current;
-    if (!el?.open) return;
-    // Se mide donde EMPIEZA el panel (en celular, el borde de la cabecera: unos px bajo el botón); con el
-    // borde del botón, el panel llegando hasta abajo se salía de la pantalla. +1 evita medio px de más.
-    const panel = el.querySelector("[data-fondo-menu] + *");
-    el.style.setProperty("--menu-arriba", `${Math.ceil((panel ?? el).getBoundingClientRect().top)}px`);
-    // Lo que ocupa la barra inferior (la fija ella; incluye la franja "borrar"). Sin barra, 0: el panel
-    // llega hasta abajo. Sin JavaScript no se define nada y el CSS reserva el hueco por defecto.
-    const barra = document.documentElement.style.getPropertyValue(VARIABLE_ALTO_BARRA);
-    el.style.setProperty("--menu-abajo", barra || "0px");
-  };
-
   const cerrar = () => {
     if (ref.current) ref.current.open = false;
   };
 
+  // `onToggle` mide una sola vez: si después se desplaza o se gira la pantalla, la cabecera se mueve y
+  // el fondo (fijo) no, y la página volvía a asomar. No se bloquea el scroll del documento: en
+  // horizontal es la única forma de llegar al final del panel. Si el panel sale entero, se cierra.
+  useEffect(() => {
+    const seguirAlPanel = () => {
+      const el = ref.current;
+      if (!el?.open) return;
+      medirHueco(el);
+      const panel = el.querySelector("[data-fondo-menu] + *");
+      if (panel && panel.getBoundingClientRect().bottom <= 0) el.open = false;
+    };
+    window.addEventListener("scroll", seguirAlPanel, { passive: true });
+    window.addEventListener("resize", seguirAlPanel);
+    return () => {
+      window.removeEventListener("scroll", seguirAlPanel);
+      window.removeEventListener("resize", seguirAlPanel);
+    };
+  }, []);
+
   return (
     <details
       ref={ref}
-      onToggle={medirHueco}
+      onToggle={() => medirHueco(ref.current)}
       onKeyDown={(e) => {
         if (e.key !== "Escape" || !ref.current?.open) return;
         ref.current.open = false;

@@ -37,7 +37,7 @@ export default async function BuscarPersonaPage({ searchParams }: { searchParams
         <p className="text-base">{TEXTO_PELIGRO_PRIMERO}</p>
         <LineaEmergencia numeros={numeros} />
         {pais !== "CO" && (
-          <p data-aviso-colombia className="rounded-lg border-2 border-gray-900 p-3 text-base font-semibold">
+          <p data-aviso-lista-colombia className="rounded-lg border-2 border-gray-900 p-3 text-base font-semibold">
             {TEXTO_SOLO_COLOMBIA_BUSCAR}
           </p>
         )}
