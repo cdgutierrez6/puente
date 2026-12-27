@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
 import { LINEAS_EMERGENCIA, RECURSOS, GUIA_SEGURIDAD } from "@/content/informacion";
 import { SelectorAmenaza } from "@/components/guias/SelectorAmenaza";
+import { AvisoGuiaSinFirma } from "@/components/guias/AvisoGuiaSinFirma";
+import EnlaceConPais from "@/components/shell-v2/EnlaceConPais";
 import { esUiV2 } from "@/lib/ui-version";
 
 export const metadata: Metadata = {
@@ -12,7 +14,8 @@ export const metadata: Metadata = {
 
 export default function RecursosPage() {
   // REGLA #6.0: lo añadido en la Ronda 3 (selector de amenazas y su ancla) es visible SOLO con
-  // PUENTE_UI=v2. Con v1 la página es la de antes; lo fija __tests__/ui-version.test.ts.
+  // PUENTE_UI=v2. Con v1 la página es la de antes, salvo los avisos de seguridad (guía sin firma de un
+  // experto y «son de Colombia» junto a ella), que salen siempre; lo fija __tests__/ui-version.test.ts.
   const v2 = esUiV2();
   return (
     <main id="contenido" className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
@@ -73,6 +76,16 @@ export default function RecursosPage() {
 
       <h2 id={v2 ? "guia-sismo" : undefined} className="mt-10 text-xl font-bold">Guía de seguridad ante un sismo</h2>
       <p className="mt-1 text-sm text-gray-600">Qué hacer mientras llega la ayuda.</p>
+      {/* El aviso va FUERA de los desplegables: se ve al llegar por el ancla, sin abrir nada. */}
+      <AvisoGuiaSinFirma />
+      <AvisoLineasDeColombia />
+      {v2 && (
+        <p className="mt-2 text-sm">
+          <EnlaceConPais href="/recursos/sismo" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">
+            Ver el estado de la revisión de la guía de sismo y la fuente oficial
+          </EnlaceConPais>
+        </p>
+      )}
       <div className="mt-4 space-y-4">
         {GUIA_SEGURIDAD.map((g) => (
           <details key={g.categoria} className="rounded-lg border p-4">

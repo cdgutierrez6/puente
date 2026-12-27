@@ -105,7 +105,8 @@ test.describe("país persistente y recorrido de la ronda 2", () => {
     await page.getByRole("main").getByRole("link", { name: "México", exact: true }).click();
     await expect(page).toHaveURL(/pais=MX/);
     await expect(page.getByRole("main").locator('a[href="tel:911"]').first()).toBeVisible();
-    await cambiar.click();
+    // Con otro país elegido el desplegable lo nombra en vez de preguntar por Colombia.
+    await page.getByRole("main").locator("summary", { hasText: "Números para México" }).click();
     await page.getByRole("main").getByRole("link", { name: "Colombia", exact: true }).click();
     await expect(page).toHaveURL(/\/sos\/atrapado$/);
   });

@@ -85,7 +85,35 @@ test("al terminar la demo de /solicitar se ofrece el caso de ejemplo", async ({ 
   await expect(page.getByRole("link", { name: ENLACE_CASO_EJEMPLO })).toHaveAttribute("href", RUTA_CASO_EJEMPLO);
 });
 
+/** Reproduce sin depender del azar la banda que llega tarde por streaming (aviso de simulacro). */
+const insertarBandaTardia = (page: Page) =>
+  page.evaluate(() => {
+    const banda = document.createElement("div");
+    banda.style.cssText = "height:60px;flex:none";
+    document.querySelector("header")!.before(banda);
+  });
+
 test.describe("barra inferior móvil", () => {
+  test("una banda que llega tarde no deja el control enfocado bajo la barra", async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto("/solicitar?modo=escribir");
+    await expect(page.getByRole("combobox", { name: /Municipio/ })).toBeEnabled();
+    const tapado = () =>
+      page.evaluate(() => {
+        const nav = document.querySelector('nav[aria-label="Acciones rápidas"]')!;
+        return Math.round(document.activeElement!.getBoundingClientRect().bottom - nav.getBoundingClientRect().top);
+      });
+    // Se tabula hasta un control del contenido que quede a menos de 60 px de la barra.
+    for (let i = 0; i < 30; i++) {
+      await page.keyboard.press("Tab");
+      const enContenido = await page.evaluate(() => Boolean(document.activeElement?.closest("main")));
+      if (enContenido && (await tapado()) > -60) break;
+    }
+    expect(await tapado()).toBeGreaterThan(-60);
+    await insertarBandaTardia(page);
+    await expect.poll(tapado).toBeLessThanOrEqual(0);
+  });
+
   for (const [ancho, alto] of [[320, 568], [320, 700], [360, 640], [390, 844], [414, 736]] as const) {
     test(`con el teclado, ningún control enfocado queda bajo la barra (${ancho}x${alto})`, async ({ page }) => {
       await page.setViewportSize({ width: ancho, height: alto });

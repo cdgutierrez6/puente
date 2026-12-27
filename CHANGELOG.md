@@ -14,6 +14,20 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
   destino) y se añade un enlace a `/apoyar`; las franjas de aviso ocupan menos.
 
 ### Corregido
+- En el celular en horizontal, el aviso fijo de demostración ya no tapa el inicio del menú abierto
+  (el enlace para cambiar de país quedaba inalcanzable).
+- Si el aviso de simulacro termina de cargar tarde, el menú abierto se vuelve a ajustar a la pantalla y el
+  campo enfocado vuelve a quedar por encima de la barra inferior.
+- En el celular, el menú abierto ya no deja ver ni tocar la página por debajo, llega hasta la barra
+  inferior, sigue así al desplazar o girar la pantalla y se cierra al salir con el teclado.
+- La barra inferior (Ayuda · Mapa · Llamar) también está en `/sos`, `/sos/atrapado` y `/buscar-persona`.
+- El seguimiento dice «Cargando el estado de tu caso…» mientras carga, y «Ir al inicio» de la página
+  404 ya no se parte en dos líneas.
+- **Seguridad**: la guía de sismo de `/recursos` dice que no tiene la firma de un experto (con el número
+  local) y `/recursos/sismo` dice lo mismo junto al enlace que lleva a ella. También con `PUENTE_UI=v1`.
+- Fuera de Colombia: `/buscar-persona` avisa que su lista es de Colombia, `/sos/atrapado` nombra el país
+  elegido, `/para-empresas` pone primero el número local y el asistente conserva el país al abrir el
+  caso de ejemplo.
 - `/seguimiento` sin código ya no responde 404: permite pegar el enlace o código y, en demo, abrir el
   caso de ejemplo, que también se ofrece al terminar `/solicitar` en la demostración.
 - En el celular, un campo o botón enfocado con el teclado ya no queda bajo la barra inferior.

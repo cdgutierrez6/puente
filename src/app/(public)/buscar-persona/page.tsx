@@ -7,6 +7,7 @@ import {
   TEXTO_NADA_SE_GUARDA_BUSCAR,
   TEXTO_PELIGRO_PRIMERO,
   TEXTO_SIN_PROMESAS,
+  TEXTO_SOLO_COLOMBIA_BUSCAR,
   TITULO_BUSCAR_PERSONA,
   type EnlaceBusqueda,
 } from "@/content/buscar-persona";
@@ -27,13 +28,19 @@ export const metadata: Metadata = {
  * que /sos y el shell (`paisDeParametro`): la barra de arriba y el botón no pueden contradecirse.
  */
 export default async function BuscarPersonaPage({ searchParams }: { searchParams: Promise<{ pais?: string | string[] }> }) {
-  const numeros = resolverNumerosEmergencia(paisDeParametro((await searchParams).pais));
+  const pais = paisDeParametro((await searchParams).pais);
+  const numeros = resolverNumerosEmergencia(pais);
   return (
     <main id="contenido" className="mx-auto w-full max-w-xl flex-1 space-y-8 px-4 py-8 sm:px-6">
       <div className="space-y-4">
         <h1 className="text-3xl font-bold">{TITULO_BUSCAR_PERSONA}</h1>
         <p className="text-base">{TEXTO_PELIGRO_PRIMERO}</p>
         <LineaEmergencia numeros={numeros} />
+        {pais !== "CO" && (
+          <p data-aviso-lista-colombia className="rounded-lg border-2 border-gray-900 p-3 text-base font-semibold">
+            {TEXTO_SOLO_COLOMBIA_BUSCAR}
+          </p>
+        )}
         <p className="text-base">{INTRO_BUSCAR_PERSONA}</p>
         <p className="text-base">{TEXTO_SIN_PROMESAS}</p>
       </div>

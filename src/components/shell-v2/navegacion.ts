@@ -70,6 +70,8 @@ export const ENLACES_RAPIDOS: readonly EnlaceMenu[] = [
  * Rutas de la persona afectada: las únicas con barra inferior. Fuera de ellas la barra sería
  * ruido (voluntaria, organización y visitas de evaluación no la necesitan).
  * La portada "/" NO está: en modo demo es una vitrina y su decisión pertenece a T2.1.
+ * "/sos" (con /sos/atrapado y /sos/cerca) y "/buscar-persona" sí: son las pantallas de una emergencia y
+ * sin la barra, al bajar, no quedaban a mano ni la llamada ni el resto del sitio.
  */
 export const PREFIJOS_PERSONA_AFECTADA: readonly string[] = [
   "/solicitar",
@@ -77,6 +79,8 @@ export const PREFIJOS_PERSONA_AFECTADA: readonly string[] = [
   "/seguimiento",
   "/recursos",
   "/preguntas-frecuentes",
+  "/sos",
+  "/buscar-persona",
 ];
 
 /** La clave del token vive en `@/lib/almacen-seguimiento`; se reexporta para quien la importaba de aquí. */

@@ -45,6 +45,10 @@ export const TEXTO_PELIGRO_PRIMERO = "Si alguien está en peligro ahora, llama p
 export const TEXTO_SIN_PROMESAS =
   "Estas páginas son de otras organizaciones. Puente no puede asegurar que encuentren a la persona ni cuánto tardan en responder.";
 
+/** Solo fuera de Colombia. Los dos enlaces del CICR sirven en otros países; el resto es de Colombia. */
+export const TEXTO_SOLO_COLOMBIA_BUSCAR =
+  "Esta lista se preparó para Colombia: la Cruz Roja Colombiana, Medicina Legal y las herramientas de ciudadanos son de allí. Los enlaces del Comité Internacional de la Cruz Roja son internacionales.";
+
 export const TEXTO_NADA_SE_GUARDA_BUSCAR = "Esta página no te pide datos y no guarda nada de lo que haces en ella.";
 
 export const BLOQUES_BUSCAR_PERSONA: readonly BloqueBuscarPersona[] = [

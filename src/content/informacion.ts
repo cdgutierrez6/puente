@@ -107,6 +107,14 @@ export interface GuiaSeguridad {
   consejos: string[];
 }
 
+/**
+ * La guía de abajo se escribió antes de la revisión por expertos y nadie la ha firmado. Se muestra (no se
+ * borra contenido), pero SIEMPRE dicho: /recursos y /recursos/sismo leen esta misma frase para que no se
+ * contradigan (lo vigila `app/(public)/__tests__/pais-y-firma.test.ts`).
+ */
+export const AVISO_GUIA_SIN_FIRMA =
+  "La guía de seguridad ante un sismo de Puente todavía no tiene la revisión ni la firma de un experto.";
+
 export const GUIA_SEGURIDAD: GuiaSeguridad[] = [
   { categoria: "Durante y justo después del sismo", consejos: ["Si sientes el temblor: agáchate, cúbrete la cabeza y el cuello bajo una mesa firme y agárrate hasta que pase.", "Aléjate de ventanas, vidrios, muebles altos y fachadas; nunca uses el ascensor.", "Si estás en cama, quédate y protege tu cabeza con una almohada; si estás afuera, ve a un espacio abierto lejos de postes y muros.", "Después, mantén la calma y prepárate para las réplicas: pueden ser tan fuertes como el sismo inicial."] },
   { categoria: "Rescate y personas atrapadas", consejos: ["Llama de inmediato al 119 o al 123 y da la ubicación exacta.", "No muevas escombros pesados ni intentes rescates sin entrenamiento: puedes causar un nuevo colapso.", "Si hay alguien atrapado, pídele que golpee una tubería o haga ruido en vez de gritar, para no agotarse.", "No enciendas fósforos, encendedores ni interruptores por posible fuga de gas; señaliza el punto donde hay personas."] },

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "@/components/shell-v2/EnlaceConPais";
 import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
 import { ContactoPrivado } from "@/components/ContactoPrivado";
+import { TextoConNumeroLocal } from "@/components/TextoConNumeroLocal";
 import { Aviso, Boton } from "@/components/ui";
 import { PUNTOS_PILOTO } from "@/content/estado-piloto";
 import {
@@ -84,7 +85,9 @@ export default function ParaEmpresasPage() {
         <Aviso variante="aviso" titulo="Léelo antes de seguir">
           <ul className="mt-1 list-disc space-y-1 pl-5">
             {QUE_NO_ES.map((t) => (
-              <li key={t}>{t}</li>
+              <li key={t}>
+                <TextoConNumeroLocal texto={t} />
+              </li>
             ))}
           </ul>
         </Aviso>
