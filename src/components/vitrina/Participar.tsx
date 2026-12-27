@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 import { ALIARSE, ALTO_CAPTURA, ANCHO_CAPTURA, CAPTURAS, CONTRIBUIR, CORRELO } from "@/content/participar";
 import { ENLACE_TEXTO as ENLACE, TITULO_SECCION as TITULO } from "./estilos";
 import { DETALLE, ResumenDetalle } from "./ResumenDetalle";

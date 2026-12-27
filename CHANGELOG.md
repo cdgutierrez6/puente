@@ -12,6 +12,10 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
   texto a la vista (detalles plegados) y tres ilustraciones creadas con IA, rotuladas como tales.
 
 ### Corregido
+- `/buscar-persona` ofrece el número del país elegido (123 en Colombia) y no 112/911 «sin confirmar».
+- `/recursos/sismo` enlaza la página del SGC sobre sismos y no la noticia de tsunamis.
+- Los enlaces internos llevan `?pais=` en su dirección (también al abrirlos en otra pestaña) y
+  `/solicitar` nombra el país en el aviso rojo cuando no es Colombia.
 - En escritorio, el menú se abre junto al botón «Menú» y no en el borde de la ventana.
 - El paso 4 de `/demo` lleva al panel de ejemplo y no al inicio de sesión.
 - En `/apoyar`, cada monto abre su nivel mensual en GitHub Sponsors.

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 import { useActionState, useState, useSyncExternalStore } from "react";
 import { entrarComoDemo } from "@/app/(auth)/ingresar/demo-acciones";
 import type { ResultadoAccion } from "@/app/panel/acciones";

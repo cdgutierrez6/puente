@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 import { Icono } from "./Icono";
 import type { NombreIcono } from "./iconos";
 import { CLASE_FOCO, claseAlto, unir, type TamanoControl } from "./clases";

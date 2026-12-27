@@ -1,6 +1,6 @@
 import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 import { notFound } from "next/navigation";
 import { esModoDemo } from "@/lib/modo";
 import { BotonEntrarAlPanel } from "./BotonEntrarAlPanel";

@@ -1,6 +1,6 @@
 import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 import { URL_REPOSITORIO, urlEvidencia } from "@/content/hoja-de-ruta";
 import { ETIQUETA_ESTADO_METRICA, METRICAS, type Metrica } from "./metricas";
 

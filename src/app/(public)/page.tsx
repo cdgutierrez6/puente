@@ -1,5 +1,5 @@
 import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 import { Grano } from "@/components/demo/Grano";
 import { RecorridoDemo } from "@/components/demo/RecorridoDemo";
 import { pasosRecorrido } from "@/components/demo/pasos";

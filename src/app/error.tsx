@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 
 /**
  * Límite de error global. No muestra el detalle interno al usuario (solo un mensaje genérico
