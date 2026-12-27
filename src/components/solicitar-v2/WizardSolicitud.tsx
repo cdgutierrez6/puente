@@ -279,7 +279,7 @@ export function WizardSolicitud({ modoDemo, paisInicial }: { modoDemo: boolean; 
       {/* Al final: arriba empujaría las opciones de «¿Dónde estás?» fuera de la primera pantalla. */}
       {modoDemo && (
         <p>
-          <a href={RUTA_CASO_EJEMPLO} className="inline-flex min-h-11 items-center text-base font-semibold underline underline-offset-2">
+          <a href={hrefConPais(RUTA_CASO_EJEMPLO, r.pais)} className="inline-flex min-h-11 items-center text-base font-semibold underline underline-offset-2">
             {ENLACE_CASO_EJEMPLO}
           </a>
         </p>

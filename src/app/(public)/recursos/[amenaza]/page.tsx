@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "@/components/shell-v2/EnlaceConPais";
 import { notFound } from "next/navigation";
+import { AvisoGuiaSinFirma } from "@/components/guias/AvisoGuiaSinFirma";
 import { GuiaAmenaza } from "@/components/guias/GuiaAmenaza";
 import { SelectorRegionTsunami, regionValida } from "@/components/guias/SelectorRegionTsunami";
 import { armarGuiaDeAmenaza } from "@/components/guias/armar-guia";
@@ -49,13 +50,16 @@ export default async function GuiaPorAmenazaPage({ params, searchParams }: Props
       <GuiaAmenaza guia={guia} />
       {esTsunami ? <SelectorRegionTsunami regionActual={region} /> : null}
       {id === "SISMO" ? (
-        <p className="mt-8 text-sm">
-          La guía de seguridad ante un sismo que ya estaba en Puente sigue disponible en{" "}
-          <Link href="/recursos#guia-sismo" className="font-semibold underline underline-offset-2">
-            Recursos
-          </Link>
-          .
-        </p>
+        <div className="mt-8">
+          <p className="text-sm">
+            La guía de seguridad ante un sismo que ya estaba en Puente sigue disponible en{" "}
+            <Link href="/recursos#guia-sismo" className="font-semibold underline underline-offset-2">
+              Recursos
+            </Link>
+            .
+          </p>
+          <AvisoGuiaSinFirma />
+        </div>
       ) : null}
     </main>
   );

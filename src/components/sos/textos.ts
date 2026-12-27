@@ -9,6 +9,7 @@
  * Nota: el plan pide el aviso "no garantizamos respuesta". La lista de promesas prohibidas del
  * glosario veta la palabra "garantizamos", así que se dice con otras palabras y el mismo sentido.
  */
+import { etiquetaDeLugar } from "../../content/emergencia/nombre-pais";
 import { TEXTO_NO_REGISTRADA } from "@/content/solicitud-no-registrada";
 import type { MotivoSinUbicacion } from "@/lib/geoloc";
 
@@ -33,6 +34,10 @@ export const TEXTO_OTRA_NECESIDAD = "¿No es una emergencia, sino que necesitas 
 export const ENLACE_OTRA_NECESIDAD = { href: "/solicitar", texto: "Pedir ayuda a Puente" } as const;
 
 export const ENLACE_CAMBIAR_PAIS = "¿No estás en Colombia? Cambiar";
+/** Con un país ya elegido, preguntar "¿No estás en Colombia?" sobra: se dice cuál manda. */
+export function textoCambiarPais(pais: string): string {
+  return pais === "CO" ? ENLACE_CAMBIAR_PAIS : `Números ${etiquetaDeLugar(pais)}. Cambiar de país`;
+}
 export { ANCLA_FUERA_DE_COLOMBIA } from "../../content/emergencia/cambiar-pais";
 export const TEXTO_ELEGIR_PAIS = "Elige el país para ver sus números";
 
