@@ -10,7 +10,7 @@ import {
   TITULO_BUSCAR_PERSONA,
   type EnlaceBusqueda,
 } from "@/content/buscar-persona";
-import { resolverNumerosEmergencia } from "@/content/emergencia";
+import { paisDeParametro, resolverNumerosEmergencia } from "@/content/emergencia";
 
 export const metadata: Metadata = {
   title: TITULO_BUSCAR_PERSONA,
@@ -20,11 +20,14 @@ export const metadata: Metadata = {
 };
 
 /**
- * Página estática: sin formularios, sin base de datos, sin peticiones y sin reconocimiento
+ * Página de solo lectura: sin formularios, sin base de datos, sin peticiones y sin reconocimiento
  * facial. Un test lo vigila. Todo el texto sale de src/content/buscar-persona.ts.
+ *
+ * El número de emergencias es el del país de `?pais=` (Colombia si no viene), con la misma regla
+ * que /sos y el shell (`paisDeParametro`): la barra de arriba y el botón no pueden contradecirse.
  */
-export default function BuscarPersonaPage() {
-  const numeros = resolverNumerosEmergencia(null);
+export default async function BuscarPersonaPage({ searchParams }: { searchParams: Promise<{ pais?: string | string[] }> }) {
+  const numeros = resolverNumerosEmergencia(paisDeParametro((await searchParams).pais));
   return (
     <main id="contenido" className="mx-auto w-full max-w-xl flex-1 space-y-8 px-4 py-8 sm:px-6">
       <div className="space-y-4">

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 import {
   AVISO_NO_ES_DONAR_A_DAMNIFICADOS,
   DESTINOS_PREVISTOS,

@@ -1,5 +1,5 @@
 import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 import { Grano } from "@/components/demo/Grano";
 import { RecorridoDemo } from "@/components/demo/RecorridoDemo";
 import { pasosRecorrido } from "@/components/demo/pasos";
@@ -47,10 +47,16 @@ export function PortadaVitrina() {
               <LlamadaDelHeroe />{" "}
               <NotaNumeroDeColombia />
             </p>
-            <ul aria-label="Ayuda urgente" className="m-0 mt-1 grid max-w-sm list-none grid-cols-2 gap-2 p-0">
+            <ul aria-label="Ayuda urgente" className="m-0 mt-1 grid max-w-sm list-none grid-cols-[3fr_2fr] gap-2 p-0">
               {ACCIONES_URGENTES.map((a) => (
                 <li key={a.href}>
-                  <Boton href={a.href} variante={a.variante} anchoCompleto>
+                  <Boton
+                    href={a.href}
+                    variante={a.variante}
+                    tamano="grande"
+                    anchoCompleto
+                    className={a.variante === "primario" ? "text-lg shadow-elev-2" : undefined}
+                  >
                     {a.etiqueta}
                   </Boton>
                 </li>
@@ -73,14 +79,20 @@ export function PortadaVitrina() {
             <div className="mt-2 flex flex-col gap-3 sm:mt-4 sm:flex-row sm:flex-wrap sm:items-start">
               {/* La aclaración va en la misma columna que el botón de dinero: se ven juntos en la primera pantalla. */}
               <div className="sm:w-[17rem]">
-                <Boton href={URL_SPONSORS} tamano="grande" icono="corazon" rel="noopener noreferrer" anchoCompleto>
+                {/* Contorno y no relleno: apoyar no compite con «Pedir ayuda». */}
+                <Boton href={URL_SPONSORS} variante="secundario" icono="corazon" rel="noopener noreferrer" anchoCompleto className="sm:min-h-[56px]">
                   {ACCIONES_HEROE.apoyar}
                 </Boton>
                 <p className="mt-1 text-sm sm:mt-2">
                   {HEROE.aclaracionApoyo}{" "}
                   {/* Enlace dentro de la frase (no de 44 px): así la aclaración entera cabe en la primera pantalla. */}
-                  <Link href={HEROE.enlaceAyudar.href} className={ENLACE_EN_FRASE}>
+                  <Link href={HEROE.enlaceAyudar.href} className={`${ENLACE_EN_FRASE} whitespace-nowrap`}>
                     {HEROE.enlaceAyudar.etiqueta}
+                  </Link>
+                </p>
+                <p className="mt-1 text-sm">
+                  <Link href={HEROE.enlaceUso.href} className={`${ENLACE_EN_FRASE} inline-flex min-h-6 items-center`}>
+                    {HEROE.enlaceUso.etiqueta}
                   </Link>
                 </p>
               </div>

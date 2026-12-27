@@ -1,6 +1,6 @@
 import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 
 export const metadata: Metadata = { title: "Página no encontrada · Puente" };
 

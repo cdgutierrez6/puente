@@ -145,6 +145,13 @@ const SGC_TSUNAMI: FuenteOficial = {
   tipoAcceso: "pagina_abierta",
   verificadoEn: CONSULTA,
 };
+const SGC_SISMO_PREPARATIVOS: FuenteOficial = {
+  nombre: "SGC: información de preparativos ante un sismo (31-ene-2019)",
+  url: "https://www2.sgc.gov.co/Noticias/Paginas/Informaci%C3%B3n-de-preparativos-ante-un-Sismo.aspx",
+  pais: "CO",
+  tipoAcceso: "pagina_abierta",
+  verificadoEn: "2026-12-26",
+};
 const SGC_SISMOS: FuenteOficial = {
   nombre: "SGC: Red Sismológica Nacional",
   url: "https://sismo.sgc.gov.co/",
@@ -281,7 +288,7 @@ export const CATALOGO_AMENAZAS: Readonly<Record<IdAmenaza, FichaAmenaza>> = {
     categoriasTipicas: ["RESCATE_BUSQUEDA", "MEDICO", "REFUGIO", "AGUA_POTABLE", "COMUNICACION"],
     categoriasNuevasPropuestas: [],
     modalidadesAtrapamiento: ["ESCOMBROS_ESTRUCTURA"],
-    fuentesOficiales: [SGC_TSUNAMI, SGC_SISMOS, READY_SISMOS, USGS_SISMOS, GDACS],
+    fuentesOficiales: [SGC_SISMO_PREPARATIVOS, SGC_SISMOS, READY_SISMOS, USGS_SISMOS, GDACS],
     aplicaA: { CO: "alta", mundo: true },
     categoriaCAP: "Geo",
     mensajes: [

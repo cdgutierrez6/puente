@@ -5,9 +5,13 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import BuscarPersonaPage from "../page";
 import { BLOQUES_BUSCAR_PERSONA } from "@/content/buscar-persona";
+import { AVISO_NUMERO_SIN_CURAR } from "@/content/emergencia";
 import { encontrarJerga } from "@/content/glosario";
 
-const html = renderToStaticMarkup(createElement("div", null, createElement(BuscarPersonaPage)));
+const renderizar = async (pais?: string) =>
+  renderToStaticMarkup(await BuscarPersonaPage({ searchParams: Promise.resolve(pais === undefined ? {} : { pais }) }));
+const telefonos = (marcado: string) => [...marcado.matchAll(/href="tel:(\d+)"/g)].map((m) => m[1]);
+const html = await renderizar();
 const texto = html.replace(/<[^>]*>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ");
 const todosLosEnlaces = BLOQUES_BUSCAR_PERSONA.flatMap((b) => b.enlaces);
 
@@ -15,6 +19,25 @@ describe("/buscar-persona", () => {
   it("lo primero enfocable es la llamada de emergencia", () => {
     const main = html.slice(html.indexOf("<main"));
     expect(main.match(/<(a|button|input|select|textarea)\b[^>]*>/)?.[0]).toContain('href="tel:');
+  });
+
+  it.each([undefined, "CO", "co"])("en Colombia (?pais=%s) ofrece el 123 primero, sin 112 ni 911 ni 'no confirmado'", async (pais) => {
+    const marcado = await renderizar(pais);
+    expect(telefonos(marcado)[0]).toBe("123");
+    expect(telefonos(marcado)).not.toContain("112");
+    expect(telefonos(marcado)).not.toContain("911");
+    expect(marcado).not.toContain("No tenemos confirmado");
+  });
+
+  it("en México ofrece primero el 911 del registro, con el mismo aviso y respaldo que /sos", async () => {
+    const marcado = await renderizar("MX");
+    expect(telefonos(marcado)).toEqual(["911", "112"]);
+    expect(marcado).not.toContain("No tenemos confirmado el número de emergencias de este lugar");
+    expect(marcado).toContain(AVISO_NUMERO_SIN_CURAR);
+  });
+
+  it("un país ilegible no recibe el 123 (falla cerrado)", async () => {
+    expect(telefonos(await renderizar("<x>"))).toEqual(["112", "911"]);
   });
 
   it("los tres bloques salen en orden: oficial, mensaje, herramientas ciudadanas", () => {

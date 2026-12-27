@@ -245,7 +245,7 @@ test("fuera de Colombia: el número local primero, dice que NO se registró y no
   // No hay camino para continuar: ni "Siguiente" ni envío.
   await expect(page.getByRole("button", { name: "Siguiente" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Enviar solicitud" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Ver guía de recursos" })).toHaveAttribute("href", "/recursos");
+  await expect(page.getByRole("link", { name: "Ver guía de recursos" })).toHaveAttribute("href", "/recursos?pais=AR");
 
   expect(escrituras(), "fuera de Colombia no se escribe nada").toEqual([]);
 });

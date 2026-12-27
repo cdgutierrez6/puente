@@ -133,6 +133,22 @@ for (const [ancho, alto] of [[360, 800], [390, 844], [1280, 800]] as const) {
   });
 }
 
+for (const [ancho, alto] of [[360, 800], [390, 844], [412, 915]] as const) {
+  test.describe(`portada compacta ${ancho}x${alto}`, () => {
+    test.use({ viewport: { width: ancho, height: alto } });
+
+    test("la barra del 123 es una sola fila y el apoyo no parte «Cómo ayudarlas» ni esconde en qué se usa", async ({ page }) => {
+      await irA(page, "/");
+      const aviso = page.getByRole("region", { name: "Aviso de seguridad" });
+      await expect(aviso).toContainText("123 en Colombia");
+      expect((await aviso.boundingBox())!.height).toBeLessThanOrEqual(60);
+      const main = page.locator("main");
+      expect((await main.getByRole("link", { name: HEROE.enlaceAyudar.etiqueta }).boundingBox())!.height).toBeLessThanOrEqual(24);
+      await expect(main.getByRole("link", { name: HEROE.enlaceUso.etiqueta })).toBeInViewport({ ratio: 1 });
+    });
+  });
+}
+
 test.describe("lo plegado", () => {
   test.use({ viewport: { width: 320, height: 568 } });
 

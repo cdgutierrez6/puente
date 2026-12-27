@@ -15,12 +15,46 @@ test.describe("país persistente y recorrido de la ronda 2", () => {
     await irA(page, "/mapa?pais=MX");
     await expect(page.locator('a[href="tel:123"]')).toHaveCount(0);
     await expect(page.getByRole("main").locator('a[href="tel:911"]').first()).toBeVisible();
-    // Un enlace que NO pasa por el hook del shell: lo resuelve ConservarPais.
-    const enlace = page.locator('footer a[href^="/"]:not([href*="?"])').first();
-    const destino = await enlace.getAttribute("href");
+    // Un enlace que NO trae el país en el href: lo resuelve ConservarPais. El pie ya lo trae (EnlaceConPais),
+    // así que se le quita para seguir probando esa red de seguridad.
+    const enlace = page.locator('footer a[href^="/"]').first();
+    await expect(enlace).toHaveAttribute("href", /\?pais=MX$/);
+    const destino = await enlace.evaluate((a) => {
+      const limpio = a.getAttribute("href")!.split("?")[0];
+      a.setAttribute("href", limpio);
+      return limpio;
+    });
     await enlace.click();
     await expect(page).toHaveURL(new RegExp(`${destino}\\?pais=MX`));
     await expect(page.getByRole("region", { name: "Aviso de seguridad" }).locator('a[href="tel:123"]')).toHaveCount(0);
+  });
+
+  test("el href de todo enlace interno ya lleva el país (abrir en otra pestaña, copiar)", async ({ page }) => {
+    for (const ruta of ["/", "/recursos", "/recursos/sismo", "/buscar-persona", "/seguimiento", "/solicitar?modo=escribir"]) {
+      await irA(page, `${ruta}${ruta.includes("?") ? "&" : "?"}pais=MX`);
+      await expect
+        .poll(
+          () => page.locator('a[href^="/"]').evaluateAll((els) => els.map((a) => a.getAttribute("href")!).filter((h) => !h.includes("pais=MX"))),
+          { message: ruta },
+        )
+        .toEqual([]);
+    }
+  });
+
+  test("/solicitar?pais=MX nombra el país en el aviso rojo", async ({ page }) => {
+    await irA(page, "/solicitar?pais=MX");
+    await expect(page.getByRole("region", { name: "Aviso de seguridad" })).toContainText("911 para México");
+    await page.setViewportSize({ width: 320, height: 568 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  });
+
+  test("/buscar-persona ofrece el número del país, no 112 y 911 sin confirmar", async ({ page }) => {
+    await irA(page, "/buscar-persona");
+    await expect(page.getByRole("main").locator('a[href^="tel:"]').first()).toHaveAttribute("href", "tel:123");
+    await expect(page.getByRole("main").locator('a[href="tel:112"]')).toHaveCount(0);
+    await irA(page, "/buscar-persona?pais=MX");
+    await expect(page.getByRole("main").locator('a[href^="tel:"]').first()).toHaveAttribute("href", "tel:911");
+    await expect(page.getByText("No tenemos confirmado el número de emergencias")).toHaveCount(0);
   });
 
   test("/recursos fuera de Colombia conserva la lista y dice que es de Colombia", async ({ page }) => {

@@ -10,10 +10,10 @@ import { CabeceraV2 } from "./CabeceraV2";
  * celular lo reduce a una fila con "Ver detalles" (ver AvisoPlegable).
  * La barra inferior (`BarraInferior`) se monta aparte, al final del layout.
  */
-export function ShellV2() {
+export function ShellV2({ portadaRotulaElNumero = false }: { portadaRotulaElNumero?: boolean } = {}) {
   return (
     <>
-      <BarraEmergencia />
+      <BarraEmergencia portadaRotulaElNumero={portadaRotulaElNumero} />
       <Suspense fallback={null}>
         <SimulacroBanner plegable />
       </Suspense>

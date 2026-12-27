@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 import { FRASE_AYUDAR_NUNCA_PIDE_DINERO } from "@/content/apoyo";
 
 export const metadata: Metadata = {

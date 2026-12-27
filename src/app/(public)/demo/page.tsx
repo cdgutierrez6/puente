@@ -1,6 +1,6 @@
 import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 import { notFound } from "next/navigation";
 import { GuionNoventaSegundos } from "./GuionNoventaSegundos";
 import { RecorridoDemo } from "@/components/demo/RecorridoDemo";

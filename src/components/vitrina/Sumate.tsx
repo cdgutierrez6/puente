@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 import { Boton } from "@/components/ui";
 import { APOYO, PUERTA_PERSONAS } from "./contenido";
 import { URL_SPONSORS } from "./enlaces";

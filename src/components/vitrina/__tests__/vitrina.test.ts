@@ -76,6 +76,20 @@ describe("PortadaVitrina", () => {
     expect(i).toBeLessThan(html.indexOf(contenido.ACCIONES_HEROE.probar));
   });
 
+  it("«Pedir ayuda» es el único botón relleno del héroe: apoyar no compite con ella", () => {
+    const heroe = html.slice(0, html.indexOf("</section>"));
+    const enlaces = [...heroe.matchAll(/<a [^>]*>[\s\S]*?<\/a>/g)].map((m) => m[0]);
+    const rellenos = enlaces.filter((a) => /[ "]bg-\[var\(--color-accion,/.test(a));
+    expect(rellenos.map((a) => a.replace(/<[^>]*>/g, ""))).toEqual(["Pedir ayuda"]);
+  });
+
+  it("junto al botón de apoyo hay un enlace a /apoyar que dice en qué se usa", () => {
+    const i = html.indexOf(contenido.HEROE.enlaceUso.etiqueta);
+    expect(i).toBeGreaterThan(html.indexOf(contenido.ACCIONES_HEROE.apoyar));
+    expect(i).toBeLessThan(html.indexOf(contenido.ACCIONES_HEROE.probar));
+    expect(html).toMatch(new RegExp(`href="/apoyar"[^>]*>${contenido.HEROE.enlaceUso.etiqueta}<`));
+  });
+
   it("embebe el recorrido de 60 s", () => {
     expect(html).toContain('id="recorrido"');
     expect(html).toContain("Paso 1 de 5");

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shell-v2/EnlaceConPais";
 import { AMENAZAS_VISIBLES, NOMBRE_DE_AMENAZA, rutaDeGuia } from "./amenazas-visibles";
 
 /**

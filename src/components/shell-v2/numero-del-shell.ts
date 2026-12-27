@@ -14,6 +14,16 @@ export function rutaConSelectorDePais(pathname: string): boolean {
   return RUTAS_CON_SELECTOR_DE_PAIS.some((ruta) => esRutaActiva(pathname, ruta));
 }
 
+/**
+ * ¿La barra del shell debe decir de qué país es su número? Sí donde la ruta no tiene selector y,
+ * además, en /solicitar fuera de Colombia: ahí el número cambia al elegir país y sin nombrarlo no
+ * se sabe de dónde es. En /sos lo dice la propia página. Pura.
+ */
+export function shellDiceElLugar(pathname: string, paisParam: string | null): boolean {
+  if (!rutaConSelectorDePais(pathname)) return true;
+  return esRutaActiva(pathname, "/solicitar") && esPaisFueraDeColombia(paisParam);
+}
+
 /** ¿La persona dijo estar fuera de Colombia? (un `?pais=` ilegible también cuenta: falla cerrado). */
 export function esPaisFueraDeColombia(paisParam: string | null): boolean {
   return paisDeParametro(paisParam) !== "CO";

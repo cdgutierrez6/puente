@@ -1,5 +1,8 @@
 import { createHash } from "node:crypto";
 
+// El formato del token vive en su propio módulo (lo usa también el navegador); se reexporta aquí.
+export { FORMATO_TOKEN_SEGUIMIENTO, esTokenSeguimientoValido } from "./formato-token";
+
 /**
  * Higiene de las CLAVES del limitador de tasa.
  *
@@ -9,17 +12,6 @@ import { createHash } from "node:crypto";
  * La regla es: PRIMERO se valida el formato en la ruta (y se responde sin tocar el limitador),
  * DESPUÉS se limita. Este módulo da el formato y el último cinturón.
  */
-
-/**
- * Formato de un token de seguimiento: 32 bytes en base64url sin padding = exactamente 43 caracteres.
- * Lo producen `generarToken()` y `derivarTokenSeguimiento()` (token.ts); un test los ancla a esta
- * expresión para que un cambio de formato allí no deje la ruta rechazando enlaces legítimos.
- */
-export const FORMATO_TOKEN_SEGUIMIENTO = /^[A-Za-z0-9_-]{43}$/;
-
-export function esTokenSeguimientoValido(token: string): boolean {
-  return FORMATO_TOKEN_SEGUIMIENTO.test(token);
-}
 
 /** Longitud máxima de una clave tal como se guarda; más larga se resume con SHA-256 (ver abajo). */
 export const CLAVE_MAX_LONGITUD = 128;

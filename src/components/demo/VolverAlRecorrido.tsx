@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "../shell-v2/EnlaceConPais";
 import { useSyncExternalStore } from "react";
 import { CLAVE_PASO_RECORRIDO, enlaceDePaso, indiceDePaso } from "./estado";
 
