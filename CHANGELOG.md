@@ -14,6 +14,8 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
   destino) y se añade un enlace a `/apoyar`; las franjas de aviso ocupan menos.
 
 ### Corregido
+- En el celular en horizontal, el aviso fijo de demostración ya no tapa el inicio del menú abierto
+  (el enlace para cambiar de país quedaba inalcanzable).
 - Si el aviso de simulacro termina de cargar tarde, el menú abierto se vuelve a ajustar a la pantalla y el
   campo enfocado vuelve a quedar por encima de la barra inferior.
 - En el celular, el menú abierto ya no deja ver ni tocar la página por debajo, llega hasta la barra

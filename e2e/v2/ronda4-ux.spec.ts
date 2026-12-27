@@ -105,6 +105,31 @@ for (const { ancho, alto } of MOVILES) {
       await expect(panel).toBeHidden();
     });
 
+    // La banda de simulacro llega por streaming: en CI se pintó DESPUÉS de desplazar y girar, y el aviso
+    // fijo de demo terminó tapando el inicio del menú. Aquí se quita y se repone a propósito.
+    test("en horizontal y con la banda tarde, el aviso fijo no tapa el inicio del menú", async ({ page }) => {
+      await irA(page, "/solicitar");
+      const banda = page.getByRole("status").filter({ hasText: "SIMULACRO" });
+      await expect(banda).toBeVisible();
+      const reponer = await banda.evaluateHandle((el) => {
+        const { parentNode, nextSibling } = el;
+        el.remove();
+        return () => parentNode!.insertBefore(el, nextSibling);
+      });
+      const panel = page.getByRole("navigation", { name: "Menú de Puente" }).locator("..");
+      await page.getByText("Menú", { exact: true }).click();
+      await expect(page.locator("details", { has: panel })).toHaveAttribute("style", /--menu-abajo/);
+      await page.evaluate(() => window.scrollTo(0, 150));
+      await page.setViewportSize({ width: alto, height: ancho });
+      if (alto >= 768) return; // girado queda en escritorio: el menú es un desplegable, sin fondo
+
+      const pais = panel.getByRole("link", { name: /¿Estás en otro país/ });
+      await expect.poll(() => recibeElToque(pais), { message: "antes de la banda" }).toBe(true);
+      await reponer.evaluate((insertar) => insertar());
+      await expect(banda).toBeVisible();
+      await expect.poll(() => recibeElToque(pais), { message: "después de la banda" }).toBe(true);
+    });
+
     test("tabular más allá del menú lo cierra (el foco no queda escondido detrás)", async ({ page }) => {
       await irA(page, "/solicitar");
       const panel = page.getByRole("navigation", { name: "Menú de Puente" });

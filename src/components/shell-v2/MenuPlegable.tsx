@@ -7,18 +7,36 @@ import { alCambiarElDiseno } from "./al-cambiar-el-diseno";
 import { VARIABLE_ALTO_BARRA } from "./BarraInferior";
 import { esRutaDeAyuda } from "./rutas-de-ayuda";
 
+/** Lo que el panel baja respecto de su sitio natural (bajo la cabecera); lo usa su `top` en CabeceraV2. */
+const VARIABLE_CORRIMIENTO = "--menu-corrimiento";
+
+/** Borde inferior del aviso que se queda pegado arriba (el de demo desde 481 px); 0 si ninguno lo está. */
+function bordeDelAvisoFijo(): number {
+  const aviso = document.querySelector("[data-aviso-fijo]");
+  return aviso && getComputedStyle(aviso).position === "sticky" ? aviso.getBoundingClientRect().bottom : 0;
+}
+
 // El alto del panel depende de dónde quedó el botón: con los avisos arriba, un tope fijo lo sacaba
 // de la pantalla y había que mover dos barras de desplazamiento. Sin JavaScript rige el tope del CSS.
-function medirHueco(el: HTMLDetailsElement | null) {
-  if (!el?.open) return;
+// Devuelve dónde empezaría el panel sin correrlo (negativo si la cabecera ya quedó arriba).
+function medirHueco(el: HTMLDetailsElement): number {
   // Se mide donde EMPIEZA el panel (en celular, el borde de la cabecera: unos px bajo el botón); con el
   // borde del botón, el panel llegando hasta abajo se salía de la pantalla. +1 evita medio px de más.
-  const panel = el.querySelector("[data-fondo-menu] + *");
-  el.style.setProperty("--menu-arriba", `${Math.ceil((panel ?? el).getBoundingClientRect().top)}px`);
+  const panel = el.querySelector("[data-fondo-menu] + *") ?? el;
+  el.style.removeProperty(VARIABLE_CORRIMIENTO); // primero se mide el sitio natural
+  const natural = panel.getBoundingClientRect().top;
+  // En celular el panel no se mete bajo el aviso fijo: su inicio (el enlace de país) quedaba tapado y ni
+  // el desplazamiento del panel lo alcanzaba. Pasa al desplazar, o si una banda llega tarde. En
+  // escritorio (sin fondo) el desplegable se va con la página, como siempre.
+  const esCelular = (el.querySelector("[data-fondo-menu]")?.getClientRects().length ?? 0) > 0;
+  const corrimiento = esCelular ? Math.max(0, bordeDelAvisoFijo() - natural) : 0;
+  el.style.setProperty(VARIABLE_CORRIMIENTO, `${corrimiento}px`);
+  el.style.setProperty("--menu-arriba", `${Math.ceil(natural + corrimiento)}px`);
   // Lo que ocupa la barra inferior (la fija ella; incluye la franja "borrar"). Sin barra, 0: el panel
   // llega hasta abajo. Sin JavaScript no se define nada y el CSS reserva el hueco por defecto.
   const barra = document.documentElement.style.getPropertyValue(VARIABLE_ALTO_BARRA);
   el.style.setProperty("--menu-abajo", barra || "0px");
+  return natural;
 }
 
 /**
@@ -58,9 +76,10 @@ export function MenuPlegable({ etiqueta, children }: { etiqueta: string; childre
     const seguirAlPanel = () => {
       const el = ref.current;
       if (!el?.open) return;
-      medirHueco(el);
+      const natural = medirHueco(el);
+      // "Sale entero" se juzga desde su sitio natural: corrido bajo el aviso nunca saldría solo.
       const panel = el.querySelector("[data-fondo-menu] + *");
-      if (panel && panel.getBoundingClientRect().bottom <= 0) el.open = false;
+      if (panel && natural + panel.scrollHeight <= 0) el.open = false;
     };
     window.addEventListener("scroll", seguirAlPanel, { passive: true });
     window.addEventListener("resize", seguirAlPanel);
@@ -75,7 +94,9 @@ export function MenuPlegable({ etiqueta, children }: { etiqueta: string; childre
   return (
     <details
       ref={ref}
-      onToggle={() => medirHueco(ref.current)}
+      onToggle={() => {
+        if (ref.current?.open) medirHueco(ref.current);
+      }}
       onKeyDown={(e) => {
         if (e.key !== "Escape" || !ref.current?.open) return;
         ref.current.open = false;
