@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { LlamarPrimero } from "@/components/sos-atrapado/LlamarPrimero";
-import { PantallaDictar } from "@/components/sos-atrapado/PantallaDictar";
+import { HerramientasUbicacion } from "@/components/sos-atrapado/HerramientasUbicacion";
 import { rutaConPais } from "@/components/sos-atrapado/rutas";
 import { RUTAS_ATRAPADO, TITULO_A4 } from "@/components/sos-atrapado/textos";
 import { TEXTO_NADA_SE_GUARDA } from "@/components/sos/textos";
@@ -24,7 +24,7 @@ export default async function DictarAtrapadoPage({ searchParams }: { searchParam
         <h1 className="text-3xl font-bold">{TITULO_A4}</h1>
         <LlamarPrimero numeros={numeros} />
       </div>
-      <PantallaDictar pais={pais} />
+      <HerramientasUbicacion pais={pais} inicial="dictar" />
       <p className="text-base">{TEXTO_NADA_SE_GUARDA}</p>
       <p className="text-base">
         <a className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-2" href={rutaConPais(RUTAS_ATRAPADO.inicio, pais)}>

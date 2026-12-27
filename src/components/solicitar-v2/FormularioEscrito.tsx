@@ -26,25 +26,26 @@ export function FormularioEscrito({ modoDemo, paisInicial }: { modoDemo: boolean
   useEffect(() => () => retirarPaisDelAsistente(fijarPaisActivo), []);
 
   return (
-    <>
-      <p className="mx-auto w-full max-w-md px-5 pt-4">
-        <Link href={hrefConPais(HREF_ASISTENTE, pais)} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">
-          {TEXTO_WIZARD.volverAElegir}
-        </Link>
-        {modoDemo && (
-          <Link href={hrefConPais(RUTA_CASO_EJEMPLO, pais)} prefetch={false} className="ml-4 inline-flex min-h-11 items-center font-semibold underline underline-offset-2">
-            {ENLACE_CASO_EJEMPLO}
+    <FormularioSolicitud
+      modoDemo={modoDemo}
+      sinGuardar={modoDemo}
+      antesDelTitulo={
+        // `gap` y no margen: cuando el segundo enlace baja de línea queda alineado con el primero.
+        <p className="-mt-4 mb-2 flex flex-wrap gap-x-4">
+          <Link href={hrefConPais(HREF_ASISTENTE, pais)} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">
+            {TEXTO_WIZARD.volverAElegir}
           </Link>
-        )}
-      </p>
-      <FormularioSolicitud
-        modoDemo={modoDemo}
-        sinGuardar={modoDemo}
-        lugar={{
-          selectorPais: <SelectorLugar nombre="pais" etiqueta={TEXTO_LUGAR_PASO.pais} opciones={OPCIONES_PAIS} valor={pais} onCambio={setPais} />,
-          fueraDeColombia: enColombia ? null : <FueraDeColombia pais={pais} />,
-        }}
-      />
-    </>
+          {modoDemo && (
+            <Link href={hrefConPais(RUTA_CASO_EJEMPLO, pais)} prefetch={false} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">
+              {ENLACE_CASO_EJEMPLO}
+            </Link>
+          )}
+        </p>
+      }
+      lugar={{
+        selectorPais: <SelectorLugar nombre="pais" etiqueta={TEXTO_LUGAR_PASO.pais} opciones={OPCIONES_PAIS} valor={pais} onCambio={setPais} />,
+        fueraDeColombia: enColombia ? null : <FueraDeColombia pais={pais} />,
+      }}
+    />
   );
 }

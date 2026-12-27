@@ -27,7 +27,7 @@ export default async function UbicacionAtrapadoPage({ searchParams }: { searchPa
         <LlamarPrimero numeros={numeros} />
       </div>
       <AvisoSinConexion />
-      <HerramientasUbicacion pais={pais} soloMensaje />
+      <HerramientasUbicacion pais={pais} inicial="enviar" />
       <p className="text-base">
         {TEXTO_NADA_SE_GUARDA} {TEXTO_NO_REGISTRADA} {TEXTO_SIN_RED}
       </p>

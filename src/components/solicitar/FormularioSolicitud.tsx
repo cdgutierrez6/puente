@@ -55,6 +55,7 @@ export function FormularioSolicitud({
   modoDemo,
   sinGuardar: sinGuardarPedido = false,
   lugar,
+  antesDelTitulo,
 }: {
   modoDemo: boolean;
   sinGuardar?: boolean;
@@ -64,6 +65,8 @@ export function FormularioSolicitud({
    * (lo escrito se conserva) y no se puede enviar.
    */
   lugar?: { selectorPais: React.ReactNode; fueraDeColombia: React.ReactNode };
+  /** Enlaces propios de quien lo envuelve: van en el cuerpo de la página, alineados con el título. */
+  antesDelTitulo?: React.ReactNode;
 }) {
   // Dos garantías distintas, a propósito:
   //  - `bloqueaEnvio`: en demo NUNCA se crea nada en el servidor (R3.0). El servidor también lo
@@ -250,6 +253,7 @@ export function FormularioSolicitud({
 
   return (
     <main id="contenido" className="mx-auto max-w-md px-5 py-8">
+      {antesDelTitulo}
       <h1 className="text-2xl font-bold tracking-tight">Pedir ayuda</h1>
       <p className="mt-1 text-sm text-gray-700">Cuéntanos qué necesitas. Es rápido y funciona con poca señal.</p>
 

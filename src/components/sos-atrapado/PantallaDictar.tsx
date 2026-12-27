@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { ATRIBUTO_EN_PAGINA } from "@/components/sos/AvisoSinConexion";
 import { MOTIVO_SIN_UBICACION } from "@/components/sos/textos";
 import { Boton } from "@/components/ui";
 import { CHIPS_HERIDOS, CHIPS_PELIGROS, CHIPS_PERSONAS } from "@/content/atrapado/chips";
@@ -28,7 +29,7 @@ import {
   TEXTO_SIN_DATOS_A4,
   TITULO_SIN_DATOS_A4,
 } from "./textos";
-import { useLecturaUbicacion } from "./useLecturaUbicacion";
+import { useUbicacionConReferencia, type UbicacionConReferencia } from "./useLecturaUbicacion";
 
 /** Textos de esta pantalla (no están en textos.ts: ese archivo lo edita otra tarea). Un test los revisa. */
 export const AVISO_DATOS_DEL_ENLACE =
@@ -192,24 +193,33 @@ export function PantallaDictar({
   pais,
   fragmentoPropio = "",
   enPagina = false,
+  compartida,
+  onEnviar,
 }: {
   pais: string;
   /** Lo ya llenado en "Enviar mi ubicación" en esta misma página. */
   fragmentoPropio?: string;
   /** Dentro de otra pantalla: no ofrece enlaces que obliguen a salir de ella. */
   enPagina?: boolean;
+  /** Lectura y "dónde estás" de la página que la contiene; sin ella usa los suyos. */
+  compartida?: UbicacionConReferencia;
+  /** Si viene, "enviar mi ubicación" se abre aquí mismo y la ubicación leída no se pierde. */
+  onEnviar?: () => void;
 }) {
+  const propia = useUbicacionConReferencia();
+  const ubicacion = compartida ?? propia;
   const fragmento = useFragmentoDelEnlace();
   const minuto = useSyncExternalStore(suscribirAlReloj, minutoActual, () => 0);
   const { datos: delEnlace, descartados }: DatosDelEnlace = leerDatosDelEnlace(fragmento);
 
-  const elegidos = elegirDatos(delEnlace, leerFragmento(fragmentoPropio), enPagina);
-  if (elegidos) {
+  const mios = leerFragmento(fragmentoPropio);
+  const elegidos = elegirDatos(delEnlace, mios, enPagina);
+  if (elegidos?.delEnlace) {
     return (
       <div className="space-y-4">
         <p className="text-base">{AYUDA_A4}</p>
-        {elegidos.delEnlace && <p className="text-base font-semibold">{AVISO_DATOS_DEL_ENLACE}</p>}
-        {elegidos.delEnlace && descartados > 0 && <p className="text-base">{AVISO_DATOS_IGNORADOS}</p>}
+        <p className="text-base font-semibold">{AVISO_DATOS_DEL_ENLACE}</p>
+        {descartados > 0 && <p className="text-base">{AVISO_DATOS_IGNORADOS}</p>}
         <Lineas d={elegidos.datos} minuto={minuto} />
       </div>
     );
@@ -218,10 +228,23 @@ export function PantallaDictar({
   return (
     <div className="space-y-4">
       {descartados > 0 && <p className="text-base">{AVISO_DATOS_IGNORADOS}</p>}
-      <BuscarAqui minuto={minuto} />
+      {/* Siempre montado con lo propio: cambiar de panel o escribir no pierde la ubicación ni el foco. */}
+      <BuscarAqui minuto={minuto} base={mios} ubicacion={ubicacion} />
       {!enPagina && (
         <p className="text-base">
-          <a className="inline-flex min-h-11 items-center underline underline-offset-2" href={rutaConPais(RUTAS_ATRAPADO.ubicacion, pais)}>
+          <a
+            className="inline-flex min-h-11 items-center underline underline-offset-2"
+            href={rutaConPais(RUTAS_ATRAPADO.ubicacion, pais)}
+            {...(onEnviar && { [ATRIBUTO_EN_PAGINA]: true })}
+            onClick={
+              onEnviar &&
+              ((e) => {
+                if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+                e.preventDefault();
+                onEnviar();
+              })
+            }
+          >
             {BOTON_ENVIAR_UBICACION}
           </a>
         </p>
@@ -231,11 +254,11 @@ export function PantallaDictar({
 }
 
 /** Sin datos previos: se busca la ubicación o se escribe dónde se está, sin salir de la pantalla. */
-function BuscarAqui({ minuto }: { minuto: number }) {
-  const { estado, solicitar } = useLecturaUbicacion();
-  const [referencia, setReferencia] = useState("");
+function BuscarAqui({ minuto, base, ubicacion }: { minuto: number; base: DatosDictado; ubicacion: UbicacionConReferencia }) {
+  const { estado, solicitar, referencia, setReferencia } = ubicacion;
   const lectura = estado.fase === "lista" && estado.resultado.ok ? { r: estado.resultado, leidoEn: estado.leidoEn } : null;
   const d: DatosDictado = {
+    ...base,
     referencia: referencia.trim() || undefined,
     ...(lectura && {
       plusCode: codificarPlusCode(lectura.r.coordenadas.latitud, lectura.r.coordenadas.longitud),
@@ -257,7 +280,7 @@ function BuscarAqui({ minuto }: { minuto: number }) {
           <p className="text-xl">{TEXTO_SIN_DATOS_A4}</p>
         </>
       )}
-      {!lectura && (
+      {!d.plusCode && (
         <Boton tamano="grande" anchoCompleto icono="ubicacion" cargando={estado.fase === "buscando"} onClick={solicitar}>
           {BOTON_BUSCAR_DE_NUEVO}
         </Boton>

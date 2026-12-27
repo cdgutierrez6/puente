@@ -9,6 +9,7 @@ export function Footer() {
     <footer className="mt-10 border-t px-6 py-6 text-sm text-[var(--color-tinta-suave-2,#4b5563)]">
       <nav className="flex flex-wrap gap-x-5 font-medium [&>a]:inline-flex [&>a]:min-h-11 [&>a]:items-center">
         <Link href="/recursos" className="hover:underline">Recursos y emergencias</Link>
+        <Link href="/seguimiento" className="hover:underline">Volver a tu caso</Link>
         <Link href="/preguntas-frecuentes" className="hover:underline">Preguntas frecuentes</Link>
         <Link href="/ayudar" className="hover:underline">Cómo ayudar</Link>
         <Link href="/confianza" className="hover:underline">Privacidad y confianza</Link>

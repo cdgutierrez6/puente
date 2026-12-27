@@ -24,6 +24,8 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
     titulo: "Necesito ayuda",
     enlaces: [
       { href: "/solicitar", etiqueta: "Pedir ayuda" },
+      // Sin token: es la pantalla donde se pega el enlace propio, así que puede ir en cualquier ruta.
+      { href: "/seguimiento", etiqueta: "Volver a tu caso" },
       { href: "/mapa", etiqueta: "Mapa de zonas" },
       { href: "/recursos", etiqueta: "Recursos y emergencias" },
       { href: "/sos", etiqueta: "Emergencia: qué hacer ahora" },

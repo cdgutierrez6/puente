@@ -14,6 +14,10 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
   destino) y se añade un enlace a `/apoyar`; las franjas de aviso ocupan menos.
 
 ### Corregido
+- «Volver a tu caso» (`/seguimiento`) está en el menú y en el pie; abrir un caso desde allí conserva el país, y con
+  otro país el mapa dice que sus zonas son de Colombia.
+- En `/sos/atrapado` la ubicación y el «dónde estás» se comparten entre el mensaje y la letra grande, sin guardarlos.
+- La lista de municipios ya no tapa «Siguiente» y los enlaces del formulario escrito quedan alineados.
 - En el celular en horizontal (o con poco alto) los avisos se compactan y nada queda fijo tapando los títulos,
   el botón de llamar ni el menú; la barra inferior queda al final de la página y el menú ya no se sale.
 - Enlaces sueltos, «Enviar» del seguimiento y zoom del mapa miden 44 px; el detalle de una zona ya no se
