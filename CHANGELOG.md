@@ -12,6 +12,9 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
   texto a la vista (detalles plegados) y tres ilustraciones creadas con IA, rotuladas como tales.
 
 ### Corregido
+- `/seguimiento` sin código ya no responde 404: permite pegar el enlace o código y, en demo, abrir el
+  caso de ejemplo, que también se ofrece al terminar `/solicitar` en la demostración.
+- En el celular, un campo o botón enfocado con el teclado ya no queda bajo la barra inferior.
 - `/buscar-persona` ofrece el número del país elegido (123 en Colombia) y no 112/911 «sin confirmar».
 - `/recursos/sismo` enlaza la página del SGC sobre sismos y no la noticia de tsunamis.
 - Los enlaces internos llevan `?pais=` en su dirección (también al abrirlos en otra pestaña) y

@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { ENLACE_CASO_EJEMPLO, RUTA_CASO_EJEMPLO } from "../../core/demo/caso-ejemplo";
 import { Aviso, Boton } from "../ui";
 import { LineaEmergenciaDelLugar } from "../sos/LineaEmergenciaDelLugar";
 import { TEXTO_DEMO } from "./textos";
@@ -12,6 +14,8 @@ import { TEXTO_DEMO } from "./textos";
 export function ConfirmacionDemo({ onReiniciar }: { onReiniciar: () => void }) {
   const titulo = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
+    // Desde arriba: heredar el desplazamiento del último paso dejaba la cabecera a medias bajo la franja DEMO.
+    window.scrollTo(0, 0);
     titulo.current?.focus();
   }, []);
   return (
@@ -27,6 +31,10 @@ export function ConfirmacionDemo({ onReiniciar }: { onReiniciar: () => void }) {
       <Boton variante="secundario" anchoCompleto onClick={onReiniciar}>
         {TEXTO_DEMO.verOtra}
       </Boton>
+      {/* Esta pantalla solo existe en demo, donde el caso de ejemplo está sembrado: deja probar lo que viene después. */}
+      <Link href={RUTA_CASO_EJEMPLO} prefetch={false} className="inline-flex min-h-11 items-center justify-center font-semibold underline underline-offset-2">
+        {ENLACE_CASO_EJEMPLO}
+      </Link>
     </main>
   );
 }
