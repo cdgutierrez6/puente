@@ -66,6 +66,9 @@ test.describe("/seguimiento sin código", () => {
     await page.locator("#codigo-seguimiento").press("Enter");
     await page.waitForLoadState();
     expect(page.url()).not.toContain(TOKEN_EJEMPLO_SOLO_LECTURA);
+    // Se mira el HTML servido: al apagar JavaScript así, Chromium no pinta <noscript>.
+    const html = await (await page.request.get("/seguimiento")).text();
+    expect(html).toMatch(/<noscript><p[^>]*>Este botón necesita JavaScript\./);
     await contexto.close();
   });
 });

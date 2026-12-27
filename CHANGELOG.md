@@ -10,6 +10,8 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
 ### Cambiado
 - Portada de la demo: «Apoyar» pasa a ser el botón principal y «Probar la demo» el secundario; menos
   texto a la vista (detalles plegados) y tres ilustraciones creadas con IA, rotuladas como tales.
+- Después: «Pedir ayuda» es la única acción principal de la portada, «Apoyar» pasa a contorno (mismo
+  destino) y se añade un enlace a `/apoyar`; las franjas de aviso ocupan menos.
 
 ### Corregido
 - `/seguimiento` sin código ya no responde 404: permite pegar el enlace o código y, en demo, abrir el

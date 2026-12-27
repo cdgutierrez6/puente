@@ -32,7 +32,7 @@ export function FormularioEscrito({ modoDemo, paisInicial }: { modoDemo: boolean
           {TEXTO_WIZARD.volverAElegir}
         </Link>
         {modoDemo && (
-          <Link href={RUTA_CASO_EJEMPLO} prefetch={false} className="ml-4 inline-flex min-h-11 items-center font-semibold underline underline-offset-2">
+          <Link href={hrefConPais(RUTA_CASO_EJEMPLO, pais)} prefetch={false} className="ml-4 inline-flex min-h-11 items-center font-semibold underline underline-offset-2">
             {ENLACE_CASO_EJEMPLO}
           </Link>
         )}

@@ -53,6 +53,11 @@ export function AbrirSeguimiento() {
       <Boton type="submit" tamano="grande" anchoCompleto>
         Abrir mi seguimiento
       </Boton>
+      <noscript>
+        <p className="text-sm font-semibold">
+          Este botón necesita JavaScript. Abre tu enlace completo escribiéndolo en la barra de direcciones del navegador.
+        </p>
+      </noscript>
     </form>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "../shell-v2/EnlaceConPais";
 import { useEffect, useRef } from "react";
 import { ENLACE_CASO_EJEMPLO, RUTA_CASO_EJEMPLO } from "../../core/demo/caso-ejemplo";
 import { Aviso, Boton } from "../ui";

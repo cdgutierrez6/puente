@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import { AbrirSeguimiento } from "@/components/seguimiento/AbrirSeguimiento";
+import EnlaceConPais from "@/components/shell-v2/EnlaceConPais";
 import { ENLACE_CASO_EJEMPLO, RUTA_CASO_EJEMPLO } from "@/core/demo/caso-ejemplo";
 import { esModoDemo } from "@/lib/modo";
 
@@ -23,16 +23,16 @@ export default function EntradaSeguimientoPage() {
       <AbrirSeguimiento />
       {esModoDemo() && (
         <p className="mt-2">
-          <Link href={RUTA_CASO_EJEMPLO} prefetch={false} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">
+          <EnlaceConPais href={RUTA_CASO_EJEMPLO} prefetch={false} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-2">
             {ENLACE_CASO_EJEMPLO}
-          </Link>
+          </EnlaceConPais>
         </p>
       )}
       <p className="mt-6 text-sm">
         Si no tienes el enlace y necesitas ayuda,{" "}
-        <Link href="/solicitar" className="font-semibold underline underline-offset-2">
+        <EnlaceConPais href="/solicitar" className="font-semibold underline underline-offset-2">
           haz una solicitud
-        </Link>
+        </EnlaceConPais>
         . Si el peligro es ahora, llama al <EnlaceEmergenciaDelLugar className="font-semibold underline" />.
       </p>
     </main>

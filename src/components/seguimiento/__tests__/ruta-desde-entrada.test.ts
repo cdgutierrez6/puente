@@ -15,7 +15,7 @@ describe("rutaDesdeEntrada", () => {
     expect(rutaDesdeEntrada(entrada)).toBe(RUTA);
   });
 
-  it.each(["", "hola", "../../panel", "https://ejemplo.invalid/panel", "codigo con espacios dentro 123", "a".repeat(201), "/seguimiento/corto"])(
+  it.each(["", "hola", "../../panel", "https://ejemplo.invalid/panel", "codigo con espacios dentro 123", "a".repeat(201), "/seguimiento/corto", RUTA.slice(0, -13), `${TOKEN_EJEMPLO_SOLO_LECTURA}a`])(
     "rechaza lo que no tiene forma de código: %j",
     (entrada) => {
       expect(rutaDesdeEntrada(entrada)).toBeNull();

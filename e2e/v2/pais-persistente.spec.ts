@@ -30,8 +30,8 @@ test.describe("país persistente y recorrido de la ronda 2", () => {
   });
 
   test("el href de todo enlace interno ya lleva el país (abrir en otra pestaña, copiar)", async ({ page }) => {
-    for (const ruta of ["/", "/recursos", "/recursos/sismo", "/buscar-persona"]) {
-      await irA(page, `${ruta}?pais=MX`);
+    for (const ruta of ["/", "/recursos", "/recursos/sismo", "/buscar-persona", "/seguimiento", "/solicitar?modo=escribir"]) {
+      await irA(page, `${ruta}${ruta.includes("?") ? "&" : "?"}pais=MX`);
       await expect
         .poll(
           () => page.locator('a[href^="/"]').evaluateAll((els) => els.map((a) => a.getAttribute("href")!).filter((h) => !h.includes("pais=MX"))),
