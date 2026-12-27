@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Chevron } from "@/components/ui/Chevron";
+import { alCambiarElDiseno } from "./al-cambiar-el-diseno";
 import { VARIABLE_ALTO_BARRA } from "./BarraInferior";
 import { esRutaDeAyuda } from "./rutas-de-ayuda";
 
@@ -49,8 +50,9 @@ export function MenuPlegable({ etiqueta, children }: { etiqueta: string; childre
     if (ref.current) ref.current.open = false;
   };
 
-  // `onToggle` mide una sola vez: si después se desplaza o se gira la pantalla, la cabecera se mueve y
-  // el fondo (fijo) no, y la página volvía a asomar. No se bloquea el scroll del documento: en
+  // `onToggle` mide una sola vez: si después se desplaza, se gira la pantalla o llega tarde una banda
+  // de arriba (ver `alCambiarElDiseno`), la cabecera se mueve y el fondo (fijo) no, y la página volvía a
+  // asomar y el panel se salía por abajo. No se bloquea el scroll del documento: en
   // horizontal es la única forma de llegar al final del panel. Si el panel sale entero, se cierra.
   useEffect(() => {
     const seguirAlPanel = () => {
@@ -62,7 +64,9 @@ export function MenuPlegable({ etiqueta, children }: { etiqueta: string; childre
     };
     window.addEventListener("scroll", seguirAlPanel, { passive: true });
     window.addEventListener("resize", seguirAlPanel);
+    const dejarDeObservar = alCambiarElDiseno(seguirAlPanel);
     return () => {
+      dejarDeObservar();
       window.removeEventListener("scroll", seguirAlPanel);
       window.removeEventListener("resize", seguirAlPanel);
     };
