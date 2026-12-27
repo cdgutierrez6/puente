@@ -32,7 +32,7 @@ export default async function UbicacionAtrapadoPage({ searchParams }: { searchPa
         {TEXTO_NADA_SE_GUARDA} {TEXTO_NO_REGISTRADA} {TEXTO_SIN_RED}
       </p>
       <p className="text-base">
-        <a className="underline underline-offset-2" href={rutaConPais(RUTAS_ATRAPADO.inicio, pais)}>
+        <a className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-2" href={rutaConPais(RUTAS_ATRAPADO.inicio, pais)}>
           Volver
         </a>
       </p>

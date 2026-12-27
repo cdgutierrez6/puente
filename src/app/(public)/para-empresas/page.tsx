@@ -31,7 +31,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/para-empresas" },
 };
 
-const CLASE_ENLACE = "font-semibold text-[var(--color-accion,#0b5563)] underline underline-offset-2";
+// Todos sus enlaces van solos en su línea (no dentro de una frase): 44 px de alto para el dedo.
+const CLASE_ENLACE = "inline-flex min-h-11 items-center font-semibold text-[var(--color-accion,#0b5563)] underline underline-offset-2";
 
 /**
  * Enlace a un destino del contenido. Los externos abren en pestaña nueva (con `noopener`);
@@ -224,7 +225,7 @@ export default function ParaEmpresasPage() {
         <ul>
           {CONTRIBUIR.enlaces.map((e) => (
             <li key={e.url}>
-              <a href={e.url} target="_blank" rel="noopener noreferrer" className={CLASE_ENLACE + " inline-flex min-h-11 items-center"}>
+              <a href={e.url} target="_blank" rel="noopener noreferrer" className={CLASE_ENLACE}>
                 {e.texto}
                 <span className="sr-only"> (se abre en una pestaña nueva)</span>
               </a>

@@ -476,7 +476,7 @@ export function FormularioSolicitud({
           className={
             lugar
               ? "pt-3"
-              : "sticky bottom-0 -mx-5 bg-white/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pb-0"
+              : "sticky bottom-0 -mx-5 bg-white/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur bajo:static sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pb-0"
           }
         >
           <button

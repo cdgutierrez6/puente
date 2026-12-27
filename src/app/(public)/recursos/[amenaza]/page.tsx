@@ -42,7 +42,7 @@ export default async function GuiaPorAmenazaPage({ params, searchParams }: Props
   return (
     <main id="contenido" className="mx-auto w-full max-w-3xl flex-1 px-4 py-10 sm:px-6">
       <p className="text-sm">
-        <Link href="/recursos" className="underline underline-offset-2">
+        <Link href="/recursos" className="inline-flex min-h-11 items-center underline underline-offset-2">
           Volver a recursos
         </Link>
       </p>

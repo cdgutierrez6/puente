@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { esPantallaBaja } from "@/lib/pantalla-baja";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Chevron } from "@/components/ui/Chevron";
 import { alCambiarElDiseno } from "./al-cambiar-el-diseno";
@@ -14,6 +15,12 @@ const VARIABLE_CORRIMIENTO = "--menu-corrimiento";
 function bordeDelAvisoFijo(): number {
   const aviso = document.querySelector("[data-aviso-fijo]");
   return aviso && getComputedStyle(aviso).position === "sticky" ? aviso.getBoundingClientRect().bottom : 0;
+}
+
+// En pantalla baja, con todo lo de arriba a la vista quedaban unos 120 px para el menú. Se sube hasta el
+// aviso del número de emergencia: sigue a la vista y tocable, y el panel gana lo que ocupaba el de demo.
+function subirHastaElAvisoDeEmergencia() {
+  if (esPantallaBaja()) document.querySelector("[data-aviso-emergencia]")?.scrollIntoView({ block: "start" });
 }
 
 // El alto del panel depende de dónde quedó el botón: con los avisos arriba, un tope fijo lo sacaba
@@ -95,7 +102,9 @@ export function MenuPlegable({ etiqueta, children }: { etiqueta: string; childre
     <details
       ref={ref}
       onToggle={() => {
-        if (ref.current?.open) medirHueco(ref.current);
+        if (!ref.current?.open) return;
+        subirHastaElAvisoDeEmergencia();
+        medirHueco(ref.current);
       }}
       onKeyDown={(e) => {
         if (e.key !== "Escape" || !ref.current?.open) return;

@@ -27,10 +27,14 @@ export function BarraEmergencia({ portadaRotulaElNumero = false }: { portadaRotu
     <div
       role="region"
       aria-label="Aviso de seguridad"
-      className="bg-emergencia py-1.5 max-[480px]:py-1 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-sobre-emergencia"
+      data-aviso-emergencia
+      className="bg-emergencia py-1.5 max-[480px]:py-1 bajo:py-0.5 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-sobre-emergencia"
     >
-      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 sm:justify-center sm:gap-4">
-        <p className="min-w-0 text-sm leading-snug max-[480px]:text-xs max-[480px]:leading-tight sm:text-center">
+      {/* Con dos números en celular, el texto va en su fila: al lado de dos botones quedaba en 9 líneas. */}
+      <div
+        className={`mx-auto flex max-w-5xl items-center justify-between gap-3 sm:justify-center sm:gap-4 ${respaldo.length > 0 ? "max-[480px]:flex-wrap max-[480px]:justify-center max-[480px]:gap-y-1" : ""}`}
+      >
+        <p className={`min-w-0 text-sm leading-snug max-[480px]:text-xs max-[480px]:leading-tight sm:text-center bajo:text-xs bajo:leading-tight ${respaldo.length > 0 ? "max-[480px]:basis-full max-[480px]:text-center" : ""}`}>
           <span className="font-semibold">¿Hay riesgo para la vida ahora?</span>{" "}
           <span>Puente no reemplaza a la línea de emergencias.</span>
           {conNota && esPortada && (

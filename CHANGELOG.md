@@ -14,6 +14,10 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
   destino) y se añade un enlace a `/apoyar`; las franjas de aviso ocupan menos.
 
 ### Corregido
+- En el celular en horizontal (o con poco alto) los avisos se compactan y nada queda fijo tapando los títulos,
+  el botón de llamar ni el menú; la barra inferior queda al final de la página y el menú ya no se sale.
+- Enlaces sueltos, «Enviar» del seguimiento y zoom del mapa miden 44 px; el detalle de una zona ya no se
+  recorta a 320 px y la alerta roja con dos números pone el texto en su propia fila.
 - En el celular en horizontal, el aviso fijo de demostración ya no tapa el inicio del menú abierto
   (el enlace para cambiar de país quedaba inalcanzable).
 - Si el aviso de simulacro termina de cargar tarde, el menú abierto se vuelve a ajustar a la pantalla y el

@@ -27,7 +27,7 @@ export default async function DictarAtrapadoPage({ searchParams }: { searchParam
       <PantallaDictar pais={pais} />
       <p className="text-base">{TEXTO_NADA_SE_GUARDA}</p>
       <p className="text-base">
-        <a className="underline underline-offset-2" href={rutaConPais(RUTAS_ATRAPADO.inicio, pais)}>
+        <a className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-2" href={rutaConPais(RUTAS_ATRAPADO.inicio, pais)}>
           Volver
         </a>
       </p>

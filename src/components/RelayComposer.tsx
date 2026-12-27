@@ -109,7 +109,7 @@ export function RelayComposer({
       <button
         type="submit"
         disabled={enviando || texto.trim().length === 0}
-        className="self-end rounded-lg bg-gray-900 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
+        className="min-h-11 self-end rounded-lg bg-gray-900 px-5 py-2 text-sm font-semibold text-white disabled:opacity-50"
       >
         {enviando ? "Enviando…" : "Enviar"}
       </button>

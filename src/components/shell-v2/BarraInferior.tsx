@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icono } from "@/components/ui";
+import { usePantallaBaja } from "@/lib/pantalla-baja";
 import { ETIQUETA_EN_COLOMBIA } from "@/content/emergencia/cambiar-pais";
 import { useHrefConPais, useNumeroDelShell, useNumeroSoloValeEnColombia } from "./useNumeroDelShell";
 import { borrarCasoGuardado, hayTokenUsable, useTokenGuardado } from "./caso-guardado";
@@ -73,6 +74,9 @@ function BorrarCasoEnEsteTelefono() {
  * (foco no oculto). Por eso reserva espacio (espaciador) y le dice al navegador cuánto desplazar
  * (`scroll-padding-bottom`, puesto por JS: v1 y las rutas sin barra no lo heredan). Eso no basta: el
  * navegador no desplaza un control que ya se ve A MEDIAS, así que además `despejarAlEnfocar` lo sube.
+ *
+ * En pantalla baja (`bajo:`) NO es fija: con la franja se llevaba un tercio del alto y tapaba títulos y el
+ * botón de llamar. Barra y franja quedan al final de la página; llamar sigue en el aviso de arriba.
  */
 export function BarraInferior() {
   const pathname = usePathname() ?? "";
@@ -81,6 +85,8 @@ export function BarraInferior() {
   const conPais = useHrefConPais();
   const visible = esRutaPersonaAfectada(pathname);
   const guardado = useTokenGuardado();
+  const pantallaBaja = usePantallaBaja();
+  const fija = visible && !pantallaBaja; // solo si flota hay que reservarle hueco y despejar el foco
   // "Mi caso" (su enlace lleva el token) solo se pinta donde aporta: /seguimiento y /solicitar.
   const conMiCaso = esRutaConMiCaso(pathname);
   const token = conMiCaso ? guardado : null;
@@ -107,7 +113,7 @@ export function BarraInferior() {
   const altoTotal = hayCasoGuardado ? `calc(${ALTO_BARRA} + ${altoFranja})` : ALTO_BARRA;
 
   useEffect(() => {
-    if (!visible) return;
+    if (!fija) return;
     const raiz = document.documentElement;
     raiz.style.scrollPaddingBottom = altoTotal;
     // Lo que se pega al borde inferior de la pantalla (el pie sticky del asistente) debe quedar ENCIMA de la
@@ -117,23 +123,23 @@ export function BarraInferior() {
       raiz.style.scrollPaddingBottom = "";
       raiz.style.removeProperty(VARIABLE_ALTO_BARRA);
     };
-  }, [visible, altoTotal]);
+  }, [fija, altoTotal]);
 
   useEffect(() => {
-    if (!visible) return;
+    if (!fija) return;
     // Lo más alto de lo fijo abajo: la franja "borrar" si está, si no la barra.
     return despejarAlEnfocar(() => franjaRef.current ?? barraRef.current);
-  }, [visible]);
+  }, [fija]);
 
   if (!visible) return null;
 
   return (
     <>
-      <div aria-hidden="true" className="md:hidden" style={{ height: altoTotal }} />
+      <div aria-hidden="true" className="md:hidden bajo:hidden" style={{ height: altoTotal }} />
       {hayCasoGuardado && (
         <div
           ref={franjaRef}
-          className="fixed inset-x-0 z-40 border-t border-linea-suave bg-papel md:hidden"
+          className="fixed inset-x-0 z-40 border-t border-linea-suave bg-papel md:hidden bajo:static"
           style={{ bottom: ALTO_BARRA }}
         >
           <BorrarCasoEnEsteTelefono />
@@ -142,7 +148,7 @@ export function BarraInferior() {
       <nav
         ref={barraRef}
         aria-label="Acciones rápidas"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-linea-suave bg-papel pb-[env(safe-area-inset-bottom)] shadow-elev-4 md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-linea-suave bg-papel pb-[env(safe-area-inset-bottom)] shadow-elev-4 md:hidden bajo:static"
       >
         <ul className="m-0 flex list-none p-0">
           {pestanasInferiores(numero, token, conMiCaso).map((p) => {

@@ -27,6 +27,15 @@ const CAJAS: readonly [AnclaPopup, (p: Punto, t: Tamano, separacion: number) => 
   ["right", (p, t, s) => [p.x - t.ancho - s, p.y - t.alto / 2]],
 ];
 
+/**
+ * Ancho máximo del detalle para que SIEMPRE quepa hacia algún lado. Centrado (bottom/top) cabe lejos de los
+ * bordes y pegado a un lado (left/right) cabe cerca de ellos; para que no quede una franja sin ninguna
+ * opción, el ancho no puede pasar de 2/3 del lienzo menos la separación. Solo recorta en celular.
+ */
+export function anchoMaximoDetalle(anchoLienzo: number, separacion: number, tope: number): number {
+  return Math.min(tope, Math.floor((2 * (anchoLienzo - separacion)) / 3));
+}
+
 export function elegirAnclaPopup(
   marcador: Punto,
   vecinos: readonly Punto[],

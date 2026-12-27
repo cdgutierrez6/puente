@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { elegirAnclaPopup } from "../ancla-popup";
+import { anchoMaximoDetalle, elegirAnclaPopup } from "../ancla-popup";
 
 const LIENZO = { ancho: 800, alto: 600 };
 const CENTRO = { x: 400, y: 300 };
@@ -22,5 +22,22 @@ describe("elegirAnclaPopup", () => {
 
   it("si nada cabe, devuelve un ancla igualmente", () => {
     expect(elegir({ x: 10, y: 10 }, [], { ancho: 100, alto: 100 })).toBe("bottom");
+  });
+});
+
+describe("anchoMaximoDetalle", () => {
+  it("en un mapa ancho no recorta", () => {
+    expect(anchoMaximoDetalle(800, 28, 280)).toBe(280);
+  });
+
+  it("en celular, con ese ancho el detalle cabe esté donde esté el marcador", () => {
+    const lienzo = { ancho: 286, alto: 368 };
+    const ancho = anchoMaximoDetalle(lienzo.ancho, 28, 280);
+    for (let x = 0; x <= lienzo.ancho; x++) {
+      const ancla = elegirAnclaPopup({ x, y: 184 }, [], lienzo, { ancho, alto: 130 }, 28);
+      const izquierda = { bottom: x - ancho / 2, top: x - ancho / 2, left: x + 28, right: x - ancho - 28 }[ancla];
+      expect(izquierda, `marcador en x=${x}`).toBeGreaterThanOrEqual(0);
+      expect(izquierda + ancho, `marcador en x=${x}`).toBeLessThanOrEqual(lienzo.ancho);
+    }
   });
 });

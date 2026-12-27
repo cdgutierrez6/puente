@@ -10,6 +10,13 @@
   color-scheme: light;
 }
 
+/*
+ * PANTALLA BAJA (celular en horizontal, o zoom alto): con tan poco alto, lo fijo y los avisos holgados
+ * tapan el contenido. Utilidad `bajo:` para compactar y soltar lo fijo; ningún aviso se oculta. El mismo
+ * corte lo usa el JS (src/lib/pantalla-baja.ts); un test compara ambos.
+ */
+@custom-variant bajo (@media (max-height: 420px));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -238,6 +245,13 @@ body {
  */
 html {
   scroll-padding-top: 5rem;
+}
+
+/* En pantalla baja el DemoBanner no es sticky: no hay nada arriba que despejar. Mismo corte que `bajo:`. */
+@media (max-height: 420px) {
+  html {
+    scroll-padding-top: 0;
+  }
 }
 
 /*
