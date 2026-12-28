@@ -218,11 +218,12 @@ html[data-ui="v2"][data-tema="oscuro"] {
   --color-aviso: #f2c36b;
   --color-aviso-fondo: #3a2a08;
   --color-info: #8cb8f0;
-  /* Grises de TEXTO de las páginas heredadas (text-gray-500..700), subidos a claros: sobre papel
-     oscuro los originales dan 1,8:1. Solo pasos de texto/borde; bg-gray-800/900 (botones con texto
-     blanco) NO se tocan. Los dos bloques oscuros deben declarar lo mismo (lo prueba contraste.test). */
-  --color-gray-400: #8a8578;
-  --color-gray-500: #a39e92;
+  /* Grises de TEXTO de las páginas heredadas (text-gray-400..700), subidos a claros: sobre papel
+     oscuro los originales dan 1,8:1. Aquí son pasos de texto/borde; los FONDOS gray se redefinen
+     abajo con --background-color-* (así el texto y el fondo de un mismo gris no se pisan).
+     Los dos bloques oscuros deben declarar lo mismo (lo prueba colores-por-tema.test). */
+  --color-gray-400: #ada89c;
+  --color-gray-500: #b3aea2;
   --color-gray-600: #bdb7aa;
   --color-gray-700: #d2cdc1;
   /* Superficies heredadas (ver el @theme de arriba). */
@@ -314,11 +315,12 @@ html[data-ui="v2"][data-contraste="alto"] {
     --color-aviso: #f2c36b;
     --color-aviso-fondo: #3a2a08;
     --color-info: #8cb8f0;
-    /* Grises de TEXTO de las páginas heredadas (text-gray-500..700), subidos a claros: sobre papel
-       oscuro los originales dan 1,8:1. Solo pasos de texto/borde; bg-gray-800/900 (botones con texto
-       blanco) NO se tocan. Los dos bloques oscuros deben declarar lo mismo (lo prueba contraste.test). */
-    --color-gray-400: #8a8578;
-    --color-gray-500: #a39e92;
+    /* Grises de TEXTO de las páginas heredadas (text-gray-400..700), subidos a claros: sobre papel
+       oscuro los originales dan 1,8:1. Aquí son pasos de texto/borde; los FONDOS gray se redefinen
+       abajo con --background-color-* (así el texto y el fondo de un mismo gris no se pisan).
+       Los dos bloques oscuros deben declarar lo mismo (lo prueba colores-por-tema.test). */
+    --color-gray-400: #ada89c;
+    --color-gray-500: #b3aea2;
     --color-gray-600: #bdb7aa;
     --color-gray-700: #d2cdc1;
     /* Superficies heredadas (ver el @theme de arriba). */

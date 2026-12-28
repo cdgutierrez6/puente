@@ -129,8 +129,10 @@ export function ComboboxMunicipio(p: Props) {
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => elegir(m)}
             onMouseMove={() => setActivo(i)}
-            className={`flex min-h-11 cursor-pointer items-center px-3 text-base ${
-              i === activo ? "bg-gray-900 text-white" : "text-gray-900"
+            // El borde es el indicador de la opción activa en oscuro (el fondo solo da 2:1, WCAG 1.4.11);
+            // en claro tiene el mismo color que el fondo. Transparente en las demás para no mover el texto.
+            className={`flex min-h-11 cursor-pointer items-center border-2 px-2.5 text-base ${
+              i === activo ? "border-gray-900 bg-gray-900 text-white" : "border-transparent text-gray-900"
             }`}
           >
             <span>

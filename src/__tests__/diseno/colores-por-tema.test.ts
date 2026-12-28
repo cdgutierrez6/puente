@@ -14,7 +14,8 @@ import {
 /**
  * INVARIANTE: ningún color de la interfaz se queda igual "por olvido" al cambiar de tema. Cada
  * utilidad de color usada en src o bien tiene valor en el tema oscuro (globals.css) o bien está
- * declarada aquí como superficie de color propio. Así un `bg-white` nuevo, o un `text-gray-800`,
+ * declarada aquí como superficie de color propio. Un FONDO solo cuenta como cubierto si tiene su
+ * `--background-color-*` oscuro Y el puente en `@theme` (sin puente, Tailwind no lee la variable). Así un `bg-white` nuevo, o un `text-gray-800`,
  * no vuelve a dejar texto claro sobre fondo blanco (auditoría de la ronda 6).
  */
 
@@ -31,31 +32,44 @@ const declaraciones = (bloque: string): Record<string, string> =>
   );
 const OSCURO = declaraciones(oscuro);
 
+/** Todo lo declarado en los bloques `@theme`: solo eso genera utilidades que leen la variable. */
+const TEMA_BASE = Object.assign(
+  {},
+  ...[...css.matchAll(/^@theme[^{\n]*\{/gm)].map((m) => declaraciones(cuerpoDeBloque(css.slice(m.index), "@theme"))),
+) as Record<string, string>;
+
+/** Prefijos que pintan SUPERFICIE: el `--color-*` oscuro es para texto y no los cubre. */
+const DE_FONDO = new Set(["bg", "from", "via", "to"]);
+/** Grises que el tema oscuro redefine para texto heredado (ver globals.css). */
+const GRIS_DE_TEXTO = /^--color-gray-[4-7]00$/;
+
 const ESPACIO: Record<string, string> = { bg: "--background-color", text: "--text-color", border: "--border-color", accent: "--accent-color" };
 
 /** Superficies que se ven IGUAL en todos los temas a propósito (fondo sólido con su propio texto). */
 const FIJOS = new Set([
   "bg-black", // velo de diálogo y hover de botón oscuro
   "bg-red-500", "bg-red-600", "bg-red-700", "bg-red-800", "bg-red-900", "bg-orange-700",
-  "bg-blue-600", "bg-emerald-600", "bg-emerald-800", "bg-emerald-900", "bg-amber-400", "bg-yellow-300",
+  "bg-blue-600", "bg-emerald-800", "bg-emerald-900", "bg-amber-400", "bg-yellow-300",
   "text-white", "text-black", "text-red-50", // solo sobre los fondos sólidos de arriba
   "text-gray-200", "text-gray-300", // solo sobre bg-gray-900
   "border-amber-500", "ring-red-700",
 ]);
 
 const UTILIDAD =
-  /(?<![\w-])(bg|text|border|ring|divide|outline|decoration|placeholder|fill|stroke|accent|from|via|to)(?:-[trblxyse])?-(white|black|marca|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})(?![\w-])/g;
+  /(?<![\w-])(bg|text|border|ring|divide|outline|decoration|placeholder|fill|stroke|accent|from|via|to)(?:-[trblxyse])?-(white|black|marca|marca-oscuro|tinta|tinta-suave|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})(?![\w-])/g;
 
 /** Texto de marca y fondo de marca: el rojo sólido no cambia, el rojo COMO TEXTO sí. */
-const SOLIDOS_DE_MARCA = new Set(["bg-marca", "border-marca"]);
+const SOLIDOS_DE_MARCA = new Set(["bg-marca", "border-marca", "bg-marca-oscuro"]);
 
 function sinTema(codigo: string): string[] {
   return [...sinComentarios(codigo).matchAll(UTILIDAD)].flatMap(([, prefijo, color]) => {
     const utilidad = `${prefijo}-${color}`;
     if (FIJOS.has(utilidad) || SOLIDOS_DE_MARCA.has(utilidad)) return [];
     const espacio = ESPACIO[prefijo];
-    const cubierto = (espacio && `${espacio}-${color}` in OSCURO) || `--color-${color}` in OSCURO;
-    return cubierto ? [] : [utilidad];
+    const puente = `${espacio}-${color}`;
+    const porPuente = puente in OSCURO && puente in TEMA_BASE;
+    const porColor = !DE_FONDO.has(prefijo) && `--color-${color}` in OSCURO;
+    return porPuente || porColor ? [] : [utilidad];
   });
 }
 
@@ -100,6 +114,12 @@ describe("colores que cambian con el tema", () => {
     expect(mal.map((f) => f.nombre)).toEqual([]);
   });
 
+  it("cada superficie oscura tiene su puente en @theme (sin él Tailwind no la lee)", () => {
+    const porEspacio = Object.keys(OSCURO).filter((k) => /^--(background|text|border|accent)-color-/.test(k));
+    expect(porEspacio.length).toBeGreaterThan(10);
+    expect(porEspacio.filter((k) => !(k in TEMA_BASE))).toEqual([]);
+  });
+
   it("el bloque oscuro y el automático declaran lo mismo, incluidas las superficies", () => {
     expect(declaraciones(automatico)).toEqual(OSCURO);
   });
@@ -108,7 +128,8 @@ describe("colores que cambian con el tema", () => {
     const fondos = Object.entries(OSCURO).filter(([k]) => k.startsWith("--background-color-"));
     const solidos = /gray-(700|800|900)$/; // botones y burbujas: llevan texto blanco
     const superficies = [["--color-papel", OSCURO["--color-papel"]], ...fondos.filter(([k]) => !solidos.test(k))];
-    const textos = Object.entries(OSCURO).filter(([k]) => k.startsWith("--text-color-"));
+    const textos = Object.entries(OSCURO).filter(([k]) => k.startsWith("--text-color-") || GRIS_DE_TEXTO.test(k));
+    expect(textos.filter(([k]) => GRIS_DE_TEXTO.test(k))).toHaveLength(4);
     const fallos = superficies.flatMap(([fondo, f]) =>
       textos.filter(([, t]) => contraste(t, f) < 4.5).map(([texto]) => `${texto} sobre ${fondo}`),
     );
@@ -125,5 +146,9 @@ describe("colores que cambian con el tema", () => {
       "text-slate-900",
       "border-white",
     ]);
+  });
+
+  it("NEGATIVO: un gris de texto oscuro no cubre un fondo, y un token propio sin tema se detecta", () => {
+    expect(sinTema('<div className="bg-gray-600 text-gray-600 text-tinta">')).toEqual(["bg-gray-600", "text-tinta"]);
   });
 });

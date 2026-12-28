@@ -57,7 +57,7 @@ export default async function OrganizacionesPage() {
               <form action={aprobarOrgAccion}>
                 <input type="hidden" name="orgId" value={o.id} />
                 <input type="hidden" name="nivel" value="VERIFICADA_ALTA" />
-                <button className="rounded bg-emerald-600 px-2 py-1 text-xs font-medium text-white">
+                <button className="rounded bg-emerald-800 px-2 py-1 text-xs font-medium text-white">
                   Verificar alta (contacto directo)
                 </button>
               </form>
