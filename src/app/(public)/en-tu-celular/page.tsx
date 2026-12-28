@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AplicarPaisRecordado } from "@/components/app-instalada/AplicarPaisRecordado";
 import { BloqueApp } from "@/components/app-instalada/BloqueApp";
 import { SelectorPaisSinConexion } from "@/components/app-instalada/SelectorPaisSinConexion";
+import { VozDelTelefono } from "@/components/app-instalada/VozDelTelefono";
 import { TITULO_APP, TITULO_PAIS } from "@/components/app-instalada/textos";
 import { AjustesVoz } from "@/components/app-instalada/voz/AjustesVoz";
 import { LlamarPrimero } from "@/components/sos-atrapado/LlamarPrimero";
@@ -36,6 +37,8 @@ export default async function EnTuCelularPage({ searchParams }: { searchParams: 
       </section>
 
       <AjustesVoz />
+
+      <VozDelTelefono />
     </main>
   );
 }
