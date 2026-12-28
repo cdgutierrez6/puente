@@ -13,6 +13,8 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
   ubicación y mensaje preparado. No guarda páginas ni datos; la app sigue necesitando internet.
 - Atajo «Estoy atrapado/a» en el icono instalado.
 - Modo voz opcional, apagado por defecto (`Permissions-Policy: microphone=(self)`). No marca ni envía.
+- Sin país guardado, la pantalla sin conexión ofrece primero el número de Colombia, rotulado, y luego
+  el 112 y el 911. En países sin número confirmado, el respaldo no se rotula con el nombre del país.
 
 ### Cambiado
 - Portada de la demo: «Apoyar» pasa a ser el botón principal y «Probar la demo» el secundario; menos

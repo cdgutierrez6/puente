@@ -5,7 +5,7 @@
 import { numerosDelShellPara } from "@/components/shell-v2/numero-del-shell";
 import { rutaConPais } from "@/components/sos-atrapado/rutas";
 import { RUTAS_ATRAPADO } from "@/components/sos-atrapado/textos";
-import { resolverNumerosEmergencia } from "@/content/emergencia";
+import { AVISO_NUMERO_SIN_CURAR, resolverNumerosEmergencia } from "@/content/emergencia";
 import { etiquetaDeLugar } from "@/content/emergencia/nombre-pais";
 
 export type Comando = "atrapado" | "ubicacion" | "llamar" | "ayuda";
@@ -34,16 +34,44 @@ export interface AccionVoz {
   mostrarLlamada: boolean;
 }
 
-/** `pais` null = nadie lo ha dicho: se usa Colombia NOMBRÁNDOLA, nunca en silencio. */
-export function accionDeComando(comando: Comando, pais: string | null): AccionVoz {
-  const codigo = pais ?? "CO";
+export interface BotonDeLlamada {
+  numero: string;
+  texto: string;
+}
+
+/**
+ * Botones `tel:` del panel: mismos números que el resto del sitio. El país solo rotula si el primero es
+ * SU número: en un país sin certeza, el 112 de respaldo no se presenta como local.
+ */
+export function botonesDeLlamada(codigo: string): BotonDeLlamada[] {
+  const hayLocal = resolverNumerosEmergencia(codigo).estado !== "sin-certeza";
+  return numerosDelShellPara(codigo).map((numero, i) => ({
+    numero,
+    texto: hayLocal && i === 0 ? `Llamar al ${numero} (${etiquetaDeLugar(codigo)})` : `Llamar al ${numero}`,
+  }));
+}
+
+function fraseDelNumero(codigo: string): string {
   const numeros = numerosDelShellPara(codigo);
-  const sinCerteza = resolverNumerosEmergencia(codigo).estado === "sin-certeza";
-  const numero = sinCerteza
-    ? `No sé el número de ese lugar. Prueba el ${numeros.map(deletreado).join(" o el ")}.`
-    : `El número ${etiquetaDeLugar(codigo)} es el ${deletreado(numeros[0])}.`;
-  const otroPais = pais === null ? " Si estás en otro país, cámbialo en la pantalla." : "";
-  const llamada = `${numero} Toca el botón para llamar; yo no puedo marcar por ti.${otroPais}`;
+  const { estado } = resolverNumerosEmergencia(codigo);
+  if (estado === "sin-certeza") return `No sé el número de ese lugar. Prueba el ${numeros.map(deletreado).join(" o el ")}.`;
+  const local = `El número ${etiquetaDeLugar(codigo)} es el ${deletreado(numeros[0])}.`;
+  return estado === "sin-curar" ? `${local} ${AVISO_NUMERO_SIN_CURAR}` : local;
+}
+
+/**
+ * `pais` null = nadie lo ha dicho: se usa Colombia NOMBRÁNDOLA, nunca en silencio. `guardado`: el país
+ * no lo trae la pantalla sino la elección guardada en el teléfono, y hay que decirlo.
+ */
+export function accionDeComando(comando: Comando, pais: string | null, guardado = false): AccionVoz {
+  const codigo = pais ?? "CO";
+  const deDondeSale =
+    pais === null
+      ? " Si estás en otro país, cámbialo en la pantalla."
+      : guardado
+        ? " Uso el país que guardaste; puedes cambiarlo en «Voz y pantalla sin conexión»."
+        : "";
+  const llamada = `${fraseDelNumero(codigo)} Toca el botón para llamar; yo no puedo marcar por ti.${deDondeSale}`;
 
   switch (comando) {
     case "llamar":

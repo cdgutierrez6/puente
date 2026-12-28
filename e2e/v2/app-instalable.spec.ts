@@ -6,6 +6,9 @@ import { esperarPaginaAsentada, irA } from "../support/navegacion";
 import { BOTON_INSTALAR } from "../../src/components/app-instalada/textos";
 import { BOTON_ACTIVAR_VOZ } from "../../src/components/app-instalada/voz/textos";
 import { TEXTOS_SIN_CONEXION } from "../../src/components/app-instalada/pantalla-sin-conexion";
+import { TEXTO_ELEGIR_PAIS } from "../../src/components/sos/textos";
+import { resolverNumerosEmergencia } from "../../src/content/emergencia/resolver";
+import { OPCIONES_PAIS } from "../../src/content/emergencia/paises";
 
 /**
  * App instalable: botón, pantalla sin conexión, atajo y modo voz. El instalador nativo y el
@@ -70,13 +73,15 @@ test.describe("sin conexión", () => {
   test.skip(({ browserName }) => enWebKit(browserName), "el corte de red con service worker solo se simula en Chromium");
 
   test("no asume país; el elegido se recuerda; la ubicación arma el mensaje; no guarda nada más", async ({ page, context }, info) => {
+    test.slow(); // ocho pasadas de axe (dos temas x cuatro comprobaciones): con la máquina cargada no cabe en 45 s
     await context.grantPermissions(["geolocation"]);
     await context.setGeolocation({ latitude: 4.60971, longitude: -74.08175, accuracy: 20 });
     const violaciones: string[] = [];
     page.on("console", (m) => /content security policy/i.test(m.text()) && violaciones.push(m.text()));
     await sinConexion(page, "/sos/atrapado");
 
-    expect(await tels(page)).toEqual(["tel:112", "tel:911"]);
+    expect(await tels(page)).toEqual(["tel:123", "tel:112", "tel:911"]);
+    await expect(page.getByRole("link", { name: "Si estás en Colombia: llamar al 123" })).toBeVisible();
     await page.getByLabel(TEXTOS_SIN_CONEXION.pais).selectOption("CO");
     await expect(page.getByRole("link", { name: "Llamar al 123 (Colombia)" })).toBeVisible();
     await page.reload();
@@ -109,6 +114,26 @@ test.describe("sin conexión", () => {
     await context.setOffline(false);
   });
 
+  test("un país sin número confirmado no se nombra junto a ningún número", async ({ page, context }) => {
+    await sinConexion(page, "/sos/atrapado");
+    for (const { codigo, nombre } of OPCIONES_PAIS.filter((p) => resolverNumerosEmergencia(p.codigo).estado === "sin-certeza")) {
+      await page.getByLabel(TEXTOS_SIN_CONEXION.pais).selectOption(codigo);
+      await expect(page.locator("#numeros a")).toHaveText(["Llamar al 112", "Llamar al 911"]);
+      for (const zona of ["#donde", "#numeros", "#aviso"]) await expect(page.locator(zona)).not.toContainText(nombre);
+      await expect(page.getByLabel(TEXTOS_SIN_CONEXION.mensaje)).not.toHaveValue(new RegExp(nombre));
+    }
+    await context.setOffline(false);
+  });
+
+  test("elegir otro país manda sobre ?pais= al volver a intentar sin red", async ({ page, context }) => {
+    await sinConexion(page, "/sos/atrapado?pais=CO");
+    await page.getByLabel(TEXTOS_SIN_CONEXION.pais).selectOption("MX");
+    await page.getByRole("button", { name: TEXTOS_SIN_CONEXION.reintentar }).click();
+    await expect(page).toHaveURL(/pais=MX$/);
+    await expect(page.getByLabel(TEXTOS_SIN_CONEXION.pais)).toHaveValue("MX");
+    await context.setOffline(false);
+  });
+
   test("con red, /sw.js no estorba: un 404 sigue siendo un 404", async ({ page, vigilante }) => {
     vigilante.permitirConsola(/404/);
     await irA(page, "/en-tu-celular");
@@ -121,8 +146,58 @@ test.describe("sin conexión", () => {
 test("el atajo abre la pantalla de atrapado con el país guardado", async ({ page }) => {
   await irA(page, "/en-tu-celular");
   await page.getByLabel("País para la pantalla sin conexión").selectOption("MX");
+  await expect(page).toHaveURL(/\/en-tu-celular\?pais=MX$/);
   await page.goto("/sos/atrapado?origen=app");
-  await expect(page).toHaveURL(/\/sos\/atrapado\?pais=MX$/);
+  await expect(page).toHaveURL(/\/sos\/atrapado\?origen=app&pais=MX$/);
+});
+
+test("cambiar o quitar el país pone al día los números de /en-tu-celular", async ({ page }) => {
+  await irA(page, "/en-tu-celular");
+  await esperarPaginaAsentada(page);
+  const selector = page.getByLabel("País para la pantalla sin conexión");
+  const primero = page.locator('main a[href^="tel:"]').first();
+  await selector.selectOption("MX");
+  await expect(primero).toHaveAttribute("href", "tel:911");
+  await selector.selectOption("CO");
+  await expect(primero).toHaveAttribute("href", "tel:123");
+  await expect(page).toHaveURL(/\/en-tu-celular$/);
+});
+
+test.describe("app instalada", () => {
+  /** La app abierta desde su icono: `standalone` simulado. */
+  const instalar = (page: Page) => page.addInitScript(() => Object.defineProperty(navigator, "standalone", { value: true }));
+
+  test("abrirla en frío aplica el país guardado; elegir Colombia después no rebota", async ({ page, context }) => {
+    await instalar(page);
+    await irA(page, "/en-tu-celular");
+    await page.getByLabel("País para la pantalla sin conexión").selectOption("MX");
+    for (const ruta of ["/", "/sos"]) {
+      const nueva = await context.newPage();
+      await instalar(nueva);
+      await nueva.goto(ruta);
+      await expect(nueva).toHaveURL(/\?pais=MX$/);
+      if (ruta === "/sos") {
+        await esperarPaginaAsentada(nueva);
+        await nueva.getByText("Estoy fuera de Colombia").click();
+        await nueva.getByRole("navigation", { name: TEXTO_ELEGIR_PAIS }).getByRole("link", { name: "Colombia", exact: true }).click();
+        await expect(nueva).toHaveURL(/\/sos$/);
+        await esperarPaginaAsentada(nueva);
+        await expect(nueva).toHaveURL(/\/sos$/);
+      }
+      await nueva.close();
+    }
+  });
+
+  test("con el modo voz activado, el botón de llamar sigue en la primera pantalla a 320x568", async ({ page }) => {
+    await instalar(page);
+    await page.addInitScript(() => localStorage.setItem("puente_voz", "1"));
+    await page.setViewportSize({ width: 320, height: 568 });
+    await irA(page, "/sos/atrapado");
+    await esperarPaginaAsentada(page);
+    await expect(page.getByRole("region", { name: "Modo voz", exact: true })).toBeVisible();
+    const caja = (await page.locator('main a[href^="tel:"]').first().boundingBox())!;
+    expect(caja.y + caja.height).toBeLessThanOrEqual(568);
+  });
 });
 
 test.describe("modo voz", () => {
@@ -159,6 +234,9 @@ test.describe("modo voz", () => {
     await page.getByRole("main").getByRole("button", { name: "Hablar" }).click();
     await oir(page, "llamar");
     await expect(panel.getByRole("link", { name: /^Llamar al 123 \(para Colombia\)/ })).toHaveAttribute("href", "tel:123");
+    // Al cambiar el país de la pantalla, el panel (que ofrecía el 123) se cierra.
+    await page.getByLabel("País para la pantalla sin conexión").selectOption("MX");
+    await expect(panel).toHaveCount(0);
   });
 });
 

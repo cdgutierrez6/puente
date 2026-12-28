@@ -7,8 +7,8 @@ interface EventoInstalar extends Event {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-/** "prompt": hay botón nativo. "ios": se explican los pasos. "no": ya instalada o el navegador no lo ofrece. */
-export type ModoInstalar = "prompt" | "ios" | "no";
+/** "prompt": hay botón nativo. "ios": se explican los pasos. "manual": no hay botón y se dice dónde probar. "no": ya instalada. */
+export type ModoInstalar = "prompt" | "ios" | "manual" | "no";
 
 let evento: EventoInstalar | null = null;
 let instalada = false;
@@ -43,7 +43,7 @@ export function esIos(userAgent: string, puntosTactiles: number): boolean {
 export function modoInstalar(): ModoInstalar {
   if (instalada || estaInstalada()) return "no";
   if (evento) return "prompt";
-  return esIos(navigator.userAgent, navigator.maxTouchPoints) ? "ios" : "no";
+  return esIos(navigator.userAgent, navigator.maxTouchPoints) ? "ios" : "manual";
 }
 
 export function suscribirInstalacion(oyente: () => void): () => void {

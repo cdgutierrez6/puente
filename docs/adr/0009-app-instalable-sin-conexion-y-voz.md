@@ -16,7 +16,9 @@ petición y muestran datos de casos: cachearlas es arriesgado y un número de em
 **B.** `/sw.js` se genera (`src/app/sw.js/route.ts`) desde el registro de emergencias. Solo actúa si una
 navegación falla por red. No guarda páginas ni datos. La versión es la huella del contenido.
 
-- El país solo se guarda cuando la persona lo elige; sin él, la pantalla no asume Colombia.
+- El país solo se guarda cuando la persona lo elige. Sin él, la pantalla no asume ninguno en silencio:
+  ofrece primero «Si estás en Colombia: llamar al …» (el número local va primero) y después los de
+  respaldo. **Pendiente de que el dueño lo confirme.** Un país sin número confirmado nunca se nombra junto a un número.
 - Modo voz apagado por defecto; escucha una frase; no marca ni envía. `Permissions-Policy: microphone=(self)`.
 
 ## Consecuencias
@@ -25,6 +27,14 @@ navegación falla por red. No guarda páginas ni datos. La versión es la huella
 - (−) Con red muy lenta (sin fallo) no salta: se ve la carga del navegador.
 - (−) Para retirar el service worker hay que publicar en `/sw.js` uno que se dé de baja; borrar la ruta no basta.
 - (−) Sin probar en teléfonos reales: instalación, atajo, pantalla sin conexión y voz.
+
+## Cómo retirar el service worker
+Publicar en `/sw.js`, en lugar del actual, uno que se dé de baja (y dejarlo publicado semanas):
+
+```js
+self.addEventListener("install", () => self.skipWaiting());
+self.addEventListener("activate", (e) => e.waitUntil(self.registration.unregister()));
+```
 
 ## Disparador de revisión
 Que se necesite enviar solicitudes sin conexión (cola) o usar guías sin red: ahí se reevalúa A.

@@ -74,7 +74,7 @@ export default async function AtrapadoPage({ searchParams }: { searchParams: Pro
       <BloqueApp />
 
       <p className="text-base font-semibold">{PIE_TARJETA}</p>
-      <AplicarPaisRecordado soloDesdeApp />
+      <AplicarPaisRecordado soloAlAbrirApp />
     </main>
   );
 }

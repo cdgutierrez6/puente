@@ -1,3 +1,4 @@
+import { AplicarPaisRecordado } from "@/components/app-instalada/AplicarPaisRecordado";
 import { BloqueApp } from "@/components/app-instalada/BloqueApp";
 import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
 import Link from "@/components/shell-v2/EnlaceConPais";
@@ -75,6 +76,7 @@ export default function Home() {
 
       <div className="mx-auto max-w-3xl px-4 pt-8 sm:px-6">
         <BloqueApp />
+        <AplicarPaisRecordado soloAlAbrirApp />
       </div>
 
       {demo && (

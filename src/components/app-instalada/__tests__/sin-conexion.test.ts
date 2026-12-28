@@ -98,9 +98,10 @@ describe("pantalla sin conexión: números", () => {
     }
   });
 
-  it("sin JavaScript ni país elegido ofrece solo el respaldo: nunca el 123 de Colombia en silencio", () => {
-    const sinScript = htmlSinConexion("");
-    expect([...sinScript.matchAll(/href="tel:(\d+)"/g)].map((m) => m[1])).toEqual([...RESPALDO]);
+  it("sin JavaScript ni país elegido: primero Colombia NOMBRADA y luego el respaldo", () => {
+    const botones = [...htmlSinConexion("").matchAll(/href="tel:(\d+)">([^<]*)</g)];
+    expect(botones.map((m) => m[1])).toEqual(["123", ...RESPALDO]);
+    expect(botones[0][2]).toBe("Si estás en Colombia: llamar al 123");
   });
 
   it("el script es JavaScript válido y no promete nada", () => {

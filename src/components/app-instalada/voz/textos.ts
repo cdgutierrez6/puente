@@ -3,6 +3,7 @@ export const TITULO_VOZ = "Modo voz (opcional)";
 export const AVISOS_VOZ: readonly string[] = [
   "Usa el reconocimiento de voz de tu navegador: lo que digas puede enviarse al proveedor del teléfono o del navegador.",
   "Necesita internet.",
+  "Si la dejas activada y ya diste permiso, al abrir la app instalada escucha una frase sin que toques nada.",
   "Solo escucha con Puente abierto y a la vista. Puente no se activa solo con la pantalla apagada ni con la app cerrada.",
   "Puede no funcionar en iPhone con la app instalada, ni en todos los navegadores. Pruébalo antes.",
   "No llama por ti ni avisa a nadie: abre la pantalla y tú tocas el botón.",

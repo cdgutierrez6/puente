@@ -6,26 +6,30 @@
  * cambiar un número cambia este documento, el service worker y por tanto la versión que se instala.
  *
  * Reglas:
- *  - no asume país: sin `?pais=` ni país guardado ofrece los de respaldo y pide elegir;
- *  - el HTML sin JavaScript ya trae los botones de respaldo;
+ *  - no asume país: sin `?pais=` ni país guardado ofrece primero el de Colombia DICIENDO que es solo
+ *    para Colombia (es donde opera Puente y el local va primero), luego los de respaldo, y pide elegir;
+ *  - un país sin número confirmado nunca se nombra junto a un número: el 112 de respaldo no es suyo;
+ *  - el HTML sin JavaScript ya trae esos botones;
  *  - no hace ninguna petición y lo único que guarda es el país que la persona elige aquí.
  */
 import { enlaceSms } from "@/components/sos/compartir";
 import { OPCIONES_PAIS } from "@/content/emergencia/paises";
-import { PAIS_NO_ENCONTRADO_PARAM, resolverNumerosEmergencia, type NumerosParaMostrar } from "@/content/emergencia";
+import { PAIS_NO_ENCONTRADO_PARAM, PAIS_POR_DEFECTO_PARAM, resolverNumerosEmergencia, type NumerosParaMostrar } from "@/content/emergencia";
 import { UMBRAL_APROXIMADA_M } from "@/lib/geoloc/precision";
 import { NOMBRE_SIN_LUGAR } from "./nombres";
 import { CLAVE_PAIS } from "./pais-recordado";
 
 export interface NumerosDePais {
   nombre: string;
+  /** false = no hay dato del país: `numeros` son de respaldo y no se rotulan con su nombre. */
+  local: boolean;
   numeros: { numero: string; etiqueta: string | null }[];
   aviso: string | null;
 }
 
 function datosDe(nombre: string, n: NumerosParaMostrar): NumerosDePais {
   if (n.estado === "sin-certeza") {
-    return { nombre, numeros: n.respaldoGlobal.map((numero) => ({ numero, etiqueta: null })), aviso: n.aviso };
+    return { nombre, local: false, numeros: n.respaldoGlobal.map((numero) => ({ numero, etiqueta: null })), aviso: n.aviso };
   }
   const { registro } = n;
   const principal = { numero: registro.numeroPrincipal, etiqueta: null };
@@ -35,7 +39,7 @@ function datosDe(nombre: string, n: NumerosParaMostrar): NumerosDePais {
       : registro.servicios
           .filter((s) => s.numero !== registro.numeroPrincipal)
           .map((s) => ({ numero: s.numero, etiqueta: s.etiqueta }));
-  return { nombre, numeros: [principal, ...otros], aviso: n.estado === "sin-curar" ? n.aviso : null };
+  return { nombre, local: true, numeros: [principal, ...otros], aviso: n.estado === "sin-curar" ? n.aviso : null };
 }
 
 /** Un bloque por país ofrecido, más "XX" (no encontrado), que es también el de "todavía no se sabe". */
@@ -54,6 +58,9 @@ export const TEXTOS_SIN_CONEXION = {
   pais: "País donde estás",
   elegir: "Elige tu país",
   sinElegir: "No sabemos en qué país estás. Elígelo arriba para ver su número.",
+  siColombia: "Si estás en Colombia: llamar al",
+  otroPais: "En otro país, elígelo arriba. Si no lo sabes, prueba:",
+  respaldo: "Números de respaldo. No son números confirmados de tu país.",
   guardado: "El país que elijas queda guardado en este teléfono.",
   ubicacion: "Ver mi ubicación",
   buscando: "Buscando tu ubicación. Sin internet puede tardar.",
@@ -71,8 +78,8 @@ export const TEXTOS_SIN_CONEXION = {
 
 const escapar = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-const botonLlamar = (numero: string, principal: boolean) =>
-  `<a class="boton ${principal ? "rojo" : "borde"}" href="tel:${numero}">Llamar al ${numero}</a>`;
+const botonLlamar = (numero: string, principal: boolean, texto = "Llamar al") =>
+  `<a class="boton ${principal ? "rojo" : "borde"}" href="tel:${numero}">${texto} ${numero}</a>`;
 
 export const ESTILOS_SIN_CONEXION = `
 :root{color-scheme:light dark;--fondo:#fff;--tinta:#111;--linea:#6b665c;--rojo:#b42318;--enlace:#0b5563}
@@ -91,12 +98,16 @@ textarea{min-height:7rem}
 .dato{font:700 1.4rem ui-monospace,monospace;overflow-wrap:anywhere}
 `;
 
+/** El número de Colombia que se ofrece, rotulado, cuando nadie ha dicho dónde está. Sale del registro. */
+const numeroDeColombia = () => datosDeEmergencia()[PAIS_POR_DEFECTO_PARAM].numeros[0].numero;
+
 /** Script de la pantalla. JavaScript literal a propósito: corre sin paquetes ni transpilación. */
 export function scriptSinConexion(): string {
   const cfg = {
     clave: CLAVE_PAIS,
     datos: datosDeEmergencia(),
     desconocido: PAIS_NO_ENCONTRADO_PARAM,
+    colombia: numeroDeColombia(),
     maxRadio: UMBRAL_APROXIMADA_M,
     smsBase: enlaceSms(""),
     t: TEXTOS_SIN_CONEXION,
@@ -114,17 +125,17 @@ var lectura=null;
 var lista=el("pais");
 function pintarNumeros(){
 var d=C.datos[pais||C.desconocido];
-el("donde").textContent=pais&&pais!==C.desconocido?"Números de "+d.nombre:C.t.sinElegir;
+el("donde").textContent=d.local?"Números de "+d.nombre:pais?C.t.respaldo:C.t.sinElegir;
 var caja=el("numeros");caja.textContent="";
+function boton(numero,clase,texto){var a=document.createElement("a");a.href="tel:"+numero;a.className=clase;a.textContent=texto;caja.appendChild(a)}
+if(!pais){boton(C.colombia,"boton rojo",C.t.siColombia+" "+C.colombia);var p=document.createElement("p");p.textContent=C.t.otroPais;caja.appendChild(p)}
 d.numeros.forEach(function(n,i){
-var a=document.createElement("a");a.href="tel:"+n.numero;
-if(n.etiqueta){a.className="otro";a.textContent=n.etiqueta+": llamar al "+n.numero}
-else{a.className="boton "+(i===0?"rojo":"borde");a.textContent="Llamar al "+n.numero+(pais&&pais!==C.desconocido&&i===0?" ("+d.nombre+")":"")}
-caja.appendChild(a)});
+if(n.etiqueta)boton(n.numero,"otro",n.etiqueta+": llamar al "+n.numero);
+else boton(n.numero,"boton "+(pais&&i===0?"rojo":"borde"),"Llamar al "+n.numero+(d.local&&i===0?" ("+d.nombre+")":""))});
 el("aviso").textContent=d.aviso||""}
 function mensaje(){
 var d=C.datos[pais||C.desconocido];
-var local=pais&&pais!==C.desconocido?"al "+d.numeros[0].numero:"a la línea de emergencias";
+var local=d.local?"al "+d.numeros[0].numero:"a la línea de emergencias";
 var m="Estoy en una emergencia. Llámame, o llama "+local+" por mí.";
 var ref=el("referencia").value.trim();
 if(ref)m+=" Estoy en: "+ref+".";
@@ -132,7 +143,9 @@ if(lectura)m+=" Mi ubicación: "+lectura.texto+" (margen de unos "+lectura.radio
 else m+=" No pude obtener mi ubicación.";
 el("mensaje").value=m;el("sms").href=C.smsBase+encodeURIComponent(m)}
 if(pais)lista.value=pais;
-lista.addEventListener("change",function(){pais=lista.value||null;guardar(pais);pintarNumeros();mensaje()});
+// La elección recién hecha manda: si la dirección traía ?pais=, se corrige para que reintentar no vuelva al anterior.
+function corregirDireccion(){try{var u=new URL(location.href);if(!u.searchParams.has("pais"))return;if(pais)u.searchParams.set("pais",pais);else u.searchParams.delete("pais");history.replaceState(null,"",u.href)}catch(e){}}
+lista.addEventListener("change",function(){pais=lista.value||null;guardar(pais);corregirDireccion();pintarNumeros();mensaje()});
 el("referencia").addEventListener("input",mensaje);
 el("ubicar").addEventListener("click",function(){
 var estado=el("estado");lectura=null;el("coordenadas").textContent="";estado.textContent=C.t.buscando;mensaje();
@@ -169,7 +182,7 @@ export function htmlSinConexion(script: string = scriptSinConexion()): string {
 <label for="pais">${t.pais}</label>
 <select id="pais"><option value="">${t.elegir}</option>${opciones}</select>
 <p id="donde" role="status"></p>
-<div id="numeros">${respaldo.numeros.map((n, i) => botonLlamar(n.numero, i === 0)).join("")}</div>
+<div id="numeros">${botonLlamar(numeroDeColombia(), true, t.siColombia)}<p>${t.otroPais}</p>${respaldo.numeros.map((n) => botonLlamar(n.numero, false)).join("")}</div>
 <p id="aviso">${escapar(respaldo.aviso ?? "")}</p>
 <p>${t.llamar} ${t.guardado}</p>
 <p>${t.explicacion}</p>

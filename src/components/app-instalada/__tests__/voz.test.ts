@@ -36,6 +36,18 @@ describe("comandos de voz", () => {
     expect(accionDeComando("llamar", "XX").decir).toContain("1 1 2");
   });
 
+  it("un número sin confirmar por una persona se dice como tal", () => {
+    for (const pais of ["MX", "CR", "EC", "ES"]) {
+      expect(accionDeComando("llamar", pais).decir).toContain("no ha sido confirmado por una persona");
+    }
+    expect(accionDeComando("llamar", "CO").decir).not.toContain("no ha sido confirmado");
+  });
+
+  it("si el país viene de lo guardado, lo dice y cómo cambiarlo", () => {
+    expect(accionDeComando("llamar", "MX", true).decir).toContain("el país que guardaste");
+    expect(accionDeComando("llamar", "MX").decir).not.toContain("guardaste");
+  });
+
   it("nunca afirma que llamó, avisó o envió", () => {
     for (const c of ["atrapado", "ubicacion", "llamar", "ayuda"] as const) {
       expect(accionDeComando(c, "CO").decir).not.toMatch(/llamé|llamando|avisé|enviado|en camino/i);

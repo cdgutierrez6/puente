@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AplicarPaisRecordado } from "@/components/app-instalada/AplicarPaisRecordado";
 import { BloqueApp } from "@/components/app-instalada/BloqueApp";
 import { CompartirUbicacion, LineaEmergencia } from "@/components/sos";
 import { AvisoSinConexion } from "@/components/sos/AvisoSinConexion";
@@ -71,6 +72,7 @@ export default async function SosPage({
       <EntradasAtrapado pais={pais} />
 
       <BloqueApp />
+      <AplicarPaisRecordado soloAlAbrirApp />
 
       <section aria-labelledby="titulo-otra-necesidad" className="space-y-3">
         <h2 id="titulo-otra-necesidad" className="text-xl font-bold">
