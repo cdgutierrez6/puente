@@ -5,12 +5,12 @@ import { execFile } from "node:child_process";
 /**
  * @param {string} comando
  * @param {string[]} args
- * @param {{ cwd?: string }} [opciones]
+ * @param {{ cwd?: string, env?: NodeJS.ProcessEnv }} [opciones] sin env, hereda el del proceso
  * @returns {Promise<{ stdout: string, stderr: string }>}
  */
 export function ejecutar(comando, args, opciones = {}) {
   return new Promise((ok, fallo) => {
-    execFile(comando, args, { cwd: opciones.cwd, maxBuffer: 1 << 26, windowsHide: true }, (err, stdout, stderr) => {
+    execFile(comando, args, { cwd: opciones.cwd, env: opciones.env, maxBuffer: 1 << 26, windowsHide: true }, (err, stdout, stderr) => {
       if (err) {
         const cola = String(stderr || err.message).slice(-1500);
         fallo(new Error(`${comando} ${args.slice(0, 4).join(" ")} ... falló:\n${cola}`));

@@ -76,6 +76,26 @@ indicador "N" de `next dev`.
 - Contrato de capítulos: sin cambios obligatorios. Nuevo y opcional: `escena.titulo`. Los capítulos que antes
   dejaban imagen congelada > 2,5 s ahora fallan hasta que se alarguen sus acciones.
 
+## Video demostrativo de la página (capítulo de historia)
+
+Pedido del dueño: es una **demostración de la página**, con cuidado. Estas reglas pesan más que el relato:
+
+- El protagonista es la app real: casi todo el video es la pantalla grabada (celular y panel local), recorriendo
+  lo que hace, paso a paso y legible, con el dedo/clic visible. La "historia" es solo el hilo entre pantallas.
+- Las fotos hechas con IA, si se usan, solo abren o cierran (pocos segundos) y van rotuladas. Nunca ocupan el
+  lugar de una pantalla ni se presentan como rescatistas o hechos reales.
+- Todo se rotula como demostración con datos de ejemplo. No se muestra ninguna función que la app no tenga;
+  lo que solo se probó en un navegador de escritorio no se presenta como probado en un teléfono.
+
+### Grabar `c6-historia`
+
+Usa DOS instancias del mismo build sobre una base local desechable (nombre con `video`): `:3921` con
+`PUENTE_MODO=demo` y `:3922` con `PUENTE_MODO=piloto` (la demo no envía solicitudes; para mostrar el recorrido
+completo hace falta el envío encendido, y el video lo dice). `next start` corre como producción y `src/lib/env.ts`
+rechaza `localhost` en la URL de la base: usa `127.0.0.2`. Antes: `prisma migrate deploy`, `seed:geo` y
+`prisma/seed-demo.ts`. El generador se lanza con `DATABASE_URL`, `DIRECT_URL` y `DEMO_COORD_PASSWORD` de esa base
+en el entorno (restablece la siembra antes de grabar).
+
 ## Pruebas
 
 `npx vitest run --project unit scripts/demo-video` (puras: planificación, subtítulos, siglas, bitrate,

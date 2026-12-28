@@ -104,7 +104,7 @@ export async function componer(capitulo, escenas, { dirTrabajo, salida, permitir
     // Los subtítulos llevan el texto ORIGINAL (la voz recibe las siglas ya normalizadas).
     const texto = escena.subtitulo ?? escena.narracion;
     const bloques = planificarBloques(texto, NARRACION.inicio, voz.duracion, voz.frases);
-    writeFileSync(join(dirTrabajo, "escena.ass"), aAss(bloques, plan.duracion, AVISO_VOZ, { tipo: escena.tipo, tema: escena.titulo ?? capitulo.titulo }), "utf8");
+    writeFileSync(join(dirTrabajo, "escena.ass"), aAss(bloques, plan.duracion, capitulo.aviso ?? AVISO_VOZ, { tipo: escena.tipo, tema: escena.titulo ?? capitulo.titulo }), "utf8");
     for (const b of bloques) bloquesGlobales.push({ inicio: b.inicio + plan.inicio, fin: b.fin + plan.inicio, lineas: b.lineas });
 
     const seg = `seg-${i}.mp4`;
@@ -149,7 +149,7 @@ export async function componer(capitulo, escenas, { dirTrabajo, salida, permitir
   const srt = `${salida}.srt`;
   writeFileSync(srt, aSrt(bloquesGlobales), "utf8");
   const descripcion = `${salida}.descripcion.txt`;
-  writeFileSync(descripcion, textoDescripcion(capitulo.titulo, capitulo.oculta), "utf8");
+  writeFileSync(descripcion, textoDescripcion(capitulo.titulo, capitulo.oculta, capitulo.aviso), "utf8");
   return { mp4, srt, descripcion, duracion, bytes };
 }
 

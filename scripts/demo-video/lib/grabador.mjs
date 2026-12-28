@@ -58,6 +58,8 @@ export async function grabarEscena(navegador, escena, { base, dirTrabajo, indice
     locale: "es-CO",
     timezoneId: "America/Bogota",
     recordVideo: { dir: dirVideo, size: tamanoVideo },
+    ...(escena.userAgent ? { userAgent: escena.userAgent } : {}),
+    ...(escena.ubicacion ? { geolocation: escena.ubicacion, permissions: ["geolocation"] } : {}),
   });
   try {
     // El indicador flotante de `next dev` ("N") aparece en las instancias locales y no es parte de la app.
@@ -72,13 +74,13 @@ export async function grabarEscena(navegador, escena, { base, dirTrabajo, indice
       if (!escena.diapositiva) throw new Error(`escena ${indice}: tipo "diapositiva" exige el campo diapositiva`);
       await pagina.setContent(renderDiapositiva(escena.diapositiva), { waitUntil: "load" });
     } else {
-      const ayudas = crearAyudas(pagina, base);
+      const ayudas = crearAyudas(pagina, escena.base ?? base);
       if (escena.preparar) await escena.preparar(pagina, ayudas); // dueño de la navegación; todo esto se recorta
       else await ayudas.irA(escena.ruta ?? "/");
     }
     const recorte = (Date.now() - t0) / 1000 + MARGEN_RECORTE_S;
     if (escena.tipo === "diapositiva") await dormir(GRABACION_DIAPOSITIVA_MS);
-    else if (escena.acciones) await escena.acciones(pagina, crearAyudas(pagina, base, duracionVoz));
+    else if (escena.acciones) await escena.acciones(pagina, crearAyudas(pagina, escena.base ?? base, duracionVoz));
     else await dormir(1500);
     await dormir(400);
     // Las diapositivas son HTML propio del generador, sin datos de la app: no se revisan.

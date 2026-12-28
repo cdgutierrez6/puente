@@ -74,7 +74,10 @@ export const NARRACION = { inicio: 0.2, cola: 0.2 };
 export const MAX_RALENTIZACION = 1.1;
 
 export const MARCA = { fondo: "0b1220", marco: "1b2a44", acento: "2dd4bf" };
-export const AVISO_VOZ = "Voz sintética (IA) · Demo con datos de ejemplo";
+export const DECLARA_VOZ = "Voz sintética (IA)";
+export const AVISO_VOZ = `${DECLARA_VOZ} · Demo con datos de ejemplo`;
+/** Rótulo obligatorio sobre toda foto generada: lo pone la diapositiva, el capítulo no puede quitarlo. */
+export const ROTULO_IMAGEN_IA = "Imagen hecha con IA · ilustración";
 
 /**
  * Instancia local donde SÍ se pueden pulsar botones de entrada y escribir en formularios (datos de

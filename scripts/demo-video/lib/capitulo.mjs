@@ -19,10 +19,13 @@
  * @property {number} [zoom] solo escritorio, 1-1.4 (ver ZOOM_ESCRITORIO): la app se graba con un viewport más chico y se ve más grande en el mismo rectángulo; por defecto 1
  * @property {string} narracion texto que lee la voz sintética
  * @property {string} [subtitulo] texto en pantalla; por defecto, la narración (los subtítulos conservan siglas como "AGPL"; la voz las deletrea)
+ * @property {string} [base] URL base de ESTA escena (otra instancia local, p. ej. con otro PUENTE_MODO); pisa la del capítulo
+ * @property {string} [userAgent] agente de navegador de la escena (p. ej. el de un iPhone, para ver sus pasos de instalación)
+ * @property {{ latitude: number, longitude: number, accuracy?: number }} [ubicacion] ubicación DE EJEMPLO que se concede a la escena
  * @property {string} [titulo] título del tema en el panel izquierdo de las escenas móviles; por defecto, el título del capítulo
  */
 
-import { esBaseLocal, ZOOM_ESCRITORIO } from "./config.mjs";
+import { DECLARA_VOZ, esBaseLocal, ZOOM_ESCRITORIO } from "./config.mjs";
 
 /**
  * @typedef {object} Capitulo
@@ -32,6 +35,7 @@ import { esBaseLocal, ZOOM_ESCRITORIO } from "./config.mjs";
  * @property {() => Promise<void>} [antes] se ejecuta una vez antes de grabar (p. ej. dejar la base local en su estado de siembra)
  * @property {string[]} [oculta] lo que ESTE capítulo tapa en pantalla (p. ej. "enlaces de apoyo"); se declara en su
  *   .descripcion.txt. Vacío/ausente = no tapa nada. Si añades css/scriptInicial/initScript que ocultan algo, decláralo aquí
+ * @property {string} [aviso] texto de la franja superior fija (por defecto AVISO_VOZ); debe seguir declarando la voz sintética
  * @property {boolean} [soloPrueba] si es true, `generar.mjs todos` lo omite
  * @property {Escena[]} escenas
  */
@@ -51,9 +55,12 @@ export function validarCapitulo(candidato) {
   if (!c.titulo) problemas.push("falta titulo");
   if (c.base !== undefined && !esBaseLocal(c.base)) problemas.push("base solo puede ser una instancia local 3921-3929");
   if (c.oculta !== undefined && (!Array.isArray(c.oculta) || c.oculta.some((o) => typeof o !== "string" || !o.trim()))) problemas.push("oculta debe ser una lista de textos no vacíos");
+  if (c.aviso !== undefined && !String(c.aviso).includes(DECLARA_VOZ)) problemas.push(`aviso debe incluir "${DECLARA_VOZ}"`);
   if (!Array.isArray(c.escenas) || c.escenas.length === 0) problemas.push("escenas vacías");
   (c.escenas ?? []).forEach((e, i) => {
     if (!TIPOS.includes(e.tipo)) problemas.push(`escena ${i + 1}: tipo inválido`);
+    if (e.base !== undefined && !esBaseLocal(e.base)) problemas.push(`escena ${i + 1}: base solo puede ser una instancia local 3921-3929`);
+    if (e.diapositiva?.imagen !== undefined && !/^[a-z0-9-]+\.webp$/.test(e.diapositiva.imagen)) problemas.push(`escena ${i + 1}: imagen debe ser un .webp de public/portada`);
     if (!e.narracion?.trim()) problemas.push(`escena ${i + 1}: falta narracion`);
     if (e.zoom !== undefined && (e.tipo !== "escritorio" || !(e.zoom >= ZOOM_ESCRITORIO.min && e.zoom <= ZOOM_ESCRITORIO.max))) problemas.push(`escena ${i + 1}: zoom solo en escritorio y entre ${ZOOM_ESCRITORIO.min} y ${ZOOM_ESCRITORIO.max}`);
     if (e.tipo === "diapositiva" && !e.diapositiva) problemas.push(`escena ${i + 1}: falta diapositiva`);

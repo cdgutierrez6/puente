@@ -14,11 +14,12 @@ export function avisoOcultos(oculta) {
 /**
  * @param {string} titulo
  * @param {readonly string[]} [oculta] lo que declara el capítulo en su campo `oculta`
+ * @param {string} [aviso] franja superior del capítulo
  */
-export function textoDescripcion(titulo, oculta = []) {
+export function textoDescripcion(titulo, oculta = [], aviso = AVISO_VOZ) {
   return (
     `${titulo}\n\n` +
-    `${AVISO_VOZ}. La narración es voz sintética (edge-tts, ${VOZ.nombre}); no es una persona real.\n` +
+    `${aviso}. La narración es voz sintética (edge-tts, ${VOZ.nombre}); no es una persona real.\n` +
     avisoOcultos(oculta) +
     `Sin música.\n`
   );
