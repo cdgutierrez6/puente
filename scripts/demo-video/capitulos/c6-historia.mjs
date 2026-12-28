@@ -101,7 +101,7 @@ const capitulo = {
         puntos: ["No es un caso real", "Si estás en peligro, llama al 123"],
         imagen: "vecinos-1600.webp",
       },
-      narracion: "Esto es un simulacro con datos de ejemplo: así podría ayudar Puente durante una inundación en Colombia. Si estás en peligro, llama primero al 123.",
+      narracion: "Esto es un simulacro con datos de ejemplo: así podría ayudar Puente durante un desastre en Colombia. Si estás en peligro, llama primero al 123.",
     },
     {
       tipo: "movil",
