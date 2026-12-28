@@ -164,7 +164,7 @@ function ArcoDePuente() {
   return (
     <div aria-hidden="true" className="hidden justify-self-end lg:block">
       <svg viewBox="0 0 320 240" className="h-auto w-full max-w-sm drop-shadow-sm" fill="none">
-        <path d="M20 170h280" stroke="#111827" strokeWidth="6" strokeLinecap="round" />
+        <path d="M20 170h280" className="text-gray-900" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
         <path d="M40 170c0-70 55-110 120-110s120 40 120 110" stroke="#b91c1c" strokeWidth="8" strokeLinecap="round" />
         {[80, 120, 160, 200, 240].map((x) => (
           <path key={x} d={`M${x} 170V${x === 160 ? 62 : x === 120 || x === 200 ? 70 : 92}`} stroke="#9ca3af" strokeWidth="3" strokeLinecap="round" />

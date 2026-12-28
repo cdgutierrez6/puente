@@ -8,7 +8,7 @@ import { esUiV2 } from "@/lib/ui-version";
 export const TEXTO_DEMO_RESUMEN = "Datos de ejemplo: no escribas datos reales";
 
 const INSIGNIA =
-  "inline-block rounded bg-amber-400 px-1.5 py-0.5 align-baseline text-xs font-bold tracking-wide text-amber-950";
+  "inline-block rounded bg-amber-400 px-1.5 py-0.5 align-baseline text-xs font-bold tracking-wide text-sobre-calido";
 
 /**
  * Aviso PERSISTENTE de versión de demostración. Se monta en el layout raíz, así que está en toda
@@ -65,7 +65,7 @@ export function DemoBanner() {
       aria-label="Aviso de versión de demostración"
       // Lo mide el menú móvil para no quedar tapado mientras este aviso está pegado arriba.
       data-aviso-fijo
-      className={`sticky top-0 z-50 bg-gray-900 py-1 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-xs text-white shadow-elev-2 sm:text-sm bajo-tactil:static bajo:py-0.5 bajo:text-xs ${v2 ? "max-[480px]:static max-[480px]:py-0" : ""}`}
+      className={`sticky top-0 z-50 bg-banda py-1 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-xs text-white shadow-elev-2 sm:text-sm bajo-tactil:static bajo:py-0.5 bajo:text-xs ${v2 ? "max-[480px]:static max-[480px]:py-0" : ""}`}
     >
       {/* Solo v2: en celular se pliega a una fila (ver AvisoPlegable). v1 queda exactamente como estaba. */}
       {v2 ? (

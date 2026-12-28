@@ -20,7 +20,7 @@ const ESTILO: Record<NivelPrioridad, { clase: string; forma: React.ReactNode }> 
     forma: <rect x="1.5" y="1.5" width="9" height="9" />,
   },
   INFORMATIVO: {
-    clase: "bg-gray-200 text-black",
+    clase: "bg-gray-200 text-gray-900",
     forma: <circle cx="6" cy="6" r="5" />,
   },
 };
