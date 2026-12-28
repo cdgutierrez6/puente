@@ -91,8 +91,10 @@ export function RecorridoDemo({ pasos }: { pasos: readonly PasoRecorrido[] }) {
         aria-valuetext={`Paso ${actual + 1} de ${pasos.length}`}
         className="mt-4 h-2 overflow-hidden rounded-full bg-gray-200"
       >
+        {/* El relleno toma el color del TEXTO de marca: mismo rojo en claro y uno claro en oscuro,
+            donde el rojo sólido no llega a 3:1 contra la pista (WCAG 1.4.11). */}
         <div
-          className="h-full rounded-full bg-marca transition-[width] duration-300 motion-reduce:transition-none"
+          className="h-full rounded-full bg-current text-marca transition-[width] duration-300 motion-reduce:transition-none"
           style={{ width: `${((actual + 1) / pasos.length) * 100}%` }}
         />
       </div>

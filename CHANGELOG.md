@@ -14,6 +14,15 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
   destino) y se añade un enlace a `/apoyar`; las franjas de aviso ocupan menos.
 
 ### Corregido
+- En el tema oscuro (y en el automático) ya no queda texto claro sobre tarjetas blancas ni texto oscuro sobre el
+  fondo negro: las superficies heredadas toman su color del tema. Con «más contraste» del sistema manda el claro.
+- En el tema oscuro, la opción resaltada de la lista de municipios y la barra de avance del recorrido de la demo
+  se distinguen de su fondo (3:1, WCAG 1.4.11), y los grises de texto heredados cumplen 4,5:1 en todas las
+  superficies. En el tema claro no cambia nada de esto (solo la insignia «Informativo» del panel y el trazo de la
+  portada pasan a un gris casi negro, sin diferencia apreciable).
+- En el panel de organizaciones, el botón «Verificar alta» sube su contraste de 3,6:1 a más de 4,5:1 (en
+  todos los temas).
+- En el mapa, los enlaces de la atribución (MapLibre y OpenStreetMap) miden al menos 24 px de alto.
 - «Volver a tu caso» (`/seguimiento`) está en el menú y en el pie; abrir un caso desde allí conserva el país, y con
   otro país el mapa dice que sus zonas son de Colombia.
 - En `/sos/atrapado` la ubicación y el «dónde estás» se comparten entre el mensaje y la letra grande, sin guardarlos.

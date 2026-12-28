@@ -23,7 +23,7 @@ export function ConmutadorVista({ vista, onCambiar }: { vista: VistaMapa; onCamb
             onClick={() => onCambiar(o.valor)}
             className={`min-h-12 min-w-24 px-5 text-base font-semibold ${
               activa
-                ? "bg-[var(--color-accion,#0b5563)] text-white"
+                ? "bg-[var(--color-accion,#0b5563)] text-[var(--color-sobre-accion,#ffffff)]"
                 : "bg-transparent text-[var(--color-accion,#0b5563)] hover:bg-black/5"
             }`}
           >

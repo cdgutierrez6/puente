@@ -35,7 +35,7 @@ export function SafetyBanner() {
         </p>
         <a
           href={`tel:${numero}`}
-          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-red-800 hover:bg-red-50"
+          className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-llamada px-4 text-sm font-bold text-sobre-llamada hover:bg-llamada-hover"
         >
           <svg
             aria-hidden="true"
