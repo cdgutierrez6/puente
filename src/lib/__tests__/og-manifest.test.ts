@@ -28,7 +28,7 @@ describe("Open Graph", () => {
 describe("manifest enriquecido", () => {
   it("los atajos apuntan a rutas reales y nunca a /sos", () => {
     const atajos = manifest().shortcuts ?? [];
-    expect(atajos.map((a) => a.url)).toEqual(["/solicitar", "/mapa"]);
+    expect(atajos.map((a) => a.url)).toEqual(["/sos/atrapado?origen=app", "/solicitar", "/mapa"]);
     for (const a of atajos) {
       for (const icono of a.icons ?? []) expect(() => statSync(publico(icono.src))).not.toThrow();
     }

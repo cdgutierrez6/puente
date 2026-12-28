@@ -1,0 +1,53 @@
+"use client";
+
+import { useState, useSyncExternalStore } from "react";
+import { useHrefConPais } from "@/components/shell-v2/useNumeroDelShell";
+import { Boton } from "@/components/ui";
+import { modoInstalar, pedirInstalacion, suscribirInstalacion } from "./instalacion";
+import { BOTON_INSTALAR, ENLACE_AJUSTES, PASOS_IOS, RUTA_EN_TU_CELULAR, TEXTO_QUE_HACE_SIN_CONEXION, TITULO_APP } from "./textos";
+
+/**
+ * "Instalar Puente en este celular". Va SIEMPRE después de llamar y de pedir ayuda, y en estilo
+ * secundario: no compite con ellos. El botón no sale si ya corre instalada o el navegador no lo ofrece.
+ * `conAjustes`: enlace a la pantalla de voz y país (se omite en esa misma pantalla).
+ */
+export function BloqueApp({ conAjustes = true }: { conAjustes?: boolean }) {
+  const modo = useSyncExternalStore(suscribirInstalacion, modoInstalar, () => "no" as const);
+  const [verPasos, setVerPasos] = useState(false);
+  const conPais = useHrefConPais();
+
+  return (
+    <section aria-labelledby="titulo-app" className="space-y-3">
+      <h2 id="titulo-app" className="text-xl font-bold">
+        {TITULO_APP}
+      </h2>
+      {modo === "prompt" && (
+        <Boton variante="secundario" tamano="grande" anchoCompleto onClick={pedirInstalacion}>
+          {BOTON_INSTALAR}
+        </Boton>
+      )}
+      {modo === "ios" && (
+        <>
+          <Boton variante="secundario" tamano="grande" anchoCompleto aria-expanded={verPasos} onClick={() => setVerPasos(!verPasos)}>
+            {BOTON_INSTALAR}
+          </Boton>
+          {verPasos && (
+            <ol className="list-decimal space-y-1 pl-6 text-base">
+              {PASOS_IOS.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ol>
+          )}
+        </>
+      )}
+      <p className="text-base">{TEXTO_QUE_HACE_SIN_CONEXION}</p>
+      {conAjustes && (
+        <p className="text-base">
+          <a className="inline-flex min-h-11 items-center underline underline-offset-2" href={conPais(RUTA_EN_TU_CELULAR)}>
+            {ENLACE_AJUSTES}
+          </a>
+        </p>
+      )}
+    </section>
+  );
+}

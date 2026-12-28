@@ -1,3 +1,4 @@
+import { BloqueApp } from "@/components/app-instalada/BloqueApp";
 import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
 import Link from "@/components/shell-v2/EnlaceConPais";
 import { Grano } from "@/components/demo/Grano";
@@ -71,6 +72,10 @@ export default function Home() {
           <ArcoDePuente />
         </div>
       </section>
+
+      <div className="mx-auto max-w-3xl px-4 pt-8 sm:px-6">
+        <BloqueApp />
+      </div>
 
       {demo && (
         <section id="recorrido" className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">

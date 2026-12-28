@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { URL_ATAJO_ATRAPADO } from "@/components/app-instalada/textos";
 import { COLOR_MARCA, DESCRIPCION_SITIO, NOMBRE_SITIO } from "@/lib/sitio";
 
 /**
@@ -19,6 +20,9 @@ export default function manifest(): MetadataRoute.Manifest {
     // Atajos al mantener pulsado el icono instalado (Android/escritorio). Solo rutas que existen y
     // son seguras de abrir en frío. /sos NO va aquí: su acceso depende de un turno humano activo.
     shortcuts: [
+      // /sos/atrapado abre en frío sin riesgo: solo llama, muestra y prepara mensajes; no crea casos ni
+      // depende de que alguien atienda. El país guardado se aplica al abrir (AplicarPaisRecordado).
+      { name: "Estoy atrapado/a", short_name: "Atrapado", url: URL_ATAJO_ATRAPADO, icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }] },
       { name: "Pedir ayuda", short_name: "Pedir ayuda", url: "/solicitar", icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }] },
       { name: "Ver el mapa", short_name: "Mapa", url: "/mapa", icons: [{ src: "/icon-192.png", sizes: "192x192", type: "image/png" }] },
     ],

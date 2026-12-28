@@ -48,6 +48,8 @@ export const RUTAS_PUBLICAS_NO_INDEXABLES = [
   // Enlaces a servicios de terceros aún sin abrir ni verificar (ver src/content/buscar-persona.ts):
   // no se indexa hasta que alguien los confirme y la ruta pase a RUTAS_INDEXABLES.
   "/buscar-persona",
+  // Ajustes de la app instalada (voz, país sin conexión): no es una página para el buscador.
+  "/en-tu-celular",
   // Flujos de persona atrapada o testigo cercano (R3): son pasos de una emergencia, no páginas
   // para el buscador. Alguien que llega por Google a un paso intermedio sin contexto es riesgo, no ayuda.
   "/sos/atrapado",

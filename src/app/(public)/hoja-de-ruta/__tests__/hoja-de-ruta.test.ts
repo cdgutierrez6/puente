@@ -105,6 +105,7 @@ export const RUTAS_EXENTAS: Readonly<Record<string, string>> = {
   "src/app/(public)/confianza/page.tsx": "página informativa de confianza: no es una función de la hoja",
   "src/app/(public)/demo/page.tsx": "recorrido de la demostración: no es una función de la hoja",
   "src/app/(public)/demo/panel/page.tsx": "panel de demostración: lo cubre el ítem del panel",
+  "src/app/(public)/en-tu-celular/page.tsx": "ajustes de la app instalada: aún sin ítem propio en la hoja",
   "src/app/(public)/hoja-de-ruta/page.tsx": "es la propia hoja de ruta",
   "src/app/(public)/page.tsx": "portada del sitio: no es una función de la hoja",
   "src/app/(public)/preguntas-frecuentes/page.tsx": "página informativa: no es una función de la hoja",

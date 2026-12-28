@@ -14,9 +14,8 @@ import { enlaceSms } from "@/components/sos/compartir";
 import { OPCIONES_PAIS } from "@/content/emergencia/paises";
 import { PAIS_NO_ENCONTRADO_PARAM, resolverNumerosEmergencia, type NumerosParaMostrar } from "@/content/emergencia";
 import { UMBRAL_APROXIMADA_M } from "@/lib/geoloc/precision";
+import { NOMBRE_SIN_LUGAR } from "./nombres";
 import { CLAVE_PAIS } from "./pais-recordado";
-
-export const NOMBRE_SIN_LUGAR = "No encuentro mi lugar";
 
 export interface NumerosDePais {
   nombre: string;

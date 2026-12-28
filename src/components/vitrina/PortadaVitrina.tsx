@@ -1,3 +1,4 @@
+import { BloqueApp } from "@/components/app-instalada/BloqueApp";
 import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
 import Link from "@/components/shell-v2/EnlaceConPais";
 import { Grano } from "@/components/demo/Grano";
@@ -108,6 +109,10 @@ export function PortadaVitrina() {
       </section>
 
       <ComoFunciona />
+
+      <div className="mx-auto max-w-3xl px-4 pb-8 sm:px-6">
+        <BloqueApp />
+      </div>
 
       <section id="recorrido" aria-labelledby="demo-titulo" className="border-y border-linea-suave bg-hueso">
         <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
