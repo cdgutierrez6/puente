@@ -71,6 +71,71 @@
 }
 
 /*
+ * SUPERFICIES DE LAS PANTALLAS HEREDADAS (bg-white, text-gray-800, bg-red-50...). Tailwind v4 mira
+ * primero `--background-color-*`, `--text-color-*` y `--border-color-*` y solo después `--color-*`:
+ * así el tema oscuro cambia el FONDO `white` sin tocar el TEXTO `white` de los botones de color.
+ * El valor claro es el de siempre; los oscuros viven en los dos bloques de tema. Un color nuevo sin
+ * valor oscuro rompe `colores-por-tema.test.ts`.
+ */
+@theme {
+  --background-color-white: var(--color-white);
+  --background-color-gray-50: var(--color-gray-50);
+  --background-color-gray-100: var(--color-gray-100);
+  --background-color-gray-200: var(--color-gray-200);
+  --background-color-gray-700: var(--color-gray-700);
+  --background-color-gray-800: var(--color-gray-800);
+  --background-color-gray-900: var(--color-gray-900);
+  --background-color-amber-50: var(--color-amber-50);
+  --background-color-amber-100: var(--color-amber-100);
+  --background-color-red-50: var(--color-red-50);
+  --background-color-red-100: var(--color-red-100);
+  --background-color-emerald-50: var(--color-emerald-50);
+  --background-color-emerald-100: var(--color-emerald-100);
+  --background-color-green-50: var(--color-green-50);
+  --background-color-sky-50: var(--color-sky-50);
+  --background-color-sky-100: var(--color-sky-100);
+  --background-color-blue-100: var(--color-blue-100);
+  --text-color-marca: var(--color-marca);
+  --text-color-gray-800: var(--color-gray-800);
+  --text-color-gray-900: var(--color-gray-900);
+  --text-color-red-600: var(--color-red-600);
+  --text-color-red-700: var(--color-red-700);
+  --text-color-red-800: var(--color-red-800);
+  --text-color-red-900: var(--color-red-900);
+  --text-color-emerald-800: var(--color-emerald-800);
+  --text-color-emerald-900: var(--color-emerald-900);
+  --text-color-emerald-950: var(--color-emerald-950);
+  --text-color-green-800: var(--color-green-800);
+  --text-color-green-900: var(--color-green-900);
+  --text-color-amber-800: var(--color-amber-800);
+  --text-color-amber-900: var(--color-amber-900);
+  --text-color-amber-950: var(--color-amber-950);
+  --text-color-blue-800: var(--color-blue-800);
+  --text-color-sky-900: var(--color-sky-900);
+  --text-color-sky-950: var(--color-sky-950);
+  --border-color-gray-200: var(--color-gray-200);
+  --border-color-gray-300: var(--color-gray-300);
+  --border-color-gray-900: var(--color-gray-900);
+  --border-color-red-300: var(--color-red-300);
+  --border-color-red-400: var(--color-red-400);
+  --border-color-red-700: var(--color-red-700);
+  --border-color-emerald-300: var(--color-emerald-300);
+  --border-color-emerald-700: var(--color-emerald-700);
+  --border-color-green-800: var(--color-green-800);
+  --border-color-amber-300: var(--color-amber-300);
+  --border-color-amber-800: var(--color-amber-800);
+
+  --accent-color-gray-900: var(--color-gray-900);
+
+  /* Superficies de color propio, IGUALES en todos los temas (bandas y el botón de llamada). */
+  --color-banda: oklch(21% 0.034 264.665);
+  --color-sobre-calido: oklch(27.9% 0.077 45.635);
+  --color-llamada: #ffffff;
+  --color-llamada-hover: var(--color-red-50);
+  --color-sobre-llamada: var(--color-red-800);
+}
+
+/*
  * INTERFAZ v2 (bandera PUENTE_UI=v2) — tokens ADITIVOS (informe 10, §6.2 y §6.6).
  *
  * Nada de lo de arriba se toca: la interfaz v1 sigue usando --color-marca, bg-white, etc. Estos
@@ -160,6 +225,54 @@ html[data-ui="v2"][data-tema="oscuro"] {
   --color-gray-500: #a39e92;
   --color-gray-600: #bdb7aa;
   --color-gray-700: #d2cdc1;
+  /* Superficies heredadas (ver el @theme de arriba). */
+  --background-color-white: #1c1d18;
+  --background-color-gray-50: #23241e;
+  --background-color-gray-100: #2a2b24;
+  --background-color-gray-200: #3a3b33;
+  --background-color-gray-700: #5b5e50;
+  --background-color-gray-800: #5b5e50;
+  --background-color-gray-900: #4a4d41;
+  --background-color-amber-50: #2e2410;
+  --background-color-amber-100: #3d2f0a;
+  --background-color-red-50: #34150f;
+  --background-color-red-100: #451a14;
+  --background-color-emerald-50: #0e2a1e;
+  --background-color-emerald-100: #123826;
+  --background-color-green-50: #102a18;
+  --background-color-sky-50: #0f2533;
+  --background-color-sky-100: #123146;
+  --background-color-blue-100: #152c4d;
+  --text-color-marca: #ff8a80;
+  --text-color-gray-800: #e4dfd4;
+  --text-color-gray-900: #f3efe8;
+  --text-color-red-600: #ff8a80;
+  --text-color-red-700: #ff8a80;
+  --text-color-red-800: #ffb4ad;
+  --text-color-red-900: #ffcac5;
+  --text-color-emerald-800: #8fe0b8;
+  --text-color-emerald-900: #b5ecd0;
+  --text-color-emerald-950: #d5f5e5;
+  --text-color-green-800: #8fe0b8;
+  --text-color-green-900: #b5ecd0;
+  --text-color-amber-800: #f2c36b;
+  --text-color-amber-900: #f7d999;
+  --text-color-amber-950: #fbe9c4;
+  --text-color-blue-800: #a9c8f5;
+  --text-color-sky-900: #b8e0f7;
+  --text-color-sky-950: #d8eefb;
+  --border-color-gray-200: #3a3b33;
+  --border-color-gray-300: #55574c;
+  --border-color-gray-900: #f3efe8;
+  --border-color-red-300: #8a3a30;
+  --border-color-red-400: #c0564c;
+  --border-color-red-700: #ff8a80;
+  --border-color-emerald-300: #2f6b4d;
+  --border-color-emerald-700: #4fb386;
+  --border-color-green-800: #4fb386;
+  --border-color-amber-300: #7a5d1c;
+  --border-color-amber-800: #c99a3c;
+  --accent-color-gray-900: #a39e92;
   color-scheme: dark;
 }
 
@@ -181,8 +294,9 @@ html[data-ui="v2"][data-contraste="alto"] {
   --color-info: #0b3a73;
 }
 
-/* "Automático": solo si la persona lo eligió; el valor por defecto es CLARO (pleno sol). */
-@media (prefers-color-scheme: dark) {
+/* "Automático": solo si la persona lo eligió; el valor por defecto es CLARO (pleno sol). Con "más
+   contraste" manda el bloque de alto contraste (claro): sin la exclusión quedaban restos oscuros. */
+@media (prefers-color-scheme: dark) and (not (prefers-contrast: more)) {
   html[data-ui="v2"][data-apariencia="auto"]:not([data-contraste]) {
     --color-papel: #12130f;
     --color-hueso: #1c1d18;
@@ -207,6 +321,54 @@ html[data-ui="v2"][data-contraste="alto"] {
     --color-gray-500: #a39e92;
     --color-gray-600: #bdb7aa;
     --color-gray-700: #d2cdc1;
+    /* Superficies heredadas (ver el @theme de arriba). */
+    --background-color-white: #1c1d18;
+    --background-color-gray-50: #23241e;
+    --background-color-gray-100: #2a2b24;
+    --background-color-gray-200: #3a3b33;
+    --background-color-gray-700: #5b5e50;
+    --background-color-gray-800: #5b5e50;
+    --background-color-gray-900: #4a4d41;
+    --background-color-amber-50: #2e2410;
+    --background-color-amber-100: #3d2f0a;
+    --background-color-red-50: #34150f;
+    --background-color-red-100: #451a14;
+    --background-color-emerald-50: #0e2a1e;
+    --background-color-emerald-100: #123826;
+    --background-color-green-50: #102a18;
+    --background-color-sky-50: #0f2533;
+    --background-color-sky-100: #123146;
+    --background-color-blue-100: #152c4d;
+    --text-color-marca: #ff8a80;
+    --text-color-gray-800: #e4dfd4;
+    --text-color-gray-900: #f3efe8;
+    --text-color-red-600: #ff8a80;
+    --text-color-red-700: #ff8a80;
+    --text-color-red-800: #ffb4ad;
+    --text-color-red-900: #ffcac5;
+    --text-color-emerald-800: #8fe0b8;
+    --text-color-emerald-900: #b5ecd0;
+    --text-color-emerald-950: #d5f5e5;
+    --text-color-green-800: #8fe0b8;
+    --text-color-green-900: #b5ecd0;
+    --text-color-amber-800: #f2c36b;
+    --text-color-amber-900: #f7d999;
+    --text-color-amber-950: #fbe9c4;
+    --text-color-blue-800: #a9c8f5;
+    --text-color-sky-900: #b8e0f7;
+    --text-color-sky-950: #d8eefb;
+    --border-color-gray-200: #3a3b33;
+    --border-color-gray-300: #55574c;
+    --border-color-gray-900: #f3efe8;
+    --border-color-red-300: #8a3a30;
+    --border-color-red-400: #c0564c;
+    --border-color-red-700: #ff8a80;
+    --border-color-emerald-300: #2f6b4d;
+    --border-color-emerald-700: #4fb386;
+    --border-color-green-800: #4fb386;
+    --border-color-amber-300: #7a5d1c;
+    --border-color-amber-800: #c99a3c;
+    --accent-color-gray-900: #a39e92;
     color-scheme: dark;
   }
 }

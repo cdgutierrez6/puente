@@ -86,3 +86,11 @@
   font-family: var(--font-geist-sans), Arial, sans-serif;
   font-size: 15px;
 }
+
+/* Atribución (obligatoria por licencia): se deja visible, pero cada enlace mide >= 24 px de alto para
+   poder tocarlo (WCAG 2.5.8). MapLibre los trae de 14 px. */
+.maplibregl-map .maplibregl-ctrl-attrib a {
+  display: inline-block;
+  min-height: 24px;
+  line-height: 24px;
+}

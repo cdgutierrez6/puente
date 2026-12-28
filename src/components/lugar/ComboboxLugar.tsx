@@ -146,7 +146,7 @@ export function ComboboxLugar(p: Props) {
             className={unir(
               "flex min-h-12 cursor-pointer items-center break-words px-3 py-2 text-base",
               fila.o === null && "border-t border-[var(--color-linea,#6b665c)] font-semibold",
-              i === activoReal ? "bg-[var(--color-accion,#0b5563)] text-white" : "text-inherit",
+              i === activoReal ? "bg-[var(--color-accion,#0b5563)] text-[var(--color-sobre-accion,#ffffff)]" : "text-inherit",
             )}
           >
             {fila.o === null ? (
