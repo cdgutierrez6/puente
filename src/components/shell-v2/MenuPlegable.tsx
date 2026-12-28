@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { esPantallaBaja } from "@/lib/pantalla-baja";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Chevron } from "@/components/ui/Chevron";
 import { alCambiarElDiseno } from "./al-cambiar-el-diseno";
@@ -14,6 +15,19 @@ const VARIABLE_CORRIMIENTO = "--menu-corrimiento";
 function bordeDelAvisoFijo(): number {
   const aviso = document.querySelector("[data-aviso-fijo]");
   return aviso && getComputedStyle(aviso).position === "sticky" ? aviso.getBoundingClientRect().bottom : 0;
+}
+
+// En pantalla baja, con todo lo de arriba a la vista quedaban unos 120 px para el menú. Se sube hasta el
+// aviso del número de emergencia: sigue a la vista y tocable, y el panel gana lo que ocupaba el de demo.
+// Devuelve cómo deshacerlo: al cerrar, la persona vuelve a donde estaba (si no se desplazó ni navegó).
+function subirHastaElAvisoDeEmergencia(): () => void {
+  const antes = window.scrollY;
+  if (esPantallaBaja()) document.querySelector("[data-aviso-emergencia]")?.scrollIntoView({ block: "start" });
+  const despues = window.scrollY;
+  const pagina = location.pathname;
+  return () => {
+    if (antes !== despues && window.scrollY === despues && location.pathname === pagina) window.scrollTo(0, antes);
+  };
 }
 
 // El alto del panel depende de dónde quedó el botón: con los avisos arriba, un tope fijo lo sacaba
@@ -48,6 +62,7 @@ function medirHueco(el: HTMLDetailsElement): number {
  */
 export function MenuPlegable({ etiqueta, children }: { etiqueta: string; children: ReactNode }) {
   const ref = useRef<HTMLDetailsElement>(null);
+  const volverDondeEstaba = useRef<(() => void) | null>(null);
   const pathname = usePathname();
 
   // Al navegar, el menú se cierra: si no, taparía la página nueva.
@@ -95,7 +110,12 @@ export function MenuPlegable({ etiqueta, children }: { etiqueta: string; childre
     <details
       ref={ref}
       onToggle={() => {
-        if (ref.current?.open) medirHueco(ref.current);
+        if (!ref.current?.open) {
+          volverDondeEstaba.current?.();
+          return;
+        }
+        volverDondeEstaba.current = subirHastaElAvisoDeEmergencia();
+        medirHueco(ref.current);
       }}
       onKeyDown={(e) => {
         if (e.key !== "Escape" || !ref.current?.open) return;

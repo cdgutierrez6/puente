@@ -79,7 +79,8 @@ export const TEXTOS_AVISO_HONESTO: readonly string[] = [
 export const TEXTO_APOYO_NO_PRINCIPAL =
   "Esta página es un apoyo, no tu herramienta principal. Bajo escombros puede faltar señal o batería.";
 export const TEXTO_SIN_RED =
-  "Esta página todavía no se guarda en tu teléfono para abrirla sin señal. Si ya la tienes abierta, quédate en ella: abrir otra página necesita conexión.";
+  "Esta página todavía no se guarda en tu teléfono para abrirla sin señal. Si ya la tienes abierta, quédate en ella: abrir otra página necesita conexión. " +
+  "Cuando termina de cargar, la ubicación y la letra grande se abren aquí mismo, sin pedir otra página.";
 
 /** Mientras no hay guía revisada para el lugar: no se rellena con consejos de otra fuente. */
 export const TEXTO_SIN_GUIA_PARA_ESTE_LUGAR =

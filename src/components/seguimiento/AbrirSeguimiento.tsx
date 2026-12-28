@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useHrefConPais } from "../shell-v2/useNumeroDelShell";
 import { Boton } from "../ui";
 import { rutaDesdeEntrada } from "./ruta-desde-entrada";
 
@@ -15,6 +16,7 @@ const ERROR_FORMA = "No reconocemos ese código. Copia el enlace completo que gu
 export function AbrirSeguimiento() {
   const campo = useRef<HTMLInputElement>(null);
   const [error, setError] = useState(false);
+  const conPais = useHrefConPais();
 
   function abrir(e: React.FormEvent) {
     e.preventDefault();
@@ -24,7 +26,8 @@ export function AbrirSeguimiento() {
       campo.current?.focus();
       return;
     }
-    window.location.assign(ruta);
+    // No es un enlace que `ConservarPais` pueda ver: el país elegido se añade aquí.
+    window.location.assign(conPais(ruta));
   }
 
   return (

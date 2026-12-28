@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NotaZonasDeColombia } from "@/components/AvisoLineasDeColombia";
 import { MapaPublico } from "@/components/mapa/MapaPublico";
 import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import { NotaNumeroDeColombia } from "@/components/NotaNumeroDeColombia";
@@ -40,6 +41,7 @@ export default function MapaPage() {
           <EnlaceEmergenciaDelLugar sinLugar className="font-semibold underline underline-offset-2" />{" "}
           <NotaNumeroDeColombia />
         </p>
+        <NotaZonasDeColombia />
       </header>
       {/* v2: conmutador Mapa | Lista (lista por defecto con conexión lenta). v1 no cambia. */}
       {esUiV2() ? <MapaConConmutador tiles={tiles} /> : <MapaPublico tiles={tiles} />}

@@ -44,7 +44,7 @@ export async function SimulacroBanner({ plegable = false }: { plegable?: boolean
   return (
     <div
       role="status"
-      className={`bg-amber-400 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-center text-xs leading-snug font-medium text-amber-950 sm:text-sm ${plegable ? "py-1.5 max-[480px]:py-0" : "py-1.5"}`}
+      className={`bg-amber-400 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-center text-xs leading-snug font-medium text-amber-950 sm:text-sm bajo:py-0.5 bajo:text-xs bajo:leading-tight ${plegable ? "py-1.5 max-[480px]:py-0" : "py-1.5"}`}
     >
       {plegable ? (
         <AvisoPlegable resumen={<span className="font-semibold">SIMULACRO / DEMOSTRACIÓN</span>}>{texto}</AvisoPlegable>

@@ -80,6 +80,8 @@ const ARCHIVOS_V2_MOVIL = [
   "v2/borrar-caso.spec.ts",
   "v2/ronda3-ux.spec.ts",
   "v2/ronda4-ux.spec.ts",
+  "v2/ronda5-ux.spec.ts",
+  "v2/ronda5-navegacion.spec.ts",
 ];
 
 /** Entorno del proceso actual sin valores indefinidos, para extenderlo con la bandera del servidor. */

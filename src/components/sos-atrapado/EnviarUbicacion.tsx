@@ -39,7 +39,7 @@ import {
   TITULO_DATOS_OPCIONALES,
   TITULO_MENSAJE,
 } from "./textos";
-import { useLecturaUbicacion } from "./useLecturaUbicacion";
+import { useUbicacionConReferencia, type UbicacionConReferencia } from "./useLecturaUbicacion";
 
 const sinSuscripcion = () => () => {};
 const puedeCompartir = () => typeof navigator !== "undefined" && typeof navigator.share === "function";
@@ -78,16 +78,19 @@ export function EnviarUbicacion({
   pais,
   onDatos,
   onDictar,
+  compartida,
 }: {
   pais: string;
+  /** Lectura y "dónde estás" de la página que lo contiene; sin ella usa los suyos. */
+  compartida?: UbicacionConReferencia;
   /** Recibe lo escrito y la ubicación leída (mismo formato que el enlace de "letra grande"). */
   onDatos?: (fragmento: string) => void;
   /** Si viene, "letra grande" se abre aquí mismo, sin pedir otra página (puede no haber señal). */
   onDictar?: () => void;
 }) {
-  const { estado, solicitar } = useLecturaUbicacion();
+  const propia = useUbicacionConReferencia();
+  const { estado, solicitar, referencia, setReferencia } = compartida ?? propia;
   const hojaDisponible = useSyncExternalStore(sinSuscripcion, puedeCompartir, () => false);
-  const [referencia, setReferencia] = useState("");
   const [telefono, setTelefono] = useState("");
   const [personas, setPersonas] = useState("");
   const [heridos, setHeridos] = useState("");
@@ -168,6 +171,12 @@ export function EnviarUbicacion({
             <p>{MOTIVO_SIN_UBICACION[estado.resultado.motivo]}</p>
             <p>{TEXTO_SIN_UBICACION_IGUAL_AVISA}</p>
           </Aviso>
+        )}
+        {/* La lectura se comparte con "letra grande": si falló allí, aquí se puede reintentar. */}
+        {estado.fase === "lista" && !estado.resultado.ok && (
+          <Boton variante="secundario" tamano="grande" anchoCompleto icono="ubicacion" onClick={solicitar}>
+            {BOTON_BUSCAR_UBICACION}
+          </Boton>
         )}
         {lectura && plusCode && (
           <div role="status" className="space-y-1 rounded-[16px] border-2 p-4">

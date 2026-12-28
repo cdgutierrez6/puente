@@ -28,6 +28,23 @@
   }
 }
 
+/* Zoom: MapLibre los trae de 29 px; 44 para el dedo. */
+.maplibregl-map .maplibregl-ctrl-group button {
+  width: 44px;
+  height: 44px;
+}
+
+/* Los marcadores chicos (30-40 px) amplían su zona de toque a 44 sin cambiar lo que se ve. No se solapan:
+   agrupar.ts los separa más que eso. */
+.marcador-raiz .marcador-zona {
+  position: relative;
+}
+.marcador-zona::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - 44px) / 2));
+}
+
 /* Popup: legible, con el tipo de la app y cierre cómodo en táctil. */
 .mapa-popup .maplibregl-popup-content {
   padding: 12px 40px 12px 14px;

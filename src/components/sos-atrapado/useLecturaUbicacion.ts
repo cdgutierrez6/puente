@@ -36,3 +36,15 @@ export function useLecturaUbicacion() {
 
   return { estado, solicitar };
 }
+
+/**
+ * Lo que "Enviar mi ubicación" y "letra grande" comparten cuando se abren en la misma página: la
+ * lectura y el "dónde estás". Vive en memoria de la pantalla; no se guarda ni se envía.
+ */
+export function useUbicacionConReferencia() {
+  const lectura = useLecturaUbicacion();
+  const [referencia, setReferencia] = useState("");
+  return { ...lectura, referencia, setReferencia };
+}
+
+export type UbicacionConReferencia = ReturnType<typeof useUbicacionConReferencia>;

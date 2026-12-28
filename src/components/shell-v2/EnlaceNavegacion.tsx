@@ -11,7 +11,7 @@ type Variante = "barra" | "menu";
 
 const CLASES: Record<Variante, string> = {
   barra: "inline-flex min-h-11 items-center rounded-lg px-3 text-base font-semibold text-tinta-2 hover:bg-hueso",
-  menu: "flex min-h-12 items-center rounded-lg px-3 text-base text-tinta-2 hover:bg-hueso",
+  menu: "flex min-h-12 lg:min-h-11 items-center rounded-lg px-3 text-base text-tinta-2 hover:bg-hueso",
 };
 
 /**
