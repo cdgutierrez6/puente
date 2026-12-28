@@ -7,6 +7,13 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
 
 ## [Sin publicar]
 
+### Añadido
+- Botón «Instalar Puente en este celular» (en iPhone, los pasos) y página `/en-tu-celular`.
+- Pantalla de emergencia cuando una página no carga por falta de internet: número del país elegido,
+  ubicación y mensaje preparado. No guarda páginas ni datos; la app sigue necesitando internet.
+- Atajo «Estoy atrapado/a» en el icono instalado.
+- Modo voz opcional, apagado por defecto (`Permissions-Policy: microphone=(self)`). No marca ni envía.
+
 ### Cambiado
 - Portada de la demo: «Apoyar» pasa a ser el botón principal y «Probar la demo» el secundario; menos
   texto a la vista (detalles plegados) y tres ilustraciones creadas con IA, rotuladas como tales.

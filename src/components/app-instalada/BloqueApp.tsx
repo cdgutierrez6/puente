@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from "react";
 import { useHrefConPais } from "@/components/shell-v2/useNumeroDelShell";
 import { Boton } from "@/components/ui";
 import { modoInstalar, pedirInstalacion, suscribirInstalacion } from "./instalacion";
-import { BOTON_INSTALAR, ENLACE_AJUSTES, PASOS_IOS, RUTA_EN_TU_CELULAR, TEXTO_QUE_HACE_SIN_CONEXION, TITULO_APP } from "./textos";
+import { BOTON_INSTALAR, ENLACE_AJUSTES, PASOS_IOS, RUTA_EN_TU_CELULAR, TEXTO_QUE_HACE_SIN_CONEXION, TITULO_APP, TITULO_INSTALAR } from "./textos";
 
 /**
  * "Instalar Puente en este celular". Va SIEMPRE después de llamar y de pedir ayuda, y en estilo
@@ -19,7 +19,7 @@ export function BloqueApp({ conAjustes = true }: { conAjustes?: boolean }) {
   return (
     <section aria-labelledby="titulo-app" className="space-y-3">
       <h2 id="titulo-app" className="text-xl font-bold">
-        {TITULO_APP}
+        {conAjustes ? TITULO_APP : TITULO_INSTALAR}
       </h2>
       {modo === "prompt" && (
         <Boton variante="secundario" tamano="grande" anchoCompleto onClick={pedirInstalacion}>
