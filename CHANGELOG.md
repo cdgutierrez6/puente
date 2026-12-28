@@ -14,6 +14,17 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
   destino) y se añade un enlace a `/apoyar`; las franjas de aviso ocupan menos.
 
 ### Corregido
+- «Volver a tu caso» (`/seguimiento`) está en el menú y en el pie; abrir un caso desde allí conserva el país, y con
+  otro país el mapa dice que sus zonas son de Colombia.
+- En `/sos/atrapado` la ubicación y el «dónde estás» se comparten entre el mensaje y la letra grande, sin guardarlos.
+- La lista de municipios ya no tapa «Siguiente» y los enlaces del formulario escrito quedan alineados.
+- En el celular en horizontal (o con poco alto) los avisos se compactan, el aviso de demo deja de ir pegado
+  arriba (en escritorio sigue fijo) y la barra inferior sigue fija pero más baja, con «Borrar este caso» a un
+  lado: ya no tapan los títulos ni el botón de llamar, y el menú ya no se sale.
+- Las confirmaciones de `/solicitar?modo=escribir` conservan sus enlaces, el detalle del mapa cabe también a lo
+  alto, y en la letra grande sin ubicación se puede reintentar desde el mensaje.
+- Enlaces sueltos, «Enviar» del seguimiento y zoom del mapa miden 44 px; el detalle de una zona ya no se
+  recorta a 320 px y la alerta roja con dos números pone el texto en su propia fila.
 - En el celular en horizontal, el aviso fijo de demostración ya no tapa el inicio del menú abierto
   (el enlace para cambiar de país quedaba inalcanzable).
 - Si el aviso de simulacro termina de cargar tarde, el menú abierto se vuelve a ajustar a la pantalla y el

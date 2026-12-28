@@ -55,6 +55,7 @@ export function FormularioSolicitud({
   modoDemo,
   sinGuardar: sinGuardarPedido = false,
   lugar,
+  antesDelTitulo,
 }: {
   modoDemo: boolean;
   sinGuardar?: boolean;
@@ -64,6 +65,8 @@ export function FormularioSolicitud({
    * (lo escrito se conserva) y no se puede enviar.
    */
   lugar?: { selectorPais: React.ReactNode; fueraDeColombia: React.ReactNode };
+  /** Enlaces propios de quien lo envuelve: van en el cuerpo de la página (también en las confirmaciones). */
+  antesDelTitulo?: React.ReactNode;
 }) {
   // Dos garantías distintas, a propósito:
   //  - `bloqueaEnvio`: en demo NUNCA se crea nada en el servidor (R3.0). El servidor también lo
@@ -230,8 +233,8 @@ export function FormularioSolicitud({
     }
   }
 
-  if (soloDemostracion) return <ConfirmacionDemo onReiniciar={() => setSoloDemostracion(false)} />;
-  if (resultado) return <Confirmacion resultado={resultado} modoDemo={modoDemo} />;
+  if (soloDemostracion) return <ConfirmacionDemo antesDelTitulo={antesDelTitulo} onReiniciar={() => setSoloDemostracion(false)} />;
+  if (resultado) return <Confirmacion antesDelTitulo={antesDelTitulo} resultado={resultado} modoDemo={modoDemo} />;
 
   const err = (campo: keyof ErroresCampo) => errores[campo];
   const descrito = (campo: keyof ErroresCampo, ...otros: string[]) =>
@@ -250,6 +253,7 @@ export function FormularioSolicitud({
 
   return (
     <main id="contenido" className="mx-auto max-w-md px-5 py-8">
+      {antesDelTitulo}
       <h1 className="text-2xl font-bold tracking-tight">Pedir ayuda</h1>
       <p className="mt-1 text-sm text-gray-700">Cuéntanos qué necesitas. Es rápido y funciona con poca señal.</p>
 
@@ -476,7 +480,7 @@ export function FormularioSolicitud({
           className={
             lugar
               ? "pt-3"
-              : "sticky bottom-0 -mx-5 bg-white/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pb-0"
+              : "sticky bottom-0 -mx-5 bg-white/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur bajo:static sm:static sm:mx-0 sm:bg-transparent sm:px-0 sm:pb-0"
           }
         >
           <button

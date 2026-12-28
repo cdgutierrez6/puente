@@ -14,7 +14,7 @@ export function ListaPaises({ ruta, pais }: { ruta: string; pais: string }) {
         {OPCIONES_PAIS.map((o) => (
           <li key={o.codigo}>
             <a
-              className="inline-flex min-h-11 items-center underline underline-offset-2"
+              className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-2"
               aria-current={o.codigo === pais ? "true" : undefined}
               href={o.codigo === "CO" ? ruta : `${ruta}?pais=${o.codigo}`}
               {...{ [ATRIBUTO_CAMBIA_PAIS]: true }}

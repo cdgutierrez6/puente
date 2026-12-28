@@ -22,7 +22,7 @@ import { TITULO_DE_GRUPO_EN_RUTAS_DE_AYUDA, esEnlaceAEsconderEnAyuda } from "./r
 export function CabeceraV2() {
   return (
     <header className="relative border-b border-linea-suave bg-papel pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]">
-      <div className="mx-auto flex min-h-14 max-w-5xl max-[480px]:min-h-12 items-center justify-between gap-3">
+      <div className="mx-auto flex min-h-14 max-w-5xl max-[480px]:min-h-12 bajo:min-h-12 items-center justify-between gap-3">
         <Link
           href="/"
           aria-label={`${NOMBRE_SITIO}: ir al inicio`}
@@ -43,9 +43,10 @@ export function CabeceraV2() {
           <MenuPlegable etiqueta="Menú">
             {/*
                * Alto: en móvil se descuenta lo que ocupe la barra inferior (`--menu-abajo`, medido; 5rem sin JS); desde `md` no existe (BarraInferior es
-               * `md:hidden`). En `lg` van cuatro columnas para que ninguna opción quede oculta tras un scroll.
+               * `md:hidden`). El piso de 12rem nunca supera lo que queda bajo la cabecera: en pantalla baja sacaba
+               * el panel fuera. En `lg` van cuatro columnas para que ninguna opción quede oculta tras un scroll.
                */}
-            <div className="absolute inset-x-0 top-[calc(100%+var(--menu-corrimiento,0px))] md:top-full z-40 max-h-[max(12rem,calc(100dvh-var(--menu-arriba,7rem)-var(--menu-abajo,5rem)))] md:max-h-[max(12rem,calc(100dvh-var(--menu-arriba,7rem)-1rem))] overflow-y-auto overscroll-contain border-b border-linea-suave bg-papel p-3 shadow-elev-3 md:inset-x-auto md:right-0 md:mt-2 md:w-[36rem] md:max-w-[calc(100vw-2rem)] md:rounded-2xl md:border lg:w-[60rem]">
+            <div className="absolute inset-x-0 top-[calc(100%+var(--menu-corrimiento,0px))] md:top-full z-40 max-h-[max(min(12rem,calc(100dvh-var(--menu-arriba,7rem))),calc(100dvh-var(--menu-arriba,7rem)-var(--menu-abajo,5rem)))] md:max-h-[max(min(12rem,calc(100dvh-var(--menu-arriba,7rem))),calc(100dvh-var(--menu-arriba,7rem)-1rem))] overflow-y-auto overscroll-contain border-b border-linea-suave bg-papel p-3 shadow-elev-3 md:inset-x-auto md:right-0 md:mt-2 md:w-[36rem] md:max-w-[calc(100vw-2rem)] md:rounded-2xl md:border lg:w-[60rem]">
               <div className="mb-2 border-b border-linea-suave pb-2">
                 <PaisEnMenu />
               </div>

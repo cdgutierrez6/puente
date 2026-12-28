@@ -11,7 +11,7 @@ import { TEXTO_DEMO } from "./textos";
  * Pantalla final en modo demostración (invariante 1): dice sin rodeos que NO se guardó nada y que
  * nadie va a ayudar. Aun así deja a mano el número de emergencia, por si alguien entró aquí de verdad.
  */
-export function ConfirmacionDemo({ onReiniciar }: { onReiniciar: () => void }) {
+export function ConfirmacionDemo({ onReiniciar, antesDelTitulo }: { onReiniciar: () => void; antesDelTitulo?: React.ReactNode }) {
   const titulo = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     // Desde arriba: heredar el desplazamiento del último paso dejaba la cabecera a medias bajo la franja DEMO.
@@ -20,6 +20,7 @@ export function ConfirmacionDemo({ onReiniciar }: { onReiniciar: () => void }) {
   }, []);
   return (
     <main id="contenido" className="mx-auto flex w-full max-w-xl flex-col gap-4 px-4 py-8 sm:px-6">
+      {antesDelTitulo}
       <h1 ref={titulo} tabIndex={-1} className="text-2xl font-bold outline-none">
         {TEXTO_DEMO.titulo}
       </h1>

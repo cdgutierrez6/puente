@@ -71,7 +71,7 @@ function ItemEnlace({ enlace }: { enlace: EnlaceBusqueda }) {
   return (
     <li className="space-y-1">
       {enlace.href ? (
-        <a href={enlace.href} target="_blank" rel={REL_ENLACE_EXTERNO} className="text-base font-bold underline">
+        <a href={enlace.href} target="_blank" rel={REL_ENLACE_EXTERNO} className="inline-flex min-h-11 items-center text-base font-bold underline">
           {enlace.nombre} (se abre en otra pestaña)
         </a>
       ) : (

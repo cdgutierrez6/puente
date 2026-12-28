@@ -10,6 +10,27 @@
   color-scheme: light;
 }
 
+/* Alto de las pestañas de la barra inferior (la v2 lo usa para reservarle hueco); compacta si hay poco alto. */
+@media (max-height: 420px) and (min-width: 480px) {
+  :root {
+    --alto-pestanas: 2.75rem;
+  }
+}
+
+/*
+ * PANTALLA BAJA (celular en horizontal, o zoom alto): con tan poco alto, lo fijo y los avisos holgados
+ * tapan el contenido. Utilidad `bajo:` para compactar y soltar lo fijo; ningún aviso se oculta. El mismo
+ * corte lo usa el JS (src/lib/pantalla-baja.ts); un test compara ambos.
+ */
+@custom-variant bajo (@media (max-height: 420px));
+/*
+ * Lo que además SUELTA algo que en escritorio va fijo (el aviso de demo) exige pantalla táctil: una
+ * ventana de escritorio baja o con mucho zoom conserva el aviso fijo (decisión de producto).
+ */
+@custom-variant bajo-tactil (@media (max-height: 420px) and (pointer: coarse));
+/* Barra inferior compacta: además de baja, con ancho para una sola fila (si no, queda como siempre). */
+@custom-variant bajo-ancho (@media (max-height: 420px) and (min-width: 480px));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -238,6 +259,13 @@ body {
  */
 html {
   scroll-padding-top: 5rem;
+}
+
+/* Donde el DemoBanner no es sticky no hay nada arriba que despejar. Mismo corte que `bajo-tactil:`. */
+@media (max-height: 420px) and (pointer: coarse) {
+  html {
+    scroll-padding-top: 0;
+  }
 }
 
 /*

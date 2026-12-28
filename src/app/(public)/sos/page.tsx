@@ -46,7 +46,7 @@ export default async function SosPage({
   const respaldo = resolverNumerosEmergencia(null);
 
   return (
-    <main id="contenido" className="mx-auto w-full max-w-xl flex-1 lg:max-w-3xl space-y-8 px-4 py-8 sm:px-6">
+    <main id="contenido" className="mx-auto w-full max-w-xl flex-1 lg:max-w-3xl space-y-8 px-4 py-8 sm:px-6 bajo:py-2">
       <div className="space-y-4">
         <h1 className="text-3xl font-bold">{TITULO_SOS}</h1>
         {/* La llamada va ANTES de cualquier texto explicativo: es lo primero que se puede tocar. */}

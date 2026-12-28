@@ -23,6 +23,9 @@ const INSIGNIA =
  * Sticky (v1 y v2 desde 481 px): un visitante que baja por la página sigue viendo que los datos no son
  * reales. Por eso es denso (texto xs, poco relleno vertical): ocupa espacio en TODAS las pantallas.
  *
+ * EXCEPCIÓN (celular en horizontal, `bajo-tactil:`): tampoco es sticky; pegado arriba tapaba los títulos. El
+ * texto sigue completo arriba de cada página. En escritorio sigue sticky aunque la ventana sea baja.
+ *
  * EXCEPCIÓN (v2, <= 480 px): en celular NO es sticky, y es una REDUCCIÓN de alcance asumida, no un
  * detalle de pulido: pegada al borde, la fila de 44 px tapa casi el 8 % de una pantalla de 568 en todo
  * momento y un blanco táctil grande que flota sobre el contenido deja los enlaces pequeños de debajo sin
@@ -43,7 +46,7 @@ export function DemoBanner() {
 
   // Texto en línea (no flex): en 320 px fluye en 3 líneas en vez de apilar 4 bloques.
   const aviso = (
-    <p className="mx-auto max-w-5xl text-center leading-snug">
+    <p className="mx-auto max-w-5xl text-center leading-snug bajo:leading-tight">
       {/* En celular la insignia ya va en la fila plegada (v2): no se repite al desplegar. */}
       <span className={`${INSIGNIA} mr-1.5 ${v2 ? "max-[480px]:hidden" : ""}`}>DEMO</span>
       Versión de demostración con datos de ejemplo. No ingreses datos reales. Si es una
@@ -62,7 +65,7 @@ export function DemoBanner() {
       aria-label="Aviso de versión de demostración"
       // Lo mide el menú móvil para no quedar tapado mientras este aviso está pegado arriba.
       data-aviso-fijo
-      className={`sticky top-0 z-50 bg-gray-900 py-1 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-xs text-white shadow-elev-2 sm:text-sm ${v2 ? "max-[480px]:static max-[480px]:py-0" : ""}`}
+      className={`sticky top-0 z-50 bg-gray-900 py-1 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-xs text-white shadow-elev-2 sm:text-sm bajo-tactil:static bajo:py-0.5 bajo:text-xs ${v2 ? "max-[480px]:static max-[480px]:py-0" : ""}`}
     >
       {/* Solo v2: en celular se pliega a una fila (ver AvisoPlegable). v1 queda exactamente como estaba. */}
       {v2 ? (

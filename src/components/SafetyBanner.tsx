@@ -24,12 +24,12 @@ export function SafetyBanner() {
     <div
       role="region"
       aria-label="Aviso de seguridad"
-      className="bg-red-700 py-1.5 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-white"
+      className="bg-red-700 py-1.5 bajo:py-0.5 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-white"
     >
       {/* En móvil, texto a la izquierda y botón a la derecha en UNA fila (el aviso del 123 no
           pierde ni una palabra, solo deja de apilarse en tres filas). Desde sm todo en una línea. */}
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 sm:justify-center sm:gap-4">
-        <p className="min-w-0 text-xs leading-snug sm:text-center sm:text-sm">
+        <p className="min-w-0 text-xs leading-snug sm:text-center sm:text-sm bajo:text-xs bajo:leading-tight">
           <span className="text-sm font-semibold">¿Hay riesgo para la vida ahora?</span>{" "}
           <span className="text-red-50">Puente no reemplaza a la línea de emergencias.</span>
         </p>

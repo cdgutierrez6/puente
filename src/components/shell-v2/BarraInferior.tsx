@@ -4,14 +4,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icono } from "@/components/ui";
+import { useBarraCompacta } from "@/lib/pantalla-baja";
 import { ETIQUETA_EN_COLOMBIA } from "@/content/emergencia/cambiar-pais";
 import { useHrefConPais, useNumeroDelShell, useNumeroSoloValeEnColombia } from "./useNumeroDelShell";
 import { borrarCasoGuardado, hayTokenUsable, useTokenGuardado } from "./caso-guardado";
 import { despejarAlEnfocar } from "./despejar-foco";
 import { esRutaActiva, esRutaConMiCaso, esRutaPersonaAfectada, pestanasInferiores } from "./navegacion";
 
-/** Alto de la barra (3.5rem) más el área segura de gestos; el espaciador y el scroll-padding lo comparten. */
-const ALTO_BARRA = "calc(3.5rem + env(safe-area-inset-bottom))";
+/**
+ * Alto de la barra más el área segura de gestos; el espaciador y el scroll-padding lo comparten.
+ * `--alto-pestanas` la define globals.css y en pantalla baja vale menos (2.75rem).
+ */
+const ALTO_BARRA = "calc(var(--alto-pestanas, 3.5rem) + env(safe-area-inset-bottom))";
 
 /**
  * Nombre de la variable CSS con el alto total de la barra (más la franja "borrar", si está). La leen
@@ -44,7 +48,7 @@ function BorrarCasoEnEsteTelefono() {
       <button
         type="button"
         onClick={() => setConfirmando(true)}
-        className="min-h-11 w-full px-4 text-sm font-semibold text-tinta-2 underline underline-offset-4"
+        className="min-h-11 w-full px-4 text-sm font-semibold text-tinta-2 underline underline-offset-4 bajo-ancho:px-2 bajo-ancho:text-xs bajo-ancho:leading-tight"
       >
         Borrar este caso de este teléfono
       </button>
@@ -73,6 +77,9 @@ function BorrarCasoEnEsteTelefono() {
  * (foco no oculto). Por eso reserva espacio (espaciador) y le dice al navegador cuánto desplazar
  * (`scroll-padding-bottom`, puesto por JS: v1 y las rutas sin barra no lo heredan). Eso no basta: el
  * navegador no desplaza un control que ya se ve A MEDIAS, así que además `despejarAlEnfocar` lo sube.
+ *
+ * En pantalla baja (`bajo-ancho:`) sigue fija pero compacta (icono junto al texto, 44 px) y la franja "borrar" va
+ * AL LADO y no encima: apiladas a tamaño normal se llevaban un tercio del alto y tapaban los títulos.
  */
 export function BarraInferior() {
   const pathname = usePathname() ?? "";
@@ -81,6 +88,7 @@ export function BarraInferior() {
   const conPais = useHrefConPais();
   const visible = esRutaPersonaAfectada(pathname);
   const guardado = useTokenGuardado();
+  const compacta = useBarraCompacta();
   // "Mi caso" (su enlace lleva el token) solo se pinta donde aporta: /seguimiento y /solicitar.
   const conMiCaso = esRutaConMiCaso(pathname);
   const token = conMiCaso ? guardado : null;
@@ -104,7 +112,9 @@ export function BarraInferior() {
     return () => observador.disconnect();
   }, [hayCasoGuardado]);
   const altoFranja = altoFranjaPx !== null ? `${altoFranjaPx}px` : ALTO_FRANJA_BORRAR;
-  const altoTotal = hayCasoGuardado ? `calc(${ALTO_BARRA} + ${altoFranja})` : ALTO_BARRA;
+  // Con la barra compacta van lado a lado (manda la más alta, la franja al confirmar); si no, una sobre otra.
+  const altoConFranja = compacta ? `max(${ALTO_BARRA}, ${altoFranja})` : `calc(${ALTO_BARRA} + ${altoFranja})`;
+  const altoTotal = hayCasoGuardado ? altoConFranja : ALTO_BARRA;
 
   useEffect(() => {
     if (!visible) return;
@@ -133,8 +143,8 @@ export function BarraInferior() {
       {hayCasoGuardado && (
         <div
           ref={franjaRef}
-          className="fixed inset-x-0 z-40 border-t border-linea-suave bg-papel md:hidden"
-          style={{ bottom: ALTO_BARRA }}
+          className="fixed inset-x-0 bottom-[var(--sobre-pestanas)] z-40 border-t border-linea-suave bg-papel md:hidden bajo-ancho:bottom-0 bajo-ancho:left-auto bajo-ancho:z-[41] bajo-ancho:w-44 bajo-ancho:border-l bajo-ancho:has-[[role=group]]:left-0 bajo-ancho:has-[[role=group]]:w-auto"
+          style={{ "--sobre-pestanas": ALTO_BARRA } as React.CSSProperties}
         >
           <BorrarCasoEnEsteTelefono />
         </div>
@@ -142,7 +152,7 @@ export function BarraInferior() {
       <nav
         ref={barraRef}
         aria-label="Acciones rápidas"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-linea-suave bg-papel pb-[env(safe-area-inset-bottom)] shadow-elev-4 md:hidden"
+        className={`fixed inset-x-0 bottom-0 z-40 border-t border-linea-suave bg-papel pb-[env(safe-area-inset-bottom)] shadow-elev-4 md:hidden ${hayCasoGuardado ? "bajo-ancho:right-44" : ""}`}
       >
         <ul className="m-0 flex list-none p-0">
           {pestanasInferiores(numero, token, conMiCaso).map((p) => {
@@ -153,7 +163,7 @@ export function BarraInferior() {
                   href={conPais(p.href)}
                   aria-current={activa ? "page" : undefined}
                   aria-label={p.esLlamada ? `Llamar al ${numero}${lugar}` : undefined}
-                  className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-sm font-semibold ${
+                  className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-sm font-semibold bajo-ancho:min-h-11 bajo-ancho:flex-row bajo-ancho:gap-1 ${
                     activa ? "bg-hueso text-accion underline decoration-2 underline-offset-4" : "text-tinta-2"
                   }`}
                 >

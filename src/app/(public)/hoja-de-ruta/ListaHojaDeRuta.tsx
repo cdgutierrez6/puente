@@ -72,12 +72,12 @@ export function ListaHojaDeRuta() {
                     </span>
                   </div>
                   <p className="mt-1 text-sm text-gray-700">{item.detalle}</p>
-                  <p className="mt-2 text-sm text-gray-800">
+                  <p className="mt-2 flex flex-wrap items-center gap-x-1 text-sm text-gray-800">
                     <span className="font-semibold">Evidencia: </span>
                     {item.evidencia.map((e, i) => (
-                      <span key={e.ruta}>
+                      <span key={e.ruta} className="inline-flex items-center gap-1">
                         {i > 0 ? " · " : null}
-                        <a href={urlEvidencia(e.ruta)} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">
+                        <a href={urlEvidencia(e.ruta)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-2">
                           {e.etiqueta}
                           <span className="sr-only"> (se abre en una pestaña nueva)</span>
                         </a>

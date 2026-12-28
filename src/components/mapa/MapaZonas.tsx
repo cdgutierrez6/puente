@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./mapa.css";
-import { elegirAnclaPopup } from "./ancla-popup";
+import { anchoMaximoDetalle, elegirAnclaPopup } from "./ancla-popup";
 import { agruparZonas, resumenGrupo, type Grupo } from "./agrupar";
 import { diametroPorTotal, estiloContenido, estiloGrupo, estiloInsignia, estiloMarcador } from "./marcador";
 import { NIVELES, conteosZona, nivelDeZona, resumenZona, type ZonaMapa } from "./zonas";
@@ -39,6 +39,7 @@ const ZOOM_MAXIMO_AL_ACERCAR_GRUPO = 13;
 const MARGEN_AJUSTE_PX = 70;
 const MARGEN_GRUPO_PX = 90;
 const SEPARACION_POPUP_PX = 28;
+const ANCHO_MAXIMO_POPUP_PX = 280;
 
 /** Fondo que se ve mientras llegan los tiles (o si nunca llegan): neutro, no un lienzo roto. */
 const COLOR_FONDO_MAPA = "#e5ebf0";
@@ -217,13 +218,14 @@ function montarMapa(
         if (g.zonas.length === 1) {
           const z = g.zonas[0];
           const boton = crearBotonZona(z);
-          const popup = new maplibregl.Popup({ offset: SEPARACION_POPUP_PX, maxWidth: "280px", className: "mapa-popup" }).setDOMContent(
+          const popup = new maplibregl.Popup({ offset: SEPARACION_POPUP_PX, maxWidth: `${ANCHO_MAXIMO_POPUP_PX}px`, className: "mapa-popup" }).setDOMContent(
             crearContenidoPopup(z),
           );
           popup.on("open", () => {
             abierto = { popup, boton };
             const vecinos = grupos.filter((otro) => otro !== g).map((otro) => mapa.project([otro.lng, otro.lat]));
             const lienzo = { ancho: el.clientWidth, alto: el.clientHeight };
+            popup.setMaxWidth(`${anchoMaximoDetalle(lienzo.ancho, SEPARACION_POPUP_PX, ANCHO_MAXIMO_POPUP_PX)}px`);
             const caja = popup.getElement(); // ya está en el DOM: se mide su tamaño real
             const detalle = { ancho: caja.offsetWidth, alto: caja.offsetHeight };
             popup.options.anchor = elegirAnclaPopup(mapa.project([z.lng, z.lat]), vecinos, lienzo, detalle, SEPARACION_POPUP_PX);

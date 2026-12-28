@@ -9,7 +9,7 @@ export interface Punto {
 }
 
 /** Ancla de MapLibre: el lado del detalle que queda pegado al marcador. */
-export type AnclaPopup = "bottom" | "top" | "left" | "right";
+export type AnclaPopup = "bottom" | "top" | "left" | "right" | "bottom-left" | "bottom-right" | "top-left" | "top-right";
 
 export interface Tamano {
   ancho: number;
@@ -19,13 +19,30 @@ export interface Tamano {
 /** Medio marcador: un vecino cuenta como tapado aunque el detalle solo le pise el borde. */
 const RADIO_MARCADOR_PX = 14;
 
+/** Lo que MapLibre separa en cada eje un ancla de esquina cuando `offset` es un número. */
+const enDiagonal = (separacion: number) => Math.round(Math.sqrt(0.5 * separacion ** 2));
+
 /** Esquina de la caja del detalle con cada ancla. El orden decide los empates: arriba es lo habitual. */
 const CAJAS: readonly [AnclaPopup, (p: Punto, t: Tamano, separacion: number) => [number, number]][] = [
   ["bottom", (p, t, s) => [p.x - t.ancho / 2, p.y - t.alto - s]],
   ["top", (p, t, s) => [p.x - t.ancho / 2, p.y + s]],
   ["left", (p, t, s) => [p.x + s, p.y - t.alto / 2]],
   ["right", (p, t, s) => [p.x - t.ancho - s, p.y - t.alto / 2]],
+  // En diagonal: cerca de una esquina ninguna de las cuatro de arriba cabe en un mapa angosto.
+  ["bottom-left", (p, t, s) => [p.x + enDiagonal(s), p.y - t.alto - enDiagonal(s)]],
+  ["bottom-right", (p, t, s) => [p.x - t.ancho - enDiagonal(s), p.y - t.alto - enDiagonal(s)]],
+  ["top-left", (p, t, s) => [p.x + enDiagonal(s), p.y + enDiagonal(s)]],
+  ["top-right", (p, t, s) => [p.x - t.ancho - enDiagonal(s), p.y + enDiagonal(s)]],
 ];
+
+/**
+ * Ancho máximo del detalle para que SIEMPRE quepa a lo ancho hacia algún lado. Centrado (bottom/top) cabe lejos de los
+ * bordes y pegado a un lado (left/right) cabe cerca de ellos; para que no quede una franja sin ninguna
+ * opción, el ancho no puede pasar de 2/3 del lienzo menos la separación. Solo recorta en celular.
+ */
+export function anchoMaximoDetalle(anchoLienzo: number, separacion: number, tope: number): number {
+  return Math.min(tope, Math.floor((2 * (anchoLienzo - separacion)) / 3));
+}
 
 export function elegirAnclaPopup(
   marcador: Punto,

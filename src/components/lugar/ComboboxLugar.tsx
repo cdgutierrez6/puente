@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { CLASE_FOCO, claseAlto, unir } from "@/components/ui/clases";
 import { filtrarOpciones } from "./filtro";
 import { alPulsarTecla } from "./teclado";
@@ -44,6 +44,23 @@ export function ComboboxLugar(p: Props) {
   const desplegado = abierto && !p.valor;
   const activoReal = Math.min(activo, total - 1);
 
+  // La lista va EN el flujo (no flota) para no tapar lo que sigue, p. ej. "Siguiente". Por eso un toque
+  // fuera la cierra con `click` y no al perder el foco: cerrarla al bajar el dedo movería el botón antes
+  // de que el toque llegue. Con teclado la cierra Tab (`alPulsarTecla`).
+  const caja = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!desplegado) return;
+    const alTocarFuera = (e: MouseEvent) => {
+      if (!(e.target instanceof Element) || caja.current?.contains(e.target)) return;
+      // La etiqueta del propio campo queda fuera de la caja, pero tocarla lo enfoca: no cierra.
+      const control = e.target.closest("label")?.control;
+      if (control && caja.current?.contains(control)) return;
+      setAbierto(false);
+    };
+    document.addEventListener("click", alTocarFuera);
+    return () => document.removeEventListener("click", alTocarFuera);
+  }, [desplegado]);
+
   function elegirFila(i: number) {
     if (i === sugerencias.length) p.onCambio({ tipo: "no-encuentro", referencia: "" });
     else p.onCambio({ tipo: "opcion", codigo: sugerencias[i].codigo, nombre: sugerencias[i].nombre });
@@ -68,9 +85,11 @@ export function ComboboxLugar(p: Props) {
 
   return (
     <div
-      className="relative min-w-0"
+      ref={caja}
+      className="min-w-0"
       onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) setAbierto(false);
+        // Solo al pasar a otro campo (lector de pantalla, selector del sistema): a un botón, ver arriba.
+        if (e.relatedTarget?.matches("input:not([type=radio], [type=checkbox]), select, textarea") && !e.currentTarget.contains(e.relatedTarget)) setAbierto(false);
       }}
     >
       <input
@@ -112,7 +131,7 @@ export function ComboboxLugar(p: Props) {
         role="listbox"
         aria-label={TEXTO_LUGAR.listaEtiqueta}
         hidden={!desplegado}
-        className="absolute inset-x-0 z-20 mt-1 max-h-72 overflow-auto rounded-[12px] border-2 border-[var(--color-linea,#6b665c)] bg-[var(--color-papel,#fbf8f3)] py-1 shadow-lg"
+        className="mt-1 max-h-72 overflow-auto rounded-[12px] border-2 border-[var(--color-linea,#6b665c)] bg-[var(--color-papel,#fbf8f3)] py-1 shadow-lg"
       >
         {[...sugerencias.map((o) => ({ clave: o.codigo, o })), { clave: VALOR_NO_ENCUENTRO, o: null }].map((fila, i) => (
           <li
