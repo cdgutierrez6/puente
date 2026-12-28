@@ -3,6 +3,7 @@ import { AplicarPaisRecordado } from "@/components/app-instalada/AplicarPaisReco
 import { BloqueApp } from "@/components/app-instalada/BloqueApp";
 import { SelectorPaisSinConexion } from "@/components/app-instalada/SelectorPaisSinConexion";
 import { TITULO_APP, TITULO_PAIS } from "@/components/app-instalada/textos";
+import { AjustesVoz } from "@/components/app-instalada/voz/AjustesVoz";
 import { LlamarPrimero } from "@/components/sos-atrapado/LlamarPrimero";
 import { paisDeParametro, resolverNumerosEmergencia } from "@/content/emergencia";
 import { etiquetaDeLugar } from "@/content/emergencia/nombre-pais";
@@ -33,6 +34,8 @@ export default async function EnTuCelularPage({ searchParams }: { searchParams: 
         </h2>
         <SelectorPaisSinConexion />
       </section>
+
+      <AjustesVoz />
     </main>
   );
 }

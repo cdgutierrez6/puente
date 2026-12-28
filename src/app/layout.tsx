@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { Geist, Geist_Mono, Lexend, Source_Sans_3 } from "next/font/google";
 import { RegistrarApp } from "@/components/app-instalada/RegistrarApp";
+import { PanelVoz } from "@/components/app-instalada/voz/PanelVoz";
 import { DemoBanner } from "@/components/DemoBanner";
 import { EnlaceSaltar } from "@/components/EnlaceSaltar";
 import { ConservarPais } from "@/components/shell-v2/ConservarPais";
@@ -117,6 +118,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             primer Tab caería en ellos (WCAG 2.4.1/2.4.3). Es el ÚNICO "Saltar al contenido" del sitio. */}
         <EnlaceSaltar />
         <DemoBanner />
+        <PanelVoz />
         {children}
       </body>
     </html>
