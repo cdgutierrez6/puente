@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { AvisoSinConexion } from "@/components/sos/AvisoSinConexion";
 import { LlamarPrimero } from "@/components/sos-atrapado/LlamarPrimero";
 import { HerramientasUbicacion } from "@/components/sos-atrapado/HerramientasUbicacion";
 import { rutaConPais } from "@/components/sos-atrapado/rutas";
 import { RUTAS_ATRAPADO, TITULO_A4 } from "@/components/sos-atrapado/textos";
 import { TEXTO_NADA_SE_GUARDA } from "@/components/sos/textos";
+import { TEXTO_NO_REGISTRADA } from "@/content/solicitud-no-registrada";
 import { PIE_TARJETA } from "@/content/atrapado/tarjeta-5-lineas";
 import { paisDeParametro, resolverNumerosEmergencia } from "@/content/emergencia";
 
@@ -24,8 +26,11 @@ export default async function DictarAtrapadoPage({ searchParams }: { searchParam
         <h1 className="text-3xl font-bold">{TITULO_A4}</h1>
         <LlamarPrimero numeros={numeros} />
       </div>
+      <AvisoSinConexion />
       <HerramientasUbicacion pais={pais} inicial="dictar" />
-      <p className="text-base">{TEXTO_NADA_SE_GUARDA}</p>
+      <p className="text-base">
+        {TEXTO_NADA_SE_GUARDA} {TEXTO_NO_REGISTRADA}
+      </p>
       <p className="text-base">
         <a className="inline-flex min-h-11 min-w-11 items-center underline underline-offset-2" href={rutaConPais(RUTAS_ATRAPADO.inicio, pais)}>
           Volver

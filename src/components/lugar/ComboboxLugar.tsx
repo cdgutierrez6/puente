@@ -51,7 +51,11 @@ export function ComboboxLugar(p: Props) {
   useEffect(() => {
     if (!desplegado) return;
     const alTocarFuera = (e: MouseEvent) => {
-      if (e.target instanceof Node && !caja.current?.contains(e.target)) setAbierto(false);
+      if (!(e.target instanceof Element) || caja.current?.contains(e.target)) return;
+      // La etiqueta del propio campo queda fuera de la caja, pero tocarla lo enfoca: no cierra.
+      const control = e.target.closest("label")?.control;
+      if (control && caja.current?.contains(control)) return;
+      setAbierto(false);
     };
     document.addEventListener("click", alTocarFuera);
     return () => document.removeEventListener("click", alTocarFuera);
@@ -85,7 +89,7 @@ export function ComboboxLugar(p: Props) {
       className="min-w-0"
       onBlur={(e) => {
         // Solo al pasar a otro campo (lector de pantalla, selector del sistema): a un botón, ver arriba.
-        if (e.relatedTarget?.matches("input, select, textarea") && !e.currentTarget.contains(e.relatedTarget)) setAbierto(false);
+        if (e.relatedTarget?.matches("input:not([type=radio], [type=checkbox]), select, textarea") && !e.currentTarget.contains(e.relatedTarget)) setAbierto(false);
       }}
     >
       <input

@@ -65,7 +65,7 @@ export function FormularioSolicitud({
    * (lo escrito se conserva) y no se puede enviar.
    */
   lugar?: { selectorPais: React.ReactNode; fueraDeColombia: React.ReactNode };
-  /** Enlaces propios de quien lo envuelve: van en el cuerpo de la página, alineados con el título. */
+  /** Enlaces propios de quien lo envuelve: van en el cuerpo de la página (también en las confirmaciones). */
   antesDelTitulo?: React.ReactNode;
 }) {
   // Dos garantías distintas, a propósito:
@@ -233,8 +233,8 @@ export function FormularioSolicitud({
     }
   }
 
-  if (soloDemostracion) return <ConfirmacionDemo onReiniciar={() => setSoloDemostracion(false)} />;
-  if (resultado) return <Confirmacion resultado={resultado} modoDemo={modoDemo} />;
+  if (soloDemostracion) return <ConfirmacionDemo antesDelTitulo={antesDelTitulo} onReiniciar={() => setSoloDemostracion(false)} />;
+  if (resultado) return <Confirmacion antesDelTitulo={antesDelTitulo} resultado={resultado} modoDemo={modoDemo} />;
 
   const err = (campo: keyof ErroresCampo) => errores[campo];
   const descrito = (campo: keyof ErroresCampo, ...otros: string[]) =>

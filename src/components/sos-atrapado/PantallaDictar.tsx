@@ -186,7 +186,8 @@ function Lineas({ d, minuto }: { d: DatosDictado; minuto: number }) {
 /**
  * A4: las líneas en letra muy grande, para leerlas en voz alta a quien atienda la llamada.
  * Los datos salen, en este orden, del fragmento de la dirección (nunca llega al servidor; se borra del
- * historial), de lo que ya se llenó en la misma página, o de una lectura hecha aquí. Así sirve abierta
+ * historial); si no, se pinta con `BuscarAqui`: lo que ya se llenó en la misma página más la ubicación
+ * compartida o buscada aquí. Así sirve abierta
  * directamente y sin pedir otra página, que sin señal no llegaría. NO guarda nada.
  */
 export function PantallaDictar({

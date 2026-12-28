@@ -3,7 +3,9 @@ import { expect, test } from "../support/fixtures";
 import { expectAccesible } from "../support/axe";
 import { expectSinScrollHorizontal } from "../support/invariantes";
 import { esperarPaginaAsentada, irA } from "../support/navegacion";
-import { BOTON_DICTAR, BOTON_ENVIAR_UBICACION, TITULO_A2 } from "../../src/components/sos-atrapado/textos";
+import { BOTON_DICTAR, BOTON_ENVIAR_UBICACION, ETIQUETA_TELEFONO, TITULO_A2 } from "../../src/components/sos-atrapado/textos";
+import { TEXTO_DEMO } from "../../src/components/solicitar-v2/textos";
+import { CHIPS_PELIGROS } from "../../src/content/atrapado/chips";
 
 /**
  * Ronda 5 de UX, navegación y flujos: llegar al seguimiento, no perder la ubicación ya obtenida,
@@ -68,7 +70,13 @@ test("/sos/atrapado: la ubicación buscada en 'letra grande' sirve en el mensaje
   await context.setOffline(false);
   const guardado = await page.evaluate(() => localStorage.length + sessionStorage.length);
   expect(guardado).toBe(0);
-  expect(page.url()).not.toContain(codigo);
+  // Ni en la ruta, ni en la consulta ni en el fragmento (decodificados: el "+" del código viaja como %2B).
+  const direccion = new URL(page.url());
+  expect({ ruta: direccion.pathname, consulta: direccion.search, fragmento: direccion.hash }).toEqual({
+    ruta: "/sos/atrapado",
+    consulta: "",
+    fragmento: "",
+  });
 });
 
 test("/sos/atrapado: escribir 'dónde estás' en la letra grande no pierde el campo tras abrir el mensaje", async ({ page }) => {
@@ -94,6 +102,37 @@ test("/sos/atrapado/dictar: pasar al mensaje no recarga ni pierde la ubicación"
   await expect(page).toHaveURL(/\/sos\/atrapado\/dictar$/);
   await context.setOffline(false);
   await expectAccesible(page, info);
+});
+
+test("/sos/atrapado: lo escrito en el mensaje sale en la letra grande", async ({ page }) => {
+  await irA(page, "/sos/atrapado");
+  await esperarPaginaAsentada(page);
+  await page.getByRole("link", { name: BOTON_ENVIAR_UBICACION }).first().click();
+  // La letra grande se llena cuando hay ubicación o "dónde estás"; con eso salen también los demás datos.
+  await page.getByLabel(/^Dónde estás/).filter({ visible: true }).fill("junto al parque");
+  await page.getByLabel(ETIQUETA_TELEFONO).fill("3001234567");
+  await page.getByRole("checkbox", { name: CHIPS_PELIGROS[0].etiqueta }).check();
+  await page.getByRole("link", { name: BOTON_DICTAR }).first().click();
+  const datos = page.getByRole("main").locator("dd").filter({ visible: true });
+  await expect(datos.filter({ hasText: "3001234567" })).toBeVisible();
+  await expect(datos.filter({ hasText: CHIPS_PELIGROS[0].etiqueta })).toBeVisible();
+});
+
+test("/solicitar?modo=escribir: la confirmación conserva 'Volver a elegir' y el ejemplo", async ({ page }) => {
+  await irA(page, "/solicitar?modo=escribir");
+  await esperarPaginaAsentada(page);
+  await page.getByLabel(/¿Qué está pasando\?|Cuéntanos|necesitas/i).first().fill("Necesitamos agua potable para cuatro personas");
+  const departamento = page.getByLabel("Departamento");
+  const antioquia = departamento.locator("option", { hasText: /^antioquia$/i });
+  await expect(antioquia).toHaveCount(1);
+  await departamento.selectOption((await antioquia.getAttribute("value"))!);
+  await page.getByRole("combobox", { name: /^Municipio/ }).fill("Medell");
+  await page.getByRole("option", { name: /^Medellín/i }).click();
+  await page.getByRole("checkbox").first().check();
+  await page.getByRole("button", { name: "Probar la demo" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: TEXTO_DEMO.titulo })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: /volver a elegir/i })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("link", { name: /caso de ejemplo/i }).first()).toBeVisible();
 });
 
 for (const vista of [

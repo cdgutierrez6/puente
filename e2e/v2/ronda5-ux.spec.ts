@@ -28,6 +28,14 @@ async function abrirMenu(page: Page) {
 
 const posicion = (elemento: Locator) => elemento.evaluate((el) => getComputedStyle(el).position);
 
+/** Nada encima: lo que hay en el centro y en los bordes superior e inferior del elemento es él mismo. */
+const sinTapar = (elemento: Locator) =>
+  elemento.evaluate((el) => {
+    const c = el.getBoundingClientRect();
+    const x = c.left + c.width / 2;
+    return [c.top + 2, c.top + c.height / 2, c.bottom - 2].every((y) => el.contains(document.elementFromPoint(x, y)));
+  });
+
 async function expectTactil(elemento: Locator) {
   await expect(elemento).toBeVisible();
   const caja = (await elemento.boundingBox())!;
@@ -39,10 +47,11 @@ for (const vista of [
   { ancho: 844, alto: 390 },
 ]) {
   test.describe(`horizontal ${vista.ancho}x${vista.alto}`, () => {
-    test.use({ viewport: { width: vista.ancho, height: vista.alto } });
+    // Un celular girado: táctil, que es lo que suelta el aviso de demo (en escritorio sigue fijo).
+    test.use({ viewport: { width: vista.ancho, height: vista.alto }, hasTouch: true });
 
     for (const ruta of ["/", "/sos", "/solicitar", "/mapa", "/recursos", "/buscar-persona", "/sos/atrapado", `/seguimiento/${TOKEN_EJEMPLO}`]) {
-      test(`${ruta}: el título entra en la primera pantalla y nada fijo lo tapa`, async ({ page }) => {
+      test(`${ruta}: el título (en la portada, llamar) entra en la primera pantalla y nada lo tapa`, async ({ page }) => {
         await irA(page, ruta);
         // Los tres avisos siguen ahí: compactar no es quitar.
         for (const aviso of [
@@ -54,12 +63,21 @@ for (const vista of [
         }
         await expect(page.getByRole("region", { name: "Aviso de seguridad" }).locator('a[href="tel:123"]')).toBeInViewport({ ratio: 1 });
         expect(await posicion(page.getByRole("region", { name: "Aviso de versión de demostración" }))).toBe("static");
+        // La barra inferior (solo bajo `md`) sigue fija, con "Llamar" a mano, pero compacta.
         const barra = page.getByRole("navigation", { name: "Acciones rápidas" });
-        if (await barra.isVisible()) expect(await posicion(barra)).toBe("static");
+        if (await barra.isVisible()) {
+          expect(await posicion(barra)).toBe("fixed");
+          expect((await barra.boundingBox())!.height).toBeLessThanOrEqual(46);
+          await expectTactil(barra.getByRole("link", { name: /^Llamar al 123/ }));
+        }
 
-        const titulo = page.getByRole("heading", { level: 1 }).first();
         // La portada tiene un héroe de varias líneas y su botón de llamar va antes: allí se mide el botón.
-        if (ruta !== "/") await expect(titulo).toBeInViewport({ ratio: 1 });
+        const clave =
+          ruta === "/"
+            ? page.getByRole("main").locator('a[href="tel:123"]').first()
+            : page.getByRole("heading", { level: 1 }).first();
+        await expect(clave).toBeInViewport({ ratio: 1 });
+        await expect.poll(() => sinTapar(clave), { message: "algo lo tapa" }).toBe(true);
         await expectSinScrollHorizontal(page);
       });
     }
@@ -69,6 +87,26 @@ for (const vista of [
       const llamar = page.getByRole("main").getByRole("link", { name: /^Llamar al 123/ }).first();
       await expect(llamar).toBeInViewport({ ratio: 0.5 });
       await llamar.click({ trial: true });
+    });
+
+    test("con un caso guardado, 'Borrar' va al lado de la barra y no tapa el título", async ({ page }) => {
+      await page.addInitScript(([clave, t]) => localStorage.setItem(clave, t), [CLAVE_SEGUIMIENTO, TOKEN_EJEMPLO] as const);
+      await irA(page, "/solicitar");
+      const borrar = page.getByRole("button", { name: "Borrar este caso de este teléfono" }).filter({ visible: true });
+      const barra = page.getByRole("navigation", { name: "Acciones rápidas" });
+      // Desde `md` la barra y la franja no existen (ahí el control está en la cabecera).
+      test.skip(vista.ancho >= 768, "sin barra inferior");
+      await expectTactil(borrar);
+      const [f, b] = [(await borrar.boundingBox())!, (await barra.boundingBox())!];
+      expect(f.x, "lado a lado").toBeGreaterThanOrEqual(b.x + b.width - 1);
+      expect(f.y + f.height).toBeLessThanOrEqual(vista.alto + 0.5);
+      const titulo = page.getByRole("heading", { level: 1 }).first();
+      await expect.poll(() => sinTapar(titulo), { message: "algo tapa el título" }).toBe(true);
+      // Al confirmar, la franja ocupa el ancho y sus dos botones reciben el toque.
+      await borrar.click();
+      await page.getByRole("button", { name: "Sí, borrar de este teléfono" }).click({ trial: true });
+      await page.getByRole("button", { name: "Cancelar" }).click();
+      await expect(borrar).toBeVisible();
     });
 
     for (const conCaso of [false, true]) {
@@ -92,6 +130,18 @@ for (const vista of [
     }
   });
 }
+
+test.describe("escritorio bajo (ventana chica o mucho zoom, sin táctil)", () => {
+  test.use({ viewport: { width: 1280, height: 400 }, hasTouch: false, isMobile: false });
+
+  test("el aviso de demo sigue fijo al bajar", async ({ page }) => {
+    await irA(page, "/recursos");
+    const demo = page.getByRole("region", { name: "Aviso de versión de demostración" });
+    expect(await posicion(demo)).toBe("sticky");
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect(demo).toBeInViewport();
+  });
+});
 
 test.describe("320x568", () => {
   test.use({ viewport: { width: 320, height: 568 } });
@@ -130,6 +180,11 @@ test.describe("320x568", () => {
     }).toPass();
     await expectTactil(page.getByRole("button", { name: "Acercar el mapa", exact: true }));
     await expectTactil(page.getByRole("button", { name: "Alejar el mapa", exact: true }));
+    // La zona de toque de cada marcador, aunque el círculo se vea más chico.
+    const toque = await page
+      .locator(".marcador-zona")
+      .evaluateAll((todos) => todos.map((el) => parseFloat(getComputedStyle(el, "::after").width)));
+    expect(Math.min(...toque)).toBeGreaterThanOrEqual(TACTIL_PX);
 
     const zonas = page.locator(".marcador-zona:not([aria-label^='Grupo'])");
     const total = await zonas.count();
@@ -141,7 +196,10 @@ test.describe("320x568", () => {
         .poll(
           async () => {
             const [d, m] = await Promise.all([detalle.boundingBox(), page.locator(".maplibregl-map").boundingBox()]);
-            return d !== null && m !== null && d.x >= m.x - 0.5 && d.x + d.width <= m.x + m.width + 0.5;
+            return (
+              d !== null && m !== null && d.x >= m.x - 0.5 && d.x + d.width <= m.x + m.width + 0.5 &&
+              d.y >= m.y - 0.5 && d.y + d.height <= m.y + m.height + 0.5
+            );
           },
           { message: `detalle recortado: ${await zonas.nth(i).getAttribute("aria-label")}` },
         )

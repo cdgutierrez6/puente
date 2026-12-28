@@ -18,8 +18,11 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
   otro país el mapa dice que sus zonas son de Colombia.
 - En `/sos/atrapado` la ubicación y el «dónde estás» se comparten entre el mensaje y la letra grande, sin guardarlos.
 - La lista de municipios ya no tapa «Siguiente» y los enlaces del formulario escrito quedan alineados.
-- En el celular en horizontal (o con poco alto) los avisos se compactan y nada queda fijo tapando los títulos,
-  el botón de llamar ni el menú; la barra inferior queda al final de la página y el menú ya no se sale.
+- En el celular en horizontal (o con poco alto) los avisos se compactan, el aviso de demo deja de ir pegado
+  arriba (en escritorio sigue fijo) y la barra inferior sigue fija pero más baja, con «Borrar este caso» a un
+  lado: ya no tapan los títulos ni el botón de llamar, y el menú ya no se sale.
+- Las confirmaciones de `/solicitar?modo=escribir` conservan sus enlaces, el detalle del mapa cabe también a lo
+  alto, y en la letra grande sin ubicación se puede reintentar desde el mensaje.
 - Enlaces sueltos, «Enviar» del seguimiento y zoom del mapa miden 44 px; el detalle de una zona ya no se
   recorta a 320 px y la alerta roja con dos números pone el texto en su propia fila.
 - En el celular en horizontal, el aviso fijo de demostración ya no tapa el inicio del menú abierto

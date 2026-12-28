@@ -172,6 +172,12 @@ export function EnviarUbicacion({
             <p>{TEXTO_SIN_UBICACION_IGUAL_AVISA}</p>
           </Aviso>
         )}
+        {/* La lectura se comparte con "letra grande": si falló allí, aquí se puede reintentar. */}
+        {estado.fase === "lista" && !estado.resultado.ok && (
+          <Boton variante="secundario" tamano="grande" anchoCompleto icono="ubicacion" onClick={solicitar}>
+            {BOTON_BUSCAR_UBICACION}
+          </Boton>
+        )}
         {lectura && plusCode && (
           <div role="status" className="space-y-1 rounded-[16px] border-2 p-4">
             <p className="text-base font-semibold">{TITULO_CODIGO}</p>

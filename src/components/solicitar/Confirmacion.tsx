@@ -27,7 +27,15 @@ type EstadoCopia = "inicial" | "copiado" | "fallo";
  * lector de pantalla anuncie el resultado (WCAG 4.1.3), el aviso del 123 sale como alerta si la
  * prioridad es crítica y el enlace de seguimiento es la credencial de la víctima.
  */
-export function Confirmacion({ resultado, modoDemo }: { resultado: ResultadoSolicitud; modoDemo: boolean }) {
+export function Confirmacion({
+  resultado,
+  modoDemo,
+  antesDelTitulo,
+}: {
+  resultado: ResultadoSolicitud;
+  modoDemo: boolean;
+  antesDelTitulo?: React.ReactNode;
+}) {
   const tituloRef = useRef<HTMLHeadingElement>(null);
   const [copia, setCopia] = useState<EstadoCopia>("inicial");
 
@@ -48,6 +56,7 @@ export function Confirmacion({ resultado, modoDemo }: { resultado: ResultadoSoli
 
   return (
     <main id="contenido" className="mx-auto max-w-md px-5 py-10">
+      {antesDelTitulo}
       <div role="status" className="rounded-2xl border border-emerald-300 bg-emerald-50 p-6 text-emerald-900">
         <h1 ref={tituloRef} tabIndex={-1} className="text-2xl font-bold outline-none">
           Recibimos tu solicitud 🤍

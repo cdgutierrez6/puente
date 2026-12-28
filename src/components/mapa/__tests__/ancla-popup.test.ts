@@ -25,6 +25,13 @@ describe("elegirAnclaPopup", () => {
   });
 });
 
+describe("cerca de una esquina de un mapa angosto", () => {
+  it("abre en diagonal un detalle alto que ninguno de los cuatro lados deja entero", () => {
+    // Medido a 320x568: mapa de 286x367, detalle de 172x169 y marcador arriba a la izquierda.
+    expect(elegirAnclaPopup({ x: 84, y: 70 }, [], { ancho: 286, alto: 367 }, { ancho: 172, alto: 169 }, 28)).toBe("top-left");
+  });
+});
+
 describe("anchoMaximoDetalle", () => {
   it("en un mapa ancho no recorta", () => {
     expect(anchoMaximoDetalle(800, 28, 280)).toBe(280);
@@ -35,7 +42,8 @@ describe("anchoMaximoDetalle", () => {
     const ancho = anchoMaximoDetalle(lienzo.ancho, 28, 280);
     for (let x = 0; x <= lienzo.ancho; x++) {
       const ancla = elegirAnclaPopup({ x, y: 184 }, [], lienzo, { ancho, alto: 130 }, 28);
-      const izquierda = { bottom: x - ancho / 2, top: x - ancho / 2, left: x + 28, right: x - ancho - 28 }[ancla];
+      const lados: Partial<Record<typeof ancla, number>> = { bottom: x - ancho / 2, top: x - ancho / 2, left: x + 28, right: x - ancho - 28 };
+      const izquierda = lados[ancla]!;
       expect(izquierda, `marcador en x=${x}`).toBeGreaterThanOrEqual(0);
       expect(izquierda + ancho, `marcador en x=${x}`).toBeLessThanOrEqual(lienzo.ancho);
     }
