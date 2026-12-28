@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { escucharAlAbrir } from "../voz/al-abrir";
+import { escucharAlAbrir, vozPermitidaEn } from "../voz/al-abrir";
 import { detenerVoz } from "../voz/controlador";
 
 function preparar({ activa = true, permiso = "granted", sesion = new Map<string, string>() } = {}) {
@@ -38,5 +38,12 @@ describe("escuchar al abrir", () => {
     const { inicios } = preparar(opciones);
     await escucharAlAbrir(instalada);
     expect(inicios).not.toHaveBeenCalled();
+  });
+});
+
+describe("rutas sin voz", () => {
+  it("/sos/cerca promete que nada sale del teléfono: ahí no hay voz; en el resto sí", () => {
+    expect(vozPermitidaEn("/sos/cerca")).toBe(false);
+    for (const ruta of ["/sos", "/sos/atrapado", "/en-tu-celular", "/"]) expect(vozPermitidaEn(ruta)).toBe(true);
   });
 });

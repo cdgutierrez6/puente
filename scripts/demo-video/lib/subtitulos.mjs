@@ -7,7 +7,7 @@
  * una cláusula (lo que hay entre comas/puntos) no se corta salvo que ella sola no quepa en un bloque; los
  * bloques de una escena son contiguos (sin huecos) y terminan cuando termina la narración.
  */
-import { FRANJA_AVISO, LIENZO, MARCA, PANEL_MOVIL, SUBTITULOS } from "./config.mjs";
+import { FRANJA_AVISO, LIENZO, MARCA, PANEL_CAMARA, PANEL_MOVIL, SUBTITULOS } from "./config.mjs";
 import { disposicion } from "./disposicion.mjs";
 
 export const MAX_CARACTERES_LINEA = SUBTITULOS.maxCaracteresLinea;
@@ -168,6 +168,15 @@ export function planificarBloques(texto, inicio, duracion, frases = []) {
 }
 
 /**
+ * Ningún momento sin subtítulo: el primer bloque sale desde el primer fotograma y el último se queda
+ * hasta que termina la escena (la grabación puede durar más que la voz).
+ * @param {{ inicio: number, fin: number, lineas: string[] }[]} bloques @param {number} duracionEscena
+ */
+export function cubrirEscena(bloques, duracionEscena) {
+  return bloques.map((b, i) => ({ ...b, inicio: i === 0 ? 0 : b.inicio, fin: i === bloques.length - 1 ? Math.max(b.fin, duracionEscena) : b.fin }));
+}
+
+/**
  * Lee el SRT que emite edge-tts (`--write-subtitles`, una entrada por oración con su tiempo real de voz).
  * Sus inicios alimentan a planificarBloques.
  * @param {string} srt
@@ -240,11 +249,12 @@ export function envolver(texto, max) {
  * @param {{ inicio: number, fin: number, lineas: string[] }[]} bloques
  * @param {number} duracionEscena
  * @param {string} aviso texto fijo de la franja superior
- * @param {{ tipo?: "movil" | "escritorio" | "diapositiva", tema?: string }} [opciones] tema = título del panel (móvil)
+ * @param {{ tipo?: "movil" | "escritorio" | "diapositiva", tema?: string, camara?: boolean }} [opciones] tema = título del panel (móvil)
  * @returns {string}
  */
-export function aAss(bloques, duracionEscena, aviso, { tipo = "escritorio", tema = "" } = {}) {
-  const { panel } = disposicion(tipo);
+export function aAss(bloques, duracionEscena, aviso, { tipo = "escritorio", tema = "", camara = false } = {}) {
+  const { panel } = disposicion(tipo, { camara });
+  const medidas = camara ? PANEL_CAMARA : PANEL_MOVIL;
   const movil = tipo === "movil" && panel !== null;
   const margenDerechoPanel = panel ? LIENZO.ancho - (panel.x + panel.w) : 0;
   const estilos = [
@@ -253,8 +263,8 @@ export function aAss(bloques, duracionEscena, aviso, { tipo = "escritorio", tema
   ];
   if (panel) {
     estilos.push(
-      `Style: SubMovil,Arial,${PANEL_MOVIL.tamanoSubtitulo},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,1,${panel.x},${margenDerechoPanel},190,1`,
-      `Style: Tema,Arial,${PANEL_MOVIL.tamanoTitulo},${colorAss(MARCA.acento)},${colorAss(MARCA.acento)},&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,7,${panel.x},${margenDerechoPanel},150,1`,
+      `Style: SubMovil,Arial,${medidas.tamanoSubtitulo},&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,1,${panel.x},${margenDerechoPanel},190,1`,
+      `Style: Tema,Arial,${medidas.tamanoTitulo},${colorAss(MARCA.acento)},${colorAss(MARCA.acento)},&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,0,0,7,${panel.x},${margenDerechoPanel},150,1`,
     );
   }
   const cabecera = [
@@ -274,12 +284,14 @@ export function aAss(bloques, duracionEscena, aviso, { tipo = "escritorio", tema
   ];
   const eventos = [`Dialogue: 2,${tiempoAss(0)},${tiempoAss(duracionEscena)},Aviso,,0,0,0,,${limpiarAss(aviso)}`];
   if (movil && tema) {
-    const titulo = envolver(tema, PANEL_MOVIL.maxCaracteresTitulo).map(limpiarAss).join("\\N");
+    const titulo = envolver(tema, medidas.maxCaracteresTitulo).map(limpiarAss).join("\\N");
     eventos.push(`Dialogue: 0,${tiempoAss(0)},${tiempoAss(duracionEscena)},Tema,,0,0,0,,${titulo}`);
   }
   const estilo = movil ? "SubMovil" : "Sub";
+  // El panel del acercamiento es angosto: el mismo bloque (mismos tiempos que el .srt) se re-parte en líneas cortas.
+  const lineasEnPantalla = (/** @type {string[]} */ l) => (movil && camara ? envolver(l.join(" "), PANEL_CAMARA.maxCaracteresSubtitulo) : l);
   for (const b of bloques) {
-    eventos.push(`Dialogue: 1,${tiempoAss(b.inicio)},${tiempoAss(b.fin)},${estilo},,0,0,0,,${b.lineas.map(limpiarAss).join("\\N")}`);
+    eventos.push(`Dialogue: 1,${tiempoAss(b.inicio)},${tiempoAss(b.fin)},${estilo},,0,0,0,,${lineasEnPantalla(b.lineas).map(limpiarAss).join("\\N")}`);
   }
   return [...cabecera, ...eventos, ""].join("\n");
 }

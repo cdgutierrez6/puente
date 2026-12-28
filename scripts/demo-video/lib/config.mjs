@@ -30,6 +30,16 @@ export const CAPTURA = { escala: 2, argsNavegador: ["--force-device-scale-factor
 
 /** Escenas móviles: viewport CSS de teléfono; `altoEnLienzo` = alto del teléfono en el lienzo de 1080. */
 export const MOVIL = { ancho: 390, alto: 844, escala: CAPTURA.escala, altoEnLienzo: 1008, margenDerecho: 60 };
+/**
+ * Acercamiento (escena móvil con `camara: true`): la pantalla de la app ES la protagonista. `zona` es su
+ * rectángulo en el lienzo y `anchoCss` la franja de la app que la llena (390 de ancho menos el margen de
+ * la propia app); la cámara se desplaza en vertical hasta lo que se esté enfocando. Con 374 px CSS en
+ * 1150 px de lienzo (3,07x), un texto de 16 px mide ~10 px al ver el video a 390 px de ancho.
+ * `escala` = factor de captura (3 para que el recorte no se amplíe y salga borroso).
+ */
+export const CAMARA = { escala: 3, anchoCss: 374, zona: { ancho: 1150, alto: 1016, margenDerecho: 24, margenSuperior: 56 }, transicionS: 0.6 };
+/** Panel de texto de las escenas con acercamiento: más angosto, letra más grande, líneas cortas. */
+export const PANEL_CAMARA = { margenIzquierdo: 40, separacionConTelefono: 30, tamanoTitulo: 60, tamanoSubtitulo: 62, maxCaracteresTitulo: 19, maxCaracteresSubtitulo: 20 };
 /** Escenas de escritorio y diapositivas (viewport CSS; el cuadro grabado es CAPTURA.escala veces mayor). */
 export const ESCRITORIO = { ancho: 1280, alto: 720 };
 /**

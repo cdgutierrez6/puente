@@ -44,6 +44,10 @@ panel con el título del tema (`escena.titulo`, opcional; por defecto el título
 grande. Escritorio = 1280x720 escalado a 1472x828 con el subtítulo debajo. Diapositiva = lienzo completo con
 zoom lento 1,00 -> 1,04. Arriba de todo hay una franja fija con el rótulo "Voz sintética (IA)" (26 px) que
 no se superpone a nada (geometría en `lib/disposicion.mjs`, con test).
+Con `camara: true` (solo móvil) la app ocupa casi todo el lienzo (1150x1016) y el texto va en una columna
+angosta: la grabación es 3x y ffmpeg recorta una franja que sigue lo que el guion enfoca (`enfocar`/`tocar`
+de `lib/guion.mjs`; `lib/camara.mjs`). Es lo que hay que usar si el video se va a ver en un celular.
+
 La captura es 2x (el navegador se lanza con `--force-device-scale-factor=2`: Playwright no sube el
 `deviceScaleFactor` al video), por eso el texto de la app se lee aunque el teléfono se amplíe. Se oculta el
 indicador "N" de `next dev`.
@@ -80,7 +84,8 @@ indicador "N" de `next dev`.
 
 Pedido del dueño: es una **demostración de la página**, con cuidado. Estas reglas pesan más que el relato:
 
-- El protagonista es la app real: casi todo el video es la pantalla grabada (celular y panel local), recorriendo
+- El protagonista es la app real: casi todo el video es la pantalla grabada (celular y panel local, este en
+  ancho de celular para que se lea), recorriendo
   lo que hace, paso a paso y legible, con el dedo/clic visible. La "historia" es solo el hilo entre pantallas.
 - Las fotos hechas con IA, si se usan, solo abren o cierran (pocos segundos) y van rotuladas. Nunca ocupan el
   lugar de una pantalla ni se presentan como rescatistas o hechos reales.
@@ -106,5 +111,5 @@ disposición, descripción).
 `generar.mjs` (orquestador) · `lib/config.mjs` (constantes) · `lib/grabador.mjs` ·
 `lib/ayudas.mjs` · `lib/voz.mjs` · `lib/diapositivas.mjs` · `lib/subtitulos.mjs` (puro) ·
 `lib/compositor.mjs` · `lib/capitulo.mjs` (contrato + validación) · `lib/navegador.mjs` · puras y probadas:
-`lib/planificacion.mjs` · `lib/disposicion.mjs` · `lib/bitrate.mjs` · `lib/siglas.mjs` · `lib/descripcion.mjs`.
+`lib/planificacion.mjs` · `lib/disposicion.mjs` · `lib/camara.mjs` · `lib/bitrate.mjs` · `lib/siglas.mjs` · `lib/descripcion.mjs`.
 `explorar*.mjs` son scripts de exploración de solo lectura, no forman parte del pipeline.

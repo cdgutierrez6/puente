@@ -188,6 +188,20 @@ test.describe("app instalada", () => {
     }
   });
 
+  test("en /sos/cerca no hay botón de voz: la pantalla promete que nada sale del teléfono", async ({ page }) => {
+    await instalar(page);
+    await page.addInitScript(() => localStorage.setItem("puente_voz", "1"));
+    const panel = page.getByRole("region", { name: "Modo voz", exact: true });
+    // Control: en la pantalla de al lado, con lo mismo, el panel SÍ sale (si no, lo de abajo no probaría nada).
+    await irA(page, "/sos/atrapado");
+    await esperarPaginaAsentada(page);
+    await expect(panel).toBeVisible();
+    await irA(page, "/sos/cerca");
+    await esperarPaginaAsentada(page);
+    await expect(panel).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Hablar" })).toHaveCount(0);
+  });
+
   test("con el modo voz activado, el botón de llamar sigue en la primera pantalla a 320x568", async ({ page }) => {
     await instalar(page);
     await page.addInitScript(() => localStorage.setItem("puente_voz", "1"));

@@ -8,9 +8,10 @@ import { CAPTURA, ESCRITORIO, ZOOM_ESCRITORIO } from "./config.mjs";
 
 /**
  * @param {{ ancho: number, alto: number }} dimensiones viewport CSS
+ * @param {number} [escala] factor con el que se lanzó el navegador
  * @returns {{ ancho: number, alto: number }}
  */
-export const tamanoVideoEsperado = ({ ancho, alto }) => ({ ancho: ancho * CAPTURA.escala, alto: alto * CAPTURA.escala });
+export const tamanoVideoEsperado = ({ ancho, alto }, escala = CAPTURA.escala) => ({ ancho: ancho * escala, alto: alto * escala });
 
 /**
  * Pura. Lanza si el .webm medido no tiene el tamaño con el que se pidió grabar.
@@ -20,7 +21,7 @@ export function comprobarTamanoVideo(medido, esperado, donde) {
   if (medido.ancho !== esperado.ancho || medido.alto !== esperado.alto) {
     throw new Error(
       `${donde}: el video grabado mide ${medido.ancho}x${medido.alto} y se esperaba ${esperado.ancho}x${esperado.alto} ` +
-        `(escala ${CAPTURA.escala}x). Revisa CAPTURA.argsNavegador: sin la escala forzada el teléfono sale chico en un lienzo gris.`,
+        `(escala forzada). Revisa --force-device-scale-factor: sin la escala forzada el teléfono sale chico en un lienzo gris.`,
     );
   }
 }

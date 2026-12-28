@@ -17,6 +17,7 @@
  *   navegación inicial (el grabador no abre `ruta`)
  * @property {string} [initScript] JS que se inyecta ANTES de cargar la página (p. ej. ocultar teléfonos sin que se vean al cargar)
  * @property {number} [zoom] solo escritorio, 1-1.4 (ver ZOOM_ESCRITORIO): la app se graba con un viewport más chico y se ve más grande en el mismo rectángulo; por defecto 1
+ * @property {boolean} [camara] solo móvil: la app ocupa casi todo el lienzo y la cámara sigue lo que se enfoca (lib/camara.mjs)
  * @property {string} narracion texto que lee la voz sintética
  * @property {string} [subtitulo] texto en pantalla; por defecto, la narración (los subtítulos conservan siglas como "AGPL"; la voz las deletrea)
  * @property {string} [base] URL base de ESTA escena (otra instancia local, p. ej. con otro PUENTE_MODO); pisa la del capítulo
@@ -63,6 +64,7 @@ export function validarCapitulo(candidato) {
     if (e.diapositiva?.imagen !== undefined && !/^[a-z0-9-]+\.webp$/.test(e.diapositiva.imagen)) problemas.push(`escena ${i + 1}: imagen debe ser un .webp de public/portada`);
     if (!e.narracion?.trim()) problemas.push(`escena ${i + 1}: falta narracion`);
     if (e.zoom !== undefined && (e.tipo !== "escritorio" || !(e.zoom >= ZOOM_ESCRITORIO.min && e.zoom <= ZOOM_ESCRITORIO.max))) problemas.push(`escena ${i + 1}: zoom solo en escritorio y entre ${ZOOM_ESCRITORIO.min} y ${ZOOM_ESCRITORIO.max}`);
+    if (e.camara && e.tipo !== "movil") problemas.push(`escena ${i + 1}: camara solo en escenas móviles`);
     if (e.tipo === "diapositiva" && !e.diapositiva) problemas.push(`escena ${i + 1}: falta diapositiva`);
     if (e.tipo !== "diapositiva" && !e.ruta) problemas.push(`escena ${i + 1}: falta ruta`);
   });

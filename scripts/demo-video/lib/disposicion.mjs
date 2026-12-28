@@ -8,7 +8,7 @@
  * a la derecha el teléfono lo más grande posible. Escritorio: página centrada, subtítulo debajo.
  * Diapositiva: todo el lienzo (el rótulo se pinta sobre su margen superior, que no lleva contenido).
  */
-import { ESCRITORIO_EN_LIENZO, FRANJA_AVISO, LIENZO, MOVIL, PANEL_MOVIL } from "./config.mjs";
+import { CAMARA, ESCRITORIO_EN_LIENZO, FRANJA_AVISO, LIENZO, MOVIL, PANEL_CAMARA, PANEL_MOVIL } from "./config.mjs";
 
 /** @typedef {{ x: number, y: number, w: number, h: number }} Rect */
 
@@ -25,9 +25,10 @@ const MARCO = 8;
 
 /**
  * @param {"movil" | "escritorio" | "diapositiva"} tipo
+ * @param {{ camara?: boolean }} [opciones] camara = escena móvil con acercamiento (ver CAMARA)
  * @returns {Disposicion}
  */
-export function disposicion(tipo) {
+export function disposicion(tipo, { camara = false } = {}) {
   const franjaAviso = { x: 0, y: 0, w: LIENZO.ancho, h: FRANJA_AVISO.alto };
   if (tipo === "diapositiva") {
     return { tel: { x: 0, y: 0, w: LIENZO.ancho, h: LIENZO.alto }, marco: null, franjaAviso, panel: null };
@@ -37,16 +38,21 @@ export function disposicion(tipo) {
     const tel = { x: Math.round((LIENZO.ancho - w) / 2), y, w, h };
     return { tel, marco: expandir(tel), franjaAviso, panel: null };
   }
+  if (camara && tipo === "movil") {
+    const { ancho: w, alto: h, margenDerecho, margenSuperior: y } = CAMARA.zona;
+    const tel = { x: LIENZO.ancho - margenDerecho - w, y, w, h };
+    return { tel, marco: expandir(tel), franjaAviso, panel: panelIzquierdo(tel, PANEL_CAMARA) };
+  }
   const h = MOVIL.altoEnLienzo;
   const w = par(Math.round((MOVIL.ancho / MOVIL.alto) * h));
   const tel = { x: LIENZO.ancho - MOVIL.margenDerecho - w, y: FRANJA_AVISO.alto + MARCO + 2, w, h };
-  const panel = {
-    x: PANEL_MOVIL.margenIzquierdo,
-    y: FRANJA_AVISO.alto,
-    w: tel.x - PANEL_MOVIL.separacionConTelefono - PANEL_MOVIL.margenIzquierdo,
-    h: LIENZO.alto - FRANJA_AVISO.alto,
-  };
+  const panel = panelIzquierdo(tel, PANEL_MOVIL);
   return { tel, marco: expandir(tel), franjaAviso, panel };
+}
+
+/** @param {Rect} tel @param {{ margenIzquierdo: number, separacionConTelefono: number }} p @returns {Rect} */
+function panelIzquierdo(tel, p) {
+  return { x: p.margenIzquierdo, y: FRANJA_AVISO.alto, w: tel.x - p.separacionConTelefono - p.margenIzquierdo, h: LIENZO.alto - FRANJA_AVISO.alto };
 }
 
 /** @param {Rect} r @returns {Rect} */

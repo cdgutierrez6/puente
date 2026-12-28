@@ -8,8 +8,9 @@
 import { mkdirSync, readdirSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { BASE_URL_POR_DEFECTO, CAPTURA, LIMITE_SEGUNDOS, NARRACION, PESO, SALIDA, TMP } from "./lib/config.mjs";
+import { BASE_URL_POR_DEFECTO, LIMITE_SEGUNDOS, NARRACION, PESO, SALIDA, TMP } from "./lib/config.mjs";
 import { planificarEscenas, problemasDePlan } from "./lib/planificacion.mjs";
+import { escalaDeCaptura } from "./lib/camara.mjs";
 import { validarCapitulo } from "./lib/capitulo.mjs";
 import { componer, comprobarLimite } from "./lib/compositor.mjs";
 import { grabarEscena } from "./lib/grabador.mjs";
@@ -70,18 +71,23 @@ async function generarUno(id, base, conservar, permitirCongelado) {
 
   if (capitulo.antes) await capitulo.antes();
   console.log("grabación...");
-  const navegador = await lanzarNavegador(CAPTURA.argsNavegador);
+  // La escala de captura es del NAVEGADOR (no del contexto): uno por escala, y solo los que se usen.
+  /** @type {Map<number, import("playwright").Browser>} */
+  const navegadores = new Map();
   const escenas = [];
   try {
     for (let i = 0; i < capitulo.escenas.length; i++) {
       const escena = capitulo.escenas[i];
       console.log(`  escena ${i + 1}/${capitulo.escenas.length} (${escena.tipo}${escena.ruta ? " " + escena.ruta : ""})`);
+      const escala = escalaDeCaptura(escena);
+      const navegador = navegadores.get(escala) ?? (await lanzarNavegador([`--force-device-scale-factor=${escala}`]));
+      navegadores.set(escala, navegador);
       const grabacion = await grabarEscena(navegador, escena, { base: capitulo.base ?? base, dirTrabajo, indice: i, duracionVoz: voces[i].duracion });
       escenas.push({ escena, voz: voces[i], grabacion });
       if (escena.tipo !== "diapositiva") avisarSilencio(i + 1, voces[i].duracion + NARRACION.inicio + NARRACION.cola, grabacion.duracionUtil);
     }
   } finally {
-    await navegador.close();
+    for (const n of navegadores.values()) await n.close();
   }
 
   console.log("composición...");

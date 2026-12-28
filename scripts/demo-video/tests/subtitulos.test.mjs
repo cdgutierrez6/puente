@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { FRANJA_AVISO, LIENZO, SUBTITULOS } from "../lib/config.mjs";
+import { FRANJA_AVISO, LIENZO, PANEL_CAMARA, SUBTITULOS } from "../lib/config.mjs";
 import { disposicion } from "../lib/disposicion.mjs";
-import { aAss, dividirEnBloques, dividirOraciones, partirEnLineas, parsearSrt, planificarBloques } from "../lib/subtitulos.mjs";
+import { aAss, cubrirEscena, dividirEnBloques, dividirOraciones, partirEnLineas, parsearSrt, planificarBloques } from "../lib/subtitulos.mjs";
 
 const LARGO =
   "Puente no reemplaza la línea de emergencias, no puede asegurar que alguien te responda, todavía no recibe avisos de peligro desde esta página, y por eso la llamada va primero. " +
@@ -156,5 +156,21 @@ describe("planificarBloques: ramas de tiempo", () => {
   it("texto vacío no produce bloques; duración 0 no produce tiempos negativos ni invertidos", () => {
     expect(planificarBloques("", 0, 5)).toEqual([]);
     for (const x of planificarBloques("Hola mundo", 1, 0)) expect(x.fin).toBeGreaterThanOrEqual(x.inicio);
+  });
+});
+
+describe("sin momentos sin subtítulo", () => {
+  it("cubre la escena desde el primer fotograma hasta el último, sin tocar los cortes intermedios", () => {
+    const b = cubrirEscena(planificarBloques("Uno dos tres. Cuatro cinco seis.", 0.2, 5), 8);
+    expect(b[0].inicio).toBe(0);
+    expect(b.at(-1).fin).toBe(8);
+    expect(b[1].inicio).toBeCloseTo(b[0].fin, 6);
+  });
+
+  it("en el acercamiento las líneas son cortas para caber en el panel angosto", () => {
+    const bloques = [{ inicio: 0, fin: 3, lineas: ["la persona abre Puente y toca", "«Instalar Puente en este celular»."] }];
+    const ass = aAss(bloques, 3, "x", { tipo: "movil", tema: "T", camara: true });
+    const texto = /Dialogue: 1,.*,SubMovil,,0,0,0,,(.*)$/m.exec(ass)[1];
+    for (const linea of texto.split("\\N")) expect(linea.length).toBeLessThanOrEqual(PANEL_CAMARA.maxCaracteresSubtitulo + 12);
   });
 });

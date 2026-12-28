@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { Boton } from "@/components/ui";
 import { estaInstalada } from "../instalacion";
 import { leerPaisRecordado, paisConocido } from "../pais-recordado";
-import { escucharAlAbrir } from "./al-abrir";
+import { escucharAlAbrir, vozPermitidaEn } from "./al-abrir";
 import { accionDeComando, botonesDeLlamada } from "./comandos";
 import { decirEnVozAlta, detenerVoz, escuchar } from "./controlador";
 import { BOTON_CERRAR_VOZ, BOTON_DETENER, BOTON_HABLAR, FALLOS_VOZ, TEXTO_ESCUCHANDO, TEXTO_VOZ_LISTA } from "./textos";
@@ -29,12 +29,13 @@ export function PanelVoz() {
   const activa = useVozActiva();
   const instalada = useSyncExternalStore(() => () => {}, estaInstalada, () => false);
   const router = useRouter();
-  const lugar = lugarDe(usePathname() ?? "", useSearchParams()?.get("pais") ?? null);
+  const ruta = usePathname() ?? "";
+  const lugar = lugarDe(ruta, useSearchParams()?.get("pais") ?? null);
   const lugarAnterior = useRef(lugar);
   const destinoPropio = useRef<string | null>(null);
 
   useEffect(() => {
-    void escucharAlAbrir(estaInstalada());
+    void escucharAlAbrir(estaInstalada() && vozPermitidaEn(window.location.pathname));
     const ocultar = () => {
       if (document.visibilityState === "hidden") detenerVoz();
     };
@@ -68,7 +69,7 @@ export function PanelVoz() {
     }
   }, [accion, router]);
 
-  if (estado.fase === "inactivo" && !(activa && instalada)) return null;
+  if (!vozPermitidaEn(ruta) || (estado.fase === "inactivo" && !(activa && instalada))) return null;
 
   // En reposo ocupa una sola fila: no debe empujar hacia abajo el botón de llamar de la pantalla.
   const reposo = estado.fase === "inactivo";
