@@ -265,7 +265,15 @@ const capitulo = {
           [0.3, () => tocar(p, t.getByRole("link", { name: /Abrir hilo de contacto/ }))],
           [0.46, () => enfocar(texto(p, /no ves ni compartes/))],
           [0.6, () => p.locator("textarea").pressSequentially(MENSAJE, { delay: 22 })],
-          [0.9, () => tocar(p, boton(p, /^Enviar/))],
+          [
+            0.9,
+            async () => {
+              await tocar(p, boton(p, /^Enviar/));
+              // Con el equipo cargado la escena terminaba en "Enviando…": se espera a ver el mensaje ya en el hilo.
+              await p.waitForFunction(() => document.querySelector("textarea")?.value === "", undefined, { timeout: 30000 });
+              await p.waitForTimeout(1200);
+            },
+          ],
         ]);
       },
     },
