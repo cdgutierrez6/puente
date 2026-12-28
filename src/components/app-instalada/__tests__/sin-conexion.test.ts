@@ -43,7 +43,7 @@ describe("service worker", () => {
   it("sin red muestra la pantalla de emergencia con su propia CSP", async () => {
     const sw = arrancar(() => Promise.reject(new TypeError("sin red")));
     const r = (await sw.navegar())!;
-    expect(r.status).toBe(503);
+    expect(r.status).toBe(200);
     expect(await r.text()).toContain(TEXTOS_SIN_CONEXION.titulo);
     expect(r.headers.get("content-security-policy")).toContain("default-src 'none'");
   });

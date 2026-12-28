@@ -43,7 +43,7 @@ self.addEventListener("fetch",(e)=>{
   if(e.request.mode!=="navigate"||e.request.method!=="GET")return;
   e.respondWith((async()=>{
     try{return (await e.preloadResponse)||(await fetch(e.request))}
-    catch{return new Response(PANTALLA,{status:503,headers:CABECERAS})}
+    catch{return new Response(PANTALLA,{status:200,headers:CABECERAS})}
   })());
 });
 `;
