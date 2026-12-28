@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { Geist, Geist_Mono, Lexend, Source_Sans_3 } from "next/font/google";
+import { RegistrarApp } from "@/components/app-instalada/RegistrarApp";
 import { DemoBanner } from "@/components/DemoBanner";
 import { EnlaceSaltar } from "@/components/EnlaceSaltar";
 import { ConservarPais } from "@/components/shell-v2/ConservarPais";
@@ -111,6 +112,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full flex flex-col">
         <ConservarPais />
+        <RegistrarApp />
         {/* Va ANTES del aviso de demo: ese aviso tiene enlaces y, si el skip link viniera después, el
             primer Tab caería en ellos (WCAG 2.4.1/2.4.3). Es el ÚNICO "Saltar al contenido" del sitio. */}
         <EnlaceSaltar />

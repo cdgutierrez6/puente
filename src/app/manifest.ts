@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
 import { COLOR_MARCA, DESCRIPCION_SITIO, NOMBRE_SITIO } from "@/lib/sitio";
 
-/** PWA mínima: instalable en el celular. Sin service worker: no se promete uso sin conexión. */
+/**
+ * PWA mínima: instalable en el celular. El service worker (/sw.js) solo muestra una pantalla de
+ * emergencia sin conexión: la app NO funciona sin internet y aquí no se promete.
+ */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Puente — coordinación de ayuda ante desastres",

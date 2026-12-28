@@ -12,7 +12,7 @@
  *    "recibido": Puente no puede saberlo;
  *  - sin jerga, sin patrocinio ni donaciones;
  *  - se dice sin rodeos que Puente no atiende avisos desde aquí y que la página no está guardada
- *    para abrirla sin señal (no hay service worker todavía).
+ *    para abrirla sin señal (el service worker solo trae una pantalla de emergencia de respaldo).
  */
 import { ESCENARIOS, CHIPS_HERIDOS, CHIPS_PELIGROS, CHIPS_PERSONAS, OPCIONES_VEHICULO, PREGUNTA_VEHICULO, TEXTO_SIN_GUIA_OFICIAL, TEXTO_SOLO_LLAMAR } from "@/content/atrapado/chips";
 import { AVISO_ABRIR_MENSAJES, ESTADOS_SMS } from "@/content/atrapado/plantillas-sms";

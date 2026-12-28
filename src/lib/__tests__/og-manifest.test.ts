@@ -34,7 +34,7 @@ describe("manifest enriquecido", () => {
     }
   });
 
-  it("no promete uso sin conexión: sin service worker", () => {
+  it("no promete uso sin conexión, y /sw.js no es un archivo estático (lo genera una ruta)", () => {
     expect(() => statSync(publico("sw.js"))).toThrow();
     expect(JSON.stringify(manifest())).not.toMatch(/service.?worker|offline|sin conexi/i);
   });
