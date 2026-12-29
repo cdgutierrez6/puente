@@ -58,7 +58,9 @@ export type MotivoRelay =
   /** El mensaje de la org contiene enlace externo, datos de pago o un cobro (ver lint-mensaje.ts). */
   | "MENSAJE_BLOQUEADO"
   /** DEMO: el texto parece un teléfono, cédula, correo o dirección; no se guarda (ver core/demo/guardias). */
-  | "DATOS_PERSONALES_EN_DEMO";
+  | "DATOS_PERSONALES_EN_DEMO"
+  /** DEMO: el caso lo creó un visitante y la org solo puede enviar las respuestas de prueba (ADR-0010). */
+  | "SOLO_RESPUESTAS_DE_PRUEBA";
 
 export interface HiloAbierto {
   ok: true;
@@ -114,7 +116,7 @@ export interface ServicioRelay {
   listarMensajesOrg(input: {
     sesionId: string;
     usuario: { id: string; rol: string; organizacionId: string | null };
-  }): Promise<{ ok: true; mensajes: MensajeRelay[] } | Rechazo>;
+  }): Promise<{ ok: true; mensajes: MensajeRelay[]; soloRespuestasDePrueba: boolean } | Rechazo>;
   /** Todos los hilos del caso de la víctima (autenticada por casoId). */
   listarHilosVictima(input: {
     casoId: string;

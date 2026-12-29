@@ -16,7 +16,7 @@ export function BandaDemoPanel({ puedeReiniciar }: { puedeReiniciar: boolean }) 
       className="mt-4 flex flex-col gap-3 rounded-xl border border-amber-500 bg-amber-50 p-3 sm:flex-row sm:items-center sm:justify-between"
     >
       <p className="text-sm text-amber-950">
-        <strong>Estás viendo datos de ejemplo.</strong> Los casos y las personas son ficticios; lo que hagas aquí no llega a nadie.
+        <strong>Estás viendo datos de ejemplo.</strong> Los casos y las personas son ficticios; lo que hagas aquí no llega a ningún equipo de ayuda.
       </p>
       {puedeReiniciar && (
         <FormularioAccion

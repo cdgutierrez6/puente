@@ -13,6 +13,9 @@ export const TEXTO_SEGUIMIENTO = {
   hilosVacioFicticio:
     "Este caso es ficticio y nadie va a responder. Para ver la conversación, entra al panel de ejemplo y tómalo tú.",
   sinMensajes: "Sin mensajes todavía.",
+  conversacion: "Conversación segura",
+  conversacionDetalle: "(tu teléfono no se comparte)",
+  conversacionFicticia: "Conversación de prueba",
   peligroAhora: "Si el peligro es ahora, llama de una vez:",
   nuncaDinero: "Puente nunca te pedirá dinero ni datos de pago.",
 } as const;
@@ -22,6 +25,12 @@ export const TEXTO_RESPUESTAS_RAPIDAS = {
   ayuda: "Se lo enviamos a la organización de esta conversación. Tu caso no se cierra solo.",
   enviado: "Enviado. La organización lo verá cuando abra la conversación.",
   error: "No se pudo enviar. Revisa tu conexión e intenta de nuevo.",
+} as const;
+
+/** Sin datos reales no hay organización que reciba nada. */
+export const TEXTO_RESPUESTAS_FICTICIAS = {
+  ayuda: "Se guarda en esta conversación de prueba. No llega a ningún equipo de ayuda.",
+  enviado: "Guardado en la conversación de prueba. Lo ve quien la abra en el panel de ejemplo.",
 } as const;
 
 export interface RespuestaRapida {

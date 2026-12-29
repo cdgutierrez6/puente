@@ -12,6 +12,8 @@ import {
 import { prisma as prismaDefault } from "../../lib/db";
 import { log } from "../../lib/log";
 import { IDS_MENSAJES_CASO_EJEMPLO } from "../demo/constantes";
+import { esCasoDeVisitante } from "../demo/caso-visitante";
+import { esRespuestaOrgFicticia } from "../demo/respuestas-ficticias";
 import { problemasDeTextoLibreDemo } from "../demo/guardias";
 import { esPrivilegiado as rolEsPrivilegiado } from "../organizaciones/permisos";
 import { baseAutorizaPii } from "../privacy/consentimiento";
@@ -79,9 +81,12 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
    * en un hilo. Se evalúa por llamada (no al crear el servicio) para respetar el modo vigente.
    * Devuelve true si el cuerpo es admisible. Nunca registra el cuerpo: solo los campos afectados.
    */
+  function enDemo(): boolean {
+    return (typeof deps.modo === "function" ? deps.modo() : (deps.modo ?? "demo")) === "demo";
+  }
+
   function textoAdmisible(cuerpo: string, sesionId: string): boolean {
-    const modo = typeof deps.modo === "function" ? deps.modo() : (deps.modo ?? "demo");
-    if (modo !== "demo") return true;
+    if (!enDemo()) return true;
     const problemas = problemasDeTextoLibreDemo("cuerpo", cuerpo);
     if (problemas.length === 0) return true;
     log.warn("relay.demo_datos_personales_rechazados", { sesionId, detectores: problemas.length });
@@ -255,6 +260,12 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
       const v = evaluarVigencia(ctxDeSesion(session), ahora);
       if (!v.vigente) return { ok: false, motivo: v.motivo };
 
+      // DEMO: al caso de un visitante no se le escribe texto libre. Cualquiera entra al panel de
+      // ejemplo, y podría hacerle creer que va ayuda en camino o insultarlo.
+      if (enDemo() && esCasoDeVisitante(session.caso) && !esRespuestaOrgFicticia(cuerpoOk)) {
+        return { ok: false, motivo: "SOLO_RESPUESTAS_DE_PRUEBA" };
+      }
+
       // Anti-estafa: se evalúa DESPUÉS de autorizar y de la vigencia para no darle a un extraño un
       // oráculo del lint, y ANTES de persistir: un mensaje bloqueado no queda ni en la BD.
       const lint = evaluarMensajeOrg(cuerpoOk, { dominiosPermitidos: deps.dominiosPermitidos });
@@ -304,7 +315,7 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
       const v = evaluarVigencia(ctxDeSesion(session), deps.ahora ?? new Date());
       if (!v.vigente) return { ok: false, motivo: v.motivo };
       const mensajes = await mensajesDe(db, cifrador, sesionId);
-      return { ok: true, mensajes };
+      return { ok: true, mensajes, soloRespuestasDePrueba: enDemo() && esCasoDeVisitante(session.caso) };
     },
 
     async listarHilosVictima({ casoId, soloSembrados = false }): Promise<HiloVictima[]> {
@@ -373,6 +384,9 @@ type SesionCargada = {
     organizacion: { nivelVerificacion: NivelVerificacionOrg } | null;
   };
   caso: {
+    id: string;
+    incidenteId: string;
+    seguimientoTokenHash: string | null;
     piiPurgadoEn: Date | null;
     baseLicitud: BaseLicitud;
     consentimiento: { otorgadoEn: Date | null; revocadoEn: Date | null; expiraEn: Date | null } | null;
@@ -400,6 +414,9 @@ async function cargarSesion(db: PrismaClient, sesionId: string): Promise<SesionC
       },
       caso: {
         select: {
+          id: true,
+          incidenteId: true,
+          seguimientoTokenHash: true,
           piiPurgadoEn: true,
           baseLicitud: true,
           consentimiento: { select: { otorgadoEn: true, revocadoEn: true, expiraEn: true } },

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Boton } from "@/components/ui";
 import { AVISO_RESPUESTA_DE_PRUEBA } from "@/core/demo/caso-ejemplo";
 import { enviarRespuestaRapida } from "./enviarRespuesta";
-import { RESPUESTAS_RAPIDAS, TEXTO_RESPUESTAS_RAPIDAS } from "./textos";
+import { RESPUESTAS_RAPIDAS, TEXTO_RESPUESTAS_FICTICIAS, TEXTO_RESPUESTAS_RAPIDAS } from "./textos";
 
 type Estado = "reposo" | "enviando" | "enviado" | "probado" | "error";
 
@@ -17,13 +17,18 @@ export function RespuestasRapidas({
   endpoint,
   sesionId,
   soloPrueba = false,
+  ficticio = false,
 }: {
   endpoint: string;
   sesionId: string;
   soloPrueba?: boolean;
+  /** Sin datos reales: los textos no hablan de ninguna organización. */
+  ficticio?: boolean;
 }) {
   const router = useRouter();
   const [estado, setEstado] = useState<Estado>("reposo");
+
+  const textos = ficticio ? TEXTO_RESPUESTAS_FICTICIAS : TEXTO_RESPUESTAS_RAPIDAS;
 
   async function responder(indice: number) {
     if (soloPrueba) return setEstado("probado");
@@ -37,7 +42,7 @@ export function RespuestasRapidas({
     <div className="mt-3">
       <p className="text-sm font-semibold">{TEXTO_RESPUESTAS_RAPIDAS.titulo}</p>
       {/* La ayuda dice que se envía a la organización: en el ejemplo sería mentira. */}
-      {!soloPrueba && <p className="text-sm text-gray-700">{TEXTO_RESPUESTAS_RAPIDAS.ayuda}</p>}
+      {!soloPrueba && <p className="text-sm text-gray-700">{textos.ayuda}</p>}
       <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         {RESPUESTAS_RAPIDAS.map((r, i) => (
           <Boton key={r.id} variante="secundario" cargando={estado === "enviando"} onClick={() => responder(i)}>
@@ -47,7 +52,7 @@ export function RespuestasRapidas({
       </div>
       {/* role=status y role=alert viven siempre en el DOM vacíos para que el lector anuncie el cambio. */}
       <p role="status" className="mt-2 text-sm">
-        {estado === "enviado" ? TEXTO_RESPUESTAS_RAPIDAS.enviado : ""}
+        {estado === "enviado" ? textos.enviado : ""}
         {estado === "probado" ? AVISO_RESPUESTA_DE_PRUEBA : ""}
       </p>
       <p role="alert" className="text-sm font-semibold">
