@@ -7,41 +7,13 @@
  */
 import { enfocar, guion, tocar } from "../lib/guion.mjs";
 import { OCULTAR_CORREOS } from "../lib/panel-local.mjs";
-import { ejecutar } from "../lib/proc.mjs";
-import { UA_IPHONE, boton, entrarAlPanel, hastaRevision, prepararSinConexion, restablecerSiembra, tarjetaDelCaso, texto } from "../lib/recorrido.mjs";
+import { UA_IPHONE, boton, entrarAlPanel, enlaceDeSeguimiento, hastaRevision, prepararSinConexion, restablecerSinFranjaDeEjercicio, revisada, tarjetaDelCaso, texto } from "../lib/recorrido.mjs";
 
 const LOCAL = "http://localhost:3924";
 const BASE_DB = "puente_video_c7";
 const UBICACION = { latitude: 5.0689, longitude: -75.5174, accuracy: 20 };
 const MENSAJE = "Recibimos su caso. ¿Cuántas personas son y dónde pueden recibir el agua?";
 const caso = { seguimiento: "" };
-
-/**
- * La siembra declara su incidente como ejercicio y la app pone por ello una franja que dice "demostración".
- * En ESTA base desechable se quita la marca; la franja del video ya dice "Datos ficticios" en todo momento.
- * Antes de resembrar se repone: la siembra se niega a convivir con un incidente que parezca real.
- */
-const marcarEjercicio = (/** @type {boolean} */ esEjercicio) =>
-  ejecutar("docker", [
-    "exec", "puente-db-test", "psql", "-U", "puente", "-d", BASE_DB, "-v", "ON_ERROR_STOP=1", "-c",
-    `update incidente set "esSimulacro"=${esEjercicio}`,
-  ]);
-
-async function restablecer() {
-  await marcarEjercicio(true);
-  await restablecerSiembra(BASE_DB);
-  await marcarEjercicio(false);
-}
-
-/**
- * @param {NonNullable<import("../lib/capitulo.mjs").Escena["acciones"]>} acciones
- * @returns {NonNullable<import("../lib/capitulo.mjs").Escena["acciones"]>}
- */
-const revisada = (acciones) => async (p, a) => {
-  await acciones(p, a);
-  const hallado = (await p.locator("body").innerText()).match(/.{0,40}(\bdemo\b|demostraci[oó]n).{0,40}/i);
-  if (hallado) throw new Error(`c7: la pantalla dice "${hallado[0]}" (${p.url()})`);
-};
 
 /** @type {import("../lib/capitulo.mjs").Capitulo} */
 const capitulo = {
@@ -54,7 +26,7 @@ const capitulo = {
     "la franja de ejercicio del incidente de la siembra (desactivada en la base local; el video dice en todo momento que los datos son ficticios)",
     "las esperas de carga, el ingreso al panel y los pasos intermedios del formulario (se recortan)",
   ],
-  antes: restablecer,
+  antes: () => restablecerSinFranjaDeEjercicio(BASE_DB),
   escenas: [
     {
       tipo: "diapositiva",
@@ -100,8 +72,7 @@ const capitulo = {
           [0.45, () => tocar(p, boton(p, /Enviar solicitud/))],
           [0.75, () => enfocar(p.getByRole("link", { name: /Abrir mi seguimiento/ }))],
         ]);
-        caso.seguimiento = (await p.locator('main a[href^="/seguimiento/"]').getAttribute("href")) ?? "";
-        if (!caso.seguimiento) throw new Error("la solicitud no devolvió enlace de seguimiento");
+        caso.seguimiento = await enlaceDeSeguimiento(p);
       }),
     },
     {

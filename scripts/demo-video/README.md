@@ -108,6 +108,14 @@ del contenedor `puente-db-test` (host `127.0.0.2:5440`; `DATABASE_URL` con `?pgb
 Piloto exige además `PII_ENC_KEYS`, `PII_ENC_ACTIVE_KID`, `CRON_SECRET` y `TRIAGE_IA_AUTORIZADA=false` (valores de
 usar y tirar). Antes: `prisma migrate deploy`, `seed:geo` y `prisma/seed-demo.ts` con `PUENTE_MODO=demo`.
 
+### Grabar `c8` (cómo usar Puente, en dos partes)
+
+Igual que `c7`, pero en `:3925` sobre la base desechable `puente_video_c8`: `c8a-explicativo-pedir-ayuda` y
+`c8b-explicativo-celular-y-panel`. Cada una restablece la siembra antes de grabar y no depende de la otra.
+`c8b` registra en cámara una organización ficticia y usa `DEMO_COORD_PASSWORD` como su clave.
+Arranca la instancia DESPUÉS de sembrar y no abras páginas antes de grabar: el aviso de ejercicio se guarda en
+caché 60 s en disco; si ya lo visitaste, espera un minuto y recarga dos veces.
+
 ## Pruebas
 
 `npx vitest run --project unit scripts/demo-video` (puras: planificación, subtítulos, siglas, bitrate,

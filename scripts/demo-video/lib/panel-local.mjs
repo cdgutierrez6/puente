@@ -36,6 +36,20 @@ export const OCULTAR_CORREOS = `(() => {
 })();`;
 
 /**
+ * Variante para pantallas donde el correo se ESCRIBE y se envía: enmascara solo el texto pintado, nunca el valor
+ * de los campos (cambiarlo cambiaría lo que se envía). Los campos se tapan aparte, con CSS.
+ */
+export const OCULTAR_CORREOS_EN_TEXTO = `(() => {
+  const re = /[\\w.+-]+@[\\w-]+(\\.[\\w-]+)+/g;
+  const limpiar = () => {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) { const v = n.nodeValue.replace(re, '••••••••'); if (v !== n.nodeValue) n.nodeValue = v; }
+  };
+  const arrancar = () => { limpiar(); new MutationObserver(limpiar).observe(document.body, { childList: true, subtree: true, characterData: true }); };
+  if (document.body) arrancar(); else addEventListener('DOMContentLoaded', arrancar);
+})();`;
+
+/**
  * Pulsa "Entrar como coordinador de ejemplo" (no escribe nada) y espera a /panel.
  * @param {import("playwright").Page} pagina
  * @param {import("./ayudas.mjs").Ayudas} ayudas

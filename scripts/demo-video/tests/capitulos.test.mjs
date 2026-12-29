@@ -63,8 +63,8 @@ describe("capítulos: contrato y coherencia", () => {
     expect(c.escenas.map((e) => e.narracion).join(" ")).toMatch(/no hay rescatistas reales/i);
   });
 
-  it("c7 cuenta el avance sin rebajar el proyecto y sin ocultar que aún no atiende emergencias", () => {
-    const { c } = cargados.find(({ f }) => f === "c7-avance.mjs");
+  it.each(["c7-avance.mjs", "c8a-explicativo-pedir-ayuda.mjs", "c8b-explicativo-celular-y-panel.mjs"])("%s: no rebaja el proyecto ni oculta que aún no atiende emergencias", (archivo) => {
+    const { c } = cargados.find(({ f }) => f === archivo);
     const dicho = c.escenas.map((e) => [e.narracion, e.titulo, JSON.stringify(e.diapositiva ?? {})].join(" ")).join(" ");
     expect(`${c.titulo} ${c.aviso} ${dicho}`).not.toMatch(/\bdemo\b|demostraci/i);
     expect(dicho).toMatch(/no atiende emergencias reales/i);
