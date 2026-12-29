@@ -1,9 +1,25 @@
+import { RESPUESTAS_RAPIDAS, type RespuestaRapida } from "../relay/respuestas-rapidas";
+
 /**
- * Lo único que la organización puede escribir a un caso creado por un visitante (sin datos reales,
- * ADR-0010). Son frases fijas: ninguna promete ayuda y todas dicen que es una prueba. Sin imports de
- * Node: las usan el servidor (para admitirlas) y el panel (para pintar los botones).
+ * Lo único que se puede escribir en el hilo de un caso creado por un visitante (sin datos reales,
+ * ADR-0010), en los dos sentidos. Son frases fijas: ninguna promete ayuda. Sin imports de Node: las
+ * usan el servidor (para admitirlas) y las pantallas (para pintar los botones).
  */
 
+/** La persona: las respuestas de un toque más la que contesta «¿cuántas personas son?». */
+export const RESPUESTAS_VISITANTE_FICTICIAS: readonly RespuestaRapida[] = [
+  ...RESPUESTAS_RAPIDAS,
+  { id: "somos-tres", etiqueta: "Somos 3", cuerpo: "Prueba: somos 3 personas (dato ficticio)." },
+];
+
+export function esRespuestaVisitanteFicticia(cuerpo: string): boolean {
+  return RESPUESTAS_VISITANTE_FICTICIAS.some((r) => r.cuerpo === cuerpo);
+}
+
+export const MENSAJE_VISITANTE_SOLO_RESPUESTAS_FIJAS =
+  "En este caso de prueba solo se envían respuestas fijas: el hilo lo puede leer otra persona en el panel de ejemplo.";
+
+/** La organización: todas dicen que es una prueba. */
 export interface RespuestaOrgFicticia {
   id: "visto" | "personas" | "sigue";
   cuerpo: string;

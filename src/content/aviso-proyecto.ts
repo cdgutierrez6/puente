@@ -38,3 +38,7 @@ export const CONVERSACION_DE_PRUEBA =
 /** Lo del formulario no se guarda; lo de la conversación sí. Se dice donde se escribe. */
 export const MENSAJES_SE_GUARDAN =
   "No escribas datos reales: los mensajes se guardan hasta el reinicio diario y los puede leer quien entre al panel de ejemplo.";
+
+/** Caso de un visitante: no hay caja de texto, así que no se le pide «no escribir». */
+export const MENSAJES_FIJOS_SE_GUARDAN =
+  "Los mensajes se guardan hasta el reinicio diario y los puede leer quien entre al panel de ejemplo.";

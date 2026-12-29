@@ -33,16 +33,5 @@ export const TEXTO_RESPUESTAS_FICTICIAS = {
   enviado: "Guardado en la conversación de prueba. Lo ve quien la abra en el panel de ejemplo.",
 } as const;
 
-export interface RespuestaRapida {
-  id: "sigo-igual" | "ya-no-necesito" | "cambio-algo";
-  /** Lo que dice el botón. */
-  etiqueta: string;
-  /** Lo que recibe la organización en la conversación (primera persona, como si lo escribiera la persona). */
-  cuerpo: string;
-}
-
-export const RESPUESTAS_RAPIDAS: readonly RespuestaRapida[] = [
-  { id: "sigo-igual", etiqueta: "Sigo igual", cuerpo: "Sigo igual: mi situación no ha cambiado." },
-  { id: "ya-no-necesito", etiqueta: "Ya no necesito ayuda", cuerpo: "Ya no necesito ayuda. Gracias." },
-  { id: "cambio-algo", etiqueta: "Cambió algo", cuerpo: "Algo cambió en mi situación." },
-];
+// Las frases viven en core: el servidor también las usa para admitirlas.
+export { RESPUESTAS_RAPIDAS, type RespuestaRapida } from "@/core/relay/respuestas-rapidas";

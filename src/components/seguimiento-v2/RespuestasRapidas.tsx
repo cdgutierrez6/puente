@@ -4,6 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Boton } from "@/components/ui";
 import { AVISO_RESPUESTA_DE_PRUEBA } from "@/core/demo/caso-ejemplo";
+import {
+  MENSAJE_VISITANTE_SOLO_RESPUESTAS_FIJAS,
+  RESPUESTAS_VISITANTE_FICTICIAS,
+} from "@/core/demo/respuestas-ficticias";
 import { enviarRespuestaRapida } from "./enviarRespuesta";
 import { RESPUESTAS_RAPIDAS, TEXTO_RESPUESTAS_FICTICIAS, TEXTO_RESPUESTAS_RAPIDAS } from "./textos";
 
@@ -18,22 +22,27 @@ export function RespuestasRapidas({
   sesionId,
   soloPrueba = false,
   ficticio = false,
+  soloFijas = false,
 }: {
   endpoint: string;
   sesionId: string;
   soloPrueba?: boolean;
   /** Sin datos reales: los textos no hablan de ninguna organización. */
   ficticio?: boolean;
+  /** Caso de un visitante: estos botones son la única forma de responder y se explica por qué. */
+  soloFijas?: boolean;
 }) {
   const router = useRouter();
   const [estado, setEstado] = useState<Estado>("reposo");
 
   const textos = ficticio ? TEXTO_RESPUESTAS_FICTICIAS : TEXTO_RESPUESTAS_RAPIDAS;
 
+  const respuestas = soloFijas ? RESPUESTAS_VISITANTE_FICTICIAS : RESPUESTAS_RAPIDAS;
+
   async function responder(indice: number) {
     if (soloPrueba) return setEstado("probado");
     setEstado("enviando");
-    const r = await enviarRespuestaRapida(endpoint, sesionId, RESPUESTAS_RAPIDAS[indice]);
+    const r = await enviarRespuestaRapida(endpoint, sesionId, respuestas[indice]);
     setEstado(r.ok ? "enviado" : "error");
     if (r.ok) router.refresh(); // vuelve a pedir el hilo para que se vea el mensaje nuevo
   }
@@ -43,8 +52,9 @@ export function RespuestasRapidas({
       <p className="text-sm font-semibold">{TEXTO_RESPUESTAS_RAPIDAS.titulo}</p>
       {/* La ayuda dice que se envía a la organización: en el ejemplo sería mentira. */}
       {!soloPrueba && <p className="text-sm text-gray-700">{textos.ayuda}</p>}
+      {soloFijas && <p className="text-sm text-gray-700">{MENSAJE_VISITANTE_SOLO_RESPUESTAS_FIJAS}</p>}
       <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        {RESPUESTAS_RAPIDAS.map((r, i) => (
+        {respuestas.map((r, i) => (
           <Boton key={r.id} variante="secundario" cargando={estado === "enviando"} onClick={() => responder(i)}>
             {r.etiqueta}
           </Boton>

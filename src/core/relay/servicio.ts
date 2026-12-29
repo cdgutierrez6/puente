@@ -13,7 +13,7 @@ import { prisma as prismaDefault } from "../../lib/db";
 import { log } from "../../lib/log";
 import { IDS_MENSAJES_CASO_EJEMPLO } from "../demo/constantes";
 import { esCasoDeVisitante } from "../demo/caso-visitante";
-import { esRespuestaOrgFicticia } from "../demo/respuestas-ficticias";
+import { esRespuestaOrgFicticia, esRespuestaVisitanteFicticia } from "../demo/respuestas-ficticias";
 import { problemasDeTextoLibreDemo } from "../demo/guardias";
 import { esPrivilegiado as rolEsPrivilegiado } from "../organizaciones/permisos";
 import { baseAutorizaPii } from "../privacy/consentimiento";
@@ -83,6 +83,14 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
    */
   function enDemo(): boolean {
     return (typeof deps.modo === "function" ? deps.modo() : (deps.modo ?? "demo")) === "demo";
+  }
+
+  /**
+   * DEMO y caso creado por un visitante: el hilo no admite texto libre en NINGÚN sentido (ADR-0010).
+   * Fuente única de la regla para ambos envíos y para lo que pintan las pantallas.
+   */
+  function soloRespuestasFijas(caso: Parameters<typeof esCasoDeVisitante>[0]): boolean {
+    return enDemo() && esCasoDeVisitante(caso);
   }
 
   function textoAdmisible(cuerpo: string, sesionId: string): boolean {
@@ -262,7 +270,7 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
 
       // DEMO: al caso de un visitante no se le escribe texto libre. Cualquiera entra al panel de
       // ejemplo, y podría hacerle creer que va ayuda en camino o insultarlo.
-      if (enDemo() && esCasoDeVisitante(session.caso) && !esRespuestaOrgFicticia(cuerpoOk)) {
+      if (soloRespuestasFijas(session.caso) && !esRespuestaOrgFicticia(cuerpoOk)) {
         return { ok: false, motivo: "SOLO_RESPUESTAS_DE_PRUEBA" };
       }
 
@@ -296,6 +304,10 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
       if (!v.vigente) return { ok: false, motivo: v.motivo };
 
       // Mismo orden que en la org: la víctima ya está autenticada y el hilo es suyo y vigente.
+      // Un visitante podría escribir su nombre o su salud, y lo leería cualquiera en el panel de ejemplo.
+      if (soloRespuestasFijas(session.caso) && !esRespuestaVisitanteFicticia(cuerpoOk)) {
+        return { ok: false, motivo: "SOLO_RESPUESTAS_DE_PRUEBA" };
+      }
       if (!textoAdmisible(cuerpoOk, sesionId)) return { ok: false, motivo: "DATOS_PERSONALES_EN_DEMO" };
 
       const mensajeId = await persistirYEntregar(session, "VICTIMA", null, "ORG", cuerpoOk);
@@ -315,7 +327,7 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
       const v = evaluarVigencia(ctxDeSesion(session), deps.ahora ?? new Date());
       if (!v.vigente) return { ok: false, motivo: v.motivo };
       const mensajes = await mensajesDe(db, cifrador, sesionId);
-      return { ok: true, mensajes, soloRespuestasDePrueba: enDemo() && esCasoDeVisitante(session.caso) };
+      return { ok: true, mensajes, soloRespuestasDePrueba: soloRespuestasFijas(session.caso) };
     },
 
     async listarHilosVictima({ casoId, soloSembrados = false }): Promise<HiloVictima[]> {
@@ -326,6 +338,9 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
       const caso = await db.caso.findUnique({
         where: { id: casoId },
         select: {
+          id: true,
+          incidenteId: true,
+          seguimientoTokenHash: true,
           piiPurgadoEn: true,
           baseLicitud: true,
           consentimiento: { select: { otorgadoEn: true, revocadoEn: true, expiraEn: true } },
@@ -351,6 +366,7 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
           sesionId: s.id,
           estado: s.estado,
           organizacion: s.organizacion?.nombre ?? null,
+          soloRespuestasDePrueba: soloRespuestasFijas(caso),
           mensajes: soloSembrados ? mensajes.filter((m) => IDS_MENSAJES_CASO_EJEMPLO.has(m.id)) : mensajes,
         });
       }

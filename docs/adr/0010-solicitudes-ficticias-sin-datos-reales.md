@@ -25,7 +25,8 @@ Guardas, todas en el servidor y con pruebas:
 | Rechaza nombre, teléfono, dirección, coordenadas, y teléfono, cédula, correo o dirección en el texto | `core/intake/demo.ts` | `servicio.demo.integration.test.ts` |
 | No crea la fila de contacto ni guarda el texto | `core/intake/servicio.ts` | ídem |
 | Solo en el simulacro de ejemplo, el único que borra el reinicio | ídem | ídem |
-| A un caso de visitante la organización solo le envía frases fijas | `core/relay/servicio.ts` | `servicio.visitante.integration.test.ts` |
+| En el hilo de un caso de visitante solo viajan frases fijas, en los dos sentidos | `core/relay/servicio.ts` | `servicio.visitante.integration.test.ts`, `api/seguimiento/.../route.visitante.integration.test.ts` |
+| La pantalla de ese caso no ofrece caja de texto (v1 y v2) | `app/seguimiento/[token]/page.tsx`, `SeguimientoV2.tsx` | `seguimiento-ficticio.test.ts` |
 | Aviso fijo de caso ficticio y de conversación de prueba en el seguimiento (v1 y v2) | `components/seguimiento/AvisosCasoFicticio.tsx` | `seguimiento-ficticio.test.ts` |
 | Máximo 200 solicitudes ficticias al día entre todos | `api/solicitudes/route.ts` | `route.demo.test.ts` |
 | Sin IA: triaje por reglas en el propio servidor | ídem | ídem |
@@ -40,20 +41,31 @@ Guardas, todas en el servidor y con pruebas:
 - Geografía completa cargada (`npm run seed:geo`, [DEPLOY](../DEPLOY.md)). El seed de ejemplo solo trae 8
   municipios: sin la carga, elegir cualquier otro responde «El municipio indicado no existe».
 
-## Riesgo: un anónimo escribiendo a otro como si fuera ayuda
+## Riesgo: texto libre de un anónimo que lee otro
 
 Cualquiera entra al panel de ejemplo con un clic y puede tomar el caso que dejó otro visitante. Con texto
-libre podría escribirle «vamos para allá» o insultarlo: el lint solo frena enlaces y cobros. Por eso, a un
-caso de visitante la organización solo puede enviarle las frases de `core/demo/respuestas-ficticias.ts`
-(se comprueba en el servidor) y la conversación lleva un aviso fijo. Lo que sigue abierto: el visitante
-sí escribe texto libre hacia el panel, y en el caso de ejemplo sembrado (enlace conocido) cualquiera lee
-y escribe, como antes de este ADR.
+libre, la organización podría escribirle «vamos para allá» o insultarlo, y la persona podría escribir su
+nombre o su salud (se reprodujo: «Soy Fulano de Tal y tengo diabetes» se aceptaba y quedaba en claro; el
+detector no reconoce nombres ni diagnósticos). Por eso el hilo de un caso de visitante
+(`core/demo/caso-visitante.ts`) solo admite las frases de `core/demo/respuestas-ficticias.ts`, en los dos
+sentidos, comprobado en el servidor, y las pantallas no ofrecen caja de texto. Contrapartida: quien
+prueba no puede conversar libremente en su propio caso.
+
+### Lo que sigue abierto
+
+- **El caso de ejemplo sembrado** (enlace conocido) admite texto libre en los dos sentidos, como antes de
+  este ADR: lo que se escriba lo lee cualquiera con ese enlace o en el panel.
+- **Otros casos sembrados:** en el panel de ejemplo, quien toma uno puede escribir texto libre en su hilo y
+  lo lee quien entre después (todos comparten la cuenta de coordinador). Cerrarlo quitaría algo que ya
+  existía antes de este ADR; decide el dueño.
+- **Nota al liberar un caso** (`notas` en `liberarConResultado`): ninguna pantalla la pide ni la muestra,
+  pero una petición armada a mano puede guardarla en `reclamo.notasLiberacion` hasta el reinicio.
 
 ## Límites conocidos
 
 - El detector de datos personales es heurístico: un nombre o un número en palabras no se reconocen. El texto
-  de la solicitud no se guarda, pero sí viaja al servidor. Los mensajes del hilo sí se guardan (con el mismo
-  detector) hasta el reinicio.
+  de la solicitud no se guarda, pero sí viaja al servidor. Los mensajes del hilo sí se guardan hasta el
+  reinicio: en casos de visitantes solo frases fijas; en los sembrados, texto libre con el mismo detector.
 - Quien entra al panel de ejemplo ve los casos que dejaron otros visitantes (categorías, municipio y
   número de personas).
 - Las guardas comprueban que el reinicio está **configurado**, no que se esté ejecutando.

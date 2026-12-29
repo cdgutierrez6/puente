@@ -13,6 +13,7 @@ import { HoraRelativa } from "@/components/seguimiento/HoraRelativa";
 import { ActualizarSeguimiento } from "@/components/seguimiento/ActualizarSeguimiento";
 import { AvisoSinNotificaciones } from "@/components/seguimiento/AvisoSinNotificaciones";
 import { AvisoCasoFicticio, AvisoConversacionDePrueba, PrioridadDelCaso } from "@/components/seguimiento/AvisosCasoFicticio";
+import { RespuestasRapidas } from "@/components/seguimiento-v2/RespuestasRapidas";
 import { SeguimientoV2 } from "@/components/seguimiento-v2";
 import { esUiV2 } from "@/lib/ui-version";
 import { TEXTO_SEGUIMIENTO } from "@/components/seguimiento-v2/textos";
@@ -117,7 +118,7 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
               {h.organizacion ?? "Un equipo de ayuda"}
               {h.estado !== "ABIERTA" ? " · conversación cerrada" : ""}
             </h2>
-            {ficticio && <AvisoConversacionDePrueba />}
+            {ficticio && <AvisoConversacionDePrueba soloFijas={h.soloRespuestasDePrueba} />}
             <ul className="mt-3 space-y-2">
               {h.mensajes.map((m) => {
                 const mio = m.emisor === "VICTIMA";
@@ -145,7 +146,11 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
             {h.estado === "ABIERTA" && (
               <>
                 {soloLectura && <p className="mt-3 text-sm text-gray-700">{AVISO_EJEMPLO_SOLO_LECTURA}</p>}
-                <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloLectura} />
+                {h.soloRespuestasDePrueba ? (
+                  <RespuestasRapidas endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} ficticio soloFijas />
+                ) : (
+                  <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloLectura} />
+                )}
               </>
             )}
           </div>

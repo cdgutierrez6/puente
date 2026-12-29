@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-const modo = vi.hoisted(() => ({ demo: true, v2: false, prioridad: "ALTO", verificado: "VERIFICADO" }));
+const modo = vi.hoisted(() => ({ demo: true, v2: false, prioridad: "ALTO", verificado: "VERIFICADO", soloFijas: false }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: () => {} }),
@@ -24,12 +24,14 @@ vi.mock("@/lib/relay", () => ({
         sesionId: "s1",
         estado: "ABIERTA",
         organizacion: "Cruz de ejemplo",
+        soloRespuestasDePrueba: modo.soloFijas,
         mensajes: [{ id: "m1", emisor: "ORG", cuerpo: "Hola", creadoEn: new Date("2026-01-01T10:00:00Z") }],
       },
     ],
   },
 }));
 
+import { RESPUESTAS_VISITANTE_FICTICIAS } from "@/core/demo/respuestas-ficticias";
 import SeguimientoPage from "../[token]/page";
 
 const pintar = async () =>
@@ -64,6 +66,22 @@ describe.each([
     expect(html.indexOf('href="tel:123"')).toBeLessThan(html.indexOf("Caso ficticio"));
     expect(html.indexOf("Caso ficticio")).toBeLessThan(html.indexOf("Prioridad"));
     for (const frase of PROMETE_RESPUESTA) expect(html).not.toMatch(frase);
+  });
+
+  it("caso de un visitante: solo botones de respuesta fija, sin caja de texto", async () => {
+    Object.assign(modo, { demo: true, v2, soloFijas: true });
+    const html = await pintar();
+    modo.soloFijas = false;
+    expect(html).not.toContain("<textarea");
+    for (const { etiqueta } of RESPUESTAS_VISITANTE_FICTICIAS) expect(html).toContain(etiqueta);
+    expect(html).toContain("solo se envían respuestas fijas");
+    expect(html).toContain("Los mensajes se guardan hasta el reinicio diario");
+    expect(html).not.toContain("No escribas datos reales");
+  });
+
+  it("caso de ejemplo sembrado: conserva la caja de texto", async () => {
+    Object.assign(modo, { demo: true, v2 });
+    expect(await pintar()).toContain("<textarea");
   });
 
   it("con datos reales no aparece nada de esto y el texto de siempre sigue", async () => {

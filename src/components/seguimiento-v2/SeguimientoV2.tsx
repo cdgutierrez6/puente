@@ -71,7 +71,7 @@ export function SeguimientoV2({ token, caso, hilos, ahoraIso, soloPrueba = false
               {h.organizacion ?? "Un equipo de ayuda"}
               {h.estado !== "ABIERTA" ? " · conversación cerrada" : ""}
             </h3>
-            {sinDatosReales && <AvisoConversacionDePrueba />}
+            {sinDatosReales && <AvisoConversacionDePrueba soloFijas={h.soloRespuestasDePrueba} />}
             <ul className="mt-3 space-y-2">
               {h.mensajes.map((m) => {
                 const mio = m.emisor === "VICTIMA";
@@ -93,8 +93,10 @@ export function SeguimientoV2({ token, caso, hilos, ahoraIso, soloPrueba = false
             {h.estado === "ABIERTA" && (
               <>
                 {soloPrueba && <p className="mt-3 text-sm text-gray-700">{AVISO_EJEMPLO_SOLO_LECTURA}</p>}
-                <RespuestasRapidas endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloPrueba} ficticio={sinDatosReales} />
-                <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloPrueba} />
+                <RespuestasRapidas endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloPrueba} ficticio={sinDatosReales} soloFijas={h.soloRespuestasDePrueba} />
+                {!h.soloRespuestasDePrueba && (
+                  <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloPrueba} />
+                )}
               </>
             )}
           </div>

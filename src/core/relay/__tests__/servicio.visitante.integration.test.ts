@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import { PrismaClient } from "@prisma/client";
 import { crearServicioRelay } from "../servicio";
 import { ID_CASO_EJEMPLO, ID_INCIDENTE_DEMO } from "../../demo/constantes";
-import { RESPUESTAS_ORG_FICTICIAS } from "../../demo/respuestas-ficticias";
+import { RESPUESTAS_ORG_FICTICIAS, RESPUESTAS_VISITANTE_FICTICIAS } from "../../demo/respuestas-ficticias";
 import { hashToken, generarToken } from "../../../lib/token";
 
 /**
@@ -96,9 +96,32 @@ describe("relay sin datos reales: casos creados por visitantes", () => {
     }
   });
 
+  const casoDe = async (sesionId: string) =>
+    (await prisma.relaySession.findUniqueOrThrow({ where: { id: sesionId }, select: { casoId: true } })).casoId;
+
+  it("rechaza el texto libre del visitante (nombre, salud) y no lo guarda", async () => {
+    const sesionId = await hilo(hashToken(generarToken()));
+    const casoId = await casoDe(sesionId);
+    const r = await demo().enviarMensajeVictima({ casoId, sesionId, cuerpo: "Soy Fulano de Tal y tengo diabetes" });
+    expect(r).toMatchObject({ ok: false, motivo: "SOLO_RESPUESTAS_DE_PRUEBA" });
+    expect(await prisma.relayMessage.count({ where: { sessionId: sesionId } })).toBe(0);
+    expect(await demo().listarHilosVictima({ casoId })).toMatchObject([{ soloRespuestasDePrueba: true }]);
+  });
+
+  it("acepta las respuestas fijas del visitante", async () => {
+    const sesionId = await hilo(hashToken(generarToken()));
+    const casoId = await casoDe(sesionId);
+    for (const { cuerpo } of RESPUESTAS_VISITANTE_FICTICIAS) {
+      expect(await demo().enviarMensajeVictima({ casoId, sesionId, cuerpo })).toMatchObject({ ok: true });
+    }
+  });
+
   it("el caso de ejemplo sembrado (enlace público conocido) conserva el texto libre", async () => {
     await prisma.caso.deleteMany({ where: { id: ID_CASO_EJEMPLO } });
     const sesionId = await hilo(hashToken(generarToken()), ID_CASO_EJEMPLO);
     expect(await demo().enviarMensajeOrg({ sesionId, usuario, cuerpo: "Texto libre de ejemplo" })).toMatchObject({ ok: true });
+    const casoId = ID_CASO_EJEMPLO;
+    expect(await demo().enviarMensajeVictima({ casoId, sesionId, cuerpo: "Respuesta libre de ejemplo" })).toMatchObject({ ok: true });
+    expect(await demo().listarHilosVictima({ casoId })).toMatchObject([{ soloRespuestasDePrueba: false }]);
   });
 });

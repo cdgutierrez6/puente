@@ -59,7 +59,7 @@ export type MotivoRelay =
   | "MENSAJE_BLOQUEADO"
   /** DEMO: el texto parece un teléfono, cédula, correo o dirección; no se guarda (ver core/demo/guardias). */
   | "DATOS_PERSONALES_EN_DEMO"
-  /** DEMO: el caso lo creó un visitante y la org solo puede enviar las respuestas de prueba (ADR-0010). */
+  /** DEMO: el caso lo creó un visitante y su hilo solo admite respuestas fijas, en ambos sentidos (ADR-0010). */
   | "SOLO_RESPUESTAS_DE_PRUEBA";
 
 export interface HiloAbierto {
@@ -85,6 +85,8 @@ export interface HiloVictima {
   sesionId: string;
   estado: RelayEstado;
   organizacion: string | null;
+  /** DEMO, caso de un visitante: solo admite respuestas fijas; la pantalla no ofrece texto libre. */
+  soloRespuestasDePrueba: boolean;
   mensajes: MensajeRelay[];
 }
 
