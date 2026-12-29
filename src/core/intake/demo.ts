@@ -53,7 +53,7 @@ export function problemasDeTexto(campo: string, valor: string | undefined): Prob
   if (!valor) return [];
   return DETECTORES_TEXTO.filter((d) => d.patron.test(valor)).map((d) => ({
     campo,
-    mensaje: `El texto parece contener ${d.que}. En la demostración no se aceptan datos personales.`,
+    mensaje: `El texto parece contener ${d.que}. Aquí no se aceptan datos personales.`,
   }));
 }
 
@@ -61,13 +61,13 @@ export function problemasDeTexto(campo: string, valor: string | undefined): Prob
 function problemasDeCamposPersonales(input: EntradaSolicitud): ProblemaDemo[] {
   const c = input.contacto;
   const problemas: ProblemaDemo[] = [];
-  if (c?.nombre) problemas.push({ campo: "contacto.nombre", mensaje: "No ingreses nombres reales en la demostración." });
-  if (c?.telefono) problemas.push({ campo: "contacto.telefono", mensaje: "No ingreses teléfonos reales en la demostración." });
+  if (c?.nombre) problemas.push({ campo: "contacto.nombre", mensaje: "No escribas nombres reales: usa solo datos ficticios." });
+  if (c?.telefono) problemas.push({ campo: "contacto.telefono", mensaje: "No escribas teléfonos reales: usa solo datos ficticios." });
   if (c?.direccionExacta) {
-    problemas.push({ campo: "contacto.direccionExacta", mensaje: "No ingreses direcciones reales en la demostración." });
+    problemas.push({ campo: "contacto.direccionExacta", mensaje: "No escribas direcciones reales: usa solo datos ficticios." });
   }
   if (input.latExacta != null || input.lngExacta != null) {
-    problemas.push({ campo: "latExacta", mensaje: "No se aceptan coordenadas exactas en la demostración." });
+    problemas.push({ campo: "latExacta", mensaje: "No se aceptan coordenadas exactas: aquí no hay datos reales." });
   }
   return problemas;
 }
@@ -82,19 +82,18 @@ export function problemasDeSolicitudDemo(input: EntradaSolicitud): ProblemaDemo[
 }
 
 export const MENSAJE_DATOS_EN_DEMO =
-  "Esta es una versión de demostración: no se aceptan datos personales (nombre, teléfono, dirección, " +
+  "Proyecto sin datos reales: no se aceptan datos personales (nombre, teléfono, dirección, " +
   "coordenadas exactas, cédula ni correo). Quítalos y vuelve a enviar. " +
   LLAMA_AL_NUMERO_LOCAL;
 
 /**
- * Decisión de Cristian (R3.0): en demo NO se crea ninguna solicitud, ni por el formulario v1 ni por un
- * POST directo. Un visitante que "pide ayuda" en una demo pública no debe dejar rastro ni creer que
- * alguien lo atenderá. Código estable (mismo estilo que REGISTRO_NO_DISPONIBLE_EN_DEMO) para que el
+ * Respuesta cuando el envío de ejemplo está APAGADO (ver `recibeSolicitudesDeEjemplo`): la instalación
+ * sin datos reales no puede garantizar el borrado diario, así que no crea nada (ADR-0010). Código estable (mismo estilo que REGISTRO_NO_DISPONIBLE_EN_DEMO) para que el
  * cliente y los tests no dependan del texto.
  */
 export const CODIGO_SOLICITUD_NO_DISPONIBLE_EN_DEMO = "SOLICITUD_NO_DISPONIBLE_EN_DEMO";
 
 export const MENSAJE_SOLICITUD_NO_DISPONIBLE_EN_DEMO =
-  "Esto es una demo: no se guarda nada y nadie va a atender esta solicitud. " +
+  "Aquí no se están recibiendo solicitudes ficticias: no se guarda nada y nadie va a atender esta solicitud. " +
   `${TEXTO_NO_REGISTRADA} ` +
   LLAMA_AL_NUMERO_LOCAL;

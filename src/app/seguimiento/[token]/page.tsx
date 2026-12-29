@@ -14,6 +14,8 @@ import { ActualizarSeguimiento } from "@/components/seguimiento/ActualizarSeguim
 import { AvisoSinNotificaciones } from "@/components/seguimiento/AvisoSinNotificaciones";
 import { SeguimientoV2 } from "@/components/seguimiento-v2";
 import { esUiV2 } from "@/lib/ui-version";
+import { TEXTO_SEGUIMIENTO } from "@/components/seguimiento-v2/textos";
+import { esModoDemo } from "@/lib/modo";
 
 export const dynamic = "force-dynamic";
 
@@ -88,7 +90,7 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
   const ahoraIso = new Date().toISOString();
 
   // v2 (PUENTE_UI): misma carga de datos y mismo límite de uso; solo cambia la pantalla.
-  if (esUiV2()) return <SeguimientoV2 token={token} caso={caso} hilos={hilos} ahoraIso={ahoraIso} soloPrueba={soloLectura} />;
+  if (esUiV2()) return <SeguimientoV2 token={token} caso={caso} hilos={hilos} ahoraIso={ahoraIso} soloPrueba={soloLectura} sinDatosReales={esModoDemo()} />;
 
   return (
     <main id="contenido" className="mx-auto max-w-md px-5 py-8">
@@ -107,8 +109,9 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
       <section className="mt-6 space-y-6">
         {hilos.length === 0 && (
           <div className="rounded-xl border border-dashed p-5 text-sm text-gray-600">
-            Todavía ninguna organización ha abierto una conversación contigo. Cuando alguien tome tu
-            caso, podrás hablar con ellos aquí — sin compartir tu número de teléfono.
+            {esModoDemo()
+              ? TEXTO_SEGUIMIENTO.hilosVacioFicticio
+              : "Todavía ninguna organización ha abierto una conversación contigo. Cuando alguien tome tu caso, podrás hablar con ellos aquí — sin compartir tu número de teléfono."}
           </div>
         )}
 

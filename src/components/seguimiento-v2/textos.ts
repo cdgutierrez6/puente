@@ -9,6 +9,9 @@ export const TEXTO_SEGUIMIENTO = {
   sinTiempos: "Puente no puede decirte cuándo te van a responder.",
   hilosVacio:
     "Todavía ninguna organización ha abierto una conversación contigo. Cuando alguien tome tu caso, podrás hablar con ellos aquí, sin compartir tu número de teléfono.",
+  /** Sin datos reales: nadie va a tomar el caso; quien prueba puede hacerlo desde el panel. */
+  hilosVacioFicticio:
+    "Este caso es ficticio y nadie va a responder. Para ver la conversación, entra al panel de ejemplo y tómalo tú.",
   sinMensajes: "Sin mensajes todavía.",
   peligroAhora: "Si el peligro es ahora, llama de una vez:",
   nuncaDinero: "Puente nunca te pedirá dinero ni datos de pago.",

@@ -6,6 +6,8 @@
  * (invariante 3 del juez). Quien añada una frase aquí queda cubierto sin acordarse de nada.
  */
 
+import { CASILLA_DATOS_FICTICIOS, ROTULO_PROYECTO } from "../../content/aviso-proyecto";
+
 export const TEXTO_WIZARD = {
   titulo: "Pedir ayuda",
   intro: "Elige con toques. Casi no tienes que escribir.",
@@ -78,7 +80,7 @@ export const TEXTO_REVISION = {
     "Autorizo el uso de mis datos únicamente para coordinar esta ayuda, incluido su procesamiento por un servicio automatizado (IA) para clasificar la solicitud (Ley 1581 de 2012).",
   detalleEtiqueta: "¿Algo más que quieras contar? (opcional)",
   detalleAyuda: "Por ejemplo, qué falta o cómo llegar. No escribas números de documento ni claves.",
-  detalleAyudaDemo: "Es una demostración: no escribas datos reales. No se envía nada.",
+  detalleAyudaDemo: "Usa datos ficticios. Lo que escribas no se guarda.",
   sinConsentimiento: "Marca la casilla para poder enviar tu solicitud.",
   alcance: "Un coordinador humano revisará tu solicitud. Puente no puede asegurar que alguien te responda.",
   llamaPrimero: "Si el peligro es ahora, llama primero a la línea de emergencias.",
@@ -95,12 +97,18 @@ export const TEXTO_FUERA_DE_COLOMBIA_WIZARD = {
 } as const;
 
 export const TEXTO_DEMO = {
-  aviso: "Esto es una demostración: no escribas datos reales.",
+  /** Título del aviso dentro de /solicitar. */
+  rotulo: ROTULO_PROYECTO,
+  aviso: "Si es una emergencia, llama primero. Aquí nadie va a responder: usa datos ficticios.",
   titulo: "Así se vería tu solicitud",
-  /** Invariante 1: en demo no se guarda nada. Se dice sin rodeos. */
-  nadaSeGuardo: "No se guardó nada: en la demostración este asistente no crea ningún caso.",
+  /** Pantalla final cuando el envío de ejemplo está apagado: no se guarda nada y se dice sin rodeos. */
+  nadaSeGuardo: "No se guardó nada: aquí no se están recibiendo solicitudes ficticias.",
   nadieVa: "Nadie irá a ayudarte. En una emergencia de verdad, llama a la línea de emergencias.",
-  sinUbicacionNiTelefono: "En la demostración no se pide teléfono ni ubicación.",
+  sinUbicacionNiTelefono: "No se pide nombre, teléfono, dirección ni ubicación. Lo que escribas no se guarda.",
+  /** Reemplaza a `TEXTO_REVISION.alcance`: sin datos reales no hay coordinador que lea nada. */
+  alcance: "Es una prueba con datos ficticios: ningún equipo de ayuda la recibe.",
+  casilla: CASILLA_DATOS_FICTICIOS,
+  sinCasilla: "Marca la casilla para poder enviar.",
   verOtra: "Probar de nuevo",
 } as const;
 

@@ -3,7 +3,7 @@ import { registrarSolicitud, IntakeError, type CodigoIntake } from "@/core/intak
 import { consumirLimite, respuestaLimite } from "@/lib/ratelimit";
 import { log } from "@/lib/log";
 import { ipDe } from "@/lib/ip";
-import { esModoDemo } from "@/lib/modo";
+import { esModoDemo, recibeSolicitudesDeEjemplo } from "@/lib/modo";
 import {
   CODIGO_SOLICITUD_NO_DISPONIBLE_EN_DEMO,
   MENSAJE_SOLICITUD_NO_DISPONIBLE_EN_DEMO,
@@ -33,9 +33,10 @@ const STATUS_POR_CODIGO: Record<CodigoIntake, number> = {
 };
 
 export async function POST(req: Request) {
-  // DEMO: no se crea nada (decisión R3.0). Va PRIMERO —antes del límite, del cuerpo y de la base— para
-  // que ni siquiera se lea lo que escribió el visitante. Lo fija route.demo.test.ts.
-  if (esModoDemo()) {
+  // SIN DATOS REALES y sin reinicio diario configurado: no se crea nada. Va PRIMERO —antes del límite,
+  // del cuerpo y de la base— para que ni siquiera se lea lo escrito. Con el reinicio configurado se
+  // reciben solicitudes ficticias y las guardas viven en el servicio (ADR-0010; route.demo.test.ts).
+  if (esModoDemo() && !recibeSolicitudesDeEjemplo()) {
     return Response.json(
       { error: MENSAJE_SOLICITUD_NO_DISPONIBLE_EN_DEMO, codigo: CODIGO_SOLICITUD_NO_DISPONIBLE_EN_DEMO },
       { status: 403 },

@@ -16,6 +16,16 @@ export function esModoDemo(): boolean {
   return modoActual() === "demo";
 }
 
+/**
+ * ¿Se reciben solicitudes FICTICIAS desde el sitio público? (ADR-0010). Solo sin datos reales y solo si
+ * el reinicio diario, que borra lo que dejan los visitantes, puede correr: necesita CRON_SECRET (lo
+ * autoriza) y DEMO_COORD_PASSWORD (vuelve a sembrar). Sin alguna de las dos, no se crea nada.
+ */
+export function recibeSolicitudesDeEjemplo(): boolean {
+  const env = getServerEnv();
+  return env.PUENTE_MODO === "demo" && Boolean(env.CRON_SECRET && env.DEMO_COORD_PASSWORD);
+}
+
 /** true en piloto y producción: el sistema puede recibir datos de personas reales. */
 export function recibeDatosReales(): boolean {
   return !esModoDemo();

@@ -118,7 +118,7 @@ export const CODIGO_SOLICITUD_NO_DISPONIBLE_EN_DEMO = "SOLICITUD_NO_DISPONIBLE_E
 
 /** Aviso de respaldo si el cuerpo del 403 viniera sin mensaje legible. Sin número: la demo no sabe el país. */
 export const MENSAJE_DEMO_NO_REGISTRA =
-  "Esto es una demo: no se guarda nada y nadie va a atender esta solicitud. Si es una emergencia real, llama al número local de emergencias.";
+  "Aquí no se están recibiendo solicitudes ficticias: no se guarda nada y nadie va a atender esta solicitud. Si es una emergencia real, llama al número local de emergencias.";
 
 export function errorDeRed(): ErrorEnvio {
   return { general: MENSAJE_NO_SE_ENVIO, campos: {}, reintentable: true, renovarClave: false };

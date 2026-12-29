@@ -103,6 +103,19 @@ describe("registrarSolicitud — modo demo", () => {
     realId = "";
   });
 
+  it("no guarda el texto del visitante (ni un nombre, que el detector no reconoce) y rotula el caso como ejemplo", async () => {
+    const res = await registrarSolicitud(entrada("Soy Zutanita Perengana y necesitamos agua junto al puente azul"), {
+      prisma,
+      modo: "demo",
+    });
+    const caso = await prisma.caso.findUniqueOrThrow({
+      where: { id: res.casoId },
+      include: { contacto: true, items: true, consentimiento: true },
+    });
+    expect(JSON.stringify(caso)).not.toMatch(/Zutanita|Perengana|puente azul/i);
+    expect(caso.resumenPublico).toMatch(/^\[Ejemplo\] /);
+  });
+
   it("en piloto el comportamiento NO cambia: persiste contacto y texto original", async () => {
     const res = await registrarSolicitud(
       entrada("Llamar a Ana al 3001234567", { contacto: { telefono: "3001234567" } }),

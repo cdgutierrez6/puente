@@ -19,6 +19,8 @@ interface Props {
   ahoraIso: string;
   /** Caso de ejemplo público: las respuestas se prueban en el navegador y no se envían. */
   soloPrueba?: boolean;
+  /** Instalación sin datos reales (PUENTE_MODO=demo). */
+  sinDatosReales?: boolean;
 }
 
 /**
@@ -26,7 +28,7 @@ interface Props {
  * estado, las respuestas rápidas por botones y el número de emergencia a la vista.
  * Aquí NO hay patrocinio ni donaciones ni promesas de tiempo (invariantes del proyecto).
  */
-export function SeguimientoV2({ token, caso, hilos, ahoraIso, soloPrueba = false }: Props) {
+export function SeguimientoV2({ token, caso, hilos, ahoraIso, soloPrueba = false, sinDatosReales = false }: Props) {
   const entradaEstado = { estadoVerificacion: caso.estadoVerificacion, cantidadHilos: hilos.length };
   return (
     <main id="contenido" className="mx-auto w-full max-w-xl px-4 py-8 sm:px-6">
@@ -51,7 +53,9 @@ export function SeguimientoV2({ token, caso, hilos, ahoraIso, soloPrueba = false
           Conversación segura <span className="text-base font-normal">(tu teléfono no se comparte)</span>
         </h2>
         {hilos.length === 0 && (
-          <div className="rounded-xl border border-dashed p-5 text-base text-gray-700">{TEXTO_SEGUIMIENTO.hilosVacio}</div>
+          <div className="rounded-xl border border-dashed p-5 text-base text-gray-700">
+            {sinDatosReales ? TEXTO_SEGUIMIENTO.hilosVacioFicticio : TEXTO_SEGUIMIENTO.hilosVacio}
+          </div>
         )}
         {hilos.map((h) => (
           <div key={h.sesionId} className="rounded-xl border p-4">

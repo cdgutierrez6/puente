@@ -2,6 +2,7 @@
 
 import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { CASILLA_DATOS_FICTICIOS, NADIE_RESPONDE, ROTULO_PROYECTO } from "@/content/aviso-proyecto";
 import { CLAVE_SEGUIMIENTO, CLAVE_ULTIMO_CASO } from "@/lib/almacen-seguimiento";
 import { ConfirmacionDemo } from "../solicitar-v2/ConfirmacionDemo";
 import { esDeOtroDepartamento } from "./municipios";
@@ -54,11 +55,14 @@ const suscribirNada = () => () => {};
 export function FormularioSolicitud({
   modoDemo,
   sinGuardar: sinGuardarPedido = false,
+  enviaEjemplo = false,
   lugar,
   antesDelTitulo,
 }: {
   modoDemo: boolean;
   sinGuardar?: boolean;
+  /** Sin datos reales, pero el servidor SÍ recibe solicitudes ficticias (lo decide `recibeSolicitudesDeEjemplo`). */
+  enviaEjemplo?: boolean;
   /**
    * Solo v2 (sin él, la v1 no cambia): añade país y departamento, y deja el botón de envío al final en
    * vez de fijo (fijo quedaba bajo la barra inferior). Con `fueraDeColombia` el formulario se oculta
@@ -69,12 +73,12 @@ export function FormularioSolicitud({
   antesDelTitulo?: React.ReactNode;
 }) {
   // Dos garantías distintas, a propósito:
-  //  - `bloqueaEnvio`: en demo NUNCA se crea nada en el servidor (R3.0). El servidor también lo
-  //    rechaza con 403; esto evita ni intentarlo.
+  //  - `bloqueaEnvio`: sin datos reales y con el envío de ejemplo apagado no se crea nada en el
+  //    servidor (también lo rechaza con 403; esto evita ni intentarlo).
   //  - `sinBorrador`: no tocar el borrador del navegador. Solo lo pide la v2 (`sinGuardar`). En
   //    la v1 el borrador se conserva también en demo: vive solo en el dispositivo de quien
   //    escribe, no es una escritura en Puente, y quitarlo sería perder algo que ya funcionaba.
-  const bloqueaEnvio = sinGuardarPedido || modoDemo;
+  const bloqueaEnvio = (sinGuardarPedido || modoDemo) && !enviaEjemplo;
   const sinBorrador = sinGuardarPedido;
   const [soloDemostracion, setSoloDemostracion] = useState(false);
   const { municipios, estado: estadoMunicipios, reintentar: reintentarMunicipios } = useMunicipios(lugar ? "geo" : "api");
@@ -255,7 +259,9 @@ export function FormularioSolicitud({
     <main id="contenido" className="mx-auto max-w-md px-5 py-8">
       {antesDelTitulo}
       <h1 className="text-2xl font-bold tracking-tight">Pedir ayuda</h1>
-      <p className="mt-1 text-sm text-gray-700">Cuéntanos qué necesitas. Es rápido y funciona con poca señal.</p>
+      <p className="mt-1 text-sm text-gray-700">
+        {modoDemo ? NADIE_RESPONDE : "Cuéntanos qué necesitas. Es rápido y funciona con poca señal."}
+      </p>
 
       {borradorRestaurado && (
         <div role="status" className="mt-4 flex flex-wrap items-center gap-2 rounded-lg bg-sky-50 p-3 text-sm text-sky-900">
@@ -365,12 +371,12 @@ export function FormularioSolicitud({
 
         {modoDemo ? (
           <div role="note" className="rounded-lg border border-amber-500 bg-amber-50 p-3 text-sm text-amber-950">
-            <p className="font-semibold">Esto es una demo: no se guarda nada.</p>
-            <p className="mt-1">Nadie va a atender lo que escribas. Si es una emergencia real, llama al <EnlaceEmergenciaDelLugar className="underline" />.</p>
-            <p className="mt-1 font-semibold">Demostración: no ingreses datos reales.</p>
+            <p className="font-semibold">Si es una emergencia real, llama primero al <EnlaceEmergenciaDelLugar className="underline" />.</p>
+            <p className="mt-1">{ROTULO_PROYECTO}. {NADIE_RESPONDE}</p>
+            <p className="mt-1 font-semibold">Usa solo datos ficticios.</p>
             <p className="mt-1">
-              Por eso no te pedimos nombre, teléfono, dirección ni ubicación. Tampoco los escribas en el
-              mensaje.
+              No te pedimos nombre, teléfono, dirección ni ubicación. Tampoco los escribas en el
+              mensaje: el texto no se guarda.
             </p>
           </div>
         ) : (
@@ -451,7 +457,7 @@ export function FormularioSolicitud({
               />
               <span>
                 {modoDemo
-                  ? "Entiendo que es una demostración y que no estoy enviando datos reales."
+                  ? CASILLA_DATOS_FICTICIOS
                   : "Autorizo el uso de mis datos únicamente para coordinar esta ayuda, incluido su procesamiento por un servicio automatizado (IA) para clasificar la solicitud (Ley 1581 de 2012)."}
               </span>
             </label>
@@ -488,7 +494,7 @@ export function FormularioSolicitud({
             disabled={enviando}
             className="min-h-14 w-full rounded-lg bg-red-700 p-4 text-base font-semibold text-white disabled:opacity-70"
           >
-            {enviando ? "Enviando…" : modoDemo ? "Probar la demo" : "Enviar solicitud"}
+            {enviando ? "Enviando…" : modoDemo ? "Enviar con datos ficticios" : "Enviar solicitud"}
           </button>
           <p role="status" aria-live="polite" className="sr-only">
             {enviando ? "Enviando tu solicitud…" : ""}
