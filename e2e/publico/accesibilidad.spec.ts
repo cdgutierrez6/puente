@@ -28,7 +28,7 @@ test.describe("axe en estados que cambian el DOM", () => {
 
   test("/solicitar con errores de validación visibles", async ({ page }, info) => {
     await irA(page, "/solicitar");
-    await page.getByRole("button", { name: "Probar la demo" }).click();
+    await page.getByRole("button", { name: "Enviar con datos ficticios" }).click();
     await page.locator("#texto-error").waitFor();
     await expectAccesible(page, info);
   });

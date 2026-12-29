@@ -29,6 +29,12 @@ Guardas, todas en el servidor y con pruebas:
 | Reinicio diario | `/api/cron/reinicio-demo` | `reinicio-nocturno.test.ts` |
 | 20 solicitudes por IP cada 5 minutos, falla cerrado | `api/solicitudes/route.ts` | `route.demo.test.ts` |
 
+## Requisitos del despliegue
+
+- `CRON_SECRET` y `DEMO_COORD_PASSWORD` definidas (sin ellas no se guarda nada).
+- Geografía completa cargada (`npm run seed:geo`, [DEPLOY](../DEPLOY.md)). El seed de ejemplo solo trae 8
+  municipios: sin la carga, elegir cualquier otro responde «El municipio indicado no existe».
+
 ## Límites conocidos
 
 - El detector de datos personales es heurístico: un nombre escrito en el texto libre no se reconoce. No se

@@ -13,7 +13,7 @@ import type { Page } from "@playwright/test";
  */
 const ENLACES_GLOBALES = [
   (p: Page) => p.getByRole("region", { name: "Aviso de seguridad" }).locator('a[href^="tel:"]'),
-  (p: Page) => p.getByRole("region", { name: "Aviso de versión de demostración" }).locator('a[href^="tel:"]'),
+  (p: Page) => p.getByRole("region", { name: "Aviso: proyecto sin datos reales" }).locator('a[href^="tel:"]'),
   // CSS y no getByRole: en escritorio la barra tiene `display:none` y el árbol de accesibilidad la omite.
   (p: Page) => p.locator('nav[aria-label="Acciones rápidas"] a[href^="tel:"]'),
 ];

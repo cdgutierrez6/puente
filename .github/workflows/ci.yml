@@ -200,6 +200,10 @@ jobs:
           echo "::add-mask::$demo_password"
           echo "AUTH_SECRET=$auth_secret" >> "$GITHUB_ENV"
           echo "DEMO_COORD_PASSWORD=$demo_password" >> "$GITHUB_ENV"
+          # Con CRON_SECRET y la contraseña, el sitio recibe solicitudes ficticias (ADR-0010).
+          cron_secret="$(openssl rand -hex 32)"
+          echo "::add-mask::$cron_secret"
+          echo "CRON_SECRET=$cron_secret" >> "$GITHUB_ENV"
 
       - name: Instalar dependencias
         run: npm ci

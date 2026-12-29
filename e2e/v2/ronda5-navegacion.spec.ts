@@ -4,7 +4,6 @@ import { expectAccesible } from "../support/axe";
 import { expectSinScrollHorizontal } from "../support/invariantes";
 import { esperarPaginaAsentada, irA } from "../support/navegacion";
 import { BOTON_DICTAR, BOTON_ENVIAR_UBICACION, ETIQUETA_TELEFONO, TITULO_A2 } from "../../src/components/sos-atrapado/textos";
-import { TEXTO_DEMO } from "../../src/components/solicitar-v2/textos";
 import { CHIPS_PELIGROS } from "../../src/content/atrapado/chips";
 
 /**
@@ -123,14 +122,14 @@ test("/solicitar?modo=escribir: la confirmación conserva 'Volver a elegir' y el
   await esperarPaginaAsentada(page);
   await page.getByLabel(/¿Qué está pasando\?|Cuéntanos|necesitas/i).first().fill("Necesitamos agua potable para cuatro personas");
   const departamento = page.getByLabel("Departamento");
-  const antioquia = departamento.locator("option", { hasText: /^antioquia$/i });
-  await expect(antioquia).toHaveCount(1);
-  await departamento.selectOption((await antioquia.getAttribute("value"))!);
-  await page.getByRole("combobox", { name: /^Municipio/ }).fill("Medell");
-  await page.getByRole("option", { name: /^Medellín/i }).click();
+  const departamentoEjemplo = departamento.locator("option", { hasText: /^risaralda$/i });
+  await expect(departamentoEjemplo).toHaveCount(1);
+  await departamento.selectOption((await departamentoEjemplo.getAttribute("value"))!);
+  await page.getByRole("combobox", { name: /^Municipio/ }).fill("Perei");
+  await page.getByRole("option", { name: /^Pereira/i }).click();
   await page.getByRole("checkbox").first().check();
-  await page.getByRole("button", { name: "Probar la demo" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: TEXTO_DEMO.titulo })).toBeVisible();
+  await page.getByRole("button", { name: "Enviar con datos ficticios" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Solicitud ficticia registrada" })).toBeVisible();
   await expect(page.getByRole("main").getByRole("link", { name: /volver a elegir/i })).toBeVisible();
   await expect(page.getByRole("main").getByRole("link", { name: /caso de ejemplo/i }).first()).toBeVisible();
 });

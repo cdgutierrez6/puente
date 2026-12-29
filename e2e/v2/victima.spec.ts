@@ -15,8 +15,8 @@ import { DEPARTAMENTO, MUNICIPIO, elegirLugar, simularGeoColombia } from "../sup
  *  - criterios del plan: axe sin violaciones serias en 320, 390 y 1280 px en CADA paso, y sin
  *    desborde horizontal en esos mismos anchos;
  *  - caso simple en 3 pantallas (lugar -> necesidad -> revisión) y sin teclear nada;
- *  - invariante 1 del juez: en demo NO se escribe nada (ni petición con efectos, ni almacenamiento
- *    del navegador, ni cookies propias) y la pantalla final lo dice;
+ *  - sin datos reales: el envío no lleva contacto ni coordenadas y la pantalla final dice que nadie
+ *    va a responder (ADR-0010);
  *  - invariante 2: con riesgo para la vida el 123 va por encima de todo y nada promete rescate;
  *  - invariante 3: ningún paso habla de patrocinio ni donaciones;
  *  - invariante 4: fuera de Colombia el número local va primero y el copy dice que NO se registró.
@@ -88,21 +88,21 @@ for (const vista of VISTAS) {
     await expectPaso(page, "Revisa y envía");
     await revisar(); // paso 5
 
+    await page.getByRole("checkbox", { name: /Entiendo que uso datos ficticios/ }).check();
     await page.getByRole("button", { name: "Enviar solicitud" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Así se vería tu solicitud" })).toBeVisible();
-    await revisar(); // pantalla final de demo
+    await expect(page.getByRole("heading", { level: 1, name: "Solicitud ficticia registrada" })).toBeVisible();
+    await revisar(); // pantalla final
   });
 }
 
-test("caso simple: lugar, necesidad y revisión en 3 pantallas, sin teclear y sin guardar nada (demo)", async ({ page, context }) => {
+test("caso simple: lugar, necesidad y revisión en 3 pantallas, sin teclear, con envío ficticio hasta el seguimiento", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const escrituras = vigilarEscrituras(page);
   await abrirAsistente(page);
   await expect123Visible(page);
 
-  // Demo: aviso visible y sin campos de teléfono ni nombre.
+  // Sin datos reales: aviso visible y sin campos de teléfono ni nombre.
   // El aviso se pliega en celular (resumen visible) y va entero en escritorio: el texto está dos veces en el DOM, solo una a la vista.
-  await expect(page.getByText("Esto es una demostración: no escribas datos reales.").locator("visible=true")).toHaveCount(1);
+  await expect(page.getByText("Proyecto completo, sin datos reales").and(page.getByRole("main").locator("*")).locator("visible=true")).toHaveCount(1);
   await expect(page.getByLabel(/Teléfono/)).toHaveCount(0);
   await expect(page.getByLabel(/Nombre/)).toHaveCount(0);
 
@@ -128,24 +128,19 @@ test("caso simple: lugar, necesidad y revisión en 3 pantallas, sin teclear y si
   const resumen = page.getByRole("term").filter({ hasText: "Lugar" }).locator("xpath=..");
   await expect(resumen).toContainText(MUNICIPIO);
   await expect(page.getByText("Agua").first()).toBeVisible();
-  await expect(page.getByRole("checkbox")).toHaveCount(0); // en demo no hay consentimiento que dar
+  await page.getByRole("checkbox", { name: /Entiendo que uso datos ficticios/ }).check();
 
+  const envio = page.waitForRequest((r) => r.url().endsWith("/api/solicitudes") && r.method() === "POST");
   await page.getByRole("button", { name: "Enviar solicitud" }).click();
+  const cuerpo = (await envio).postDataJSON() as Record<string, unknown>;
+  for (const campo of ["contacto", "latExacta", "lngExacta"]) expect(cuerpo).not.toHaveProperty(campo);
 
-  // Pantalla final de demo: foco en el título, dice que no se guardó nada y mantiene el 123.
-  const titulo = page.getByRole("heading", { level: 1, name: "Así se vería tu solicitud" });
+  const titulo = page.getByRole("heading", { level: 1, name: "Solicitud ficticia registrada" });
   await expect(titulo).toBeFocused();
-  await expect(page.getByText("No se guardó nada: en la demostración este asistente no crea ningún caso.")).toBeVisible();
-  await expect(page.getByText("Nadie irá a ayudarte.")).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("nadie va a responder");
   await expect123Visible(page);
-  await expect(page.getByRole("link", { name: "Abrir mi seguimiento" })).toHaveCount(0);
-
-  // Invariante 1 del juez: ni servidor ni navegador guardaron nada.
-  expect(escrituras(), "peticiones con efectos o a /api (salvo /api/geo) en demo").toEqual([]);
-  const almacenamiento = await page.evaluate(() => ({ local: localStorage.length, sesion: sessionStorage.length }));
-  expect(almacenamiento).toEqual({ local: 0, sesion: 0 });
-  const cookiesPropias = (await context.cookies()).filter((c) => !["puente_apariencia"].includes(c.name));
-  expect(cookiesPropias.map((c) => c.name), "cookies creadas por el asistente en demo").toEqual([]);
+  await page.locator('main a[href^="/seguimiento/"]').first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Seguimiento de tu caso" })).toBeVisible();
 });
 
 test("recorrido completo con Atrás: conserva lo elegido y la ubicación no se pide en demo", async ({ page }) => {
@@ -206,8 +201,9 @@ test("Do No Harm: ningún paso habla de patrocinio ni de donaciones", async ({ p
   textos.push(await page.locator("main").innerText());
   await page.getByRole("button", { name: "Siguiente" }).click();
   textos.push(await page.locator("main").innerText());
+  await page.getByRole("checkbox", { name: /Entiendo que uso datos ficticios/ }).check();
   await page.getByRole("button", { name: "Enviar solicitud" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Así se vería tu solicitud" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Solicitud ficticia registrada" })).toBeVisible();
   textos.push(await page.locator("main").innerText());
 
   for (const texto of textos) {
@@ -337,8 +333,9 @@ test("con la confirmación a la vista, un solo Atrás sale del asistente", async
   await page.getByRole("button", { name: "Siguiente" }).click();
   await page.getByRole("button", { name: /^Agua/ }).click();
   await page.getByRole("button", { name: "Enviar ya con esto" }).click();
+  await page.getByRole("checkbox", { name: /Entiendo que uso datos ficticios/ }).check();
   await page.getByRole("button", { name: "Enviar solicitud" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Así se vería tu solicitud" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Solicitud ficticia registrada" })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/\/sos$/);
 });

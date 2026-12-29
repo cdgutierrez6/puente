@@ -48,7 +48,7 @@ const TACTIL_MINIMO_PX = 44;
 /** Alto aproximado de la primera línea de un h1 (los de v2 miden 32 px o más por línea). */
 const PRIMERA_LINEA_H1_PX = 32;
 
-const REGION_DEMO = (p: Page) => p.getByRole("region", { name: "Aviso de versión de demostración" });
+const REGION_DEMO = (p: Page) => p.getByRole("region", { name: "Aviso: proyecto sin datos reales" });
 const REGION_123 = (p: Page) => p.getByRole("region", { name: "Aviso de seguridad" });
 /** SIMULACRO solo se pinta con un incidente de ejercicio activo; el seed demo lo es. */
 const BANDA_SIMULACRO = (p: Page) => p.getByRole("status").filter({ hasText: /SIMULACRO/ });
@@ -125,7 +125,7 @@ for (const vista of VISTAS) {
         await page.keyboard.press("Enter");
         await expect(botonDemo).toHaveAttribute("aria-expanded", "true", { timeout: 1_000 });
       }).toPass();
-      await expect(REGION_DEMO(page).getByText(/No ingreses datos reales/)).toBeVisible();
+      await expect(REGION_DEMO(page).getByText(/No escribas datos reales/)).toBeVisible();
       await expect(REGION_DEMO(page).getByRole("link", { name: "Qué falta para el piloto" })).toBeVisible();
       await expectAccesible(page, test.info());
 
@@ -146,12 +146,12 @@ for (const vista of VISTAS) {
       expect((await alturaDelBloqueDeAvisos(page)) / vista.alto).toBeLessThanOrEqual(FRACCION_MAXIMA);
     });
 
-    test("en celular el aviso DEMO no flota, y su fila plegada ya advierte 'no escribas datos reales'", async ({ page }) => {
+    test("en celular el aviso DEMO no flota, y su fila plegada ya advierte que no atiende emergencias", async ({ page }) => {
       await irA(page, "/");
       const posicion = await REGION_DEMO(page).evaluate((el) => getComputedStyle(el).position);
       expect(posicion, "el DEMO flota sobre el contenido en celular").toBe("static");
       // Sin pulsar nada: lo que ve quien llega y no abre los detalles.
-      await expect(REGION_DEMO(page).getByRole("button")).toContainText(/no escribas datos reales/i);
+      await expect(REGION_DEMO(page).getByRole("button")).toContainText(/no atiende emergencias reales/i);
     });
 
     test("axe sin violaciones serias con los avisos plegados", async ({ page }, info) => {
@@ -218,7 +218,7 @@ test.describe("/solicitar en celular: el botón principal no queda bajo la barra
   test("la advertencia de demostración sigue visible sin pulsar nada", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await irA(page, "/solicitar");
-    await expect(page.getByRole("main").getByRole("button", { name: /Esto es una demostración: no escribas datos reales/ })).toBeVisible();
+    await expect(page.getByRole("main").getByRole("button", { name: /Aquí nadie va a responder/ })).toBeVisible();
   });
 });
 
@@ -233,7 +233,7 @@ test.describe("escritorio: los avisos siguen completos", () => {
   test("sin botón de 'Ver detalles' y con todo el texto a la vista", async ({ page }) => {
     await irA(page, "/");
     await expect(page.getByRole("button", { name: /ver detalles/i })).toHaveCount(0);
-    await expect(REGION_DEMO(page).getByText(/No ingreses datos reales/)).toBeVisible();
+    await expect(REGION_DEMO(page).getByText(/No escribas datos reales/)).toBeVisible();
     await expect(REGION_DEMO(page).getByRole("link", { name: "Qué falta para el piloto" })).toBeVisible();
     await expect(BANDA_SIMULACRO(page).getByText(/no una emergencia real/)).toBeVisible();
     await expect(REGION_123(page).getByText(/Puente no reemplaza a la línea de emergencias/)).toBeVisible();

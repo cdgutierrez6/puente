@@ -39,8 +39,8 @@ test.describe("axe del panel en estados que cambian el DOM", () => {
   test("con el diálogo de confirmación abierto", async ({ page }, info) => {
     await page.goto("/panel");
     // «Reiniciar demo» pide confirmación; solo se ABRE el diálogo, nunca se confirma (borraría el demo).
-    await page.getByRole("button", { name: "Reiniciar demo" }).click();
-    const dialogo = page.getByRole("dialog", { name: "¿Reiniciar el demo?" });
+    await page.getByRole("button", { name: "Reiniciar datos ficticios" }).click();
+    const dialogo = page.getByRole("dialog", { name: "¿Reiniciar los datos ficticios?" });
     await expect(dialogo).toBeVisible();
     await expectAccesible(page, info);
     await dialogo.getByRole("button", { name: "Cancelar" }).click();
