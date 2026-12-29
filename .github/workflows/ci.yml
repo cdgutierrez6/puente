@@ -174,6 +174,8 @@ jobs:
       DATABASE_URL: postgresql://postgres:postgres@db.e2e.internal:5432/puente_e2e?schema=public&pgbouncer=true
       DIRECT_URL: postgresql://postgres:postgres@db.e2e.internal:5432/puente_e2e?schema=public
       PUENTE_MODO: demo
+      # Activación explícita del envío ficticio (ADR-0010); CRON_SECRET se genera abajo.
+      PUENTE_SOLICITUDES_FICTICIAS: "1"
       AUTH_URL: http://127.0.0.1:3000
       AUTH_TRUST_HOST: "true"
       PLAYWRIGHT_BASE_URL: http://127.0.0.1:3000
@@ -200,7 +202,7 @@ jobs:
           echo "::add-mask::$demo_password"
           echo "AUTH_SECRET=$auth_secret" >> "$GITHUB_ENV"
           echo "DEMO_COORD_PASSWORD=$demo_password" >> "$GITHUB_ENV"
-          # Con CRON_SECRET y la contraseña, el sitio recibe solicitudes ficticias (ADR-0010).
+          # Con la activación de arriba, CRON_SECRET y la contraseña, se reciben solicitudes ficticias (ADR-0010).
           cron_secret="$(openssl rand -hex 32)"
           echo "::add-mask::$cron_secret"
           echo "CRON_SECRET=$cron_secret" >> "$GITHUB_ENV"

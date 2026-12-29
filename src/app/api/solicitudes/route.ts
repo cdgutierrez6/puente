@@ -18,6 +18,10 @@ import {
 const LIMITE_MAX = 20;
 const LIMITE_VENTANA_MS = 5 * 60_000;
 
+/** Sin datos reales: tope de TODOS los visitantes juntos, para que no llenen el panel de ejemplo. */
+const TOPE_FICTICIAS = 200;
+const TOPE_FICTICIAS_VENTANA_MS = 24 * 60 * 60_000;
+
 /**
  * Clave de idempotencia: opaca y acotada (evita claves gigantes que inflen la tabla). El mínimo de
  * 22 caracteres (~128 bits en base64url; un UUID tiene 36) importa porque de la clave se DERIVA el
@@ -73,6 +77,20 @@ export async function POST(req: Request) {
   const rawKey = req.headers.get("Idempotency-Key");
   if (rawKey !== null && !RE_IDEMPOTENCY.test(rawKey)) {
     return Response.json({ error: "Idempotency-Key inválida." }, { status: 400 });
+  }
+
+  // Después de validar: la basura no gasta el cupo de los demás.
+  if (esModoDemo()) {
+    const tope = await consumirLimite({
+      clave: "intake-ficticio:global",
+      maximo: TOPE_FICTICIAS,
+      ventanaMs: TOPE_FICTICIAS_VENTANA_MS,
+      alFallar: "cerrar",
+      ambito: "solicitudes-ficticias",
+    });
+    if (!tope.permitido) {
+      return respuestaLimite(tope, "Se alcanzó el máximo de pruebas por hoy. No se guardó nada.");
+    }
   }
 
   try {

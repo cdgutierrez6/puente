@@ -14,6 +14,7 @@ vi.stubEnv("TRIAGE_IA_AUTORIZADA", "true");
 
 import { registrarSolicitud, IntakeError } from "../servicio";
 import { CASO_DEMO_TTL_HORAS } from "../derivar";
+import { ID_INCIDENTE_DEMO } from "../../demo/constantes";
 
 /**
  * Intake en MODO DEMO contra Postgres real (fixtures propios, limpieza al final).
@@ -41,9 +42,14 @@ beforeAll(async () => {
     create: { codDane: MPIO, codDepto: DEPTO, nombre: "TEST MPIO DEMO", tipo: "MUNICIPIO" },
     update: {},
   });
-  simulacroId = (
-    await prisma.incidente.create({ data: { nombre: "TEST simulacro intake demo", tipo: "OTRO", esSimulacro: true } })
-  ).id;
+  // El intake sin datos reales solo admite el simulacro de ejemplo (el que borra el reinicio diario).
+  const previo = await prisma.incidente.findUnique({ where: { id: ID_INCIDENTE_DEMO } });
+  simulacroId = previo ? "" : ID_INCIDENTE_DEMO;
+  await prisma.incidente.upsert({
+    where: { id: ID_INCIDENTE_DEMO },
+    create: { id: ID_INCIDENTE_DEMO, nombre: "TEST simulacro intake demo", tipo: "OTRO", esSimulacro: true },
+    update: { esSimulacro: true, fase: "AGUDA", cerradoEn: null, iniciadoEn: new Date() },
+  });
 });
 
 afterAll(async () => {
@@ -61,7 +67,7 @@ describe("registrarSolicitud — modo demo", () => {
     const res = await registrarSolicitud(entrada("Hay un niño atrapado y sin agua"), { prisma, modo: "demo", ahora });
 
     const caso = await prisma.caso.findUniqueOrThrow({ where: { id: res.casoId }, include: { contacto: true, items: true } });
-    expect(caso.incidenteId).toBe(simulacroId);
+    expect(caso.incidenteId).toBe(ID_INCIDENTE_DEMO);
     expect(caso.contacto).toBeNull();
     expect(await prisma.casoContacto.count()).toBe(antes);
     expect(res.fuenteTriage).toBe("REGLAS");
@@ -95,6 +101,20 @@ describe("registrarSolicitud — modo demo", () => {
 
   it("rechaza (sin escribir) si el incidente activo NO es un simulacro", async () => {
     realId = (await prisma.incidente.create({ data: { nombre: "TEST incidente REAL demo", tipo: "OTRO" } })).id;
+    const antes = await prisma.caso.count({ where: { codMpio: MPIO } });
+    const err = await registrarSolicitud(entrada("necesitamos agua"), { prisma, modo: "demo" }).catch((e) => e);
+    expect((err as IntakeError).codigo).toBe("NO_INCIDENTE_ACTIVO");
+    expect(await prisma.caso.count({ where: { codMpio: MPIO } })).toBe(antes);
+    await prisma.incidente.delete({ where: { id: realId } });
+    realId = "";
+  });
+
+  it("rechaza (sin escribir) si el activo es OTRO simulacro, que el reinicio diario no borra", async () => {
+    realId = (
+      await prisma.incidente.create({
+        data: { nombre: "TEST otro simulacro", tipo: "OTRO", esSimulacro: true, iniciadoEn: new Date(Date.now() + 60_000) },
+      })
+    ).id;
     const antes = await prisma.caso.count({ where: { codMpio: MPIO } });
     const err = await registrarSolicitud(entrada("necesitamos agua"), { prisma, modo: "demo" }).catch((e) => e);
     expect((err as IntakeError).codigo).toBe("NO_INCIDENTE_ACTIVO");

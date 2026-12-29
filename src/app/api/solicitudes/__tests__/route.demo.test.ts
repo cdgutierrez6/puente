@@ -82,3 +82,28 @@ describe("POST /api/solicitudes sin datos reales, recibiendo solicitudes fictici
     expect(registrarSolicitud).toHaveBeenCalledTimes(20);
   });
 });
+
+describe("POST /api/solicitudes: tope de todos los visitantes juntos", () => {
+  it("la prueba 201 del día, aunque venga de otra IP, recibe 429; la basura no gasta cupo", async () => {
+    config.recibe = true;
+    vi.mocked(registrarSolicitud).mockResolvedValue({
+      casoId: "c1",
+      prioridadNivel: "MEDIO",
+      categorias: [],
+      fuenteTriage: "REGLAS",
+      idempotente: false,
+    });
+    const desde = (ip: number, cuerpo: unknown) => {
+      const r = req(cuerpo);
+      r.headers.set("x-real-ip", `10.0.${Math.floor(ip / 200)}.${ip % 200}`);
+      r.headers.set("x-forwarded-for", `10.0.${Math.floor(ip / 200)}.${ip % 200}`);
+      return POST(r);
+    };
+    for (let i = 0; i < 30; i++) expect((await desde(i, {})).status).toBe(400);
+    for (let i = 0; i < 200; i++) expect((await desde(i + 30, base)).status).toBe(201);
+    const res = await desde(999, base);
+    expect(res.status).toBe(429);
+    expect((await res.json()).error).toMatch(/No se guardó nada/);
+    expect(registrarSolicitud).toHaveBeenCalledTimes(200);
+  });
+});

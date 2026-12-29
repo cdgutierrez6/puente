@@ -29,11 +29,11 @@ export interface ProblemaDemo {
 }
 
 /**
- * 7+ dígitos seguidos, con a lo sumo UN separador (espacio, punto o guion) entre cada par.
+ * 7+ dígitos seguidos, con a lo sumo TRES separadores (espacio, punto o guion) entre cada par.
  * Cubre celulares (300 123 4567, +57 300-123-4567), fijos y cédulas (1.234.567.890). Siete es el
  * mínimo de un teléfono fijo local; "somos 5, 3 niños" no llega nunca a siete dígitos seguidos.
  */
-const RE_SECUENCIA_NUMERICA = /\d(?:[ .-]?\d){6,}/;
+const RE_SECUENCIA_NUMERICA = /\d(?:[ .-]{0,3}\d){6,}/;
 
 const RE_CORREO = /[^\s@]+@[^\s@]+\.[^\s@]+/;
 
