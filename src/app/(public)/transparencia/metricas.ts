@@ -60,7 +60,7 @@ export const METRICAS: readonly Metrica[] = [
     pregunta: "¿Cuántas personas reales han pedido ayuda por Puente?",
     estado: "no-existe",
     motivo:
-      "Ninguna. La versión pública es una demostración: rechaza datos reales y sus casos son inventados. Hasta que exista un piloto con personas de turno, esta cifra no puede tener un valor.",
+      "Ninguna. El sitio público funciona sin datos reales: los casos son ficticios y no atiende emergencias. Hasta que exista un piloto con personas de turno, esta cifra no puede tener un valor.",
     fuente: "src/content/estado-piloto.ts",
   },
   {

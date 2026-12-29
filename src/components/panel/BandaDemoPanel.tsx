@@ -21,13 +21,13 @@ export function BandaDemoPanel({ puedeReiniciar }: { puedeReiniciar: boolean }) 
       {puedeReiniciar && (
         <FormularioAccion
           accion={reiniciarDemoAccion}
-          etiqueta="Reiniciar demo"
-          mensajeExito="Demo reiniciado con los casos de ejemplo."
+          etiqueta="Reiniciar datos ficticios"
+          mensajeExito="Listo: volvieron los casos de ejemplo."
           variante="secundario"
           confirmar={{
-            titulo: "¿Reiniciar el demo?",
+            titulo: "¿Reiniciar los datos ficticios?",
             descripcion:
-              "Se borran todos los casos actuales del demo (también los que otras personas hayan creado) y se vuelven a cargar los de ejemplo. No afecta a datos reales.",
+              "Se borran todos los casos ficticios actuales (también los que otras personas hayan creado) y se vuelven a cargar los de ejemplo. No afecta a datos reales.",
             textoConfirmar: "Sí, reiniciar",
           }}
         />

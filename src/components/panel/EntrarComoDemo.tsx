@@ -33,7 +33,7 @@ export function EntrarComoDemo() {
       >
         {pendiente ? "Entrando…" : "Entrar como coordinador de ejemplo"}
       </button>
-      <p className="mt-2 text-xs text-gray-600">Solo en la versión de demostración: entras con una cuenta ficticia y datos de ejemplo.</p>
+      <p className="mt-2 text-xs text-gray-600">Proyecto completo, sin datos reales: entras con una cuenta ficticia y casos de ejemplo.</p>
       <div role="alert">{error && <p className="mt-2 rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}</div>
     </div>
   );

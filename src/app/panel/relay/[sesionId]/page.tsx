@@ -82,7 +82,7 @@ export default async function HiloRelayOrgPage({ params }: { params: Promise<{ s
 
       {esModoDemo() && (
         <p className="mt-4 text-sm text-gray-700">
-          Demostración: lo que escribas se ve en este panel. El enlace público del caso de ejemplo muestra
+          Sin datos reales: lo que escribas se ve en este panel. El enlace público del caso de ejemplo muestra
           solo la conversación de muestra.
         </p>
       )}

@@ -11,7 +11,7 @@ export const HEROE = {
   etiqueta: "Código abierto · hecho en Colombia",
   titulo: "Conectamos a quien necesita ayuda con quien puede darla.",
   descripcion:
-    "En un desastre, muchas manos quieren ayudar. Puente es software libre para coordinarlas. Hoy es una demostración con datos de ejemplo: pruébala en un minuto.",
+    "En un desastre, muchas manos quieren ayudar. Puente es software libre para coordinarlas. Proyecto completo, sin datos reales: pruébalo en un minuto. Todavía no atiende emergencias.",
   /** Va pegada al botón de apoyo: quien ve una imagen de ayuda puede creer que su dinero llega allí. */
   aclaracionApoyo: "Tu apoyo mantiene el software; no es una donación a personas afectadas.",
   enlaceAyudar: { etiqueta: "Cómo ayudarlas", href: "/ayudar" },
@@ -20,7 +20,7 @@ export const HEROE = {
 } as const;
 
 export const ACCIONES_HEROE = {
-  probar: "Probar la demo (60 s)",
+  probar: "Recorrer el proyecto (60 s)",
   apoyar: "Apoyar en GitHub Sponsors",
   empresas: "Para empresas",
 } as const;
@@ -62,7 +62,7 @@ export const HECHOS_COMPROBABLES = [
 export const PARA_EMPRESAS = {
   clave: "empresa",
   titulo: "Quiero evaluar Puente en mi empresa",
-  descripcion: "Es código abierto: puedes revisarlo y probar la demo antes de hablar con nadie.",
+  descripcion: "Es código abierto: puedes revisarlo y probarlo antes de hablar con nadie.",
   etiquetaCta: "Para empresas",
 } as const;
 

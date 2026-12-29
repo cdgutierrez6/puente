@@ -24,8 +24,8 @@ describe("RegistroOrganizacion (primer render)", () => {
   });
 
   it("no avisa de demo cuando no es demo, y sí cuando lo es", () => {
-    expect(html).not.toContain("versión de demostración");
-    expect(render(createElement(RegistroOrganizacion, { modoDemo: true }))).toContain("versión de demostración");
+    expect(html).not.toContain("sin datos reales");
+    expect(render(createElement(RegistroOrganizacion, { modoDemo: true }))).toContain("sin datos reales");
   });
 
   it("en demo avisa DE ENTRADA que el registro no se envía (no al llenar los 3 pasos)", () => {

@@ -28,7 +28,7 @@ const TODOS: readonly PasoRecorrido[] = [
   {
     clave: "pedir",
     titulo: "Pide ayuda",
-    descripcion: "Mira el formulario que llenaría una persona afectada. Casi todo se elige con toques. En la demostración no se guarda nada: no escribas datos reales.",
+    descripcion: "Mira el formulario que llenaría una persona afectada. Casi todo se elige con toques. Usa datos ficticios: nadie va a responder.",
     href: "/solicitar",
     etiquetaAccion: "Abrir el formulario",
   },

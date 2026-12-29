@@ -12,11 +12,11 @@ describe("guion de 90 segundos", () => {
     expect(DURACION_GUION_S).toBe(90);
   });
 
-  it("los primeros 30 s son un solo tramo de lectura, sin acciones, que dice que es una demostración y da el 123", () => {
+  it("los primeros 30 s son un solo tramo de lectura, sin acciones, que dice que no hay datos reales y da el 123", () => {
     const primero = GUION_90_SEGUNDOS[0];
     expect(primero.hastaS).toBe(DURACION_PRIMER_TRAMO_S);
     expect(primero.href).toBeNull();
-    expect(primero.texto).toMatch(/demostraci[oó]n/i);
+    expect(primero.texto).toMatch(/sin datos reales/i);
     expect(primero.texto).toContain("123");
   });
 

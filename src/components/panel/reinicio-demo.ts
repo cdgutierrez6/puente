@@ -10,10 +10,10 @@ import { rolSuficiente } from "@/core/organizaciones/permisos";
  * PUENTE_MODO=demo (en piloto/producción borraría casos de personas reales).
  */
 
-export const MENSAJE_REINICIO_NO_DISPONIBLE = "Reiniciar el demo solo está disponible en la versión de demostración.";
-export const MENSAJE_REINICIO_SIN_PERMISO = "Solo un coordinador puede reiniciar el demo.";
-export const MENSAJE_REINICIO_RECIENTE = "El demo se reinició hace poco. Espera unos minutos antes de volver a hacerlo.";
-export const MENSAJE_REINICIO_FALLO = "No se pudo reiniciar el demo. Inténtalo de nuevo.";
+export const MENSAJE_REINICIO_NO_DISPONIBLE = "Reiniciar solo está disponible en una instalación sin datos reales.";
+export const MENSAJE_REINICIO_SIN_PERMISO = "Solo un coordinador puede reiniciar los datos ficticios.";
+export const MENSAJE_REINICIO_RECIENTE = "Los datos ficticios se reiniciaron hace poco. Espera unos minutos antes de volver a hacerlo.";
+export const MENSAJE_REINICIO_FALLO = "No se pudieron reiniciar los datos ficticios. Inténtalo de nuevo.";
 
 export interface DependenciasReinicio {
   esModoDemo: () => boolean;

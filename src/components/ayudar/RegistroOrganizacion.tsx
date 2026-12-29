@@ -189,7 +189,7 @@ export function RegistroOrganizacion({ modoDemo }: { modoDemo: boolean }) {
         </p>
         {modoDemo && (
           <p className="mt-2 rounded-control bg-amber-50 p-3 text-sm text-amber-900">
-            Esta es una versión de demostración: puedes recorrer los 3 pasos con datos de ejemplo, pero
+            Proyecto completo, sin datos reales: puedes recorrer los 3 pasos con datos ficticios, pero
             el registro <strong>no se envía</strong> ni se guarda ningún dato de organizaciones reales.
           </p>
         )}
@@ -298,7 +298,7 @@ export function RegistroOrganizacion({ modoDemo }: { modoDemo: boolean }) {
 
           {modoDemo && (
             <p role="status" className="rounded-control bg-amber-50 p-3 text-sm text-amber-900">
-              Fin del recorrido de demostración: aquí el registro real se enviaría para aprobación.
+              Fin del recorrido con datos ficticios: aquí el registro real se enviaría para aprobación.
               En esta versión no se envía nada.
             </p>
           )}
@@ -332,7 +332,7 @@ export function RegistroOrganizacion({ modoDemo }: { modoDemo: boolean }) {
           {paso < 3
             ? "Continuar"
             : modoDemo
-              ? "Registro no disponible en la demo"
+              ? "Registro no disponible sin datos reales"
               : enviando
                 ? "Registrando…"
                 : "Registrar organización"}

@@ -8,7 +8,7 @@ import { BotonEntrarAlPanel } from "./BotonEntrarAlPanel";
 export const metadata: Metadata = {
   title: "Panel de ejemplo · Puente",
   description: "Entra a un panel de Puente con casos de ejemplo. Nada de lo que ves es real.",
-  // Página de demostración: nunca debe indexarse.
+  // Página con datos ficticios: nunca debe indexarse.
   robots: { index: false, follow: false },
 };
 

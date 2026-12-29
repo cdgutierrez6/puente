@@ -11,7 +11,7 @@ import { FAQ, type Faq } from "./informacion";
  * Dice qué es, para quién, qué NO es y qué datos guarda. Un test fija 40–80 palabras.
  */
 export const RESPUESTA_DIRECTA =
-  "Puente es una plataforma que conecta a personas afectadas por un desastre en Colombia con organizaciones y voluntarios que pueden ayudarles. Cuentas qué necesitas y en qué municipio estás, y un coordinador humano revisa tu solicitud. Puente no reemplaza al 123: si hay riesgo para la vida, llama primero. Tu teléfono y tu dirección solo los ve quien toma tu caso, y cada acceso queda registrado.";
+  "Puente es una plataforma que conecta a personas afectadas por un desastre en Colombia con organizaciones y voluntarios que pueden ayudarles. Cuentas qué necesitas y en qué municipio estás, y un coordinador humano revisa tu solicitud. Puente no reemplaza al 123: si hay riesgo para la vida, llama primero. Hoy todavía no atiende emergencias reales. Tu teléfono y tu dirección solo los ve quien toma tu caso, y cada acceso queda registrado.";
 
 export interface PasoComoFunciona {
   titulo: string;
@@ -50,7 +50,7 @@ export const HECHOS_CONFIANZA: readonly HechoConfianza[] = [
   },
   {
     titulo: "Decimos qué falta",
-    descripcion: "Esta es una demostración con datos de ejemplo. Publicamos qué falta antes de recibir casos reales.",
+    descripcion: "Proyecto completo, sin datos reales: todavía no atiende emergencias. Publicamos qué falta antes de recibir casos reales.",
   },
 ];
 
@@ -69,7 +69,7 @@ export const TARJETAS_ROL: readonly TarjetaRol[] = [
   {
     clave: "afectado",
     titulo: "Necesito ayuda",
-    descripcion: "Cuéntanos qué necesitas y dónde estás. Un coordinador revisa tu solicitud.",
+    descripcion: "Cuéntanos qué necesitas y dónde estás.",
     etiquetaCta: "Pedir ayuda",
     href: "/solicitar",
   },

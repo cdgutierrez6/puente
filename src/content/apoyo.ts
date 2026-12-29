@@ -155,7 +155,7 @@ export const FRASE_AYUDAR_NUNCA_PIDE_DINERO =
   "Puente nunca te pedirá dinero ni datos de pago si eres una persona afectada o una voluntaria. El apoyo al software es opcional y vive aparte.";
 
 export const DESTINOS_PREVISTOS: readonly string[] = [
-  "Servidores y base de datos de la demostración.",
+  "Servidores y base de datos del sitio público.",
   "Verificaciones automáticas del código en cada cambio.",
   "Una revisión de seguridad hecha por alguien ajeno al proyecto.",
   "Asesoría de un abogado sobre datos personales y condiciones de uso.",
@@ -175,6 +175,6 @@ export const FORMAS_SIN_DINERO: readonly string[] = [
   "Dar una estrella al código en GitHub.",
   "Contar un problema o proponer una mejora.",
   "Traducir textos, con alguien que los revise.",
-  "Probar la demostración y decirnos qué no se entiende.",
+  "Probar el proyecto y decirnos qué no se entiende.",
   "Presentarnos a una organización que coordine ayuda.",
 ];

@@ -32,7 +32,7 @@ export function exigirEntornoSeedDemo(env: EntornoSeed): string {
     throw new SeedDemoBloqueadoError("NODE_ENV=production exige SEED_DEMO=1 explícito.");
   }
   if (env.PUENTE_MODO === "piloto" || env.PUENTE_MODO === "produccion") {
-    throw new SeedDemoBloqueadoError(`PUENTE_MODO=${env.PUENTE_MODO}: el demo solo se siembra con PUENTE_MODO=demo.`);
+    throw new SeedDemoBloqueadoError(`PUENTE_MODO=${env.PUENTE_MODO}: el seed de ejemplo solo corre con PUENTE_MODO=demo.`);
   }
   const password = env.DEMO_COORD_PASSWORD;
   if (!password) {
@@ -57,11 +57,11 @@ export function exigirEntornoSeedDemo(env: EntornoSeed): string {
 export type { ProblemaDemo };
 
 export const MENSAJE_REGISTRO_ORG_EN_DEMO =
-  "Esta es una versión de demostración: el registro de organizaciones no está disponible porque pide " +
-  "un correo y una contraseña reales. Para recorrer el panel usa «Entrar como demo» en la pantalla de ingreso.";
+  "Proyecto sin datos reales: el registro de organizaciones no está disponible porque pide " +
+  "un correo y una contraseña reales. Para recorrer el panel usa «Entrar como coordinador de ejemplo» en la pantalla de ingreso.";
 
 export const MENSAJE_TEXTO_LIBRE_EN_DEMO =
-  "Esta es una versión de demostración: no se aceptan datos personales (teléfono, cédula, correo ni " +
+  "Proyecto sin datos reales: no se aceptan datos personales (teléfono, cédula, correo ni " +
   "dirección) en los mensajes. Quítalos y vuelve a enviar. Si es una emergencia real, llama al 123 en Colombia.";
 
 /**

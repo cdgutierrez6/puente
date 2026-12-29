@@ -19,7 +19,7 @@ export const EMAIL_COORDINADOR_DEMO = "coordinador.ejemplo@puente.invalid";
 export const EMAIL_VOLUNTARIO_DEMO = "voluntario.ejemplo@puente.invalid";
 export const EMAIL_CONTACTO_ORG_DEMO = "contacto@ejemplo.invalid";
 
-export const NOMBRE_INCIDENTE_DEMO = "Simulacro — sismo (demostración)";
+export const NOMBRE_INCIDENTE_DEMO = "Simulacro — sismo (datos ficticios)";
 
 export { TOKEN_SEGUIMIENTO_DEMO } from "./caso-ejemplo";
 

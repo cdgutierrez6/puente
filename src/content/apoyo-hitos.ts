@@ -142,7 +142,7 @@ const carpeta = (ruta: string, etiqueta: string): EvidenciaHito => ({ ruta, etiq
 export const HITOS: readonly Hito[] = [
   {
     id: "costo-y-meta",
-    titulo: "Saber cuánto cuesta mantener la demo y publicar la meta",
+    titulo: "Saber cuánto cuesta mantener el sitio público y publicar la meta",
     descripcion:
       "Convertir el costo estimado de infraestructura en una meta pública con su fuente, y empezar a anotar cada ingreso y gasto en el libro de fondos. Hoy no hay ni meta ni movimientos registrados.",
     queFinancia:
@@ -283,7 +283,7 @@ export const ETIQUETA_ESTADO: Record<EstadoHito, { corta: string; explicacion: s
 export const TEXTOS_RENDICION = {
   tituloSeccion: "Qué logra tu apoyo",
   introSeccion:
-    "Hoy Puente es una demostración técnica, todavía no un piloto. Todavía no lo usa ninguna organización ni ninguna persona afectada. Tu apoyo no paga resultados con víctimas: paga lo que hay que tener listo antes de un piloto, y lo contamos aquí con lo que sí existe y lo que no.",
+    "Hoy Puente es un proyecto completo sin datos reales, todavía no un piloto. Todavía no lo usa ninguna organización ni ninguna persona afectada. Tu apoyo no paga resultados con víctimas: paga lo que hay que tener listo antes de un piloto, y lo contamos aquí con lo que sí existe y lo que no.",
   avisoHonestidad:
     "Lo que hay hoy: el código es público, tiene pruebas automáticas y funciona con datos de ejemplo. Lo que no hay: ningún convenio con organizaciones, ningún experto que haya revisado los textos de orientación, ninguna revisión legal. Cada cosa pendiente aparece abajo con ese nombre. No prometemos plazos ni resultados, y no sabemos todavía cuántas personas apoyarán.",
   tituloHitos: "Lo que falta, por orden",

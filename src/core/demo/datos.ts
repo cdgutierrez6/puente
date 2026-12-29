@@ -326,7 +326,7 @@ function construirHilos(casoRecorrido: CasoDemo, itemRecorrido: ItemDemo, casoCe
     cerradaEn: null,
     motivoCierre: null,
     mensajes: [
-      mensaje("abierto:0", "SISTEMA", "Hilo mediado de demostración. La organización nunca ve tu teléfono.", hace(5)),
+      mensaje("abierto:0", "SISTEMA", "Hilo mediado con datos ficticios. La organización nunca ve tu teléfono.", hace(5)),
       mensaje("abierto:1", "ORG", "Hola, somos del equipo de Cruz de Ayuda (ejemplo). ¿Siguen sin techo esta noche?", hace(4.5)),
       mensaje("abierto:2", "VICTIMA", "Sí, somos 4 personas y hay un niño pequeño.", hace(4)),
       mensaje("abierto:3", "ORG", "Gracias. Estamos coordinando un refugio cercano; te escribimos aquí apenas haya cupo.", hace(3.5)),

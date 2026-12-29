@@ -31,7 +31,7 @@ export const ENCABEZADO = {
 /** "Qué es y qué no es": va arriba para que nadie se lleve una idea equivocada. */
 export const QUE_NO_ES: readonly string[] = [
   "Puente no atiende emergencias ni reemplaza al 123 ni a ninguna línea de emergencias. Si hay peligro, llama primero.",
-  "Hoy es una demostración: los casos que ves son de ejemplo y no se reciben datos de personas reales.",
+  "Es un proyecto completo sin datos reales: los casos que ves son ficticios y no se reciben datos de personas reales.",
   "No vendemos datos y no los usaremos para otro fin distinto a coordinar la ayuda.",
   "No tenemos clientes, aliados ni casos de éxito que mostrar todavía. Si algún día los hay, aparecerán solo con su permiso por escrito.",
 ];
@@ -59,9 +59,9 @@ export const PASOS_EVALUACION: readonly PasoEvaluacion[] = [
   {
     id: "recorrer-demo",
     minutos: 5,
-    titulo: "Recorre la demostración",
+    titulo: "Recorre el proyecto",
     detalle: "Mira cómo una persona pide ayuda y cómo se ve el mapa. Todo es de ejemplo.",
-    accion: "Abrir la demostración",
+    accion: "Abrir el recorrido",
     destino: { tipo: "interno", ruta: "/demo", soloDemo: true },
   },
   {
@@ -124,11 +124,11 @@ export const ETIQUETA_ESTADO_CAMINO: Record<EstadoCamino, string> = {
 export const CAMINOS_PRUEBA: readonly CaminoPrueba[] = [
   {
     id: "demo",
-    titulo: "Demostración pública",
+    titulo: "Sitio público sin datos reales",
     paraQuien: "Para ver el producto en un minuto, desde el celular o el computador.",
     detalle: "Datos de ejemplo, sin registro y sin instalar nada.",
     estado: "disponible",
-    enlace: { texto: "Probar la demostración", destino: { tipo: "interno", ruta: "/demo", soloDemo: true } },
+    enlace: { texto: "Recorrer el proyecto", destino: { tipo: "interno", ruta: "/demo", soloDemo: true } },
   },
   {
     id: "sandbox",
