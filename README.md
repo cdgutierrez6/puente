@@ -8,9 +8,9 @@ los datos de quien pide.
 
 > **Si usted o alguien cerca está en peligro, llame al 123.** Puente no es una línea de emergencias.
 > Hoy **nadie atiende alertas SOS a través de Puente**: la pantalla `/sos` solo te manda primero a
-> llamar al número local de emergencias, el aviso a Puente no se envía en esta demo, y no hay
-> coordinadores de turno ni garantía de respuesta. Esta versión es una **demostración con datos de
-> ejemplo** y no recibe casos de personas reales.
+> llamar al número local de emergencias, el aviso a Puente no se envía, y no hay
+> coordinadores de turno ni garantía de respuesta. Es un **proyecto completo, sin datos reales**:
+> todavía no atiende emergencias y no recibe casos de personas reales.
 
 ---
 
@@ -48,7 +48,7 @@ tráfico ni con personas reales. La columna de evidencia dice dónde comprobarlo
 
 | Capacidad | Evidencia |
 |---|---|
-| Solicitud de ayuda desde el celular, con clasificación por reglas (IA opcional, apagada por defecto) | `src/app/(public)/solicitar`, `src/core/intake` |
+| Solicitud de ayuda desde el celular, con clasificación por reglas (IA opcional, apagada por defecto). En modo demo son solicitudes ficticias y solo se guardan si el reinicio diario está configurado ([ADR-0010](docs/adr/0010-solicitudes-ficticias-sin-datos-reales.md)) | `src/app/(public)/solicitar`, `src/core/intake` |
 | Seguimiento del caso con un enlace personal (token), sin crear cuenta | `src/app/seguimiento/[token]` |
 | Mapa público por zona que solo muestra zonas con al menos 5 solicitudes (k-anonimato) | `UMBRAL_K_ANONIMATO` en `src/core/zones/contract.ts`; [ADR-0002](docs/adr/0002-mapa-k-anonimato.md) |
 | Registro de organizaciones y de ofertas de ayuda | `src/app/(public)/ayudar` |
