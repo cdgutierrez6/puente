@@ -63,9 +63,10 @@ export function DemoBanner() {
       data-aviso-fijo
       className={`sticky top-0 z-50 bg-banda py-1 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-xs text-white shadow-elev-2 sm:text-sm bajo-tactil:static bajo:py-0.5 bajo:text-xs ${v2 ? "max-[480px]:static max-[480px]:py-0" : ""}`}
     >
-      {/* Solo v2: en celular se pliega a una fila (ver AvisoPlegable). v1 queda exactamente como estaba. */}
+      {/* Solo v2: en celular se pliega a una fila (ver AvisoPlegable). v1 queda exactamente como estaba.
+          Interlineado apretado: el rótulo completo ocupa 3 líneas a 320 px y los avisos tienen tope de alto. */}
       {v2 ? (
-        <AvisoPlegable resumen={<><span className={`${INSIGNIA} mr-1.5`}>{INSIGNIA_PROYECTO}</span>{RESUMEN_PROYECTO}</>}>
+        <AvisoPlegable resumen={<span className="block leading-[1.1]"><span className={`${INSIGNIA} mr-1.5 py-0!`}>{INSIGNIA_PROYECTO}</span>{RESUMEN_PROYECTO}</span>}>
           {aviso}
         </AvisoPlegable>
       ) : (

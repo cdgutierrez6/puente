@@ -2,6 +2,7 @@
 
 import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
 import { LineaEmergenciaDelLugar } from "@/components/sos/LineaEmergenciaDelLugar";
+import { prioridadCalculada } from "@/content/glosario";
 import { NADIE_RESPONDE, PENDIENTE_PARA_CASOS_REALES, ROTULO_PROYECTO } from "@/content/aviso-proyecto";
 import Link from "@/components/shell-v2/EnlaceConPais";
 import { useEffect, useRef, useState } from "react";
@@ -20,14 +21,6 @@ const PRIORIDAD_HUMANA: Record<string, string> = {
   ALTO: "Alta — se revisa antes que otras. No podemos asegurar cuándo recibirás respuesta.",
   MEDIO: "Media.",
   INFORMATIVO: "Informativa.",
-};
-
-/** Sin datos reales nadie revisa nada: la prioridad se muestra como lo que es, un cálculo por reglas. */
-const PRIORIDAD_CALCULADA: Record<string, string> = {
-  CRITICO: "Crítica",
-  ALTO: "Alta",
-  MEDIO: "Media",
-  INFORMATIVO: "Informativa",
 };
 
 type EstadoCopia = "inicial" | "copiado" | "fallo";
@@ -86,7 +79,7 @@ export function Confirmacion({
             </p>
             <p className="mt-2 text-sm">
               Prioridad calculada por las reglas:{" "}
-              <strong>{PRIORIDAD_CALCULADA[resultado.prioridadNivel] ?? resultado.prioridadNivel}</strong>. El caso se
+              <strong>{prioridadCalculada(resultado.prioridadNivel)}</strong>. El caso se
               borra en el reinicio diario y su enlace vence a las 24 horas.
             </p>
             <p className="mt-2 text-sm">{PENDIENTE_PARA_CASOS_REALES}</p>

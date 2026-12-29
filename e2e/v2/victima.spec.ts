@@ -141,6 +141,7 @@ test("caso simple: lugar, necesidad y revisión en 3 pantallas, sin teclear, con
   await expect123Visible(page);
   await page.locator('main a[href^="/seguimiento/"]').first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Seguimiento de tu caso" })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("Caso ficticio: nadie va a ir ni a responder.");
 });
 
 test("recorrido completo con Atrás: conserva lo elegido y la ubicación no se pide en demo", async ({ page }) => {

@@ -80,7 +80,7 @@ export const TEXTO_REVISION = {
     "Autorizo el uso de mis datos únicamente para coordinar esta ayuda, incluido su procesamiento por un servicio automatizado (IA) para clasificar la solicitud (Ley 1581 de 2012).",
   detalleEtiqueta: "¿Algo más que quieras contar? (opcional)",
   detalleAyuda: "Por ejemplo, qué falta o cómo llegar. No escribas números de documento ni claves.",
-  detalleAyudaDemo: "Usa datos ficticios. Lo que escribas no se guarda.",
+  detalleAyudaDemo: "Usa datos ficticios. Lo que escribas aquí no se guarda en Puente.",
   sinConsentimiento: "Marca la casilla para poder enviar tu solicitud.",
   alcance: "Un coordinador humano revisará tu solicitud. Puente no puede asegurar que alguien te responda.",
   llamaPrimero: "Si el peligro es ahora, llama primero a la línea de emergencias.",
@@ -104,7 +104,7 @@ export const TEXTO_DEMO = {
   /** Pantalla final cuando el envío de ejemplo está apagado: no se guarda nada y se dice sin rodeos. */
   nadaSeGuardo: "No se guardó nada: aquí no se están recibiendo solicitudes ficticias.",
   nadieVa: "Nadie irá a ayudarte. En una emergencia de verdad, llama a la línea de emergencias.",
-  sinUbicacionNiTelefono: "No se pide nombre, teléfono, dirección ni ubicación. Lo que escribas no se guarda.",
+  sinUbicacionNiTelefono: "No se pide nombre, teléfono, dirección ni ubicación. El texto de la solicitud no se guarda; los mensajes de la conversación sí, hasta el reinicio diario.",
   /** Reemplaza a `TEXTO_REVISION.alcance`: sin datos reales no hay coordinador que lea nada. */
   alcance: "Es una prueba con datos ficticios: ningún equipo de ayuda la recibe.",
   casilla: CASILLA_DATOS_FICTICIOS,

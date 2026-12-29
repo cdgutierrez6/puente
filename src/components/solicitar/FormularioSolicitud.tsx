@@ -180,7 +180,8 @@ export function FormularioSolicitud({
     const encontrados = validarFormulario({
       texto,
       codMpio: municipio?.codDane ?? null,
-      autoReporte: via === "AUTO_REPORTE",
+      // Sin datos reales la casilla ("nadie va a responder") se exige también al reportar por otra persona.
+      autoReporte: via === "AUTO_REPORTE" || modoDemo,
       consentimiento,
     });
     setErrores(encontrados);
@@ -376,7 +377,7 @@ export function FormularioSolicitud({
             <p className="mt-1 font-semibold">Usa solo datos ficticios.</p>
             <p className="mt-1">
               No te pedimos nombre, teléfono, dirección ni ubicación. Tampoco los escribas en el
-              mensaje: el texto no se guarda.
+              mensaje: el texto de la solicitud no se guarda en Puente.
             </p>
           </div>
         ) : (
@@ -440,7 +441,7 @@ export function FormularioSolicitud({
           </>
         )}
 
-        {via === "AUTO_REPORTE" && (
+        {(via === "AUTO_REPORTE" || modoDemo) && (
           <div>
             <label className="flex min-h-11 items-start gap-3 py-1 text-sm text-gray-800">
               <input

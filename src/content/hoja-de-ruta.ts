@@ -99,7 +99,7 @@ export const HOJA_DE_RUTA: readonly ItemHojaDeRuta[] = [
     titulo: "Seguir el caso con un enlace personal, sin crear cuenta",
     estado: "hecho",
     detalle:
-      "El enlace personal para ver el estado de la solicitud está hecho en el código, con pruebas. Con datos ficticios puedes enviar una solicitud y abrir su seguimiento; el enlace vence a las 24 horas.",
+      "El enlace personal para ver el estado de la solicitud está hecho en el código, con pruebas. Donde el envío ficticio está activado, puedes enviar una solicitud de prueba y abrir su seguimiento; el enlace vence a las 24 horas.",
     evidencia: [{ tipo: "codigo", ruta: "src/app/seguimiento/[token]", etiqueta: "Pantalla de seguimiento" }],
   },
   {
@@ -202,9 +202,10 @@ export const HOJA_DE_RUTA: readonly ItemHojaDeRuta[] = [
   {
     id: "demo-sin-escrituras",
     area: "privacidad",
-    titulo: "Sin datos reales, no se guardan datos personales de quien visita",
+    titulo: "Sin datos reales, no se piden datos personales a quien visita",
     estado: "hecho",
-    detalle: "Una prueba revisa cada ruta y acción de escritura del servidor y falla si una no tiene su guarda contra datos personales.",
+    detalle:
+      "El texto de una solicitud no se guarda; los mensajes de una conversación de prueba sí, hasta el reinicio diario, y el detector de datos personales no lo reconoce todo. Una prueba falla si una ruta de escritura no tiene su guarda.",
     evidencia: [
       { tipo: "prueba", ruta: "src/test/invariantes/demo-escrituras.test.ts", etiqueta: "Prueba de las guardas de escritura" },
       { tipo: "codigo", ruta: "src/lib/modo.ts", etiqueta: "Modo de operación" },

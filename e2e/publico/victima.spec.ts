@@ -49,6 +49,7 @@ test("enviar con datos ficticios: da un código, abre su seguimiento y no pide d
   await page.locator('main a[href^="/seguimiento/"]').first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Seguimiento de tu caso" })).toBeVisible();
   await expect(page.getByRole("list", { name: "Estado de tu caso" })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("Caso ficticio: nadie va a ir ni a responder.");
   await expectBannerDemo(page);
   await expect123Visible(page);
 
