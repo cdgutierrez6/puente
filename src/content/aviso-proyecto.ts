@@ -13,6 +13,8 @@ export const RESUMEN_PROYECTO = "No atiende emergencias reales";
 export const NADIE_RESPONDE = "Todavía no atiende emergencias reales: nadie va a responder.";
 
 /** Lo pendiente, fiel a /hoja-de-ruta y /confianza (no es solo revisar). */
+/** Versión corta para la franja de arriba: en escritorio debe caber en una línea. */
+export const NADIE_RESPONDE_CORTO = "Todavía nadie va a responder.";
 export const PENDIENTE_PARA_CASOS_REALES =
   "Antes de recibir casos reales faltan revisión legal y de seguridad, pruebas con personas y organizaciones y equipos de rescate conectados.";
 

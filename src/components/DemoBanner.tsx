@@ -3,7 +3,7 @@ import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar"
 import { AvisoPlegable } from "@/components/AvisoPlegable";
 import { esModoDemo } from "@/lib/modo";
 import { esUiV2 } from "@/lib/ui-version";
-import { INSIGNIA_PROYECTO, NADIE_RESPONDE, RESUMEN_PROYECTO, ROTULO_PROYECTO } from "@/content/aviso-proyecto";
+import { INSIGNIA_PROYECTO, NADIE_RESPONDE_CORTO, RESUMEN_PROYECTO, ROTULO_PROYECTO } from "@/content/aviso-proyecto";
 
 const INSIGNIA =
   "inline-block rounded bg-amber-400 px-1.5 py-0.5 align-baseline text-xs font-bold uppercase tracking-wide text-sobre-calido";
@@ -44,14 +44,13 @@ export function DemoBanner() {
 
   // Texto en línea (no flex): en 320 px fluye en 3 líneas en vez de apilar 4 bloques.
   const aviso = (
-    <p className="mx-auto max-w-5xl text-center leading-snug bajo:leading-tight">
-      {/* En celular la insignia ya va en la fila plegada (v2): no se repite al desplegar. */}
-      <span className={`${INSIGNIA} mr-1.5 ${v2 ? "max-[480px]:hidden" : ""}`}>{INSIGNIA_PROYECTO}</span>
-      {ROTULO_PROYECTO}. Si es una emergencia, llama primero al{" "}
+    <p className="mx-auto max-w-5xl text-center xl:max-w-6xl leading-snug bajo:leading-tight">
+      <span className={`${INSIGNIA} mr-1.5`}>{ROTULO_PROYECTO}</span>
+      Emergencia real: llama primero al{" "}
       <EnlaceEmergenciaDelLugar className="font-bold underline" />
-      . {NADIE_RESPONDE} No escribas datos reales.{" "}
+      . {NADIE_RESPONDE_CORTO} No escribas datos reales.{" "}
       <Link href="/confianza#estado-del-piloto" className="font-semibold underline underline-offset-2">
-        Qué falta
+        Qué falta para el piloto
       </Link>
     </p>
   );

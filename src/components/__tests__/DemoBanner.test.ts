@@ -10,7 +10,7 @@ const ui = vi.hoisted(() => ({ v2: false }));
 vi.mock("@/lib/ui-version", () => ({ esUiV2: () => ui.v2 }));
 
 import { DemoBanner } from "@/components/DemoBanner";
-import { NADIE_RESPONDE, RESUMEN_PROYECTO, ROTULO_PROYECTO } from "@/content/aviso-proyecto";
+import { NADIE_RESPONDE_CORTO, RESUMEN_PROYECTO, ROTULO_PROYECTO } from "@/content/aviso-proyecto";
 
 const html = () => renderToStaticMarkup(createElement(DemoBanner));
 
@@ -25,11 +25,11 @@ describe("DemoBanner", () => {
     modo.esModoDemo.mockReturnValue(true);
     const out = html();
     expect(out).toContain(ROTULO_PROYECTO);
-    expect(out).toContain(NADIE_RESPONDE);
+    expect(out).toContain(NADIE_RESPONDE_CORTO);
     expect(out).toContain("llama primero al");
     expect(out).toContain("No escribas datos reales");
     // El número local va antes que cualquier explicación sobre el proyecto incompleto.
-    expect(out.indexOf('href="tel:123"')).toBeLessThan(out.indexOf(NADIE_RESPONDE));
+    expect(out.indexOf('href="tel:123"')).toBeLessThan(out.indexOf(NADIE_RESPONDE_CORTO));
     expect(out).toContain('href="tel:123"');
     expect(out).toContain('href="/confianza#estado-del-piloto"');
   });
