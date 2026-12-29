@@ -37,7 +37,7 @@ export const MOVIL = { ancho: 390, alto: 844, escala: CAPTURA.escala, altoEnLien
  * 1150 px de lienzo (3,07x), un texto de 16 px mide ~10 px al ver el video a 390 px de ancho.
  * `escala` = factor de captura (3 para que el recorte no se amplíe y salga borroso).
  */
-export const CAMARA = { escala: 3, anchoCss: 374, zona: { ancho: 1150, alto: 1016, margenDerecho: 24, margenSuperior: 56 }, transicionS: 0.6 };
+export const CAMARA = { escala: 3, anchoCss: 374, zona: { ancho: 1150, alto: 1008, margenDerecho: 24, margenSuperior: 64 }, transicionS: 0.6 };
 /** Panel de texto de las escenas con acercamiento: más angosto, letra más grande, líneas cortas. */
 export const PANEL_CAMARA = { margenIzquierdo: 40, separacionConTelefono: 30, tamanoTitulo: 60, tamanoSubtitulo: 62, maxCaracteresTitulo: 19, maxCaracteresSubtitulo: 20 };
 /** Escenas de escritorio y diapositivas (viewport CSS; el cuadro grabado es CAPTURA.escala veces mayor). */
@@ -56,8 +56,9 @@ export const ESCRITORIO_EN_LIENZO = { ancho: 1472, alto: 828, margenSuperior: 68
 /**
  * Franja superior fija con el rótulo de voz sintética. Es una franja propia (no se superpone a nada):
  * el contenido grabado empieza por debajo, así el rótulo siempre se ve y nunca tapa la app.
+ * 40 px de fuente: el video se ve en un celular (a 390 px de ancho quedan unos 8 px).
  */
-export const FRANJA_AVISO = { alto: 44, tamanoFuente: 26 };
+export const FRANJA_AVISO = { alto: 54, tamanoFuente: 40 };
 /** Panel izquierdo de las escenas móviles (título del tema + subtítulo grande); el teléfono va a la derecha. */
 export const PANEL_MOVIL = { margenIzquierdo: 70, separacionConTelefono: 70, tamanoTitulo: 58, tamanoSubtitulo: 48, maxCaracteresTitulo: 30 };
 

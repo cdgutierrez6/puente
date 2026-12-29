@@ -63,6 +63,14 @@ describe("capítulos: contrato y coherencia", () => {
     expect(c.escenas.map((e) => e.narracion).join(" ")).toMatch(/no hay rescatistas reales/i);
   });
 
+  it("c7 cuenta el avance sin rebajar el proyecto y sin ocultar que aún no atiende emergencias", () => {
+    const { c } = cargados.find(({ f }) => f === "c7-avance.mjs");
+    const dicho = c.escenas.map((e) => [e.narracion, e.titulo, JSON.stringify(e.diapositiva ?? {})].join(" ")).join(" ");
+    expect(`${c.titulo} ${c.aviso} ${dicho}`).not.toMatch(/\bdemo\b|demostraci/i);
+    expect(dicho).toMatch(/no atiende emergencias reales/i);
+    expect(dicho).toMatch(/no hay rescatistas conectados ni alianzas/i);
+  });
+
   it("lo que un capítulo oculta con css/scripts está DECLARADO en `oculta`, y el que no oculta no afirma nada", () => {
     for (const { c, fuente } of cargados) {
       const tapa = /\b(css|scriptInicial|initScript)\s*:/.test(fuente) || /addStyleTag/.test(fuente);

@@ -101,6 +101,13 @@ rechaza `localhost` en la URL de la base: usa `127.0.0.2`. Antes: `prisma migrat
 `prisma/seed-demo.ts`. El generador se lanza con `DATABASE_URL`, `DIRECT_URL` y `DEMO_COORD_PASSWORD` de esa base
 en el entorno (restablece la siembra antes de grabar).
 
+### Grabar `c7-avance` (cómo va el proyecto)
+
+UNA instancia en `:3924` con `PUENTE_MODO=piloto` y `PUENTE_UI=v2` sobre la base desechable `puente_video_c7`
+del contenedor `puente-db-test` (host `127.0.0.2:5440`; `DATABASE_URL` con `?pgbouncer=true`, `DIRECT_URL` sin él).
+Piloto exige además `PII_ENC_KEYS`, `PII_ENC_ACTIVE_KID`, `CRON_SECRET` y `TRIAGE_IA_AUTORIZADA=false` (valores de
+usar y tirar). Antes: `prisma migrate deploy`, `seed:geo` y `prisma/seed-demo.ts` con `PUENTE_MODO=demo`.
+
 ## Pruebas
 
 `npx vitest run --project unit scripts/demo-video` (puras: planificación, subtítulos, siglas, bitrate,
