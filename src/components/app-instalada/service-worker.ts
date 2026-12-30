@@ -17,9 +17,9 @@ import { ESTILOS_SIN_CONEXION, htmlSinConexion, scriptSinConexion } from "./pant
 
 const sha256 = (s: string) => createHash("sha256").update(s, "utf8").digest("base64");
 
-export function construirServiceWorker(): { codigo: string; version: string } {
+export function construirServiceWorker(sinDatosReales = false): { codigo: string; version: string } {
   const script = scriptSinConexion();
-  const html = htmlSinConexion(script);
+  const html = htmlSinConexion(script, sinDatosReales);
   const csp = [
     "default-src 'none'",
     `script-src 'sha256-${sha256(script)}'`,

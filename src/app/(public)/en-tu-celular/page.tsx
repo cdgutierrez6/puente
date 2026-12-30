@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AplicarPaisRecordado } from "@/components/app-instalada/AplicarPaisRecordado";
-import { BloqueApp } from "@/components/app-instalada/BloqueApp";
+import { BloqueAppDelSitio } from "@/components/app-instalada/BloqueAppDelSitio";
 import { SelectorPaisSinConexion } from "@/components/app-instalada/SelectorPaisSinConexion";
 import { VozDelTelefono } from "@/components/app-instalada/VozDelTelefono";
 import { TITULO_APP, TITULO_PAIS } from "@/components/app-instalada/textos";
@@ -27,7 +27,7 @@ export default async function EnTuCelularPage({ searchParams }: { searchParams: 
         <LlamarPrimero numeros={resolverNumerosEmergencia(pais)} />
       </div>
 
-      <BloqueApp conAjustes={false} />
+      <BloqueAppDelSitio conAjustes={false} />
 
       <section aria-labelledby="titulo-pais" className="space-y-3">
         <h2 id="titulo-pais" className="text-xl font-bold">

@@ -25,6 +25,9 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
   creado por un visitante, la organización de ejemplo solo puede enviarle frases fijas; tope diario de
   solicitudes ficticias; el detector de datos personales reconoce números separados con hasta tres signos.
 - La portada dice para qué servirá el proyecto y qué le falta.
+- Sin datos reales, la pantalla sin conexión, el bloque de instalar y la descripción al instalar avisan que
+  todavía no atiende emergencias; los guiones de video ya no usan «demo».
+- El aviso de simulacro sale en el primer pintado (antes llegaba después y empujaba «Pedir ayuda» 44 px).
 - Portada de la demo: «Apoyar» pasa a ser el botón principal y «Probar la demo» el secundario; menos
   texto a la vista (detalles plegados) y tres ilustraciones creadas con IA, rotuladas como tales.
 - Después: «Pedir ayuda» es la única acción principal de la portada, «Apoyar» pasa a contorno (mismo

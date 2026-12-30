@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { URL_ATAJO_ATRAPADO } from "@/components/app-instalada/textos";
+import { RESUMEN_PROYECTO, ROTULO_PROYECTO } from "@/content/aviso-proyecto";
+import { esModoDemo } from "@/lib/modo";
 import { COLOR_MARCA, DESCRIPCION_SITIO, NOMBRE_SITIO } from "@/lib/sitio";
 
 /**
@@ -10,7 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Puente — coordinación de ayuda ante desastres",
     short_name: NOMBRE_SITIO,
-    description: DESCRIPCION_SITIO,
+    // Es lo que muestra el diálogo de instalar: sin datos reales, lo dice antes de instalarla.
+    description: esModoDemo() ? `${ROTULO_PROYECTO}. ${RESUMEN_PROYECTO}. ${DESCRIPCION_SITIO}` : DESCRIPCION_SITIO,
     lang: "es-CO",
     start_url: "/",
     scope: "/",

@@ -151,7 +151,7 @@ const capitulo = {
       ruta: "/solicitar",
       titulo: "Simulacro: pedir ayuda",
       narracion:
-        "Con señal, pide ayuda. En la demostración pública el envío está apagado; para este simulacro usamos una copia local de prueba con el envío encendido. Elige con toques el municipio y lo que necesita: agua y comida.",
+        "Con señal, pide ayuda. En el sitio público el envío está apagado; para este simulacro usamos una copia local de prueba con el envío encendido. Elige con toques el municipio y lo que necesita: agua y comida.",
       acciones: (p, a) =>
         guion(a, [
           [0, () => enfocar(texto(p, /Elige con toques/))],
@@ -288,12 +288,12 @@ const capitulo = {
       diapositiva: {
         etiqueta: "Cómo apoyar",
         titulo: "Ayúdanos a que sirva de verdad",
-        puntos: ["Prueba la demo y cuenta qué falla", "Aporta al código, que es abierto", "Conéctanos con organizaciones de socorro", "Apoya el software (no es donar a damnificados)"],
+        puntos: ["Prueba Puente y cuenta qué falla", "Aporta al código, que es abierto", "Conéctanos con organizaciones de socorro", "Apoya el software (no es donar a damnificados)"],
         pie: "puente-ayuda.vercel.app",
         imagen: "entrega-1600.webp",
       },
       narracion:
-        "¿Cómo apoyar? Prueba la demostración y cuenta qué falla, aporta al código, que es abierto, o conéctanos con organizaciones de socorro. Apoyar el software no es donar a damnificados.",
+        "¿Cómo apoyar? Prueba Puente sin datos reales y cuenta qué falla, aporta al código, que es abierto, o conéctanos con organizaciones de socorro. Apoyar el software no es donar a damnificados.",
     },
   ],
 };

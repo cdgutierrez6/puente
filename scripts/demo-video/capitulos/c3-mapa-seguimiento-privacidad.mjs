@@ -326,7 +326,7 @@ const capitulo = {
       tipo: "movil",
       ruta: "/mapa",
       initScript: OCULTAR_DINERO_Y_LINEAS,
-      // Fracciones de la voz (por caracteres): frases 1-2 (demo + por zonas) hasta 0,32; niveles hasta 0,54;
+      // Fracciones de la voz (por caracteres): frases 1-2 (sin datos reales + por zonas) hasta 0,32; niveles hasta 0,54;
       // regla de privacidad hasta 0,93; "k-anonimato" cierra.
       acciones: async (pagina, ayudas) => {
         const t0 = Date.now();
@@ -348,13 +348,13 @@ const capitulo = {
         await rotulo(pagina, "En la tabla, cada zona tiene 5 solicitudes o más");
         await deslizarHasta(pagina, ayudas, t0, yRegla + 480, 0.9);
         await rotulo(pagina, "Todo lo que ves son datos de ejemplo");
-        await deslizarHasta(pagina, ayudas, t0, 0, 0.98); // arriba: el aviso DEMO "Datos de ejemplo"
+        await deslizarHasta(pagina, ayudas, t0, 0, 0.98); // arriba: el aviso "Datos de ejemplo"
       },
       narracion:
-        "Si hay riesgo para la vida ahora, llama al 123. Este es el mapa de la demostración, con datos de ejemplo. Muestra dónde hay solicitudes, por zonas y nunca por personas. Cada zona tiene un nivel: crítica, alta demanda o activa, y un total de solicitudes. La página explica una regla de privacidad: solo muestra una zona si tiene al menos cinco solicitudes, para que sea más difícil identificar a alguien. Eso se llama ka anonimato.",
+        "Si hay riesgo para la vida ahora, llama al 123. Este es el mapa, con datos de ejemplo: todavía no atiende emergencias reales. Muestra dónde hay solicitudes, por zonas y nunca por personas. Cada zona tiene un nivel: crítica, alta demanda o activa, y un total de solicitudes. La página explica una regla de privacidad: solo muestra una zona si tiene al menos cinco solicitudes, para que sea más difícil identificar a alguien. Eso se llama ka anonimato.",
       // La voz lee "ka anonimato" (con guion el sintetizador puede deletrear la k); el subtítulo conserva la grafía correcta.
       subtitulo:
-        "Si hay riesgo para la vida ahora, llama al 123. Este es el mapa de la demostración, con datos de ejemplo. Muestra dónde hay solicitudes, por zonas y nunca por personas. Cada zona tiene un nivel: crítica, alta demanda o activa, y un total de solicitudes. La página explica una regla de privacidad: solo muestra una zona si tiene al menos cinco solicitudes, para que sea más difícil identificar a alguien. Eso se llama k-anonimato.",
+        "Si hay riesgo para la vida ahora, llama al 123. Este es el mapa, con datos de ejemplo: todavía no atiende emergencias reales. Muestra dónde hay solicitudes, por zonas y nunca por personas. Cada zona tiene un nivel: crítica, alta demanda o activa, y un total de solicitudes. La página explica una regla de privacidad: solo muestra una zona si tiene al menos cinco solicitudes, para que sea más difícil identificar a alguien. Eso se llama k-anonimato.",
     },
     {
       tipo: "movil",
@@ -394,7 +394,7 @@ const capitulo = {
         const t0 = Date.now();
         await pagina.mouse.move(RINCON_VACIO.x, RINCON_VACIO.y);
         await ayudas.esperar(300);
-        await rotulo(pagina, "Enlace personal: hecho en el código, no en la demo");
+        await rotulo(pagina, "Enlace personal: hecho en el código, apagado aquí");
         await deslizarHasta(pagina, ayudas, t0, 340, 0.97);
       },
       narracion: "Quien pida ayuda recibiría un enlace personal para ver cómo va su caso, sin crear cuenta.",
@@ -414,7 +414,7 @@ const capitulo = {
         await recorrerMenu(pagina, ayudas, t0, 0.97);
       },
       narracion:
-        "Ese enlace está hecho en el código, pero hoy, en la demostración, no se guarda ninguna solicitud, así que nadie lo recibe.",
+        "Ese enlace está hecho en el código, pero hoy, aquí, no se guarda ninguna solicitud, así que nadie lo recibe.",
     },
     {
       // Escena 5: aviso -> menú -> clic real en "Privacidad y confianza" (la página cambia de verdad al final).
@@ -468,22 +468,22 @@ const capitulo = {
         await ayudas.hastaFraccionDeVoz(0.5);
         await rotulo(pagina, "La página dice: datos conforme a la Ley 1581 de 2012 (habeas data)");
         await lento;
-        await rotulo(pagina, "En la demo aún no hay casos reales");
+        await rotulo(pagina, "Aún no hay casos reales");
         await deslizarHasta(pagina, ayudas, t0, await yDeTexto(pagina, "Esta versión no recibe datos reales", 250), 0.97);
       },
       narracion:
-        "Esta página explica cómo está diseñada la privacidad. El teléfono y la dirección solo los vería quien toma el caso, y cada acceso quedaría registrado: quién lo vio y cuándo. La página dice que los datos se tratan conforme a la ley colombiana de habeas data. En la demostración todavía no hay casos reales con los que probarlo.",
+        "Esta página explica cómo está diseñada la privacidad. El teléfono y la dirección solo los vería quien toma el caso, y cada acceso quedaría registrado: quién lo vio y cuándo. La página dice que los datos se tratan conforme a la ley colombiana de habeas data. Todavía no hay casos reales con los que probarlo.",
     },
     {
       tipo: "diapositiva",
       diapositiva: {
         etiqueta: "Importante",
         titulo: "Hoy: cero personas reales",
-        puntos: ["Todo lo que viste es de ejemplo", "Demostración técnica, camino a un piloto"],
-        pie: "Voz sintética · Datos de ejemplo · Demostración técnica",
+        puntos: ["Todo lo que viste es de ejemplo", "Proyecto completo, sin datos reales"],
+        pie: "Voz sintética · Proyecto completo, sin datos reales",
       },
       narracion:
-        "Una aclaración honesta: hoy no hay personas reales usando Puente. Todo lo que viste es de ejemplo. Es una demostración técnica, en camino a un piloto.",
+        "Una aclaración honesta: hoy no hay personas reales usando Puente. Todo lo que viste es de ejemplo. Es el proyecto completo, sin datos reales, y todavía no atiende emergencias.",
     },
   ],
 };

@@ -147,7 +147,7 @@ const capitulo = {
     ),
     movil(
       "/hoja-de-ruta",
-      "La hoja de ruta marca cada punto como hecho en la demo, en curso o no existe todavía. Aquí solo la leemos. Hecho no quiere decir probado con personas reales, y no hay fechas de entrega.",
+      "La hoja de ruta marca cada punto como hecho, en curso o no existe todavía. Aquí solo la leemos. Hecho no quiere decir probado con personas reales, y no hay fechas de entrega.",
       [
         [0.15, /quiere decir que está en el código/],
         [0.75, "No ponemos fechas de entrega"],
@@ -155,7 +155,7 @@ const capitulo = {
     ),
     movil(
       "/hoja-de-ruta",
-      "Según la hoja, pedir ayuda desde el celular está hecho. El enlace personal de seguimiento también, en el código, pero la demostración no guarda solicitudes ni lo entrega. En curso: verificar cada número de emergencia con su fuente oficial; el registro por país ya existe. Avisar a Puente no existe: nadie atiende alertas.",
+      "Según la hoja, pedir ayuda desde el celular está hecho. El enlace personal de seguimiento también, en el código, pero hoy, aquí, no se guardan solicitudes ni se entrega. En curso: verificar cada número de emergencia con su fuente oficial; el registro por país ya existe. Avisar a Puente no existe: nadie atiende alertas.",
       [
         [0.0, "Pedir ayuda desde el celular"],
         [0.2, "Seguir el caso con un enlace personal"],
@@ -165,7 +165,7 @@ const capitulo = {
     ),
     movil(
       "/hoja-de-ruta",
-      "También está hecho en la demo el mapa por zonas y el panel para organizaciones, con datos de ejemplo. No existe todavía: WhatsApp, organizaciones aliadas, datos de personas reales ni un simulacro con personas de turno.",
+      "También está hecho el mapa por zonas y el panel para organizaciones, con datos de ejemplo. No existe todavía: WhatsApp, organizaciones aliadas, datos de personas reales ni un simulacro con personas de turno.",
       [
         [0.0, "Mapa público por zona"],
         [0.2, "Panel para organizaciones: tomar casos"],
@@ -203,11 +203,11 @@ const capitulo = {
       diapositiva: {
         etiqueta: "Puente",
         titulo: "Pruébalo, revísalo o apóyalo",
-        puntos: ["Demostración: puente-ayuda.vercel.app", "Código: github.com/cdgutierrez6/puente"],
-        pie: "Voz sintética · Datos de ejemplo · Demostración técnica en camino a un piloto",
+        puntos: ["Sitio: puente-ayuda.vercel.app", "Código: github.com/cdgutierrez6/puente"],
+        pie: "Voz sintética · Sin datos reales · No atiende emergencias",
       },
       narracion:
-        "Puente es una demostración técnica, en camino a un piloto. Puedes probarla, revisarla o apoyarla. Esta presentación usó una voz sintética.",
+        "Puente es un proyecto completo, sin datos reales: todavía no atiende emergencias. Puedes probarla, revisarla o apoyarla. Esta presentación usó una voz sintética.",
     },
   ],
 };

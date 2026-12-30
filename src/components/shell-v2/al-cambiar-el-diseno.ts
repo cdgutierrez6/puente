@@ -1,7 +1,7 @@
 /**
  * Avisa cuando algo puede haber MOVIDO lo que hay en pantalla sin que haya habido scroll ni giro.
  *
- * El caso real: el aviso de SIMULACRO llega por streaming (`Suspense`, ver ShellV2), a veces después
+ * El caso real: con la BD lenta, el aviso de SIMULACRO llega por streaming (ver SimulacroBannerEnSuSitio), después
  * de que la persona ya abrió el menú o enfocó un control, y empuja la página unos 50 px. Quien midió
  * posiciones antes se queda con una medida vieja.
  *

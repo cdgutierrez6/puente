@@ -421,7 +421,7 @@ const capitulo = {
           a.hastaSegundo(Math.max(0, segundoDe(a, NARRA_SOLICITAR_A, frase) - s));
         await resaltar(pagina, "Elige con toques");
         await antesDe("puedes ensayar");
-        await resaltar(pagina, "Esto es una demostración");
+        await resaltar(pagina, "Aquí nadie va a responder");
         await antesDe("Paso uno");
         await resaltar(pagina, "Paso 1 de 5");
         await antesDe("cinco: país", 0.2);

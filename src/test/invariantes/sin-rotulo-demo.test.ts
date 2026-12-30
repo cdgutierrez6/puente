@@ -59,4 +59,16 @@ describe("ningún texto visible rotula el proyecto como demo", () => {
     );
     expect(hallazgos).toEqual([]);
   });
+
+  it("los guiones de video (narración, rótulos y avisos) tampoco", () => {
+    const video = join(RAIZ, "scripts", "demo-video");
+    const archivos = [...listarArchivos(join(video, "capitulos"), (r) => r.endsWith(".mjs")), join(video, "lib", "config.mjs")];
+    expect(archivos.length).toBeGreaterThan(8);
+    const hallazgos = archivos.flatMap((ruta) =>
+      textosDe(ruta, leer(ruta))
+        .filter(rotulaDemo)
+        .map((t) => `${aRutaRelativa(ruta)}: ${t.trim().slice(0, 90)}`),
+    );
+    expect(hallazgos).toEqual([]);
+  });
 });

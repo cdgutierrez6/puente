@@ -88,7 +88,9 @@ test("/sos/atrapado: escribir 'dónde estás' en la letra grande no pierde el ca
   await expect(campo).toBeFocused();
 });
 
-test("/sos/atrapado/dictar: pasar al mensaje no recarga ni pierde la ubicación", async ({ page, context }, info) => {
+test("/sos/atrapado/dictar: pasar al mensaje no recarga ni pierde la ubicación", async ({ page, context, vigilante }, info) => {
+  // Sin red a propósito: los enlaces que entran en pantalla intentan precargarse y el navegador lo anota.
+  vigilante.permitirConsola(/ERR_INTERNET_DISCONNECTED/);
   await ubicacionFija(page);
   await irA(page, "/sos/atrapado/dictar");
   await esperarPaginaAsentada(page);

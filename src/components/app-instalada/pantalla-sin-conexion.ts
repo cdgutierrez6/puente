@@ -10,9 +10,11 @@
  *    para Colombia (es donde opera Puente y el local va primero), luego los de respaldo, y pide elegir;
  *  - un país sin número confirmado nunca se nombra junto a un número: el 112 de respaldo no es suyo;
  *  - el HTML sin JavaScript ya trae esos botones;
+ *  - sin datos reales (`sinDatosReales`) dice también que todavía no atiende emergencias;
  *  - no hace ninguna petición y lo único que guarda es el país que la persona elige aquí.
  */
 import { enlaceSms } from "@/components/sos/compartir";
+import { NADIE_RESPONDE, ROTULO_PROYECTO } from "@/content/aviso-proyecto";
 import { OPCIONES_PAIS } from "@/content/emergencia/paises";
 import { PAIS_NO_ENCONTRADO_PARAM, PAIS_POR_DEFECTO_PARAM, resolverNumerosEmergencia, type NumerosParaMostrar } from "@/content/emergencia";
 import { UMBRAL_APROXIMADA_M } from "@/lib/geoloc/precision";
@@ -168,7 +170,7 @@ el("con-js").hidden=false;
 })();`;
 }
 
-export function htmlSinConexion(script: string = scriptSinConexion()): string {
+export function htmlSinConexion(script: string = scriptSinConexion(), sinDatosReales = false): string {
   const t = TEXTOS_SIN_CONEXION;
   const respaldo = datosDeEmergencia()[PAIS_NO_ENCONTRADO_PARAM];
   const opciones = [...OPCIONES_PAIS, { codigo: PAIS_NO_ENCONTRADO_PARAM, nombre: NOMBRE_SIN_LUGAR }]
@@ -185,7 +187,7 @@ export function htmlSinConexion(script: string = scriptSinConexion()): string {
 <div id="numeros">${botonLlamar(numeroDeColombia(), true, t.siColombia)}<p>${t.otroPais}</p>${respaldo.numeros.map((n) => botonLlamar(n.numero, false)).join("")}</div>
 <p id="aviso">${escapar(respaldo.aviso ?? "")}</p>
 <p>${t.llamar} ${t.guardado}</p>
-<p>${t.explicacion}</p>
+<p>${t.explicacion}</p>${sinDatosReales ? `\n<p><strong>${ROTULO_PROYECTO}. ${NADIE_RESPONDE}</strong></p>` : ""}
 <div id="con-js" hidden>
 <h2>${t.ubicacion}</h2>
 <button type="button" class="boton borde" id="ubicar">${t.ubicacion}</button>

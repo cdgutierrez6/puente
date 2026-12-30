@@ -110,7 +110,7 @@ const capitulo = {
         puntos: ["Si hay riesgo para la vida, llama al 123", "Coordinar la ayuda cuando hay un desastre"],
         pie: "Voz sintética · Datos de ejemplo",
       },
-      narracion: "Si hay riesgo para la vida, llama al 123. Puente es una demostración técnica de una herramienta pensada para coordinar la ayuda cuando ocurre un desastre en Colombia. Esta presentación usa una voz sintética.",
+      narracion: "Si hay riesgo para la vida, llama al 123. Puente es una herramienta pensada para coordinar la ayuda cuando ocurre un desastre en Colombia. Todavía no atiende emergencias reales. Esta presentación usa una voz sintética.",
     },
     {
       // Narración ~18 s: 12,5 s sobre la advertencia (franja fija arriba) y luego el scroll a la idea central.
@@ -144,7 +144,7 @@ const capitulo = {
         await derivar(pagina, 70, 3500);
       },
       narracion:
-        "Así está pensado: tres pasos. Primero, cuentas qué necesitas y en qué municipio estás, sin crear cuenta. Segundo, un coordinador verificado toma tu caso; así está pensado, y la demostración solo trae uno de ejemplo. Tercero, recibirías un enlace privado para seguirlo; la demostración no lo genera. Y por diseño, tu teléfono y tu dirección solo los vería quien toma tu caso, con cada acceso registrado. Todo eso, con datos de ejemplo.",
+        "Así está pensado: tres pasos. Primero, cuentas qué necesitas y en qué municipio estás, sin crear cuenta. Segundo, un coordinador verificado toma tu caso; así está pensado, y hoy solo hay casos de ejemplo. Tercero, recibirías un enlace privado para seguirlo; hoy no lo genera. Y por diseño, tu teléfono y tu dirección solo los vería quien toma tu caso, con cada acceso registrado. Todo eso, con datos de ejemplo.",
     },
     {
       tipo: "movil",
@@ -153,7 +153,7 @@ const capitulo = {
       acciones: async (pagina, ayudas) => {
         marcarInicio(ayudas);
         await ocultarDinero(pagina);
-        await derivar(pagina, 40, 3500); // "Todo lo que ves aquí es una demostración con datos de ejemplo"
+        await derivar(pagina, 40, 3500); // "Todo lo que ves aquí es el proyecto completo, sin datos reales"
         await scrollAEncabezado(pagina, ayudas, "Recorre Puente en 60 segundos", { margen: 90, ms: 2000 });
         await ayudas.scrollSuave(120, 1200); // deja a la vista el paso y los botones
         await derivarHasta(pagina, ayudas, 0.72, 800); // paso 1 "Pide ayuda" a la vista: recorrido, formulario con toques y aviso de no escribir datos reales
@@ -165,7 +165,7 @@ const capitulo = {
         await derivarHasta(pagina, ayudas, 0.99, 1500);
       },
       narracion:
-        "Todo lo que ves aquí es una demostración con datos de ejemplo. Hay un recorrido de sesenta segundos, en cinco pasos. El primero es pedir ayuda: el formulario está pensado para llenarse casi todo con toques, y lo ves en el siguiente video. En la demostración no se guarda nada, así que no escribas datos reales. Avanzas con el botón Siguiente. El panel de organizaciones lo verás en otro video.",
+        "Todo lo que ves aquí es el proyecto completo, sin datos reales: todavía no atiende emergencias y nadie va a responder. Hay un recorrido de sesenta segundos, en cinco pasos. El primero es pedir ayuda: el formulario está pensado para llenarse casi todo con toques, y lo ves en el siguiente video. No escribas datos reales. Avanzas con el botón Siguiente. El panel de organizaciones lo verás en otro video.",
     },
     {
       tipo: "diapositiva",
@@ -187,7 +187,7 @@ const capitulo = {
       diapositiva: {
         etiqueta: "Hoy",
         titulo: "Qué es Puente hoy",
-        puntos: ["Una demostración con datos de ejemplo", "En camino a un piloto: todavía no lo es", "No hay organizaciones aliadas ni personas reales usándolo"],
+        puntos: ["Proyecto completo, sin datos reales", "En camino a un piloto: todavía no lo es", "No hay organizaciones aliadas ni personas reales usándolo"],
         pie: "Voz sintética · Datos de ejemplo",
       },
       narracion:

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { AplicarPaisRecordado } from "@/components/app-instalada/AplicarPaisRecordado";
-import { BloqueApp } from "@/components/app-instalada/BloqueApp";
+import { BloqueAppDelSitio } from "@/components/app-instalada/BloqueAppDelSitio";
 import { AvisoSinConexion } from "@/components/sos/AvisoSinConexion";
 import { ListaPaises } from "@/components/sos/ListaPaises";
 import { HazEstoAhora } from "@/components/sos-atrapado/HazEstoAhora";
@@ -71,7 +71,7 @@ export default async function AtrapadoPage({ searchParams }: { searchParams: Pro
         <p className="text-base">{TEXTO_NADA_SE_GUARDA}</p>
       </section>
 
-      <BloqueApp />
+      <BloqueAppDelSitio />
 
       <p className="text-base font-semibold">{PIE_TARJETA}</p>
       <AplicarPaisRecordado soloAlAbrirApp />

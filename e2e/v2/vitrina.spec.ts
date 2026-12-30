@@ -73,6 +73,14 @@ test("es la vitrina de la v2 y no la portada de persona afectada", async ({ page
   await expect(page.getByRole("link", { name: /Ver recorrido/ })).toBeVisible();
 });
 
+test("el aviso de simulacro llega en el primer HTML, no empuja la página después de pintarla", async ({ request }) => {
+  await request.get("/"); // calienta la lectura cacheada
+  const html = await (await request.get("/")).text();
+  const aviso = html.indexOf("SIMULACRO / EJERCICIO");
+  expect(aviso, "la siembra del E2E declara un simulacro: el aviso debe estar").toBeGreaterThan(-1);
+  expect(aviso, "el aviso llegó por streaming, después del contenido").toBeLessThan(html.indexOf("<h1"));
+});
+
 test("cada ilustración carga y muestra a la vista que fue creada con IA", async ({ page }) => {
   await irA(page, "/");
   const figuras = page.locator("main figure").filter({ has: page.locator("picture") });

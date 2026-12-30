@@ -13,7 +13,7 @@ export const SALIDA = resolve(RAIZ, "test-results/demo-video");
 export const CACHE_VOZ = resolve(SALIDA, "cache/voz");
 export const TMP = resolve(SALIDA, "tmp");
 
-/** Demo pública por defecto; se puede cambiar con `--base=<url>` en generar.mjs. */
+/** Sitio público por defecto; se puede cambiar con `--base=<url>` en generar.mjs. */
 export const BASE_URL_POR_DEFECTO = "https://puente-ayuda.vercel.app";
 
 export const LIENZO = { ancho: 1920, alto: 1080, fps: 30 };
@@ -86,7 +86,7 @@ export const MAX_RALENTIZACION = 1.1;
 
 export const MARCA = { fondo: "0b1220", marco: "1b2a44", acento: "2dd4bf" };
 export const DECLARA_VOZ = "Voz sintética (IA)";
-export const AVISO_VOZ = `${DECLARA_VOZ} · Demo con datos de ejemplo`;
+export const AVISO_VOZ = `${DECLARA_VOZ} · Proyecto sin datos reales`;
 /** Rótulo obligatorio sobre toda foto generada: lo pone la diapositiva, el capítulo no puede quitarlo. */
 export const ROTULO_IMAGEN_IA = "Imagen hecha con IA · ilustración";
 

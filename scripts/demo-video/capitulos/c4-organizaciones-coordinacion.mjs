@@ -214,10 +214,10 @@ const capitulo = {
       diapositiva: {
         etiqueta: "Panel de organizaciones",
         titulo: "Lo que ve una organización",
-        pie: "Riesgo para la vida ahora: llama al 123. Demostración técnica con datos de ejemplo",
+        pie: "Riesgo para la vida ahora: llama al 123. No atiende emergencias reales",
       },
       narracion:
-        "Si hay riesgo para la vida ahora, llama al 123: Puente no reemplaza la línea de emergencias. Esto es una demostración técnica de Puente, para coordinar ayuda en desastres. Aquí: lo que ve una organización.",
+        "Si hay riesgo para la vida ahora, llama al 123: Puente no reemplaza la línea de emergencias. Esto es Puente, para coordinar ayuda en desastres, sin datos reales: todavía no atiende emergencias. Aquí: lo que ve una organización.",
     },
     {
       tipo: "diapositiva",
@@ -227,7 +227,7 @@ const capitulo = {
         pie: "Cuenta de ejemplo, sin datos de nadie",
       },
       narracion:
-        "Está grabado en una copia local de la demostración, con datos de ejemplo, porque el panel pide entrar con una cuenta. La voz es sintética.",
+        "Está grabado en una copia local, con datos de ejemplo, porque el panel pide entrar con una cuenta. La voz es sintética.",
     },
     {
       tipo: "escritorio",
@@ -274,7 +274,7 @@ const capitulo = {
         }
       },
       narracion:
-        "Se entra con una cuenta ficticia, sin datos de nadie: es un botón de la demostración y no hay que escribir nada.",
+        "Se entra con una cuenta ficticia, sin datos de nadie: es un botón de ejemplo y no hay que escribir nada.",
     },
     {
       // Escena propia para que la voz diga "decenas de casos" con el panel ya en pantalla (antes lo decía durante el login).

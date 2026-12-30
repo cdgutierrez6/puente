@@ -6,6 +6,7 @@ import { REGISTROS_EMERGENCIA, resolverNumerosEmergencia } from "@/content/emerg
 import { RESPALDO_GLOBAL as RESPALDO } from "@/content/emergencia/tipos";
 import { datosDeEmergencia, htmlSinConexion, scriptSinConexion, TEXTOS_SIN_CONEXION } from "../pantalla-sin-conexion";
 import { construirServiceWorker } from "../service-worker";
+import { NADIE_RESPONDE, ROTULO_PROYECTO } from "@/content/aviso-proyecto";
 
 type Manejador = (e: unknown) => void;
 
@@ -79,7 +80,7 @@ describe("service worker", () => {
     const res = GET();
     expect(res.headers.get("cache-control")).toContain("no-cache");
     expect(res.headers.get("content-type")).toContain("javascript");
-    expect(await res.text()).toContain(construirServiceWorker().version);
+    expect(await res.text()).toContain(construirServiceWorker(true).version); // el entorno de test es sin datos reales
   });
 });
 
@@ -107,5 +108,13 @@ describe("pantalla sin conexión: números", () => {
   it("el script es JavaScript válido y no promete nada", () => {
     expect(() => new vm.Script(scriptSinConexion())).not.toThrow();
     expect(JSON.stringify(TEXTOS_SIN_CONEXION)).not.toMatch(/en camino|rescat|llegaremos|minutos|\benviado\b/i);
+  });
+});
+
+describe("sin datos reales, la pantalla sin conexión lo dice", () => {
+  it("lleva el mismo aviso que el sitio, y solo en esa instalación", () => {
+    expect(htmlSinConexion("", true)).toContain(`${ROTULO_PROYECTO}. ${NADIE_RESPONDE}`);
+    expect(htmlSinConexion("")).not.toContain(NADIE_RESPONDE);
+    expect(construirServiceWorker(true).version).not.toBe(construirServiceWorker().version);
   });
 });

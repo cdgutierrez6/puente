@@ -1,5 +1,5 @@
 import { AplicarPaisRecordado } from "@/components/app-instalada/AplicarPaisRecordado";
-import { BloqueApp } from "@/components/app-instalada/BloqueApp";
+import { BloqueAppDelSitio } from "@/components/app-instalada/BloqueAppDelSitio";
 import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
 import Link from "@/components/shell-v2/EnlaceConPais";
 import { Grano } from "@/components/demo/Grano";
@@ -118,7 +118,7 @@ export function PortadaVitrina() {
       <ComoFunciona />
 
       <div className="mx-auto max-w-3xl px-4 pb-8 sm:px-6">
-        <BloqueApp />
+        <BloqueAppDelSitio />
         <AplicarPaisRecordado soloAlAbrirApp />
       </div>
 
