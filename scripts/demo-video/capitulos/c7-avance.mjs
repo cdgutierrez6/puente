@@ -1,18 +1,31 @@
 // @ts-check
 /**
- * Capítulo 7: cómo va Puente (qué funciona, qué se hizo en la semana, qué falta y cómo apoyar).
- * Una sola instancia local en modo piloto (envío encendido) con datos ficticios: ver README, "Grabar c7-avance".
- * Regla del dueño: el proyecto se muestra como es, sin la palabra que lo rebaja a maqueta; por eso cada escena
- * de app FALLA si ese texto aparece en la página (`revisada`).
+ * Capítulo 7: cómo va Puente (qué funciona, qué está por publicar, qué falta y cómo apoyar).
+ * Instancia local de la app unida, sin datos reales y con el envío ficticio encendido SOLO aquí
+ * (PUENTE_SOLICITUDES_FICTICIAS=1): ver README, "Grabar c7-avance". La pantalla se graba tal cual, con sus
+ * avisos y el simulacro; cada escena de app FALLA si aparece la palabra que rebaja el proyecto (`revisada`).
  */
 import { enfocar, guion, tocar } from "../lib/guion.mjs";
 import { OCULTAR_CORREOS } from "../lib/panel-local.mjs";
-import { UA_IPHONE, boton, entrarAlPanel, enlaceDeSeguimiento, hastaRevision, prepararSinConexion, restablecerSinFranjaDeEjercicio, revisada, tarjetaDelCaso, texto } from "../lib/recorrido.mjs";
+import { escenaPortada } from "../lib/portada.mjs";
+import {
+  UA_IPHONE,
+  abrirHiloDelVisitante,
+  boton,
+  cargarSinConexion,
+  enlaceDeSeguimiento,
+  entrarAlPanelDeEjemplo,
+  hastaRevision,
+  restablecerSiembra,
+  revisada,
+  tarjetaDelVisitante,
+  texto,
+  visible,
+} from "../lib/recorrido.mjs";
 
-const LOCAL = "http://localhost:3924";
-const BASE_DB = "puente_video_c7";
+const LOCAL = "http://localhost:3941";
+const BASE_DB = "puente_video_r2_c7";
 const UBICACION = { latitude: 5.0689, longitude: -75.5174, accuracy: 20 };
-const MENSAJE = "Recibimos su caso. ¿Cuántas personas son y dónde pueden recibir el agua?";
 const caso = { seguimiento: "" };
 
 /** @type {import("../lib/capitulo.mjs").Capitulo} */
@@ -22,22 +35,14 @@ const capitulo = {
   aviso: "Datos ficticios · Voz sintética (IA)",
   base: LOCAL,
   oculta: [
-    "el correo de la cuenta de coordinación ficticia del panel, enmascarado",
-    "la franja de ejercicio del incidente de la siembra (desactivada en la base local; el video dice en todo momento que los datos son ficticios)",
+    "el correo de la cuenta ficticia del panel, enmascarado",
     "las esperas de carga, el ingreso al panel y los pasos intermedios del formulario (se recortan)",
   ],
-  antes: () => restablecerSinFranjaDeEjercicio(BASE_DB),
+  antes: () => restablecerSiembra(BASE_DB),
   escenas: [
-    {
-      tipo: "diapositiva",
-      diapositiva: {
-        etiqueta: "Avance del proyecto",
-        titulo: "Cómo va Puente",
-        puntos: ["Todavía no atiende emergencias reales", "Todo lo que verás usa datos ficticios", "Si estás en peligro, llama al 123"],
-        imagen: "vecinos-1600.webp",
-      },
-      narracion: "Así va Puente, un proyecto abierto para pedir y coordinar ayuda en un desastre. Todavía no atiende emergencias reales: si estás en peligro, llama al 123.",
-    },
+    escenaPortada(
+      "Así va Puente, un proyecto completo, sin datos reales, para pedir y coordinar ayuda en un desastre. Todavía no atiende emergencias reales: si estás en peligro, llama al 123.",
+    ),
     {
       tipo: "movil",
       camara: true,
@@ -62,15 +67,15 @@ const capitulo = {
       tipo: "movil",
       camara: true,
       ruta: "/solicitar",
-      titulo: "Hoy: enviar",
+      titulo: "Por publicar: enviar",
       preparar: hastaRevision,
-      narracion: "Revisa, autoriza el uso de sus datos y envía. Recibe un enlace privado para seguir su caso.",
+      narracion: "Lo siguiente está por publicar. Marca que usa datos ficticios, envía y recibe un enlace privado. No llega a ningún equipo de ayuda.",
       acciones: revisada(async (p, a) => {
         await guion(a, [
           [0, () => enfocar(texto(p, /Revisa y envía/))],
-          [0.16, () => tocar(p, p.locator("#consentimiento"))],
-          [0.45, () => tocar(p, boton(p, /Enviar solicitud/))],
-          [0.75, () => enfocar(p.getByRole("link", { name: /Abrir mi seguimiento/ }))],
+          [0.2, () => tocar(p, p.locator("#consentimiento"))],
+          [0.42, () => tocar(p, boton(p, /Enviar solicitud/))],
+          [0.72, () => enfocar(p.getByRole("link", { name: /Abrir mi seguimiento/ }))],
         ]);
         caso.seguimiento = await enlaceDeSeguimiento(p);
       }),
@@ -79,17 +84,18 @@ const capitulo = {
       tipo: "movil",
       camara: true,
       ruta: "/panel",
-      titulo: "Hoy: coordinar",
+      titulo: "Por publicar: llega al panel",
       scriptInicial: OCULTAR_CORREOS,
-      preparar: entrarAlPanel,
-      narracion: "En el panel, una cuenta de coordinación ficticia ve el caso nuevo, lo verifica y toma las dos necesidades.",
+      preparar: entrarAlPanelDeEjemplo,
+      narracion: "En el panel de ejemplo, con una cuenta ficticia, el caso llega marcado como ejemplo. Se verifica y se toman las dos necesidades.",
       acciones: revisada((p, a) => {
-        const t = tarjetaDelCaso(p);
+        const t = tarjetaDelVisitante(p);
+        const tomar = () => tocar(p, t.getByRole("button", { name: /Tomar caso/ }).first());
         return guion(a, [
           [0, () => enfocar(t)],
           [0.4, () => tocar(p, t.getByRole("button", { name: /Verificar caso/ }))],
-          [0.6, () => tocar(p, t.getByRole("button", { name: /Tomar caso/ }).first())],
-          [0.8, () => tocar(p, t.getByRole("button", { name: /Tomar caso/ }).first())],
+          [0.62, tomar],
+          [0.82, tomar],
         ]);
       }),
     },
@@ -97,31 +103,15 @@ const capitulo = {
       tipo: "movil",
       camara: true,
       ruta: "/panel",
-      titulo: "Hoy: conversar",
+      titulo: "Por publicar: responder",
       scriptInicial: OCULTAR_CORREOS,
-      preparar: async (p, a) => {
-        await entrarAlPanel(p, a);
-        const t = tarjetaDelCaso(p);
-        await t.locator("summary").first().click();
-        await t.getByRole("button", { name: /Ver contacto/ }).first().click();
-        await t.getByRole("link", { name: /Abrir hilo de contacto/ }).click();
-        await p.locator("textarea").waitFor({ timeout: 30000 });
-      },
-      narracion: "Y abre una conversación dentro de la web, sin que ninguno vea el teléfono del otro.",
+      preparar: abrirHiloDelVisitante,
+      narracion: "En estos casos no hay texto libre: solo respuestas fijas, porque el hilo lo puede leer otra persona. La organización elige una.",
       acciones: revisada((p, a) =>
         guion(a, [
-          [0, () => enfocar(texto(p, /no ves ni compartes/))],
-          [0.2, () => enfocar(p.locator("textarea"))],
-          [0.25, () => p.locator("textarea").pressSequentially(MENSAJE, { delay: 22 })],
-          [
-            0.8,
-            async () => {
-              await tocar(p, boton(p, /^Enviar/));
-              await p.waitForFunction(() => document.querySelector("textarea")?.value === "", undefined, { timeout: 30000 });
-              await enfocar(texto(p, /Recibimos su caso/));
-              await p.waitForTimeout(1000);
-            },
-          ],
+          [0, () => enfocar(texto(p, /solo se envían respuestas de prueba/))],
+          [0.45, () => tocar(p, boton(p, /cuántas personas son/))],
+          [0.75, () => enfocar(p.locator("main ul li").filter({ hasText: /cuántas personas son/ }).first())],
         ]),
       ),
     },
@@ -129,16 +119,16 @@ const capitulo = {
       tipo: "movil",
       camara: true,
       ruta: "/seguimiento",
-      titulo: "Hoy: seguir el caso",
+      titulo: "Por publicar: seguir el caso",
       preparar: async (_p, a) => a.irA(caso.seguimiento),
-      narracion: "Quien pidió ayuda ve el estado de su caso, lee el mensaje y responde. Aún no hay notificaciones.",
+      narracion: "Quien pidió ayuda ve el estado, lee el mensaje y contesta con un toque, también con frases fijas. No hay notificaciones: hay que volver a entrar.",
       acciones: revisada((p, a) =>
         guion(a, [
           [0, () => enfocar(texto(p, /Seguimiento de tu caso/))],
-          [0.22, () => enfocar(texto(p, /Una organización tomó tu caso\.$/))],
-          [0.45, () => enfocar(texto(p, /Recibimos su caso/))],
-          [0.62, () => tocar(p, boton(p, /Sigo igual/))],
-          [0.8, () => enfocar(texto(p, /No enviamos notificaciones/))],
+          [0.22, () => enfocar(visible(p, /cuántas personas son/))],
+          [0.42, () => tocar(p, boton(p, /^Somos 3/))],
+          [0.62, () => enfocar(visible(p, /somos 3 personas/))],
+          [0.82, () => enfocar(visible(p, /vuelve a abrirlo/))],
         ]),
       ),
     },
@@ -160,28 +150,18 @@ const capitulo = {
     {
       tipo: "movil",
       camara: true,
-      ruta: "/sos?pais=CO",
+      ruta: "/sos?pais=MX",
       titulo: "Esta semana",
+      preparar: async (p, a) => {
+        await p.context().addCookies([{ name: "puente_apariencia", value: "oscuro", url: LOCAL }]);
+        await a.irA("/sos?pais=MX");
+      },
       narracion: "Esta semana mejoramos el uso en el celular: el número de emergencia según el país, el menú, las zonas de toque y el tema oscuro.",
       acciones: revisada((p, a) =>
         guion(a, [
-          [0, () => enfocar(p.locator('main a[href^="tel:"]').first())],
-          [
-            0.3,
-            async () => {
-              await a.irA("/sos?pais=MX");
-              await enfocar(p.locator('main a[href^="tel:"]').first());
-            },
-          ],
-          [0.5, () => tocar(p, p.locator("summary").filter({ hasText: /Menú/ }).first())],
-          [
-            0.72,
-            async () => {
-              await p.context().addCookies([{ name: "puente_apariencia", value: "oscuro", url: LOCAL }]);
-              await a.irA("/sos?pais=CO");
-              await enfocar(p.locator('main a[href^="tel:"]').first());
-            },
-          ],
+          [0, () => enfocar(p.getByRole("heading", { level: 1 }))],
+          [0.35, () => enfocar(p.locator('main a[href^="tel:"]').first())],
+          [0.68, () => tocar(p, p.locator("summary").filter({ hasText: /Menú/ }).first())],
         ]),
       ),
     },
@@ -191,7 +171,7 @@ const capitulo = {
       ruta: "/en-tu-celular?pais=CO",
       titulo: "Por publicar: instalar",
       userAgent: UA_IPHONE,
-      narracion: "Y hay tres cosas listas, todavía por publicar. Una: el botón para instalar Puente en el celular.",
+      narracion: "Y hay tres cosas más, también por publicar. Una: el botón para instalar Puente en el celular.",
       acciones: revisada((p, a) =>
         guion(a, [
           [0, () => enfocar(p.getByRole("heading", { name: "Instalar la app" }))],
@@ -219,20 +199,13 @@ const capitulo = {
       camara: true,
       ruta: "/sos/atrapado?pais=CO",
       titulo: "Por publicar: sin internet",
-      preparar: prepararSinConexion,
+      preparar: cargarSinConexion,
       ubicacion: UBICACION,
       narracion:
         "Tres: una pantalla para cuando no hay internet, con el número, tu ubicación y un mensaje de texto listo. Para llamar se necesita señal de telefonía.",
       acciones: revisada((p, a) =>
         guion(a, [
-          [
-            0.05,
-            async () => {
-              await p.context().setOffline(true);
-              await p.reload();
-            },
-          ],
-          [0.22, () => enfocar(p.getByRole("heading", { level: 1 }))],
+          [0, () => enfocar(p.getByRole("heading", { level: 1 }))],
           [0.38, () => enfocar(p.getByRole("link", { name: "Llamar al 123 (Colombia)" }))],
           [0.5, () => tocar(p, p.locator("#ubicar"))],
           [0.62, () => enfocar(p.locator("#mensaje"))],

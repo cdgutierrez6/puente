@@ -54,13 +54,13 @@ export function validarCapitulo(candidato) {
   const c = /** @type {Partial<Capitulo>} */ (candidato ?? {});
   if (!c.id || !/^[a-z0-9-]+$/.test(c.id)) problemas.push("id inválido (solo a-z, 0-9 y guion)");
   if (!c.titulo) problemas.push("falta titulo");
-  if (c.base !== undefined && !esBaseLocal(c.base)) problemas.push("base solo puede ser una instancia local 3921-3929");
+  if (c.base !== undefined && !esBaseLocal(c.base)) problemas.push("base solo puede ser una instancia local 3921-3929 / 3941-3949");
   if (c.oculta !== undefined && (!Array.isArray(c.oculta) || c.oculta.some((o) => typeof o !== "string" || !o.trim()))) problemas.push("oculta debe ser una lista de textos no vacíos");
   if (c.aviso !== undefined && !String(c.aviso).includes(DECLARA_VOZ)) problemas.push(`aviso debe incluir "${DECLARA_VOZ}"`);
   if (!Array.isArray(c.escenas) || c.escenas.length === 0) problemas.push("escenas vacías");
   (c.escenas ?? []).forEach((e, i) => {
     if (!TIPOS.includes(e.tipo)) problemas.push(`escena ${i + 1}: tipo inválido`);
-    if (e.base !== undefined && !esBaseLocal(e.base)) problemas.push(`escena ${i + 1}: base solo puede ser una instancia local 3921-3929`);
+    if (e.base !== undefined && !esBaseLocal(e.base)) problemas.push(`escena ${i + 1}: base solo puede ser una instancia local 3921-3929 / 3941-3949`);
     if (e.diapositiva?.imagen !== undefined && !/^[a-z0-9-]+\.webp$/.test(e.diapositiva.imagen)) problemas.push(`escena ${i + 1}: imagen debe ser un .webp de public/portada`);
     if (!e.narracion?.trim()) problemas.push(`escena ${i + 1}: falta narracion`);
     if (e.zoom !== undefined && (e.tipo !== "escritorio" || !(e.zoom >= ZOOM_ESCRITORIO.min && e.zoom <= ZOOM_ESCRITORIO.max))) problemas.push(`escena ${i + 1}: zoom solo en escritorio y entre ${ZOOM_ESCRITORIO.min} y ${ZOOM_ESCRITORIO.max}`);

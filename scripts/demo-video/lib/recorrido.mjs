@@ -72,9 +72,8 @@ export async function hastaRevision(p, a) {
   await siguiente();
   await boton(p, /^Agua/).click();
   await boton(p, /^Comida/).click();
-  await siguiente();
-  await siguiente();
-  await siguiente();
+  // El asistente tiene un paso menos sin datos reales (no pide contacto): se avanza hasta la revisión.
+  for (let i = 0; i < 4 && !(await p.locator("#consentimiento").isVisible()); i++) await siguiente();
 }
 
 async function elegirLugar(p) {
@@ -88,7 +87,8 @@ async function elegirLugar(p) {
  * @param {import("playwright").Page} p
  */
 export async function enlaceDeSeguimiento(p) {
-  const enlace = p.locator('main a[href^="/seguimiento/"]');
+  // Por nombre: sin datos reales la pantalla enlaza además un caso de ejemplo de solo lectura.
+  const enlace = p.locator('main a[href^="/seguimiento/"]').filter({ hasText: /Abrir mi seguimiento/ });
   await enlace.waitFor({ timeout: 30000 });
   const ruta = await enlace.getAttribute("href");
   if (!ruta) throw new Error("la solicitud no devolvió enlace de seguimiento");
@@ -113,3 +113,54 @@ export async function entrarAlPanel(p, a, correo = CORREO_COORDINADOR) {
 
 /** El único caso de Manizales sin la etiqueta [Ejemplo] es el que se acaba de enviar. */
 export const tarjetaDelCaso = (p) => p.locator("li.rounded-2xl").filter({ hasNotText: "[Ejemplo]" }).filter({ hasText: "MANIZALES" }).first();
+
+/**
+ * La solicitud ficticia que se acaba de enviar, en el panel de ejemplo. La app marca también la de un visitante
+ * como "[Ejemplo]", así que se reconoce por lo que se pidió (agua y comida); tras resembrar solo hay una.
+ */
+export const tarjetaDelVisitante = (/** @type {import("playwright").Page} */ p) =>
+  p.locator("li.rounded-2xl").filter({ hasText: /agua potable · urgencia/ }).filter({ hasText: "MANIZALES" }).first();
+
+/** Botón público que entra al panel de ejemplo sin clave; el llamador ya está en /demo/panel. */
+export const botonPanelDeEjemplo = (/** @type {import("playwright").Page} */ p) => boton(p, /Entrar al panel de ejemplo/);
+
+/** Espera el panel (no la página de entrada, cuya ruta también termina en /panel). */
+export const esperarPanel = (/** @type {import("playwright").Page} */ p) => p.waitForURL((u) => u.pathname === "/panel", { timeout: 45000 });
+
+/** Ingreso fuera de cámara por el panel de ejemplo y filtro al municipio de la solicitud. */
+export async function entrarAlPanelDeEjemplo(p, a) {
+  await a.irA("/demo/panel");
+  await botonPanelDeEjemplo(p).click();
+  await esperarPanel(p);
+  await a.irA("/panel?municipio=17001");
+  await tarjetaDelVisitante(p).waitFor({ timeout: 30000 });
+}
+
+/** Deja abierto, fuera de cámara, el hilo de la solicitud ya tomada. */
+export async function abrirHiloDelVisitante(p, a) {
+  await entrarAlPanelDeEjemplo(p, a);
+  const t = tarjetaDelVisitante(p);
+  await t.locator("summary").first().click();
+  await t.getByRole("button", { name: /Ver contacto/ }).first().click();
+  await t.getByRole("link", { name: /Abrir hilo de contacto/ }).click();
+  await p.getByRole("button", { name: /cuántas personas son/ }).waitFor({ timeout: 30000 });
+}
+
+/** Envía una solicitud ficticia sin grabar y devuelve su enlace de seguimiento. */
+export async function enviarSolicitudFueraDeCamara(p, a) {
+  await hastaRevision(p, a);
+  await p.locator("#consentimiento").click();
+  await boton(p, /Enviar solicitud/).click();
+  return enlaceDeSeguimiento(p);
+}
+
+/** Pantalla sin conexión ya cargada ANTES de grabar (recargar en cámara deja cuadros en blanco). */
+export async function cargarSinConexion(p, a) {
+  await prepararSinConexion(p, a);
+  await p.context().setOffline(true);
+  await p.reload();
+  await p.getByRole("link", { name: "Llamar al 123 (Colombia)" }).waitFor({ timeout: 30000 });
+}
+
+/** El primer elemento VISIBLE con ese texto (los avisos plegados tienen copias ocultas). */
+export const visible = (/** @type {import("playwright").Page} */ p, /** @type {RegExp} */ t) => p.getByText(t).filter({ visible: true }).first();

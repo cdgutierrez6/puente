@@ -55,7 +55,7 @@ indicador "N" de `next dev`.
 ## Reglas que el código NO puede vigilar por ti
 
 - En producción no se envían formularios ni se inicia sesión. Esto SÍ lo vigila el código: contra una base que
-  no sea local (3921-3929) `escribirLento` lanza, `clicPorTexto` rechaza textos de envío/entrada/pago y
+  no sea local (3921-3929 / 3941-3949) `escribirLento` lanza, `clicPorTexto` rechaza textos de envío/entrada/pago y
   `entrarComoCoordinadorDeEjemplo` se niega (`lib/ayudas.mjs`, con test). Lo que no cubre: un clic a un botón
   de envío con un texto fuera de esa lista; revisa los textos que pulsas.
 - Todo lo que un capítulo tape con css/scripts va en su campo `oculta`: se declara en el `.descripcion.txt`
@@ -101,20 +101,22 @@ rechaza `localhost` en la URL de la base: usa `127.0.0.2`. Antes: `prisma migrat
 `prisma/seed-demo.ts`. El generador se lanza con `DATABASE_URL`, `DIRECT_URL` y `DEMO_COORD_PASSWORD` de esa base
 en el entorno (restablece la siembra antes de grabar).
 
-### Grabar `c7-avance` (cómo va el proyecto)
+### Grabar `c7-avance` (cómo va el proyecto) y `c8` (cómo usar Puente, en dos partes)
 
-UNA instancia en `:3924` con `PUENTE_MODO=piloto` y `PUENTE_UI=v2` sobre la base desechable `puente_video_c7`
-del contenedor `puente-db-test` (host `127.0.0.2:5440`; `DATABASE_URL` con `?pgbouncer=true`, `DIRECT_URL` sin él).
-Piloto exige además `PII_ENC_KEYS`, `PII_ENC_ACTIVE_KID`, `CRON_SECRET` y `TRIAGE_IA_AUTORIZADA=false` (valores de
-usar y tirar). Antes: `prisma migrate deploy`, `seed:geo` y `prisma/seed-demo.ts` con `PUENTE_MODO=demo`.
+Se graba la app tal cual, sin datos reales, con sus avisos y el simulacro a la vista. Dos instancias del mismo
+build (`next build` y `next start`), cada una con su base desechable en el contenedor `puente-db-test`
+(host `127.0.0.2:5440`; `DATABASE_URL` con `?pgbouncer=true`, `DIRECT_URL` sin él):
 
-### Grabar `c8` (cómo usar Puente, en dos partes)
+| Capítulo | Puerto | Base |
+|---|---|---|
+| `c7-avance` | 3941 | `puente_video_r2_c7` |
+| `c8a-explicativo-pedir-ayuda`, `c8b-explicativo-celular-y-panel` | 3942 | `puente_video_r2_c8` |
 
-Igual que `c7`, pero en `:3925` sobre la base desechable `puente_video_c8`: `c8a-explicativo-pedir-ayuda` y
-`c8b-explicativo-celular-y-panel`. Cada una restablece la siembra antes de grabar y no depende de la otra.
-`c8b` registra en cámara una organización ficticia y usa `DEMO_COORD_PASSWORD` como su clave.
-Arranca la instancia DESPUÉS de sembrar y no abras páginas antes de grabar: el aviso de ejercicio se guarda en
-caché 60 s en disco; si ya lo visitaste, espera un minuto y recarga dos veces.
+Entorno de cada instancia: `PUENTE_MODO=demo`, `PUENTE_UI=v2`, `PUENTE_SOLICITUDES_FICTICIAS=1` (SOLO en local),
+`AUTH_SECRET`, `AUTH_TRUST_HOST=true`, `CRON_SECRET` y `DEMO_COORD_PASSWORD` (valores de usar y tirar).
+Antes: `prisma migrate deploy`, `seed:geo` y `prisma/seed-demo.ts`. El generador se lanza con ese mismo entorno
+(cada capítulo resiembra antes de grabar). Lo que aún no está desplegado se rotula "Por publicar" en el título de
+la escena: revísalo al publicar una versión nueva.
 
 ## Pruebas
 

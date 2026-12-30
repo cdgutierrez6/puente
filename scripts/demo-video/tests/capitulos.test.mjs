@@ -71,6 +71,12 @@ describe("capítulos: contrato y coherencia", () => {
     expect(dicho).toMatch(/no hay rescatistas conectados ni alianzas/i);
   });
 
+  it.each(["c7-avance.mjs", "c8a-explicativo-pedir-ayuda.mjs", "c8b-explicativo-celular-y-panel.mjs"])("%s: graba la app tal cual (con el simulacro) y rotula lo no desplegado", (archivo) => {
+    const { c, fuente } = cargados.find(({ f }) => f === archivo);
+    expect(fuente).not.toMatch(/SinFranjaDeEjercicio|esSimulacro/);
+    expect(c.escenas.some((e) => /^Por publicar/.test(e.titulo ?? ""))).toBe(true);
+  });
+
   it("lo que un capítulo oculta con css/scripts está DECLARADO en `oculta`, y el que no oculta no afirma nada", () => {
     for (const { c, fuente } of cargados) {
       const tapa = /\b(css|scriptInicial|initScript)\s*:/.test(fuente) || /addStyleTag/.test(fuente);

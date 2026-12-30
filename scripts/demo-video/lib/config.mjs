@@ -94,7 +94,7 @@ export const ROTULO_IMAGEN_IA = "Imagen hecha con IA · ilustración";
  * Instancia local donde SÍ se pueden pulsar botones de entrada y escribir en formularios (datos de
  * siembra ficticios). Cualquier otra base (producción incluida) es de solo lectura para las ayudas.
  */
-const BASE_LOCAL = /^http:\/\/(localhost|127\.0\.0\.1):39(2[1-9])$/;
+const BASE_LOCAL = /^http:\/\/(localhost|127\.0\.0\.1):39(2[1-9]|4[1-9])$/;
 /** @param {string} url sin barra final */
 export const esBaseLocal = (url) => BASE_LOCAL.test(url);
 

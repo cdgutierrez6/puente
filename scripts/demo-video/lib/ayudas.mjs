@@ -22,8 +22,8 @@ const textoPlano = (texto) => (typeof texto === "string" ? texto : texto.source)
  */
 export function exigirAccionPermitida(base, accion, texto = "") {
   if (esBaseLocal(base)) return;
-  if (accion === "escribir") throw new Error(`escribirLento está prohibido contra ${base}: solo se escribe en una instancia local (3921-3929)`);
-  if (TEXTO_DE_ENVIO.test(textoPlano(texto))) throw new Error(`clicPorTexto("${textoPlano(texto)}") parece un envío y ${base} no es una instancia local (3921-3929)`);
+  if (accion === "escribir") throw new Error(`escribirLento está prohibido contra ${base}: solo se escribe en una instancia local (3921-3929 / 3941-3949)`);
+  if (TEXTO_DE_ENVIO.test(textoPlano(texto))) throw new Error(`clicPorTexto("${textoPlano(texto)}") parece un envío y ${base} no es una instancia local (3921-3929 / 3941-3949)`);
 }
 
 /** Script inyectado en cada documento: círculo que sigue al mouse y onda al hacer clic. */

@@ -2,13 +2,14 @@
 /**
  * Capítulo 8a: cómo usar Puente, parte 1 (quien necesita ayuda): SOS, persona atrapada, pedir ayuda,
  * seguimiento, mapa, buscar persona y recursos. La parte 2 (celular y organizaciones) es c8b.
- * Instancia local en modo piloto con datos ficticios: ver README, "Grabar c8".
+ * Instancia local de la app unida, sin datos reales, con sus avisos a la vista: ver README, "Grabar c8".
  */
 import { enfocar, guion, tocar } from "../lib/guion.mjs";
-import { boton, enlaceDeSeguimiento, hastaRevision, restablecerSinFranjaDeEjercicio, revisada, texto } from "../lib/recorrido.mjs";
+import { escenaPortada } from "../lib/portada.mjs";
+import { boton, enlaceDeSeguimiento, hastaRevision, restablecerSiembra, revisada, texto, visible } from "../lib/recorrido.mjs";
 
-const LOCAL = "http://localhost:3925";
-const BASE_DB = "puente_video_c8";
+const LOCAL = "http://localhost:3942";
+const BASE_DB = "puente_video_r2_c8";
 const UBICACION = { latitude: 5.0689, longitude: -75.5174, accuracy: 20 };
 const caso = { seguimiento: "" };
 
@@ -24,22 +25,13 @@ const capitulo = {
   aviso: "Datos ficticios · Voz sintética (IA)",
   base: LOCAL,
   oculta: [
-    "la franja de ejercicio del incidente de la siembra (desactivada en la base local; el video dice en todo momento que los datos son ficticios)",
     "las esperas de carga y los pasos intermedios del formulario (se recortan)",
   ],
-  antes: () => restablecerSinFranjaDeEjercicio(BASE_DB),
+  antes: () => restablecerSiembra(BASE_DB),
   escenas: [
-    {
-      tipo: "diapositiva",
-      diapositiva: {
-        etiqueta: "Cómo usar Puente · 1 de 2",
-        titulo: "Si necesitas ayuda",
-        puntos: ["SOS y persona atrapada", "Pedir ayuda y seguir tu caso", "Mapa, buscar a una persona y recursos"],
-        pie: "Todavía no atiende emergencias reales",
-        imagen: "vecinos-1600.webp",
-      },
-      narracion: "Así se usa Puente, grabado en una copia local con datos ficticios. Todavía no atiende emergencias reales: si estás en peligro, llama al 123.",
-    },
+    escenaPortada(
+      "Así se usa Puente, un proyecto completo, sin datos reales, grabado en una copia local. Todavía no atiende emergencias reales: si estás en peligro, llama al 123.",
+    ),
     {
       tipo: "movil",
       camara: true,
@@ -147,9 +139,9 @@ const capitulo = {
       tipo: "movil",
       camara: true,
       ruta: "/solicitar",
-      titulo: "Enviar",
+      titulo: "Por publicar: enviar",
       preparar: hastaRevision,
-      narracion: "Revisas, autorizas el uso de tus datos y envías. Recibes un enlace privado para seguir tu caso: guárdalo.",
+      narracion: "Esto está por publicar. Marcas que usas datos ficticios y envías. Recibes un enlace privado. No llega a ningún equipo de ayuda.",
       acciones: revisada(async (p, a) => {
         await guion(a, [
           [0, () => enfocar(texto(p, /Revisa y envía/))],
@@ -164,14 +156,14 @@ const capitulo = {
       tipo: "movil",
       camara: true,
       ruta: "/seguimiento",
-      titulo: "Seguir tu caso",
+      titulo: "Por publicar: seguir tu caso",
       preparar: async (_p, a) => a.irA(caso.seguimiento),
-      narracion: "En ese enlace ves el estado. Cuando una organización tome tu caso, podrás hablarle ahí. No hay notificaciones: hay que volver a entrar.",
+      narracion: "En ese enlace ves el estado. Si alguien toma tu caso en el panel de ejemplo, podrás contestar solo con frases fijas. No hay notificaciones: hay que volver a entrar.",
       acciones: revisada((p, a) =>
         guion(a, [
           [0, () => enfocar(texto(p, /Seguimiento de tu caso/))],
-          [0.3, () => enfocar(texto(p, /Todavía ninguna organización/))],
-          [0.7, () => enfocar(texto(p, /No enviamos notificaciones/))],
+          [0.35, () => enfocar(visible(p, /entra al panel de ejemplo y tómalo tú/))],
+          [0.78, () => enfocar(visible(p, /vuelve a abrirlo/))],
         ]),
       ),
     },
@@ -219,10 +211,11 @@ const capitulo = {
           [0, () => enfocar(p.getByRole("heading", { level: 1 }))],
           [0.18, () => a.scrollSuave(420, 1500)],
           [0.38, () => enfocar(enlace(p, /Temblor o sismo/))],
+          // Se navega tocando el enlace (transición sin recargar: no deja la pantalla en blanco).
           [
             0.55,
             async () => {
-              await a.irA("/recursos/sismo?pais=CO");
+              await tocar(p, enlace(p, /Temblor o sismo/));
               await enfocar(texto(p, /Pendiente de revisión/));
             },
           ],
