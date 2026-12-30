@@ -75,12 +75,7 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
   const ttlDias = deps.ttlDias ?? DIAS_TTL_DEFECTO;
   const cifrador = deps.cifrador ?? cifradorDeEntorno();
 
-  /**
-   * DEMO: el texto libre de AMBOS sentidos (org→víctima y víctima→org) pasa por la guarda anti-PII
-   * del demo, porque la base demo no está cifrada ni tiene DPA y cualquier visitante puede escribir
-   * en un hilo. Se evalúa por llamada (no al crear el servicio) para respetar el modo vigente.
-   * Devuelve true si el cuerpo es admisible. Nunca registra el cuerpo: solo los campos afectados.
-   */
+  /** Se evalúa por llamada (no al crear el servicio) para respetar el modo vigente. */
   function enDemo(): boolean {
     return (typeof deps.modo === "function" ? deps.modo() : (deps.modo ?? "demo")) === "demo";
   }
@@ -93,6 +88,11 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
     return enDemo() && esCasoDeVisitante(caso);
   }
 
+  /**
+   * DEMO: el texto libre de AMBOS sentidos (org→víctima y víctima→org) pasa por la guarda anti-PII
+   * del demo, porque la base demo no está cifrada ni tiene DPA y cualquier visitante puede escribir
+   * en un hilo. Devuelve true si el cuerpo es admisible. Nunca registra el cuerpo.
+   */
   function textoAdmisible(cuerpo: string, sesionId: string): boolean {
     if (!enDemo()) return true;
     const problemas = problemasDeTextoLibreDemo("cuerpo", cuerpo);
@@ -340,7 +340,6 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
         select: {
           id: true,
           incidenteId: true,
-          seguimientoTokenHash: true,
           piiPurgadoEn: true,
           baseLicitud: true,
           consentimiento: { select: { otorgadoEn: true, revocadoEn: true, expiraEn: true } },
@@ -402,7 +401,6 @@ type SesionCargada = {
   caso: {
     id: string;
     incidenteId: string;
-    seguimientoTokenHash: string | null;
     piiPurgadoEn: Date | null;
     baseLicitud: BaseLicitud;
     consentimiento: { otorgadoEn: Date | null; revocadoEn: Date | null; expiraEn: Date | null } | null;
@@ -432,7 +430,6 @@ async function cargarSesion(db: PrismaClient, sesionId: string): Promise<SesionC
         select: {
           id: true,
           incidenteId: true,
-          seguimientoTokenHash: true,
           piiPurgadoEn: true,
           baseLicitud: true,
           consentimiento: { select: { otorgadoEn: true, revocadoEn: true, expiraEn: true } },

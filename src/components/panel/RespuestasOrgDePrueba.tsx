@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Boton } from "@/components/ui";
+import { enviarRespuestaRapida } from "@/components/seguimiento-v2/enviarRespuesta";
 import { MENSAJE_SOLO_RESPUESTAS_DE_PRUEBA, RESPUESTAS_ORG_FICTICIAS } from "@/core/demo/respuestas-ficticias";
 
 /** Panel de ejemplo, caso de un visitante: la organización responde solo con frases fijas (ADR-0010). */
@@ -14,19 +15,10 @@ export function RespuestasOrgDePrueba({ sesionId }: { sesionId: string }) {
   async function enviar(cuerpo: string) {
     setEnviando(true);
     setError("");
-    try {
-      const r = await fetch(`/api/panel/relay/${sesionId}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ cuerpo }),
-      });
-      if (r.ok) router.refresh();
-      else setError("No se pudo enviar. Vuelve a cargar la página.");
-    } catch {
-      setError("Fallo de red. Intenta de nuevo.");
-    } finally {
-      setEnviando(false);
-    }
+    const r = await enviarRespuestaRapida(`/api/panel/relay/${sesionId}`, sesionId, { cuerpo });
+    if (r.ok) router.refresh();
+    else setError(r.error ?? "No se pudo enviar. Vuelve a cargar la página.");
+    setEnviando(false);
   }
 
   return (

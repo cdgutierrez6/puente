@@ -20,6 +20,8 @@ const LIMITE_VENTANA_MS = 5 * 60_000;
 
 /** Sin datos reales: tope de TODOS los visitantes juntos, para que no llenen el panel de ejemplo. */
 const TOPE_FICTICIAS = 200;
+/** Y de una sola IP, para que no agote ella sola el cupo de todos. */
+const TOPE_FICTICIAS_IP = 30;
 const TOPE_FICTICIAS_VENTANA_MS = 24 * 60 * 60_000;
 
 /**
@@ -79,8 +81,19 @@ export async function POST(req: Request) {
     return Response.json({ error: "Idempotency-Key inválida." }, { status: 400 });
   }
 
-  // Después de validar: la basura no gasta el cupo de los demás.
+  // Después de validar la forma: un cuerpo mal formado no gasta cupo. Lo que rechace después el
+  // servicio (datos personales, municipio) y los reintentos sí lo gastan.
   if (esModoDemo()) {
+    const propio = await consumirLimite({
+      clave: `intake-ficticio:ip:${ip}`,
+      maximo: TOPE_FICTICIAS_IP,
+      ventanaMs: TOPE_FICTICIAS_VENTANA_MS,
+      alFallar: "cerrar",
+      ambito: "solicitudes-ficticias",
+    });
+    if (!propio.permitido) {
+      return respuestaLimite(propio, "Alcanzaste el máximo de pruebas por hoy. No se guardó nada.");
+    }
     const tope = await consumirLimite({
       clave: "intake-ficticio:global",
       maximo: TOPE_FICTICIAS,

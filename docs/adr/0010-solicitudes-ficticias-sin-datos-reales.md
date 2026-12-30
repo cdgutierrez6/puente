@@ -32,6 +32,8 @@ Guardas, todas en el servidor y con pruebas:
 | Sin IA: triaje por reglas en el propio servidor | ídem | ídem |
 | El caso vence a las 24 h y se rotula `[Ejemplo]` | `core/intake/derivar.ts`, `servicio.ts` | ídem |
 | Reinicio diario | `/api/cron/reinicio-demo` | `reinicio-nocturno.test.ts` |
+| Máximo 30 solicitudes ficticias al día por IP | ídem | ídem |
+| La nota al liberar un caso no se guarda | `app/panel/acciones.ts` | `acciones.test.ts` |
 | 20 solicitudes por IP cada 5 minutos, falla cerrado | `api/solicitudes/route.ts` | `route.demo.test.ts` |
 
 ## Requisitos del despliegue
@@ -47,7 +49,8 @@ Cualquiera entra al panel de ejemplo con un clic y puede tomar el caso que dejó
 libre, la organización podría escribirle «vamos para allá» o insultarlo, y la persona podría escribir su
 nombre o su salud (se reprodujo: «Soy Fulano de Tal y tengo diabetes» se aceptaba y quedaba en claro; el
 detector no reconoce nombres ni diagnósticos). Por eso el hilo de un caso de visitante
-(`core/demo/caso-visitante.ts`) solo admite las frases de `core/demo/respuestas-ficticias.ts`, en los dos
+(todo caso del simulacro que no sembró el seed, tenga o no enlace de
+seguimiento; `core/demo/caso-visitante.ts`) solo admite las frases de `core/demo/respuestas-ficticias.ts`, en los dos
 sentidos, comprobado en el servidor, y las pantallas no ofrecen caja de texto. Contrapartida: quien
 prueba no puede conversar libremente en su propio caso.
 
@@ -58,8 +61,8 @@ prueba no puede conversar libremente en su propio caso.
 - **Otros casos sembrados:** en el panel de ejemplo, quien toma uno puede escribir texto libre en su hilo y
   lo lee quien entre después (todos comparten la cuenta de coordinador). Cerrarlo quitaría algo que ya
   existía antes de este ADR; decide el dueño.
-- **Nota al liberar un caso** (`notas` en `liberarConResultado`): ninguna pantalla la pide ni la muestra,
-  pero una petición armada a mano puede guardarla en `reclamo.notasLiberacion` hasta el reinicio.
+- **Sabotaje entre visitantes:** quien entra como coordinador de ejemplo puede verificar, tomar, descartar o
+  completar los casos de otro, y el botón de reinicio los borra todos. No expone datos personales.
 
 ## Límites conocidos
 
@@ -70,4 +73,4 @@ prueba no puede conversar libremente en su propio caso.
   número de personas).
 - Las guardas comprueban que el reinicio está **configurado**, no que se esté ejecutando.
 - El tope global (200 al día) limita el ruido; también permite que alguien lo agote y nadie más pueda probar
-  el envío ese día.
+  el envío ese día (una sola IP llega como mucho a 30).

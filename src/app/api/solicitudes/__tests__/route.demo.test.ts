@@ -17,7 +17,7 @@ vi.mock("@/core/intake/servicio", async (importOriginal) => {
 
 import { POST } from "../route";
 import { registrarSolicitud } from "@/core/intake/servicio";
-import { _resetLimites } from "@/lib/ratelimit";
+import { _fijarLimitador, _resetLimites, LimitadorMemoria } from "@/lib/ratelimit";
 
 function req(body: unknown) {
   return new Request("http://localhost/api/solicitudes", {
@@ -80,6 +80,35 @@ describe("POST /api/solicitudes sin datos reales, recibiendo solicitudes fictici
     for (let i = 0; i < 20; i++) expect((await POST(req(base))).status).toBe(201);
     expect((await POST(req(base))).status).toBe(429);
     expect(registrarSolicitud).toHaveBeenCalledTimes(20);
+  });
+});
+
+describe("POST /api/solicitudes: tope diario de una sola IP", () => {
+  it("la prueba 31 del día desde la misma IP recibe 429 aunque la ventana corta ya haya pasado", async () => {
+    config.recibe = true;
+    vi.mocked(registrarSolicitud).mockResolvedValue({
+      casoId: "c1",
+      prioridadNivel: "MEDIO",
+      categorias: [],
+      fuenteTriage: "REGLAS",
+      idempotente: false,
+    });
+    // El limitador en memoria fija su reloj al construirse: se le inyecta uno que se puede adelantar.
+    let reloj = 0;
+    _fijarLimitador(new LimitadorMemoria(() => reloj));
+    try {
+      for (let i = 0; i < 30; i++) {
+        if (i === 20) reloj += 6 * 60_000;
+        expect((await POST(req(base))).status).toBe(201);
+      }
+      reloj += 6 * 60_000;
+      const res = await POST(req(base));
+      expect(res.status).toBe(429);
+      expect((await res.json()).error).toMatch(/Alcanzaste el máximo/);
+      expect(registrarSolicitud).toHaveBeenCalledTimes(30);
+    } finally {
+      _fijarLimitador(null);
+    }
   });
 });
 

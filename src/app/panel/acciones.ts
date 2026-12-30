@@ -29,6 +29,7 @@ import {
   type NivelAprobado,
 } from "@/core/organizaciones/aprobacion";
 import { puedeOperar, rolSuficiente } from "@/core/organizaciones/permisos";
+import { esModoDemo } from "@/lib/modo";
 
 /**
  * Server actions del panel. AUTORIZACIÓN FALLA CERRADO: se exige sesión y un rol mínimo
@@ -123,7 +124,8 @@ export async function reclamarConResultado(formData: FormData): Promise<Resultad
 export async function liberarConResultado(formData: FormData): Promise<ResultadoAccion> {
   return ejecutar("liberar", "/panel", async () => {
     const user = await requerirOperador();
-    const notas = (formData.get("notas") as string) || null;
+    // Sin datos reales no se guarda: es texto libre de un anónimo y ninguna pantalla lo pide.
+    const notas = esModoDemo() ? null : (formData.get("notas") as string) || null;
     await liberarItem(String(formData.get("reclamoId")), notas, ctxDe(user));
   });
 }

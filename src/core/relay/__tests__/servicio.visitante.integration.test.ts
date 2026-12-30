@@ -45,16 +45,21 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-async function hilo(seguimientoTokenHash: string, id?: string) {
+/** `seguimientoTokenHash` null = reportado por otra persona: sin enlace y sin consentimiento propio. */
+async function hilo(seguimientoTokenHash: string | null, id?: string) {
   const caso = await prisma.caso.create({
     data: {
       ...(id ? { id } : {}),
       incidenteId: ID_INCIDENTE_DEMO,
       codMpio: MPIO,
-      viaIntake: "AUTO_REPORTE",
-      baseLicitud: "CONSENTIMIENTO",
+      ...(seguimientoTokenHash
+        ? {
+            viaIntake: "AUTO_REPORTE" as const,
+            baseLicitud: "CONSENTIMIENTO" as const,
+            consentimiento: { create: { finalidad: "coordinar", politicaVersion: "v1", otorgadoEn: new Date() } },
+          }
+        : { viaIntake: "TERCERO" as const, baseLicitud: "INTERES_VITAL" as const, estadoVerificacion: "VERIFICADO" as const }),
       seguimientoTokenHash,
-      consentimiento: { create: { finalidad: "coordinar", politicaVersion: "v1", otorgadoEn: new Date() } },
       items: { create: [{ categoria: "AGUA_POTABLE", urgencia: "MODERADO", estado: "ASIGNADO" }] },
     },
     include: { items: true },
@@ -114,6 +119,23 @@ describe("relay sin datos reales: casos creados por visitantes", () => {
     for (const { cuerpo } of RESPUESTAS_VISITANTE_FICTICIAS) {
       expect(await demo().enviarMensajeVictima({ casoId, sesionId, cuerpo })).toMatchObject({ ok: true });
     }
+  });
+
+  it("el caso reportado por otra persona (sin enlace) tampoco admite texto libre", async () => {
+    const sesionId = await hilo(null);
+    const r = await demo().enviarMensajeOrg({ sesionId, usuario, cuerpo: "Ya vamos en camino, quedese donde esta" });
+    expect(r).toMatchObject({ ok: false, motivo: "SOLO_RESPUESTAS_DE_PRUEBA" });
+    expect(await prisma.relayMessage.count({ where: { sessionId: sesionId } })).toBe(0);
+    expect(await demo().listarMensajesOrg({ sesionId, usuario })).toMatchObject({ soloRespuestasDePrueba: true });
+  });
+
+  it("con datos reales, un caso de ese mismo incidente conserva el texto libre", async () => {
+    const real = crearServicioRelay({ prisma, modo: "piloto" });
+    const sesionId = await hilo(hashToken(generarToken()));
+    const casoId = await casoDe(sesionId);
+    expect(await real.enviarMensajeOrg({ sesionId, usuario, cuerpo: "Texto libre con datos reales" })).toMatchObject({ ok: true });
+    expect(await real.enviarMensajeVictima({ casoId, sesionId, cuerpo: "Respuesta libre" })).toMatchObject({ ok: true });
+    expect(await real.listarHilosVictima({ casoId })).toMatchObject([{ soloRespuestasDePrueba: false }]);
   });
 
   it("el caso de ejemplo sembrado (enlace público conocido) conserva el texto libre", async () => {

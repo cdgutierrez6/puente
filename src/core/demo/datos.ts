@@ -56,6 +56,14 @@ export const MUNICIPIOS_DEMO: readonly MunicipioDemo[] = [
   { codDane: "63001", codDepto: "63", nombreDepto: "Quindío", nombre: "Armenia", lat: 4.5339, lng: -75.6811, casos: 5 },
 ];
 
+/**
+ * Ids de todos los casos que escribe el seed. Lo que esté en el simulacro y no en esta lista lo creó
+ * un visitante (ver `caso-visitante.ts`).
+ */
+export const IDS_CASOS_SEMBRADOS: ReadonlySet<string> = new Set(
+  MUNICIPIOS_DEMO.flatMap((m) => Array.from({ length: m.casos }, (_, k) => idDemo(`caso:${m.codDane}:${k}`))),
+);
+
 // ── Plantillas de necesidad ──────────────────────────────────────────────────
 
 type EstadoItemDemo = "NUEVO" | "EN_PROGRESO" | "RESUELTO" | "DUPLICADO" | "HECHO_POR_OTROS" | "FUERA_ALCANCE" | "YA_NO_NECESARIO" | "NO_COMPLETADO";

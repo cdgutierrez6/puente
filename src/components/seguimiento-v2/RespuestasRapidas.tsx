@@ -39,10 +39,10 @@ export function RespuestasRapidas({
 
   const respuestas = soloFijas ? RESPUESTAS_VISITANTE_FICTICIAS : RESPUESTAS_RAPIDAS;
 
-  async function responder(indice: number) {
+  async function responder(respuesta: (typeof respuestas)[number]) {
     if (soloPrueba) return setEstado("probado");
     setEstado("enviando");
-    const r = await enviarRespuestaRapida(endpoint, sesionId, respuestas[indice]);
+    const r = await enviarRespuestaRapida(endpoint, sesionId, respuesta);
     setEstado(r.ok ? "enviado" : "error");
     if (r.ok) router.refresh(); // vuelve a pedir el hilo para que se vea el mensaje nuevo
   }
@@ -54,8 +54,8 @@ export function RespuestasRapidas({
       {!soloPrueba && <p className="text-sm text-gray-700">{textos.ayuda}</p>}
       {soloFijas && <p className="text-sm text-gray-700">{MENSAJE_VISITANTE_SOLO_RESPUESTAS_FIJAS}</p>}
       <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        {respuestas.map((r, i) => (
-          <Boton key={r.id} variante="secundario" cargando={estado === "enviando"} onClick={() => responder(i)}>
+        {respuestas.map((r) => (
+          <Boton key={r.id} variante="secundario" cargando={estado === "enviando"} onClick={() => responder(r)}>
             {r.etiqueta}
           </Boton>
         ))}

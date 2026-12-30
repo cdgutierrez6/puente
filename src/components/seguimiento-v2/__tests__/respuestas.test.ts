@@ -28,6 +28,14 @@ describe("respuestas rápidas", () => {
     expect(JSON.parse(init.body)).toEqual({ cuerpo: RESPUESTAS_RAPIDAS[0].cuerpo, sesionId: "ses1" });
   });
 
+  it("devuelve el motivo que manda el servidor para que la pantalla lo muestre", async () => {
+    const f = vi.fn().mockResolvedValue({ ok: false, json: async () => ({ error: "Demasiados mensajes. Espera un momento." }) });
+    expect(await enviarRespuestaRapida("/x", "s", RESPUESTAS_RAPIDAS[0], f as unknown as typeof fetch)).toEqual({
+      ok: false,
+      error: "Demasiados mensajes. Espera un momento.",
+    });
+  });
+
   it("un rechazo del servidor o un fallo de red devuelven ok:false sin lanzar", async () => {
     const rechazo = vi.fn().mockResolvedValue({ ok: false, status: 403 });
     const caida = vi.fn().mockRejectedValue(new Error("red"));

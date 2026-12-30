@@ -1,6 +1,7 @@
 import type { RespuestaRapida } from "./textos";
 
-export type ResultadoEnvio = { ok: true } | { ok: false };
+/** `error` es el texto que mandó el servidor para mostrar (tope alcanzado, frase no admitida…). */
+export type ResultadoEnvio = { ok: true } | { ok: false; error?: string };
 
 /**
  * Envía una respuesta rápida por el MISMO endpoint del relay que usa el cuadro de texto
@@ -13,7 +14,7 @@ export type ResultadoEnvio = { ok: true } | { ok: false };
 export async function enviarRespuestaRapida(
   endpoint: string,
   sesionId: string,
-  respuesta: RespuestaRapida,
+  respuesta: Pick<RespuestaRapida, "cuerpo">,
   fetchImpl: typeof fetch = fetch,
 ): Promise<ResultadoEnvio> {
   try {
@@ -22,7 +23,10 @@ export async function enviarRespuestaRapida(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ cuerpo: respuesta.cuerpo, sesionId }),
     });
-    return r.ok ? { ok: true } : { ok: false };
+    if (r.ok) return { ok: true };
+    const datos: unknown = await r.json().catch(() => null);
+    const error = (datos as { error?: unknown } | null)?.error;
+    return typeof error === "string" ? { ok: false, error } : { ok: false };
   } catch {
     return { ok: false };
   }

@@ -86,7 +86,7 @@ export default async function HiloRelayOrgPage({ params }: { params: Promise<{ s
       {esModoDemo() && (
         <p className="mt-4 text-sm text-gray-700">
           {res.soloRespuestasDePrueba
-            ? "Sin datos reales: lo que envíes lo ven quien creó el caso y quien use este panel."
+            ? "Sin datos reales: lo que envíes lo ve quien use este panel y, si tiene enlace de seguimiento, quien creó el caso."
             : "Sin datos reales: lo que escribas se ve en este panel. El enlace público del caso de ejemplo muestra solo la conversación de muestra."}
         </p>
       )}
