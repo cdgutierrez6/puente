@@ -9,7 +9,13 @@ export const TEXTO_SEGUIMIENTO = {
   sinTiempos: "Puente no puede decirte cuándo te van a responder.",
   hilosVacio:
     "Todavía ninguna organización ha abierto una conversación contigo. Cuando alguien tome tu caso, podrás hablar con ellos aquí, sin compartir tu número de teléfono.",
+  /** Sin datos reales: nadie va a tomar el caso; quien prueba puede hacerlo desde el panel. */
+  hilosVacioFicticio:
+    "Este caso es ficticio y nadie va a responder. Para ver la conversación, entra al panel de ejemplo y tómalo tú.",
   sinMensajes: "Sin mensajes todavía.",
+  conversacion: "Conversación segura",
+  conversacionDetalle: "(tu teléfono no se comparte)",
+  conversacionFicticia: "Conversación de prueba",
   peligroAhora: "Si el peligro es ahora, llama de una vez:",
   nuncaDinero: "Puente nunca te pedirá dinero ni datos de pago.",
 } as const;
@@ -21,16 +27,11 @@ export const TEXTO_RESPUESTAS_RAPIDAS = {
   error: "No se pudo enviar. Revisa tu conexión e intenta de nuevo.",
 } as const;
 
-export interface RespuestaRapida {
-  id: "sigo-igual" | "ya-no-necesito" | "cambio-algo";
-  /** Lo que dice el botón. */
-  etiqueta: string;
-  /** Lo que recibe la organización en la conversación (primera persona, como si lo escribiera la persona). */
-  cuerpo: string;
-}
+/** Sin datos reales no hay organización que reciba nada. */
+export const TEXTO_RESPUESTAS_FICTICIAS = {
+  ayuda: "Se guarda en esta conversación de prueba. No llega a ningún equipo de ayuda.",
+  enviado: "Guardado en la conversación de prueba. Lo ve quien la abra en el panel de ejemplo.",
+} as const;
 
-export const RESPUESTAS_RAPIDAS: readonly RespuestaRapida[] = [
-  { id: "sigo-igual", etiqueta: "Sigo igual", cuerpo: "Sigo igual: mi situación no ha cambiado." },
-  { id: "ya-no-necesito", etiqueta: "Ya no necesito ayuda", cuerpo: "Ya no necesito ayuda. Gracias." },
-  { id: "cambio-algo", etiqueta: "Cambió algo", cuerpo: "Algo cambió en mi situación." },
-];
+// Las frases viven en core: el servidor también las usa para admitirlas.
+export { RESPUESTAS_RAPIDAS, type RespuestaRapida } from "@/core/relay/respuestas-rapidas";

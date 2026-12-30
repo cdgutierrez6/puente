@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { ROTULO_PROYECTO } from "@/content/aviso-proyecto";
 import { esModoDemo } from "@/lib/modo";
 import { COLOR_MARCA, NOMBRE_SITIO, SLOGAN_SITIO } from "@/lib/sitio";
 
@@ -35,7 +36,7 @@ export default function OpengraphImage() {
             {SLOGAN_SITIO}
           </div>
           <div style={{ fontSize: 34, color: "#4b5563" }}>
-            {esModoDemo() ? "Demostración con datos de ejemplo · Colombia" : "Coordinación de auxilio ante desastres en Colombia"}
+            {esModoDemo() ? `${ROTULO_PROYECTO} · No atiende emergencias` : "Coordinación de auxilio ante desastres en Colombia"}
           </div>
         </div>
         <div style={{ height: 14, width: "100%", background: COLOR_MARCA, borderRadius: 7 }} />

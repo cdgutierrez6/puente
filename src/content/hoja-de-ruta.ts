@@ -4,7 +4,7 @@
  *
  * Reglas de esta lista (las vigila `hoja-de-ruta/__tests__`):
  * 1. Tres estados, en palabras: "hecho", "en curso" y "no existe". "Hecho" significa que está en
- *    el código con pruebas, EN MODO DEMO; no significa que se haya probado con personas reales.
+ *    el código con pruebas, SIN DATOS REALES; no significa que se haya probado con personas reales.
  * 2. TODO ítem enlaza al menos una evidencia (un ADR, un documento o un archivo del repositorio)
  *    y la prueba comprueba que ese archivo existe. Un ítem "hecho" exige evidencia de código,
  *    de prueba o de ADR: un documento de planes no demuestra que algo exista.
@@ -58,7 +58,7 @@ export const ORDEN_AREAS: readonly AreaHojaDeRuta[] = [
 ];
 
 export const ETIQUETA_ESTADO_ITEM: Record<EstadoItem, string> = {
-  hecho: "Hecho en la demo",
+  hecho: "Hecho, sin datos reales",
   "en-curso": "En curso",
   "no-existe": "No existe todavía",
 };
@@ -87,7 +87,7 @@ export const HOJA_DE_RUTA: readonly ItemHojaDeRuta[] = [
     titulo: "Pedir ayuda desde el celular, con pocos datos",
     estado: "hecho",
     detalle:
-      "Hay un formulario corto y una clasificación por reglas. En la demostración rechaza datos reales y no guarda nada del visitante.",
+      "Hay un formulario corto y una clasificación por reglas. Mientras no haya datos reales, rechaza datos personales y las solicitudes ficticias se borran en el reinicio diario.",
     evidencia: [
       { tipo: "codigo", ruta: "src/core/intake", etiqueta: "Código de la solicitud" },
       { tipo: "codigo", ruta: "src/app/(public)/solicitar", etiqueta: "Pantalla de solicitud" },
@@ -99,7 +99,7 @@ export const HOJA_DE_RUTA: readonly ItemHojaDeRuta[] = [
     titulo: "Seguir el caso con un enlace personal, sin crear cuenta",
     estado: "hecho",
     detalle:
-      "El enlace personal para ver el estado de la solicitud está hecho en el código, con pruebas. La demostración no guarda solicitudes, así que no entrega ninguno: solo se puede ver el caso de ejemplo del recorrido.",
+      "El enlace personal para ver el estado de la solicitud está hecho en el código, con pruebas. Donde el envío ficticio está activado, puedes enviar una solicitud de prueba y abrir su seguimiento; el enlace vence a las 24 horas.",
     evidencia: [{ tipo: "codigo", ruta: "src/app/seguimiento/[token]", etiqueta: "Pantalla de seguimiento" }],
   },
   {
@@ -108,7 +108,7 @@ export const HOJA_DE_RUTA: readonly ItemHojaDeRuta[] = [
     titulo: "Rediseño de la interfaz: más claro, con botones grandes y sin depender del color",
     estado: "en-curso",
     detalle:
-      "Los componentes base y el menú nuevo ya están en el código, detrás de un interruptor de configuración (PUENTE_UI). La demostración en línea ya se sirve con la interfaz nueva; si el interruptor no se define, el código arranca con la anterior. Falta probarla con personas y en más navegadores.",
+      "Los componentes base y el menú nuevo ya están en el código, detrás de un interruptor de configuración (PUENTE_UI). El sitio público ya se sirve con la interfaz nueva; si el interruptor no se define, el código arranca con la anterior. Falta probarla con personas y en más navegadores.",
     evidencia: [
       { tipo: "codigo", ruta: "src/components/shell-v2", etiqueta: "Cabecera y menú nuevos" },
       { tipo: "codigo", ruta: "src/components/ui", etiqueta: "Componentes base" },
@@ -133,7 +133,7 @@ export const HOJA_DE_RUTA: readonly ItemHojaDeRuta[] = [
     titulo: "Pantalla de SOS: llamar primero y compartir tu ubicación con alguien de confianza",
     estado: "hecho",
     detalle:
-      "La pantalla /sos (nivel 0) muestra primero el número local de emergencia, y hay guías para quien está atrapado o ve a alguien atrapado cerca. Solo son páginas y llamadas: no crean casos ni guardan nada, y no avisan a Puente. En modo demo, sin probar con personas.",
+      "La pantalla /sos (nivel 0) muestra primero el número local de emergencia, y hay guías para quien está atrapado o ve a alguien atrapado cerca. Solo son páginas y llamadas: no crean casos ni guardan nada, y no avisan a Puente. Sin probar con personas.",
     evidencia: [
       { tipo: "codigo", ruta: "src/app/(public)/sos", etiqueta: "Pantallas de SOS" },
       { tipo: "prueba", ruta: "src/app/(public)/sos/__tests__/sos.test.ts", etiqueta: "Pruebas de la pantalla de SOS" },
@@ -202,11 +202,12 @@ export const HOJA_DE_RUTA: readonly ItemHojaDeRuta[] = [
   {
     id: "demo-sin-escrituras",
     area: "privacidad",
-    titulo: "La demostración no guarda nada de quien la visita",
+    titulo: "Sin datos reales, no se piden datos personales a quien visita",
     estado: "hecho",
-    detalle: "Una prueba revisa cada acción del servidor y falla si una escribe datos del visitante en modo demo.",
+    detalle:
+      "El texto de una solicitud no se guarda; los mensajes de una conversación de prueba sí, hasta el reinicio diario, y el detector de datos personales no lo reconoce todo. Una prueba falla si una ruta de escritura no tiene su guarda.",
     evidencia: [
-      { tipo: "prueba", ruta: "src/test/invariantes/demo-escrituras.test.ts", etiqueta: "Prueba de no escritura en demo" },
+      { tipo: "prueba", ruta: "src/test/invariantes/demo-escrituras.test.ts", etiqueta: "Prueba de las guardas de escritura" },
       { tipo: "codigo", ruta: "src/lib/modo.ts", etiqueta: "Modo de operación" },
     ],
   },
@@ -289,7 +290,7 @@ export const HOJA_DE_RUTA: readonly ItemHojaDeRuta[] = [
     titulo: "Probar Puente en un clic y montarlo en servidor propio",
     estado: "en-curso",
     detalle:
-      "Las guías y el entorno de pruebas existen, pero no se han seguido de punta a punta en una máquina ajena. Sí hay una demostración pública en línea, con datos de ejemplo.",
+      "Las guías y el entorno de pruebas existen, pero no se han seguido de punta a punta en una máquina ajena. Sí hay un sitio público en línea, con datos ficticios.",
     evidencia: [
       { tipo: "documento", ruta: "docs/AUTOALOJAMIENTO.md", etiqueta: "Guía de autoalojamiento" },
       { tipo: "documento", ruta: "docs/SANDBOX.md", etiqueta: "Entorno de pruebas" },

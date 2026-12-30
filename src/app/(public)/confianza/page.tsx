@@ -60,8 +60,8 @@ export default function ConfianzaPage() {
           Estado del piloto
         </h2>
         <p className="mt-2 text-gray-800">
-          Esta es una versión de demostración con datos de ejemplo. Antes de recibir casos de personas
-          reales falta lo que ves abajo; lo publicamos tal como está, sin adornos. Todavía no hay cifras
+          Proyecto completo, sin datos reales: todavía no atiende emergencias. Antes de recibir casos de
+          personas reales falta lo que ves abajo; lo publicamos tal como está, sin adornos. Todavía no hay cifras
           de impacto ni testimonios, porque no existen.
         </p>
         <ul className="mt-6 space-y-3">

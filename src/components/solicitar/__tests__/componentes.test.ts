@@ -30,7 +30,7 @@ describe("FormularioSolicitud (render inicial)", () => {
     expect(html).not.toContain('id="nombre"');
     expect(html).not.toContain('id="telefono"');
     expect(html).not.toContain("Usar mi ubicación");
-    expect(html).toContain("Demostración: no ingreses datos reales.");
+    expect(html).toContain("Usa solo datos ficticios.");
   });
 
   it("el envío es sticky en móvil con safe-area y hay región aria-live para 'Enviando…'", () => {
@@ -89,7 +89,13 @@ describe("Confirmacion", () => {
       createElement(Confirmacion, { resultado: { ...resultado, prioridadNivel: "MEDIO" }, modoDemo: true }),
     );
     expect(html).not.toContain('role="alert"');
-    expect(html).toContain("demostración");
+    expect(html).toContain("nadie va a responder");
+    expect(html).toContain('href="/demo/panel"');
+    expect(html).not.toContain("Un coordinador");
+    expect(html).not.toContain("Recibimos tu solicitud");
+    expect(html).not.toContain("Mientras esperas");
+    // El número de emergencia va primero.
+    expect(html.indexOf("tel:123")).toBeLessThan(html.indexOf("Solicitud ficticia registrada"));
   });
   it("sin token muestra el código del caso en vez de enlace", () => {
     const html = renderToStaticMarkup(

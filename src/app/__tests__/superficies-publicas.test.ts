@@ -51,7 +51,7 @@ describe("toda superficie pública lleva el 123 y el aviso de demo", () => {
     const out = await renderRuta(layout);
     expect(out).toContain('href="tel:123"');
     expect(out).toContain("Llama al 123");
-    expect(out).toContain("Versión de demostración con datos de ejemplo");
+    expect(out).toContain("Proyecto completo, sin datos reales");
     expect(out).toContain("contenido");
   });
 
@@ -73,7 +73,7 @@ describe("toda superficie pública lleva el 123 y el aviso de demo", () => {
   it("fuera de demo el layout raíz no muestra el aviso de demo, pero el 123 sigue", async () => {
     modo.esModoDemo.mockReturnValueOnce(false);
     const out = await renderRuta(PublicLayout);
-    expect(out).not.toContain("Versión de demostración");
+    expect(out).not.toContain("Proyecto completo, sin datos reales");
     expect(out).toContain('href="tel:123"');
   });
 });

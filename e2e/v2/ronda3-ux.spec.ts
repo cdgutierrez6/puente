@@ -73,16 +73,17 @@ test.describe("/seguimiento sin código", () => {
   });
 });
 
-test("al terminar la demo de /solicitar se ofrece el caso de ejemplo", async ({ page }) => {
+test("al terminar /solicitar se ofrece el propio seguimiento y el panel de ejemplo", async ({ page }) => {
   await simularGeoColombia(page);
   await page.goto("/solicitar");
   await elegirLugar(page);
   await page.getByRole("button", { name: "Siguiente" }).click();
   await page.getByRole("button", { name: /Agua/ }).click();
   await page.getByRole("button", { name: "Enviar ya con esto" }).click();
+  await page.getByRole("checkbox", { name: /Entiendo que uso datos ficticios/ }).check();
   await page.getByRole("button", { name: "Enviar solicitud" }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "Así se vería tu solicitud" })).toBeVisible();
-  await expect(page.getByRole("link", { name: ENLACE_CASO_EJEMPLO })).toHaveAttribute("href", RUTA_CASO_EJEMPLO);
+  await expect(page.getByRole("heading", { level: 1, name: "Solicitud ficticia registrada" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Verla en el panel de ejemplo" })).toHaveAttribute("href", "/demo/panel");
 });
 
 /** Reproduce sin depender del azar la banda que llega tarde por streaming (aviso de simulacro). */

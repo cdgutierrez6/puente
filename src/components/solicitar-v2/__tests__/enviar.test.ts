@@ -144,3 +144,30 @@ describe("credenciales del seguimiento", () => {
     expect(() => guardarCredenciales({ casoId: "c", prioridadNivel: "x", categorias: [], fuenteTriage: "x" }, { setItem: () => { throw new Error("lleno"); } })).not.toThrow();
   });
 });
+
+describe("sin datos reales, con envío de ejemplo encendido", () => {
+  it("envía una solicitud sin teléfono ni coordenadas aunque el estado los traiga", async () => {
+    const respuestas = {
+      ...RESPUESTAS_INICIALES,
+      municipio: { tipo: "opcion" as const, codigo: "66001", nombre: "Pereira" },
+      categorias: ["AGUA_POTABLE" as const],
+      consentimiento: true,
+      porOtraPersona: true,
+      telefono: "3001234567",
+    };
+    const fetchFn = vi.fn(async () => Response.json({ data: { casoId: "c1", prioridadNivel: "MEDIO", categorias: [], fuenteTriage: "REGLAS" } }, { status: 201 }));
+    const r = await enviarSolicitud(respuestas, {
+      modoDemo: true,
+      enviaEjemplo: true,
+      idempotencyKey: "k".repeat(36),
+      ubicacion: { latitud: 4.8, longitud: -75.7, radioM: 10 },
+      fetchFn,
+    });
+    expect(r.tipo).toBe("enviado");
+    const cuerpo = JSON.parse((fetchFn.mock.calls[0] as unknown as [string, RequestInit])[1].body as string);
+    expect(cuerpo.viaIntake).toBe("AUTO_REPORTE");
+    expect(cuerpo).not.toHaveProperty("contacto");
+    expect(cuerpo).not.toHaveProperty("latExacta");
+    expect(cuerpo).not.toHaveProperty("lngExacta");
+  });
+});

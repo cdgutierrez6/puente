@@ -155,8 +155,8 @@ describe("textos de la sección", () => {
     expect(prohibido.test("Te daremos una recompensa")).toBe(true);
     expect(prohibido.test("lista para emergencias")).toBe(true);
   });
-  it("el aviso de honestidad dice que es demostración y que no hay organizaciones", () => {
-    expect(TEXTOS_RENDICION.introSeccion).toContain("demostración técnica");
+  it("el aviso de honestidad dice que no hay datos reales y que no hay organizaciones", () => {
+    expect(TEXTOS_RENDICION.introSeccion).toContain("proyecto completo sin datos reales");
     expect(TEXTOS_RENDICION.avisoHonestidad).toContain("ningún convenio");
   });
 });

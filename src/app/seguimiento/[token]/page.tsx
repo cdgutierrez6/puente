@@ -7,13 +7,18 @@ import { RelayComposer } from "@/components/RelayComposer";
 import { consumirLimite } from "@/lib/ratelimit";
 import { hashToken } from "@/lib/token";
 import { ipDe } from "@/lib/ip";
+import { AVISO_CAJA_DE_PRUEBA } from "@/core/demo/respuestas-ficticias";
 import { AVISO_EJEMPLO_SOLO_LECTURA, resolverEnlaceSeguimiento } from "@/core/demo/caso-ejemplo";
 import { LineaEstado } from "@/components/seguimiento/LineaEstado";
 import { HoraRelativa } from "@/components/seguimiento/HoraRelativa";
 import { ActualizarSeguimiento } from "@/components/seguimiento/ActualizarSeguimiento";
 import { AvisoSinNotificaciones } from "@/components/seguimiento/AvisoSinNotificaciones";
+import { AvisoCasoFicticio, AvisoConversacionDePrueba, PrioridadDelCaso } from "@/components/seguimiento/AvisosCasoFicticio";
+import { RespuestasRapidas } from "@/components/seguimiento-v2/RespuestasRapidas";
 import { SeguimientoV2 } from "@/components/seguimiento-v2";
 import { esUiV2 } from "@/lib/ui-version";
+import { TEXTO_SEGUIMIENTO } from "@/components/seguimiento-v2/textos";
+import { esModoDemo } from "@/lib/modo";
 
 export const dynamic = "force-dynamic";
 
@@ -22,13 +27,6 @@ export const metadata: Metadata = {
   title: "Seguimiento de tu caso · Puente",
   robots: { index: false, follow: false },
   referrer: "no-referrer",
-};
-
-const PRIORIDAD_HUMANA: Record<string, string> = {
-  CRITICO: "Crítica — marcada como riesgo para la vida.",
-  ALTO: "Alta — se revisa antes que otras. No podemos asegurar cuándo recibirás respuesta.",
-  MEDIO: "Media.",
-  INFORMATIVO: "Informativa.",
 };
 
 /** Vista de la víctima: estado de su caso + hilos de relay con las organizaciones que la atienden. */
@@ -87,19 +85,21 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
   // Reloj del servidor: HoraRelativa lo usa para su primer render y así coincide al hidratar.
   const ahoraIso = new Date().toISOString();
 
+  const ficticio = esModoDemo();
+
   // v2 (PUENTE_UI): misma carga de datos y mismo límite de uso; solo cambia la pantalla.
-  if (esUiV2()) return <SeguimientoV2 token={token} caso={caso} hilos={hilos} ahoraIso={ahoraIso} soloPrueba={soloLectura} />;
+  if (esUiV2()) return <SeguimientoV2 token={token} caso={caso} hilos={hilos} ahoraIso={ahoraIso} soloPrueba={soloLectura} sinDatosReales={ficticio} />;
 
   return (
     <main id="contenido" className="mx-auto max-w-md px-5 py-8">
       <h1 className="text-2xl font-bold">Seguimiento de tu caso</h1>
+      {ficticio && <AvisoCasoFicticio />}
       <p className="mt-1 text-sm text-gray-600">
-        Prioridad: <strong>{PRIORIDAD_HUMANA[caso.prioridadNivel] ?? caso.prioridadNivel}</strong>
-        {caso.estadoVerificacion === "VERIFICADO" ? " · verificado por un coordinador" : ""}
+        <PrioridadDelCaso {...caso} ficticio={ficticio} />
       </p>
 
-      <LineaEstado estadoVerificacion={caso.estadoVerificacion} cantidadHilos={hilos.length} />
-      <AvisoSinNotificaciones />
+      <LineaEstado estadoVerificacion={caso.estadoVerificacion} cantidadHilos={hilos.length} ficticio={ficticio} />
+      <AvisoSinNotificaciones ficticio={ficticio} />
       <div className="mt-4">
         <ActualizarSeguimiento />
       </div>
@@ -107,8 +107,9 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
       <section className="mt-6 space-y-6">
         {hilos.length === 0 && (
           <div className="rounded-xl border border-dashed p-5 text-sm text-gray-600">
-            Todavía ninguna organización ha abierto una conversación contigo. Cuando alguien tome tu
-            caso, podrás hablar con ellos aquí — sin compartir tu número de teléfono.
+            {ficticio
+              ? TEXTO_SEGUIMIENTO.hilosVacioFicticio
+              : "Todavía ninguna organización ha abierto una conversación contigo. Cuando alguien tome tu caso, podrás hablar con ellos aquí — sin compartir tu número de teléfono."}
           </div>
         )}
 
@@ -118,6 +119,7 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
               {h.organizacion ?? "Un equipo de ayuda"}
               {h.estado !== "ABIERTA" ? " · conversación cerrada" : ""}
             </h2>
+            {ficticio && <AvisoConversacionDePrueba />}
             <ul className="mt-3 space-y-2">
               {h.mensajes.map((m) => {
                 const mio = m.emisor === "VICTIMA";
@@ -145,7 +147,15 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
             {h.estado === "ABIERTA" && (
               <>
                 {soloLectura && <p className="mt-3 text-sm text-gray-700">{AVISO_EJEMPLO_SOLO_LECTURA}</p>}
-                <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloLectura} />
+                {h.soloRespuestasDePrueba && (
+                  <RespuestasRapidas endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloLectura} ficticio soloFijas />
+                )}
+                {!h.soloRespuestasDePrueba && (
+                  <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloLectura} />
+                )}
+                {h.cajaDePrueba && (
+                  <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba aviso={AVISO_CAJA_DE_PRUEBA} />
+                )}
               </>
             )}
           </div>

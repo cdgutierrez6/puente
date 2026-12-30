@@ -37,6 +37,7 @@ describe("problemasDeSolicitudDemo", () => {
 
   it.each([
     "llámame al 300 123 4567",
+    "mi número es 300 - 123 - 4567",
     "mi cel es 3001234567",
     "+57 300-123-4567",
     "escribe al 300.123.4567",

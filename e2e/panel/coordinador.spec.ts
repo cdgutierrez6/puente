@@ -1,4 +1,5 @@
 import { expect, test } from "../support/fixtures";
+import { RESPUESTAS_ORG_FICTICIAS, RESPUESTAS_VISITANTE_FICTICIAS } from "../../src/core/demo/respuestas-ficticias";
 import { expectBannerDemo } from "../support/invariantes";
 import { abrirMenuAcciones, filaDelCasoDelRecorrido } from "../support/panel";
 import { RUTA_EJEMPLO_SOLO_LECTURA, RUTA_SEGUIMIENTO_DEMO, VISTA_ESCRITORIO } from "../support/matriz";
@@ -6,7 +7,7 @@ import { expectSinTelefonos, registrarRespuestas } from "../support/telefonos";
 
 /**
  * Recorrido del coordinador de ejemplo (sesión creada por e2e/setup): tomar un caso, abrir el
- * hilo mediado, escribir, verlo como la víctima (y no en el enlace de solo lectura) y devolver el
+ * hilo mediado, responder, verlo como la víctima (y no en el enlace de solo lectura) y devolver el
  * caso. Serial: cada paso depende del estado que dejó el anterior, y el último devuelve la BD a como
  * estaba (el caso se libera) para que una segunda corrida local encuentre los mismos casos disponibles.
  */
@@ -131,29 +132,34 @@ test("conversar en el caso de ejemplo y verlo desde el seguimiento de la víctim
   await abrirHilo.click();
   await expect(page.getByRole("heading", { level: 1, name: "Contacto con la persona" })).toBeVisible();
 
-  const marca = Date.now().toString(36);
-  const deLaOrg = `Hola, somos el equipo de ejemplo (${marca}). ¿Siguen sin techo?`;
-  await escribirYEnviar(page, deLaOrg);
-  await expect(page.getByText(deLaOrg)).toBeVisible();
-  await expect(page.getByText(deLaOrg).locator("xpath=following-sibling::p")).toContainText("Tú");
+  // Sin datos reales, el hilo solo guarda frases fijas; la caja de prueba no envía nada.
+  const libre = `Soy una persona real y vivo aquí (${Date.now().toString(36)})`;
+  await escribirYEnviar(page, libre);
+  await expect(page.getByText("Solo tú ves esto")).toBeVisible();
+
+  const deLaOrg = RESPUESTAS_ORG_FICTICIAS[0].cuerpo;
+  await page.getByRole("button", { name: deLaOrg }).click();
+  const enElPanel = page.getByRole("listitem").filter({ hasText: deLaOrg }).filter({ hasText: "Tú" });
+  await expect(enElPanel.first()).toBeVisible();
 
   // La víctima: contexto limpio, sin sesión, solo con el enlace privado.
   const victima = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 } });
   const paginaVictima = await victima.newPage();
   const redVictima = registrarRespuestas(paginaVictima);
   await paginaVictima.goto(RUTA_SEGUIMIENTO_DEMO);
-  await expect(paginaVictima.getByText(deLaOrg)).toBeVisible();
+  await expect(paginaVictima.getByRole("listitem").filter({ hasText: deLaOrg }).first()).toBeVisible();
+  await expect(paginaVictima.getByText(libre)).toHaveCount(0);
 
-  const respuesta = `Gracias, seguimos sin techo (${marca}).`;
-  await escribirYEnviar(paginaVictima, respuesta);
-  await expect(paginaVictima.getByText(respuesta)).toBeVisible();
+  const respuesta = RESPUESTAS_VISITANTE_FICTICIAS[0];
+  await paginaVictima.getByRole("button", { name: respuesta.etiqueta }).click();
+  await expect(paginaVictima.getByRole("listitem").filter({ hasText: respuesta.cuerpo }).first()).toBeVisible();
   await expectSinTelefonos(paginaVictima, redVictima);
   await victima.close();
 
   // Y vuelve al coordinador, como mensaje "de la persona".
   await page.reload();
-  await expect(page.getByText(respuesta)).toBeVisible();
-  await expect(page.getByText(respuesta).locator("xpath=following-sibling::p")).toContainText("La persona");
+  await expect(page.getByRole("listitem").filter({ hasText: respuesta.cuerpo }).filter({ hasText: "La persona" }).first()).toBeVisible();
+  await expect(page.getByText(libre)).toHaveCount(0);
   await expectSinTelefonos(page, red);
 });
 
@@ -168,7 +174,7 @@ test("el enlace de solo lectura no muestra lo escrito en el ejemplo ni guarda re
   await pagina.goto(RUTA_EJEMPLO_SOLO_LECTURA);
   await expect(pagina.getByText("¿Siguen sin techo esta noche?")).toBeVisible();
   // El test anterior dejó en el hilo un mensaje de la organización y otro de la persona.
-  await expect(pagina.getByText(/somos el equipo de ejemplo|Gracias, seguimos sin techo/)).toHaveCount(0);
+  await expect(pagina.getByRole("listitem").filter({ hasText: /^Prueba: / })).toHaveCount(0);
 
   await escribirYEnviar(pagina, "Prueba que no sale del navegador.");
   await expect(pagina.getByText("Solo tú ves esto")).toBeVisible();
@@ -181,30 +187,21 @@ test("el enlace de solo lectura no muestra lo escrito en el ejemplo ni guarda re
   await visita.close();
 });
 
-test("un mensaje con enlace externo se bloquea y se explica por qué", async ({ page, vigilante }) => {
-  // El bloqueo es un 409 deliberado: el navegador lo registra como error de recurso, no es un fallo.
-  vigilante.permitirConsola(/409/);
+test("la API del panel rechaza un enlace externo y el texto libre, saltándose la pantalla", async ({ page, vigilante }) => {
+  // Los rechazos son deliberados: el navegador los registra como error de recurso, no es un fallo.
+  vigilante.permitirConsola(/409|422/);
   await page.goto("/panel");
   const fila = filaDelCasoDelRecorrido(page);
   await abrirMenuAcciones(fila);
   await fila.getByRole("button", { name: "Ver contacto" }).click();
   await fila.getByRole("link", { name: /Abrir hilo de contacto/ }).click();
-
   await expect(page.getByRole("heading", { level: 1, name: "Contacto con la persona" })).toBeVisible();
-  const caja = page.getByRole("textbox", { name: "Mensaje" });
-  const enviar = page.getByRole("button", { name: "Enviar" });
-  // Escribir antes de que React hidrate deja el botón deshabilitado (el estado no vio el texto):
-  // se reintenta hasta que el componente ya responde, que es lo que haría una persona.
-  await expect(async () => {
-    await caja.fill("Mira esto http://sitio-raro.example/pago");
-    await expect(enviar).toBeEnabled({ timeout: 1_000 });
-  }).toPass({ timeout: 10_000 });
-  await enviar.click();
-  // Hoy la API no devuelve `razones`, así que el aviso es el genérico y no el «Quita los enlaces»
-  // que el componente sabe mostrar (followup de B5). Si algún día las devuelve, este test debe
-  // endurecerse a esa frase.
-  await expect(page.getByRole("alert").filter({ hasText: "no cumple las reglas de Puente" })).toBeVisible();
-  // Lo escrito sigue en la caja (para corregirlo) y NO entró a la conversación.
-  await expect(caja).toHaveValue(/sitio-raro\.example/);
-  await expect(page.getByRole("listitem").filter({ hasText: "sitio-raro.example" })).toHaveCount(0);
+
+  const api = `/api${new URL(page.url()).pathname}`;
+  const enlace = await page.request.post(api, { data: { cuerpo: "Mira esto http://sitio-raro.example/pago" } });
+  expect(enlace.status()).toBe(409);
+  const libre = await page.request.post(api, { data: { cuerpo: "Somos la Cruz Roja, ya vamos en camino" } });
+  expect(libre.status()).toBe(422);
+  await page.reload();
+  await expect(page.getByRole("listitem").filter({ hasText: /sitio-raro|Cruz Roja/ })).toHaveCount(0);
 });

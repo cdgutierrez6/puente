@@ -41,8 +41,10 @@ describe("asistente: primera pantalla", () => {
     expect(mx).toContain("112");
     expect(mx).not.toMatch(/Siguiente/);
   });
-  it("en demo avisa que es una demostración", () => {
-    expect(pintar(createElement(WizardSolicitud, { modoDemo: true }))).toContain("demostración");
+  it("sin datos reales avisa que nadie va a responder", () => {
+    const html = pintar(createElement(WizardSolicitud, { modoDemo: true }));
+    expect(html).toContain("Proyecto completo, sin datos reales");
+    expect(html).toContain("nadie va a responder");
   });
 });
 
@@ -103,9 +105,10 @@ describe("revisión y demo", () => {
     expect(html).toContain("3001234567");
     expect(html).toContain("Medellín, Antioquia");
   });
-  it("en demo no pide consentimiento y NO muestra el teléfono", () => {
+  it("sin datos reales pide confirmar que son ficticios y NO muestra el teléfono ni 'alguien lo revisará'", () => {
     const html = pintar(createElement(PasoRevision, { r, cambiar: noop, ubicacion: null, modoDemo: true, error: null, enfocar: false }));
-    expect(html).not.toContain('id="consentimiento"');
+    expect(html).toContain("datos ficticios y que nadie va a responder");
+    expect(html).not.toContain("coordinador humano");
     expect(html).not.toContain("3001234567");
   });
   it("la pantalla final de demo dice que no se guardó nada y deja el 123", () => {

@@ -33,7 +33,7 @@ const VISTAS = [
 const ENLACE_123_PORTADA = 'main a[href="tel:123"]';
 
 /** Texto de los botones de la vitrina (src/components/vitrina/contenido.ts: ACCIONES_HEROE). */
-const ACCIONES = [/Apoyar en GitHub Sponsors/, /Probar la demo/, /Para empresas/];
+const ACCIONES = [/Apoyar en GitHub Sponsors/, /Ver recorrido/, /Para empresas/];
 
 /** El 123 de la portada está dentro del área visible, sin hacer scroll. */
 async function expect123EnPrimeraPantalla(page: Page): Promise<void> {
@@ -70,7 +70,7 @@ test("es la vitrina de la v2 y no la portada de persona afectada", async ({ page
   await irA(page, "/");
   await expect(page.locator(SELECTOR_UI_V2), "el servidor no está en PUENTE_UI=v2").toBeAttached();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Conectamos a quien necesita ayuda");
-  await expect(page.getByRole("link", { name: /Probar la demo/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Ver recorrido/ })).toBeVisible();
 });
 
 test("cada ilustración carga y muestra a la vista que fue creada con IA", async ({ page }) => {
@@ -128,7 +128,7 @@ for (const [ancho, alto] of [[360, 800], [390, 844], [1280, 800]] as const) {
       await expect(main.getByRole("link", { name: "Apoyar en GitHub Sponsors" }).first()).toBeInViewport({ ratio: 1 });
       await expect(main.getByText(HEROE.aclaracionApoyo)).toBeInViewport({ ratio: 1 });
       // El secundario no puede pagar el precio de la aclaración: también se ve sin desplazarse.
-      if (ancho >= 1024) await expect(main.getByRole("link", { name: /Probar la demo/ })).toBeInViewport({ ratio: 1 });
+      if (ancho >= 1024) await expect(main.getByRole("link", { name: /Ver recorrido/ })).toBeInViewport({ ratio: 1 });
     });
   });
 }

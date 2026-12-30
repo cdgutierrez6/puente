@@ -29,7 +29,7 @@ export const PUNTOS_PILOTO: readonly PuntoPiloto[] = [
     titulo: "Esta versión no recibe datos reales",
     estado: "listo",
     detalle:
-      "En la demostración el formulario rechaza teléfonos, direcciones y datos de identidad, y los casos son de ejemplo. Los datos reales solo se aceptarán cuando todo lo de esta lista esté resuelto.",
+      "El formulario rechaza teléfonos, correos y direcciones, no guarda el texto que escribas y sus casos son ficticios. Los datos reales solo se aceptarán cuando todo lo de esta lista esté resuelto.",
   },
   {
     id: "acceso-auditado",
@@ -64,7 +64,7 @@ export const PUNTOS_PILOTO: readonly PuntoPiloto[] = [
     titulo: "Acuerdo de tratamiento de datos con Anthropic",
     estado: "pendiente",
     detalle:
-      "El triaje con inteligencia artificial está apagado en demostración. No se activará con datos reales mientras no exista un acuerdo firmado y una autorización explícita.",
+      "El triaje con inteligencia artificial está apagado mientras no haya datos reales. No se activará con datos reales mientras no exista un acuerdo firmado y una autorización explícita.",
   },
   {
     id: "whatsapp",

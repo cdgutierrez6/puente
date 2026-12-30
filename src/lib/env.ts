@@ -108,6 +108,9 @@ const serverEnvSchema = z
     // Encenderlo exige el adaptador real + número CO + DPA firmado (Ley 1581) — ver docs/DEUDA.md.
     RELAY_WHATSAPP_ENABLED: booleanoDeEnv,
 
+    // Solo con PUENTE_MODO=demo: el sitio público recibe solicitudes ficticias (ADR-0010). Apagado por defecto.
+    PUENTE_SOLICITUDES_FICTICIAS: booleanoDeEnv,
+
     DEMO_COORD_PASSWORD: z.string().min(12, "DEMO_COORD_PASSWORD debe tener al menos 12 caracteres").optional(),
   })
   .superRefine((env, ctx) => {

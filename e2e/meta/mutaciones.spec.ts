@@ -23,7 +23,7 @@ import { VISTA_MOVIL } from "../support/matriz";
  */
 test.use({ viewport: { width: VISTA_MOVIL.ancho, height: VISTA_MOVIL.alto } });
 
-const REGION_BANNER = '[aria-label="Aviso de versión de demostración"]';
+const REGION_BANNER = '[aria-label="Aviso: proyecto sin datos reales"]';
 
 test.describe("cada invariante detecta su defecto", () => {
   test("scroll horizontal: un elemento más ancho que la ventana", async ({ page }) => {

@@ -51,7 +51,7 @@ export const GRUPOS_MENU: readonly GrupoMenu[] = [
     id: "apoyo",
     titulo: "Probar o apoyar Puente",
     enlaces: [
-      { href: "/demo", etiqueta: "Probar la demo" },
+      { href: "/demo", etiqueta: "Recorrer el proyecto" },
       { href: "/confianza", etiqueta: "Privacidad y confianza" },
       { href: "/apoyar", etiqueta: "Apoyar el proyecto" },
       { href: "/para-empresas", etiqueta: "Para empresas" },

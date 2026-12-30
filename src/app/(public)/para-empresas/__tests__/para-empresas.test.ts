@@ -82,10 +82,10 @@ describe("/para-empresas: honestidad y do no harm", () => {
     expect(PASOS_EVALUACION.length).toBeGreaterThanOrEqual(4);
   });
 
-  it("dice que no reemplaza al 123 y que hoy es una demostración", () => {
+  it("dice que no reemplaza al 123 y que hoy no hay datos reales", () => {
     const texto = soloTexto(html());
     expect(texto).toContain("ni reemplaza al 123");
-    expect(texto).toContain("demostración");
+    expect(texto).toContain("sin datos reales");
   });
 
   it("ningún texto promete rescate, tiempos ni usa jerga prohibida", () => {

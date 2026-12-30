@@ -49,11 +49,12 @@ type Final = { tipo: "demo" } | { tipo: "enviado"; datos: ResultadoSolicitud };
  * personas y ubicación). Nada se guarda en el navegador mientras se llena: no hay borrador, así que
  * en una demo o en un teléfono compartido no queda rastro de lo elegido.
  *
- * `modoDemo` lo decide el servidor (PUENTE_MODO). En demo no se llama a la API ni se guarda nada.
+ * `modoDemo` (sin datos reales) y `enviaEjemplo` los decide el servidor. Sin datos reales nunca se pide
+ * teléfono ni ubicación; se envía una solicitud ficticia solo si `enviaEjemplo` (ADR-0010).
  * `paisInicial` es `?pais=` de la URL (lo lee la página servidor): así, al recargar, el asistente y el
  * shell dicen lo mismo sin leer `window` en el render (evita desajuste de hidratación).
  */
-export function WizardSolicitud({ modoDemo, paisInicial }: { modoDemo: boolean; paisInicial?: string }) {
+export function WizardSolicitud({ modoDemo, enviaEjemplo = false, paisInicial }: { modoDemo: boolean; enviaEjemplo?: boolean; paisInicial?: string }) {
   const [r, setR] = useState<Respuestas>(() => ({ ...RESPUESTAS_INICIALES, pais: paisInicialDesdeParametro(paisInicial) }));
   const [paso, setPaso] = useState<PasoWizard>(PASO_LUGAR);
   const [enfocar, setEnfocar] = useState(false);
@@ -114,7 +115,7 @@ export function WizardSolicitud({ modoDemo, paisInicial }: { modoDemo: boolean; 
   const avisoDemoRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!enfocar) return;
-    // En pantallas anchas la franja DEMO queda fija arriba: se sube hasta el aviso "Demostración"
+    // En pantallas anchas la franja del aviso queda fija arriba: se sube hasta el aviso del proyecto
     // entero para que no quede medio tapado. En celular no tapa y ese alto es de las opciones.
     const aviso = window.matchMedia("(min-width: 481px)").matches ? avisoDemoRef.current : null;
     (aviso ?? inicioPasoRef.current)?.scrollIntoView({ block: "start" });
@@ -146,7 +147,7 @@ export function WizardSolicitud({ modoDemo, paisInicial }: { modoDemo: boolean; 
     setEnviando(true);
     setErrorEnvio(null);
     if (!claveRef.current) claveRef.current = crypto.randomUUID();
-    const resultado = await enviarSolicitud(r, { modoDemo, idempotencyKey: claveRef.current, ubicacion });
+    const resultado = await enviarSolicitud(r, { modoDemo, enviaEjemplo, idempotencyKey: claveRef.current, ubicacion });
     setEnviando(false);
 
     switch (resultado.tipo) {
@@ -203,7 +204,7 @@ export function WizardSolicitud({ modoDemo, paisInicial }: { modoDemo: boolean; 
 
       {modoDemo && (
         <div ref={avisoDemoRef} className="scroll-mt-16">
-          <Aviso variante="aviso" titulo="Demostración">
+          <Aviso variante="aviso" titulo={TEXTO_DEMO.rotulo}>
             {/* En celular se pliega, pero la advertencia clave ("no escribas datos reales") queda SIEMPRE a la vista
                 como resumen: es el último recordatorio justo donde se escribe. En escritorio va entero, sin botón. */}
             <AvisoPlegable resumen={TEXTO_DEMO.aviso}>

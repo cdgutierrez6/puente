@@ -204,7 +204,7 @@ describe("/hoja-de-ruta: página", () => {
       expect(html, i.id).toContain(`id="${i.id}"`);
       expect(html, i.id).toContain(i.titulo.replace(/"/g, "&quot;"));
     }
-    for (const palabra of ["Hecho en la demo", "En curso", "No existe todavía"]) expect(html).toContain(palabra);
+    for (const palabra of ["Hecho, sin datos reales", "En curso", "No existe todavía"]) expect(html).toContain(palabra);
   });
 
   it("CADA ítem (incluidos los 'hecho') enlaza a su evidencia en el repositorio", () => {

@@ -72,7 +72,7 @@ describe("BandaDemoPanel", () => {
     modo.esModoDemo.mockReturnValue(true);
     const out = renderToStaticMarkup(createElement(BandaDemoPanel, { puedeReiniciar: true }));
     expect(out).toContain("Estás viendo datos de ejemplo");
-    expect(out).toContain("Reiniciar demo");
+    expect(out).toContain("Reiniciar datos ficticios");
     expect(out).toContain("<dialog");
   });
 
@@ -80,7 +80,7 @@ describe("BandaDemoPanel", () => {
     modo.esModoDemo.mockReturnValue(true);
     const out = renderToStaticMarkup(createElement(BandaDemoPanel, { puedeReiniciar: false }));
     expect(out).toContain("datos de ejemplo");
-    expect(out).not.toContain("Reiniciar demo");
+    expect(out).not.toContain("Reiniciar datos ficticios");
   });
 
   it("fuera de demo no renderiza nada", () => {

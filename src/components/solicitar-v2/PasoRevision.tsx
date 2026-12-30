@@ -13,7 +13,7 @@ import {
   nombreDelLugar,
   type Respuestas,
 } from "./respuestas";
-import { TEXTO_REVISION as T, TITULOS_PASO } from "./textos";
+import { TEXTO_DEMO, TEXTO_REVISION as T, TITULOS_PASO } from "./textos";
 
 interface Props {
   r: Respuestas;
@@ -24,7 +24,7 @@ interface Props {
   enfocar: boolean;
 }
 
-/** Paso 5: resumen de lo elegido y, con datos reales, el consentimiento. El envío lo hace el botón del pie. */
+/** Paso 5: resumen de lo elegido y la casilla (consentimiento, o "datos ficticios" sin datos reales). El envío lo hace el botón del pie. */
 export function PasoRevision({ r, cambiar, ubicacion, modoDemo, error, enfocar }: Props) {
   const necesidades = ORDEN_FICHAS.filter((c) => r.categorias.includes(c)).map((c) => FICHA_POR_CATEGORIA[c].etiqueta);
   const grupos = FICHA_VULNERABILIDAD.filter((f) => r.vulnerabilidad[f.clave]).map((f) => f.etiqueta.toLowerCase());
@@ -50,7 +50,15 @@ export function PasoRevision({ r, cambiar, ubicacion, modoDemo, error, enfocar }
         onCambio={(detalle) => cambiar({ detalle })}
       />
 
-      {!modoDemo && (
+      {modoDemo ? (
+        <Casilla
+          id="consentimiento"
+          marcada={r.consentimiento}
+          onCambio={(consentimiento) => cambiar({ consentimiento })}
+          texto={TEXTO_DEMO.casilla}
+          invalida={Boolean(error)}
+        />
+      ) : (
         <>
           <Casilla
             id="por-otra-persona"
@@ -74,7 +82,7 @@ export function PasoRevision({ r, cambiar, ubicacion, modoDemo, error, enfocar }
           {error}
         </p>
       )}
-      <p className="text-base">{T.alcance}</p>
+      <p className="text-base">{modoDemo ? TEXTO_DEMO.alcance : T.alcance}</p>
     </Paso>
   );
 }
