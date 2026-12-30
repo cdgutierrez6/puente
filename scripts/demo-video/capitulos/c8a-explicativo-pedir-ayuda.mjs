@@ -25,12 +25,14 @@ const capitulo = {
   aviso: "Datos ficticios · Voz sintética (IA)",
   base: LOCAL,
   oculta: [
+    "el botón de apoyo económico de la portada y los textos que lo acompañan",
     "las esperas de carga y los pasos intermedios del formulario (se recortan)",
   ],
   antes: () => restablecerSiembra(BASE_DB),
   escenas: [
     escenaPortada(
       "Así se usa Puente, un proyecto completo, sin datos reales, grabado en una copia local. Todavía no atiende emergencias reales: si estás en peligro, llama al 123.",
+      { sinApoyo: true },
     ),
     {
       tipo: "movil",

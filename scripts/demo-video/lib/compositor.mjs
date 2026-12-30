@@ -153,7 +153,7 @@ export async function componer(capitulo, escenas, { dirTrabajo, salida, permitir
   const srt = `${salida}.srt`;
   writeFileSync(srt, aSrt(bloquesGlobales), "utf8");
   const descripcion = `${salida}.descripcion.txt`;
-  writeFileSync(descripcion, textoDescripcion(capitulo.titulo, capitulo.oculta, capitulo.aviso), "utf8");
+  writeFileSync(descripcion, textoDescripcion(capitulo.titulo, capitulo.oculta, capitulo.aviso, capitulo.escenas), "utf8");
   return { mp4, srt, descripcion, duracion, bytes };
 }
 

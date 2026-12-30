@@ -16,7 +16,7 @@ node scripts/demo-video/generar.mjs <id> --base=http://localhost:3921 --conserva
 
 Requisitos: Node 20+, `ffmpeg`/`ffprobe` en el PATH, `python -m edge_tts` (internet para la voz),
 Chromium de Playwright. Salida en `test-results/demo-video/` (ignorada por git):
-`<id>.mp4`, `<id>.srt`, `<id>.descripcion.txt` (avisos de voz sintética y de elementos ocultos). La voz se cachea por hash
+`<id>.mp4`, `<id>.srt`, `<id>.descripcion.txt` (que aún no atiende emergencias reales, voz sintética, lo que está por publicar y elementos ocultos). La voz se cachea por hash
 del texto en `cache/voz/`; `--conservar` deja los intermedios en `tmp/<id>/`.
 
 ## Forma de un capítulo (`capitulos/<id>.mjs`, única fuente de verdad del video)
