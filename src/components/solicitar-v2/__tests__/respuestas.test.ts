@@ -76,10 +76,11 @@ describe("motivoBloqueo (qué impide enviar)", () => {
     expect(codigoMunicipio(listo)).toBe("05001");
   });
   it("sin necesidad elegida", () => expect(motivoBloqueo({ ...listo, categorias: [] }, false)).toBe("sin-necesidad"));
-  it("el consentimiento solo se exige en AUTO_REPORTE y con datos reales", () => {
+  it("la casilla se exige en AUTO_REPORTE, y siempre sin datos reales", () => {
     expect(motivoBloqueo({ ...listo, consentimiento: false }, false)).toBe("sin-consentimiento");
     expect(motivoBloqueo({ ...listo, consentimiento: false, porOtraPersona: true }, false)).toBeNull();
-    expect(motivoBloqueo({ ...listo, consentimiento: false }, true)).toBeNull();
+    expect(motivoBloqueo({ ...listo, consentimiento: false }, true)).toBe("sin-consentimiento");
+    expect(motivoBloqueo({ ...listo, consentimiento: false, porOtraPersona: true }, true)).toBe("sin-consentimiento");
   });
   it("cada bloqueo tiene el paso donde se corrige", () => {
     expect(PASO_DEL_BLOQUEO).toEqual({
@@ -102,7 +103,7 @@ describe("errorDelPaso", () => {
     expect(errorDelPaso(PASO_LUGAR, listo, false)).toBeNull();
     expect(errorDelPaso(PASO_NECESIDAD, listo, false)).toBeNull();
     expect(errorDelPaso(PASO_REVISION, { ...listo, consentimiento: false }, false)).toMatch(/casilla/i);
-    expect(errorDelPaso(PASO_REVISION, { ...listo, consentimiento: false }, true)).toBeNull();
+    expect(errorDelPaso(PASO_REVISION, { ...listo, consentimiento: false }, true)).toMatch(/casilla/i);
   });
 });
 

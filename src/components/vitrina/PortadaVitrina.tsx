@@ -1,3 +1,5 @@
+import { AplicarPaisRecordado } from "@/components/app-instalada/AplicarPaisRecordado";
+import { BloqueAppDelSitio } from "@/components/app-instalada/BloqueAppDelSitio";
 import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
 import Link from "@/components/shell-v2/EnlaceConPais";
 import { Grano } from "@/components/demo/Grano";
@@ -7,6 +9,8 @@ import { ENLACE_CASO_EJEMPLO, RUTA_CASO_EJEMPLO } from "@/core/demo/caso-ejemplo
 import { Boton } from "@/components/ui";
 import { ENLACE_ESTADO_PILOTO, FAQ_INICIO, HECHOS_CONFIANZA, TARJETAS_ROL } from "@/content/inicio";
 import { NotaNumeroDeColombia } from "@/components/NotaNumeroDeColombia";
+import { ParaQueSirve } from "@/components/ParaQueSirve";
+import { FAQ_SON_DEL_FUNCIONAMIENTO_PREVISTO } from "@/content/aviso-proyecto";
 import { LlamadaDelHeroe } from "./LlamadaDelHeroe";
 import { ACCIONES_HEROE, ACCIONES_URGENTES, HECHOS_COMPROBABLES, HEROE, LINEA_EMERGENCIA, PARA_EMPRESAS, SECCION_DEMO } from "./contenido";
 import { ComoFunciona } from "./ComoFunciona";
@@ -107,7 +111,16 @@ export function PortadaVitrina() {
         </div>
       </section>
 
+      <div className="mx-auto max-w-5xl px-4 pt-8 sm:px-6">
+        <ParaQueSirve />
+      </div>
+
       <ComoFunciona />
+
+      <div className="mx-auto max-w-3xl px-4 pb-8 sm:px-6">
+        <BloqueAppDelSitio />
+        <AplicarPaisRecordado soloAlAbrirApp />
+      </div>
 
       <section id="recorrido" aria-labelledby="demo-titulo" className="border-y border-linea-suave bg-hueso">
         <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
@@ -198,6 +211,7 @@ export function PortadaVitrina() {
           Dudas frecuentes
         </h2>
         <AvisoLineasDeColombia />
+        <p className="mt-3 font-semibold">{FAQ_SON_DEL_FUNCIONAMIENTO_PREVISTO}</p>
         <div className="mt-6 space-y-3">
           {FAQ_INICIO.map((f) => (
             <details key={f.q} className="rounded-control border border-linea-suave bg-papel p-4">

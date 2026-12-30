@@ -16,6 +16,21 @@ export function esModoDemo(): boolean {
   return modoActual() === "demo";
 }
 
+/**
+ * ¿Se reciben solicitudes FICTICIAS desde el sitio público? (ADR-0010). Apagado salvo decisión explícita
+ * (PUENTE_SOLICITUDES_FICTICIAS=1): desplegar no abre la escritura anónima. Además solo sin datos reales
+ * y solo si el reinicio diario, que borra lo que dejan los visitantes, puede correr: necesita CRON_SECRET
+ * (lo autoriza) y DEMO_COORD_PASSWORD (vuelve a sembrar). Si falta algo, no se crea nada.
+ */
+export function recibeSolicitudesDeEjemplo(): boolean {
+  const env = getServerEnv();
+  return (
+    env.PUENTE_MODO === "demo" &&
+    env.PUENTE_SOLICITUDES_FICTICIAS === true &&
+    Boolean(env.CRON_SECRET && env.DEMO_COORD_PASSWORD)
+  );
+}
+
 /** true en piloto y producción: el sistema puede recibir datos de personas reales. */
 export function recibeDatosReales(): boolean {
   return !esModoDemo();

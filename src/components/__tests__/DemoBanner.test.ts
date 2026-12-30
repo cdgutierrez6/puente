@@ -9,7 +9,8 @@ vi.mock("@/core/incidentes/activo", () => bd);
 const ui = vi.hoisted(() => ({ v2: false }));
 vi.mock("@/lib/ui-version", () => ({ esUiV2: () => ui.v2 }));
 
-import { DemoBanner, TEXTO_DEMO_RESUMEN } from "@/components/DemoBanner";
+import { DemoBanner } from "@/components/DemoBanner";
+import { NADIE_RESPONDE_CORTO, RESUMEN_PROYECTO, ROTULO_PROYECTO } from "@/content/aviso-proyecto";
 
 const html = () => renderToStaticMarkup(createElement(DemoBanner));
 
@@ -23,8 +24,12 @@ describe("DemoBanner", () => {
   it("en demo muestra el aviso completo, el 123 y el enlace al estado del piloto", () => {
     modo.esModoDemo.mockReturnValue(true);
     const out = html();
-    expect(out).toContain("Versión de demostración con datos de ejemplo");
-    expect(out).toContain("No ingreses datos reales");
+    expect(out).toContain(ROTULO_PROYECTO);
+    expect(out).toContain(NADIE_RESPONDE_CORTO);
+    expect(out).toContain("llama primero al");
+    expect(out).toContain("No escribas datos reales");
+    // El número local va antes que cualquier explicación sobre el proyecto incompleto.
+    expect(out.indexOf('href="tel:123"')).toBeLessThan(out.indexOf(NADIE_RESPONDE_CORTO));
     expect(out).toContain('href="tel:123"');
     expect(out).toContain('href="/confianza#estado-del-piloto"');
   });
@@ -56,14 +61,14 @@ describe("DemoBanner", () => {
     expect(clases).not.toContain("static");
   });
 
-  it("v2: en celular se pliega a una fila (DEMO + 'Ver detalles') y conserva el aviso completo y sus enlaces", () => {
+  it("v2: en celular se pliega a una fila (insignia + 'Ver detalles') y conserva el aviso completo y sus enlaces", () => {
     modo.esModoDemo.mockReturnValue(true);
     ui.v2 = true;
     const out = html();
     expect(out).toContain('aria-expanded="false"');
     expect(out).toContain("Ver detalles");
     // El texto, el 123 y "Qué falta para el piloto" siguen en el documento (solo ocultos por CSS en celular).
-    expect(out).toContain("No ingreses datos reales");
+    expect(out).toContain("No escribas datos reales");
     expect(out).toContain('href="tel:123"');
     expect(out).toContain('href="/confianza#estado-del-piloto"');
     expect(out).toMatch(/class="max-\[480px\]:hidden"/);
@@ -74,12 +79,13 @@ describe("DemoBanner", () => {
     expect(out.match(/href="tel:/g)).toHaveLength(1);
   });
 
-  it("v2: la fila plegada (lo único visible en celular sin pulsar) ya advierte 'no escribas datos reales'", () => {
+  it("v2: la fila plegada (lo único visible en celular sin pulsar) ya dice que no hay datos reales ni atención", () => {
     modo.esModoDemo.mockReturnValue(true);
     ui.v2 = true;
     const out = html();
     const boton = out.match(/<button[\s\S]*?<\/button>/)?.[0] ?? "";
-    expect(boton).toContain(TEXTO_DEMO_RESUMEN);
-    expect(TEXTO_DEMO_RESUMEN).toMatch(/no escribas datos reales/i);
+    expect(boton).toMatch(/sin datos reales/i);
+    expect(boton).toContain(RESUMEN_PROYECTO);
+    expect(RESUMEN_PROYECTO).toMatch(/no atiende emergencias reales/i);
   });
 });

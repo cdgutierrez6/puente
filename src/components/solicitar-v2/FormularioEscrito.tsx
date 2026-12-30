@@ -16,7 +16,7 @@ import { TEXTO_LUGAR_PASO, TEXTO_WIZARD } from "./textos";
  * "Escribir en vez de elegir" en v2: el formulario escrito de siempre más el mismo país del asistente
  * (misma lista, misma pantalla de fuera de Colombia y el mismo número en la barra).
  */
-export function FormularioEscrito({ modoDemo, paisInicial }: { modoDemo: boolean; paisInicial?: string }) {
+export function FormularioEscrito({ modoDemo, enviaEjemplo = false, paisInicial }: { modoDemo: boolean; enviaEjemplo?: boolean; paisInicial?: string }) {
   const [pais, setPais] = useState<Respuestas["pais"]>(() => paisInicialDesdeParametro(paisInicial));
   const enColombia = estaEnColombia({ ...RESPUESTAS_INICIALES, pais });
 
@@ -29,6 +29,7 @@ export function FormularioEscrito({ modoDemo, paisInicial }: { modoDemo: boolean
     <FormularioSolicitud
       modoDemo={modoDemo}
       sinGuardar={modoDemo}
+      enviaEjemplo={enviaEjemplo}
       antesDelTitulo={
         // `gap` y no margen: cuando el segundo enlace baja de línea queda alineado con el primero.
         <p className="-mt-4 mb-2 flex flex-wrap gap-x-4">

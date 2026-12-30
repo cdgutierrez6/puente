@@ -7,7 +7,27 @@ Todos los cambios relevantes de Puente se documentan aquí. El formato sigue
 
 ## [Sin publicar]
 
+### Añadido
+- Botón «Instalar Puente en este celular» (en iPhone, los pasos) y página `/en-tu-celular`.
+- Pantalla de emergencia cuando una página no carga por falta de internet: número del país elegido,
+  ubicación y mensaje preparado. No guarda páginas ni datos; la app sigue necesitando internet.
+- Atajo «Estoy atrapado/a» en el icono instalado.
+- Modo voz opcional, apagado por defecto (`Permissions-Policy: microphone=(self)`). No marca ni envía.
+- Sin país guardado, la pantalla sin conexión ofrece primero el número de Colombia, rotulado, y luego
+  el 112 y el 911. En países sin número confirmado, el respaldo no se rotula con el nombre del país.
+
 ### Cambiado
+- El sitio sin datos reales se presenta como «Proyecto completo, sin datos reales» y avisa que todavía no
+  atiende emergencias y que nadie va a responder.
+- Con `PUENTE_SOLICITUDES_FICTICIAS=1` (apagado por defecto) y el reinicio diario configurado, se puede
+  enviar una solicitud ficticia, abrir su seguimiento y verla en el panel de ejemplo (ADR-0010).
+- **Seguridad**: el seguimiento de un caso ficticio dice siempre que nadie va a ir ni a responder; a un caso
+  creado por un visitante, la organización de ejemplo solo puede enviarle frases fijas; tope diario de
+  solicitudes ficticias; el detector de datos personales reconoce números separados con hasta tres signos.
+- La portada dice para qué servirá el proyecto y qué le falta.
+- Sin datos reales, la pantalla sin conexión, el bloque de instalar y la descripción al instalar avisan que
+  todavía no atiende emergencias; los guiones de video ya no usan «demo».
+- El aviso de simulacro sale en el primer pintado (antes llegaba después y empujaba «Pedir ayuda» 44 px).
 - Portada de la demo: «Apoyar» pasa a ser el botón principal y «Probar la demo» el secundario; menos
   texto a la vista (detalles plegados) y tres ilustraciones creadas con IA, rotuladas como tales.
 - Después: «Pedir ayuda» es la única acción principal de la portada, «Apoyar» pasa a contorno (mismo

@@ -15,13 +15,13 @@ const capitulo = {
         await ayudas.scrollSuave(500, 1400);
         await ayudas.esperar(2800); // la voz dura ~6,6 s: la pantalla debe moverse casi todo ese tiempo (límite de congelado)
       },
-      narracion: "Esta es la portada de Puente, vista en un teléfono. Es una demo técnica con datos de ejemplo.",
+      narracion: "Esta es la portada de Puente, vista en un teléfono. Es el proyecto completo, sin datos reales.",
     },
     {
       tipo: "diapositiva",
       diapositiva: {
         etiqueta: "Prueba",
-        titulo: "Demo técnica, no un servicio de emergencia",
+        titulo: "Todavía no atiende emergencias reales",
         puntos: ["Datos de ejemplo", "Código abierto AGPL-3.0", "Voz sintética, sin música"],
         pie: "puente-ayuda.vercel.app",
       },

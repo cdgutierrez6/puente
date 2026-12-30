@@ -64,7 +64,7 @@ export async function asegurarIncidenteDemo(db: PrismaClient, ahora: Date = new 
     fase: "AGUDA" as const,
     esSimulacro: true,
     cerradoEn: null,
-    descripcion: `${PREFIJO_EJEMPLO} Ejercicio/DEMO sin evento real. La UI lo rotula como SIMULACRO (do-no-harm).`,
+    descripcion: `${PREFIJO_EJEMPLO} Ejercicio con datos ficticios, sin evento real. La UI lo rotula como SIMULACRO (do-no-harm).`,
   };
   await db.incidente.upsert({
     where: { id: ID_INCIDENTE_DEMO },

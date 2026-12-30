@@ -13,7 +13,7 @@ const incidenteActivoCacheado = unstable_cache(() => getIncidenteActivo(), ["inc
 });
 
 /**
- * SEGUNDA capa del aviso de demostración: refleja el estado del incidente ACTUAL en BD. Si es un
+ * SEGUNDA capa del aviso sin datos reales: refleja el estado del incidente ACTUAL en BD. Si es un
  * ejercicio/SIMULACRO lo rotula para NO presentar una respuesta ficticia como emergencia real
  * (do-no-harm). No renderiza nada si es real. La primera capa es DemoBanner (por entorno).
  *
@@ -36,7 +36,7 @@ export async function SimulacroBanner({ plegable = false }: { plegable?: boolean
 
   const texto = (
     <>
-      SIMULACRO / DEMOSTRACIÓN — «{incidente.nombre}». Los casos y el mapa son datos de prueba,
+      SIMULACRO / EJERCICIO — «{incidente.nombre}». Los casos y el mapa son datos de prueba,
       no una emergencia real.
     </>
   );
@@ -47,7 +47,7 @@ export async function SimulacroBanner({ plegable = false }: { plegable?: boolean
       className={`bg-amber-400 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] text-center text-xs leading-snug font-medium text-sobre-calido sm:text-sm bajo:py-0.5 bajo:text-xs bajo:leading-tight ${plegable ? "py-1.5 max-[480px]:py-0" : "py-1.5"}`}
     >
       {plegable ? (
-        <AvisoPlegable resumen={<span className="font-semibold">SIMULACRO / DEMOSTRACIÓN</span>}>{texto}</AvisoPlegable>
+        <AvisoPlegable resumen={<span className="font-semibold">SIMULACRO / EJERCICIO</span>}>{texto}</AvisoPlegable>
       ) : (
         texto
       )}

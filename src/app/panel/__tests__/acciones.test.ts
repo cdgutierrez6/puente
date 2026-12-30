@@ -17,11 +17,14 @@ const m = vi.hoisted(() => {
     revocarOrganizacion: vi.fn(),
     reclamarItem: vi.fn(),
     completarItem: vi.fn(),
+    liberarItem: vi.fn(),
+    esModoDemo: vi.fn(),
     revalidatePath: vi.fn(),
   };
 });
 const { CoordinacionErrorFalso, AprobacionErrorFalso } = m;
 
+vi.mock("@/lib/modo", () => ({ esModoDemo: m.esModoDemo }));
 vi.mock("next/cache", () => ({ revalidatePath: m.revalidatePath }));
 vi.mock("@/lib/auth", () => ({ signOut: vi.fn() }));
 vi.mock("@/lib/usuario-vigente", () => ({ sesionVigente: m.sesionVigente }));
@@ -42,7 +45,7 @@ vi.mock("@/core/coordinacion/servicio", () => ({
   CoordinacionError: m.CoordinacionErrorFalso,
   reclamarItem: m.reclamarItem,
   completarItem: m.completarItem,
-  liberarItem: vi.fn(),
+  liberarItem: m.liberarItem,
   verificarCaso: vi.fn(),
   descartarItem: vi.fn(),
   marcarEnProgreso: vi.fn(),
@@ -55,6 +58,7 @@ import {
   revocarOrgConResultado,
   reclamarConResultado,
   completarConResultado,
+  liberarConResultado,
 } from "../acciones";
 import {
   MENSAJE_ERROR_GENERICO,
@@ -229,5 +233,18 @@ describe("reclamar: conflicto esperado", () => {
       ok: false,
       error: MENSAJE_ERROR_GENERICO,
     });
+  });
+});
+
+describe("nota al liberar un caso", () => {
+  it.each([
+    ["sin datos reales", true, null],
+    ["con datos reales", false, "volvemos mañana"],
+  ])("%s se guarda lo que toca", async (_n, demo, guardada) => {
+    m.esModoDemo.mockReturnValue(demo);
+    m.sesionVigente.mockResolvedValue(coordinador);
+    m.puedeOperar.mockResolvedValue(true);
+    expect(await liberarConResultado(form({ reclamoId: "r1", notas: "volvemos mañana" }))).toEqual({ ok: true });
+    expect(m.liberarItem).toHaveBeenCalledWith("r1", guardada, expect.anything());
   });
 });

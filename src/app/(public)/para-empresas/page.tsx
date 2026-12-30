@@ -27,7 +27,7 @@ import { esModoDemo } from "@/lib/modo";
 export const metadata: Metadata = {
   title: "Prueba Puente en tu organización · Puente",
   description:
-    "Evalúa Puente en una hora: demostración, entorno de prueba o instalación propia. Código abierto, sin datos reales y con el estado de seguridad a la vista.",
+    "Evalúa Puente en una hora: sitio con datos ficticios, entorno de prueba o instalación propia. Código abierto, sin datos reales y con el estado de seguridad a la vista.",
   alternates: { canonical: "/para-empresas" },
 };
 
@@ -67,7 +67,7 @@ export default function ParaEmpresasPage() {
         <div className="flex flex-wrap gap-3">
           {esModoDemo() ? (
             <Boton href="/demo" variante="primario">
-              Probar la demostración
+              Recorrer el proyecto
             </Boton>
           ) : null}
           <Boton href="#contacto" variante="secundario">

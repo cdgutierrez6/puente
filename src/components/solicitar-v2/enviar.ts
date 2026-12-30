@@ -12,7 +12,8 @@ import { codigoMunicipio, motivoBloqueo, type MotivoBloqueo, type Respuestas } f
  * Las garantías de seguridad viven AQUÍ, antes de cualquier `fetch`, y se prueban con un `fetch`
  * falso que no debe llamarse:
  *  - fuera de Colombia no se crea ningún caso (invariante 4);
- *  - en modo demo no se crea ni se guarda nada (invariante 1): ni red, ni almacenamiento.
+ *  - sin datos reales (PUENTE_MODO=demo) nunca viajan teléfono ni coordenadas; y si el envío de ejemplo
+ *    está apagado no hay ni red ni almacenamiento (invariante 1).
  */
 
 /** Lectura de ubicación ya reducida a lo que viaja en el cuerpo. */
@@ -49,13 +50,15 @@ export function armarCuerpo(r: Respuestas, codMpio: string, ubicacion: Ubicacion
 
 export type ResultadoEnvio =
   | { tipo: "no-enviado"; motivo: MotivoBloqueo }
-  /** Demostración: se muestra la pantalla final sin haber guardado nada. */
+  /** Envío de ejemplo apagado: se muestra la pantalla final sin haber guardado nada. */
   | { tipo: "demo" }
   | { tipo: "enviado"; datos: ResultadoSolicitud }
   | { tipo: "error"; error: ErrorEnvio };
 
 interface DependenciasEnvio {
   modoDemo: boolean;
+  /** Sin datos reales, pero el servidor SÍ recibe solicitudes ficticias. Por defecto, apagado. */
+  enviaEjemplo?: boolean;
   idempotencyKey: string;
   ubicacion: UbicacionParaEnviar | null;
   /** Inyectable para probar sin red. */
@@ -65,7 +68,10 @@ interface DependenciasEnvio {
 export async function enviarSolicitud(r: Respuestas, deps: DependenciasEnvio): Promise<ResultadoEnvio> {
   const motivo = motivoBloqueo(r, deps.modoDemo);
   if (motivo) return { tipo: "no-enviado", motivo };
-  if (deps.modoDemo) return { tipo: "demo" };
+  if (deps.modoDemo && !deps.enviaEjemplo) return { tipo: "demo" };
+  // Sin datos reales se descartan aquí aunque el estado los trajera (la pantalla no los pide).
+  const respuestas = deps.modoDemo ? { ...r, telefono: "", porOtraPersona: false } : r;
+  const ubicacion = deps.modoDemo ? null : deps.ubicacion;
 
   const codMpio = codigoMunicipio(r);
   // motivoBloqueo ya lo garantizó; se vuelve a comprobar para no depender de esa cadena de llamadas.
@@ -76,7 +82,7 @@ export async function enviarSolicitud(r: Respuestas, deps: DependenciasEnvio): P
     const resp = await llamar("/api/solicitudes", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Idempotency-Key": deps.idempotencyKey },
-      body: JSON.stringify(armarCuerpo(r, codMpio, deps.ubicacion)),
+      body: JSON.stringify(armarCuerpo(respuestas, codMpio, ubicacion)),
     });
     const cuerpo: unknown = await resp.json().catch(() => null);
     if (!resp.ok) return { tipo: "error", error: interpretarError(resp.status, cuerpo) };

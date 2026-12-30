@@ -10,7 +10,7 @@
 import { esRutaActiva } from "./navegacion";
 
 /** Rutas de ayuda (y sus hijas): SOS, solicitud y seguimiento de un caso. */
-export const PREFIJOS_RUTAS_DE_AYUDA: readonly string[] = ["/sos", "/solicitar", "/seguimiento"];
+export const PREFIJOS_RUTAS_DE_AYUDA: readonly string[] = ["/sos", "/solicitar", "/seguimiento", "/en-tu-celular"];
 
 /** Destinos de patrocinio/empresas que se esconden del menú en las rutas de ayuda. */
 export const ENLACES_A_ESCONDER_EN_AYUDA: readonly string[] = ["/para-empresas", "/hoja-de-ruta", "/transparencia", "/apoyar"];

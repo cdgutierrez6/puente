@@ -59,6 +59,12 @@ describe("next.config: cabeceras estáticas", () => {
     expect(valor(r, "/:path*", "Strict-Transport-Security")).toMatch(/max-age=\d{7,}/);
   });
 
+  it("permite micrófono (modo voz) y ubicación solo al propio sitio; cámara a nadie", async () => {
+    expect(valor(await reglas(), "/:path*", "Permissions-Policy")).toBe(
+      "geolocation=(self), camera=(), microphone=(self)",
+    );
+  });
+
   it("mantiene frame-ancestors 'none' ENFORCED (Report-Only lo ignora)", async () => {
     expect(valor(await reglas(), "/:path*", "Content-Security-Policy")).toContain(
       "frame-ancestors 'none'",

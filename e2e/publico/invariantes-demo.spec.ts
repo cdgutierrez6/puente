@@ -59,30 +59,28 @@ test.describe("ninguna página de demo se indexa", () => {
   }
 });
 
-test.describe("POST /api/solicitudes en demo no crea nada (invariante 1, R3.0)", () => {
-  /** Cada caso es lo que un visitante podría escribir por costumbre: ninguno debe leerse ni devolverse. */
-  const CUERPOS: ReadonlyArray<{ nombre: string; cambios: Record<string, unknown> }> = [
+test.describe("POST /api/solicitudes sin datos reales (ADR-0010)", () => {
+  /** Cada caso es lo que un visitante podría escribir por costumbre: ninguno se registra ni se devuelve. */
+  const CON_DATOS_PERSONALES: ReadonlyArray<{ nombre: string; cambios: Record<string, unknown> }> = [
     { nombre: "teléfono en el contacto", cambios: { contacto: { telefono: "3105551234" } } },
     { nombre: "nombre en el contacto", cambios: { contacto: { nombre: "María Pérez" } } },
     { nombre: "coordenadas exactas", cambios: { latExacta: 4.8133, lngExacta: -75.6961 } },
     { nombre: "teléfono escrito en el texto libre", cambios: { texto: "Llámenme al 310 555 1234 por favor" } },
     { nombre: "correo en el texto libre", cambios: { texto: "Escríbanme a maria@correo.com" } },
     { nombre: "cédula en el texto libre", cambios: { texto: "Mi cédula es 1.234.567.890 y necesito agua" } },
-    { nombre: "una solicitud válida y sin datos personales", cambios: {} },
   ];
 
-  for (const caso of CUERPOS) {
-    test(caso.nombre, async ({ request }) => {
+  for (const caso of CON_DATOS_PERSONALES) {
+    test(`${caso.nombre}: 422 sin eco`, async ({ request }) => {
       const resp = await request.post("/api/solicitudes", {
         data: { ...SOLICITUD_VALIDA, ...caso.cambios },
         headers: { "Idempotency-Key": CLAVE_IDEMPOTENCIA() },
       });
-      expect(resp.status()).toBe(403);
+      expect(resp.status()).toBe(422);
 
       const cuerpo = await resp.text();
       const json = JSON.parse(cuerpo) as { codigo: string; data?: unknown };
-      expect(json.codigo).toBe("SOLICITUD_NO_DISPONIBLE_EN_DEMO");
-      // No se crea caso ni token de seguimiento, y nunca se devuelve lo que el visitante escribió.
+      expect(json.codigo).toBe("DATOS_PERSONALES_EN_DEMO");
       expect(json.data).toBeUndefined();
       expect(cuerpo).not.toContain("seguimientoToken");
       expect(telefonosEn(cuerpo)).toEqual([]);
@@ -91,24 +89,16 @@ test.describe("POST /api/solicitudes en demo no crea nada (invariante 1, R3.0)",
     });
   }
 
-  test("tras enviar en demo, el mapa no cuenta ninguna solicitud nueva", async ({ request }) => {
-    // Prueba por efecto: las cifras de solicitudes que muestra /mapa no cambian tras el POST.
-    const antes = await (await request.get("/mapa")).text();
-    await request.post("/api/solicitudes", {
+  test("una solicitud ficticia se registra por reglas, sin IA, y su código abre el seguimiento", async ({ request }) => {
+    const resp = await request.post("/api/solicitudes", {
       data: SOLICITUD_VALIDA,
       headers: { "Idempotency-Key": CLAVE_IDEMPOTENCIA() },
     });
-    const despues = await (await request.get("/mapa")).text();
-    const cifras = (h: string) => (h.match(/\d+\s+solicitudes?/gi) ?? []).join("|");
-    expect(cifras(despues)).toBe(cifras(antes));
-  });
-
-  test("aunque la clave de idempotencia sea inválida, en demo gana el 403 (se rechaza antes de leer nada)", async ({ request }) => {
-    const resp = await request.post("/api/solicitudes", {
-      data: SOLICITUD_VALIDA,
-      headers: { "Idempotency-Key": "corta" },
-    });
-    expect(resp.status()).toBe(403);
+    expect(resp.status()).toBe(201);
+    const { data } = (await resp.json()) as { data: { fuenteTriage: string; seguimientoToken: string } };
+    expect(data.fuenteTriage).toBe("REGLAS");
+    const pagina = await (await request.get(`/seguimiento/${data.seguimientoToken}`)).text();
+    expect(pagina).not.toContain("Enlace inválido o vencido");
   });
 });
 

@@ -7,6 +7,7 @@ import { hashToken } from "@/lib/token";
 import { esTokenSeguimientoValido } from "@/lib/ratelimit-claves";
 import { CUERPO_MAX } from "@/core/relay/contract";
 import { MENSAJE_TEXTO_LIBRE_EN_DEMO } from "@/core/demo/guardias";
+import { MENSAJE_VISITANTE_SOLO_RESPUESTAS_FIJAS } from "@/core/demo/respuestas-ficticias";
 import { AVISO_EJEMPLO_SOLO_LECTURA, resolverEnlaceSeguimiento } from "@/core/demo/caso-ejemplo";
 
 /**
@@ -67,6 +68,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ token: 
   if (r.motivo === "DATOS_PERSONALES_EN_DEMO") {
     // `error` es lo que muestra el compositor cuando no conoce el motivo; no incluye el texto recibido.
     return Response.json({ ok: false, motivo: r.motivo, error: MENSAJE_TEXTO_LIBRE_EN_DEMO }, { status: 422 });
+  }
+  if (r.motivo === "SOLO_RESPUESTAS_DE_PRUEBA") {
+    return Response.json({ ok: false, motivo: r.motivo, error: MENSAJE_VISITANTE_SOLO_RESPUESTAS_FIJAS }, { status: 422 });
   }
   const status = r.motivo === "NO_AUTORIZADO" ? 403 : r.motivo === "SIN_SESION" ? 404 : 409;
   return Response.json({ ok: false, motivo: r.motivo }, { status });

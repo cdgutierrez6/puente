@@ -1,3 +1,4 @@
+import { RESPUESTAS_ORG_FICTICIAS, RESPUESTAS_VISITANTE_FICTICIAS } from "../../demo/respuestas-ficticias";
 import { describe, it, expect, vi } from "vitest";
 import type { PrismaClient } from "@prisma/client";
 import { crearServicioRelay } from "../servicio";
@@ -173,10 +174,19 @@ describe("relay en MODO DEMO — guarda anti-PII en ambos sentidos", () => {
     expect(await conProveedor.enviarMensajeVictima({ casoId: "caso-1", sesionId: "ses-1", cuerpo })).toEqual({ ok: true, mensajeId: "msg-1" });
   });
 
-  it("un texto sin datos personales pasa en ambos sentidos", async () => {
+  it("un texto libre sin datos personales tampoco se guarda, en ninguno de los dos sentidos", async () => {
     const db = dbFalso({ via: "AUTO_REPORTE" });
-    expect(await servicioDemo(db).enviarMensajeVictima({ casoId: "caso-1", sesionId: "ses-1", cuerpo: "Seguimos sin techo, somos 5" })).toEqual({ ok: true, mensajeId: "msg-1" });
-    expect(await servicioDemo(db).enviarMensajeOrg({ sesionId: "ses-1", usuario, cuerpo: "Vamos en camino con agua." })).toEqual({ ok: true, mensajeId: "msg-1" });
+    const rechazo = { ok: false, motivo: "SOLO_RESPUESTAS_DE_PRUEBA" };
+    expect(await servicioDemo(db).enviarMensajeVictima({ casoId: "caso-1", sesionId: "ses-1", cuerpo: "Soy Marta Rios y tengo VIH" })).toEqual(rechazo);
+    expect(await servicioDemo(db).enviarMensajeOrg({ sesionId: "ses-1", usuario, cuerpo: "Vamos en camino con agua." })).toEqual(rechazo);
+    expect(db.relayMessage.create).not.toHaveBeenCalled();
+  });
+
+  it("las frases fijas pasan en ambos sentidos", async () => {
+    const db = dbFalso({ via: "AUTO_REPORTE" });
+    const [deLaOrg, deLaPersona] = [RESPUESTAS_ORG_FICTICIAS[0].cuerpo, RESPUESTAS_VISITANTE_FICTICIAS[0].cuerpo];
+    expect(await servicioDemo(db).enviarMensajeVictima({ casoId: "caso-1", sesionId: "ses-1", cuerpo: deLaPersona })).toEqual({ ok: true, mensajeId: "msg-1" });
+    expect(await servicioDemo(db).enviarMensajeOrg({ sesionId: "ses-1", usuario, cuerpo: deLaOrg })).toEqual({ ok: true, mensajeId: "msg-1" });
   });
 
   it("no es oráculo: un no-dueño con PII recibe NO_AUTORIZADO, no el motivo de la guarda", async () => {
@@ -241,6 +251,7 @@ describe("enviarMensajeOrg — lint anti-estafa", () => {
     const s = crearServicioRelay({
       prisma: db as unknown as PrismaClient,
       ahora: AHORA,
+      modo: "piloto",
       dominiosPermitidos: ["cruzroja.org.co"],
     });
     const r = await s.enviarMensajeOrg({ sesionId: "ses-1", usuario, cuerpo: "Ubicación: https://cruzroja.org.co/sede" });

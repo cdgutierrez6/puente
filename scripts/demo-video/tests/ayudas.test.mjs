@@ -8,11 +8,11 @@ const PROD = "https://puente-ayuda.vercel.app";
 const LOCAL = "http://localhost:3921";
 
 describe("esBaseLocal", () => {
-  it("acepta solo localhost/127.0.0.1 en 3921-3929", () => {
-    for (const u of [LOCAL, "http://127.0.0.1:3929", "http://localhost:3925"]) expect(esBaseLocal(u), u).toBe(true);
+  it("acepta solo localhost/127.0.0.1 en 3921-3929 y 3941-3949", () => {
+    for (const u of [LOCAL, "http://127.0.0.1:3929", "http://localhost:3925", "http://localhost:3941", "http://127.0.0.1:3949"]) expect(esBaseLocal(u), u).toBe(true);
   });
   it("rechaza producción, otros puertos, https y trucos de host", () => {
-    for (const u of [PROD, "http://localhost:3930", "http://localhost:3920", "https://localhost:3921", "http://localhost:3921.evil.com", "http://evil.com/http://localhost:3921", "http://localhost:39210", ""]) {
+    for (const u of [PROD, "http://localhost:3930", "http://localhost:3920", "http://localhost:3931", "http://localhost:3940", "http://localhost:3950", "https://localhost:3921", "http://localhost:3921.evil.com", "http://evil.com/http://localhost:3921", "http://localhost:39210", ""]) {
       expect(esBaseLocal(u), u).toBe(false);
     }
   });

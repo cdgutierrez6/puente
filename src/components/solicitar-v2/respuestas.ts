@@ -3,7 +3,7 @@ import { MAX_PERSONAS_EN_TEXTO } from "./componerTexto";
 import { OPCIONES_PAIS } from "../../content/emergencia/paises";
 import type { LugarElegido } from "../lugar/tipos";
 import type { NombreIcono } from "../ui/iconos";
-import { TEXTO_NECESIDAD, TEXTO_REVISION, TEXTO_LUGAR_PASO } from "./textos";
+import { TEXTO_DEMO, TEXTO_NECESIDAD, TEXTO_REVISION, TEXTO_LUGAR_PASO } from "./textos";
 
 /**
  * Estado y reglas PURAS del asistente (6 pasos con datos reales; 5 en demo, donde no se pide
@@ -107,13 +107,13 @@ export type MotivoBloqueo = "fuera-de-colombia" | "sin-municipio" | "sin-necesid
 /**
  * Primer motivo que impide enviar, o null si está listo. El orden es el del recorrido (lugar,
  * necesidad, consentimiento), así el asistente lleva a la persona al primer problema real.
- * En demo no se pide consentimiento: no se envía nada.
+ * Sin datos reales, la casilla confirma que se entiende que son datos ficticios y que nadie responderá.
  */
 export function motivoBloqueo(r: Respuestas, modoDemo: boolean): MotivoBloqueo | null {
   if (!estaEnColombia(r)) return "fuera-de-colombia";
   if (!codigoMunicipio(r)) return "sin-municipio";
   if (r.categorias.length === 0) return "sin-necesidad";
-  if (!modoDemo && !r.porOtraPersona && !r.consentimiento) return "sin-consentimiento";
+  if (!r.consentimiento && (modoDemo || !r.porOtraPersona)) return "sin-consentimiento";
   return null;
 }
 
@@ -139,6 +139,7 @@ export function errorDelPaso(paso: PasoWizard, r: Respuestas, modoDemo: boolean)
   const actual = motivoBloqueo(r, modoDemo);
   // El orden del recorrido garantiza que, si el bloqueo actual es de un paso posterior, este paso ya está bien.
   if (actual !== motivo) return null;
+  if (modoDemo && motivo === "sin-consentimiento") return TEXTO_DEMO.sinCasilla;
   return MENSAJE_PASO[motivo] ?? null;
 }
 

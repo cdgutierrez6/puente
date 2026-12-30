@@ -37,8 +37,8 @@ export const GUION_90_SEGUNDOS: readonly TramoGuion[] = [
     hastaS: 30,
     titulo: "Qué es Puente",
     texto:
-      "Puente junta a quien necesita ayuda tras un desastre con quien puede darla. Esta es una demostración: " +
-      "todos los casos y personas son de ejemplo. Si necesitas ayuda de verdad, llama al 123 en Colombia.",
+      "Puente junta a quien necesita ayuda tras un desastre con quien puede darla. El proyecto funciona sin datos reales: " +
+      "todos los casos y personas son ficticios y nadie va a responder. Si necesitas ayuda de verdad, llama al 123 en Colombia.",
     href: null,
     etiquetaEnlace: null,
   },
@@ -47,7 +47,7 @@ export const GUION_90_SEGUNDOS: readonly TramoGuion[] = [
     desdeS: 30,
     hastaS: 50,
     titulo: "Quien necesita ayuda la pide",
-    texto: "Así se ve el formulario. En la demostración no escribas datos reales.",
+    texto: "Así se ve el formulario. No escribas datos reales: usa datos ficticios.",
     href: "/solicitar",
     etiquetaEnlace: "Ver el formulario",
   },

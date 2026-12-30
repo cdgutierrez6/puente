@@ -10,6 +10,7 @@ import { calcularPrioridad } from "../triage/prioridad";
 import { coarsearGeo } from "../privacy/geo";
 import { aadPii, cifradorDeEntorno, cifrarOpcional, type Cifrador } from "../privacy/cifrado";
 import { getIncidenteActivo } from "../incidentes/activo";
+import { ID_INCIDENTE_DEMO, PREFIJO_EJEMPLO } from "../demo/constantes";
 import {
   derivarBaseLicitud,
   calcularTiemposVida,
@@ -161,12 +162,12 @@ export async function registrarSolicitud(
   if (!incidente) {
     throw new IntakeError("NO_INCIDENTE_ACTIVO", "No hay un incidente activo para recibir solicitudes.");
   }
-  // DEMO: un caso de visitante solo puede nacer en un simulacro. Si el incidente activo fuera real
-  // (despliegue mal promovido), se rechaza en vez de mezclar datos de ejemplo con una emergencia real.
-  if (esDemo && !incidente.esSimulacro) {
+  // DEMO: un caso de visitante solo puede nacer en EL simulacro de ejemplo, el único que borra el
+  // reinicio diario. Con un incidente real (despliegue mal promovido) u otro simulacro activo, se rechaza.
+  if (esDemo && (!incidente.esSimulacro || incidente.id !== ID_INCIDENTE_DEMO)) {
     throw new IntakeError(
       "NO_INCIDENTE_ACTIVO",
-      "La demostración no tiene un incidente de simulacro activo para recibir solicitudes.",
+      "No hay un simulacro activo para recibir solicitudes ficticias.",
     );
   }
 
@@ -198,7 +199,8 @@ export async function registrarSolicitud(
     input.latExacta != null && input.lngExacta != null
       ? coarsearGeo(input.latExacta, input.lngExacta)
       : null;
-  const resumenPublico = resumenPublicoSeguro(triage);
+  // Un caso de visitante sin datos reales se rotula igual que los sembrados: nadie lo confunde en el panel.
+  const resumenPublico = esDemo ? `${PREFIJO_EJEMPLO} ${resumenPublicoSeguro(triage)}` : resumenPublicoSeguro(triage);
 
   // Una necesidad = un ItemDeAyuda. Categorías sin duplicar. El nº de personas se atribuye
   // SOLO al item primario para no sobre-contar personas afectadas al agregar por categoría.

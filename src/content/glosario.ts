@@ -28,6 +28,18 @@ export const PRIORIDAD_HUMANA: Record<NivelPrioridad, string> = {
   INFORMATIVO: "Informativa.",
 };
 
+/** Sin datos reales nadie revisa nada: la prioridad se muestra como lo que es, un cálculo por reglas. */
+export const PRIORIDAD_CALCULADA: Record<NivelPrioridad, string> = {
+  CRITICO: "Crítica",
+  ALTO: "Alta",
+  MEDIO: "Media",
+  INFORMATIVO: "Informativa",
+};
+
+export function prioridadCalculada(nivel: string): string {
+  return nivel in PRIORIDAD_CALCULADA ? PRIORIDAD_CALCULADA[nivel as NivelPrioridad] : nivel;
+}
+
 /** De mayor a menor gravedad: el orden en que se listan filtros y leyendas. */
 export const ORDEN_PRIORIDAD: readonly NivelPrioridad[] = ["CRITICO", "ALTO", "MEDIO", "INFORMATIVO"];
 

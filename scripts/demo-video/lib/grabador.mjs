@@ -5,7 +5,8 @@
  */
 import { copyFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { CAPTURA, MOVIL } from "./config.mjs";
+import { MOVIL } from "./config.mjs";
+import { escalaDeCaptura, focosDe } from "./camara.mjs";
 import { comprobarTamanoVideo, tamanoVideoEsperado, viewportEscritorio } from "./captura.mjs";
 import { exigirPantallaSinDatosPersonales } from "./privacidad.mjs";
 import { crearAyudas, SCRIPT_CURSOR } from "./ayudas.mjs";
@@ -30,6 +31,7 @@ const MARGEN_RECORTE_S = 0.25;
  * @property {number} recorteInicial segundos a saltar al inicio
  * @property {number} duracionUtil segundos de grabación aprovechables
  * @property {{ ancho: number, alto: number }} dimensiones tamaño del cuadro grabado
+ * @property {import("./camara.mjs").Foco[]} [focos] qué se enfocó y cuándo (segundos ya recortados); mueve la cámara
  */
 
 /**
@@ -45,19 +47,22 @@ export async function grabarEscena(navegador, escena, { base, dirTrabajo, indice
   // video no coincide con ese cuadro, queda gris. Se vigila abajo: tras grabar se mide el .webm con ffprobe
   // y se compara con tamanoVideoEsperado (captura.mjs, con test).
   const dimensiones = movil ? { ancho: MOVIL.ancho, alto: MOVIL.alto } : viewportEscritorio(escena.zoom);
-  const esperado = tamanoVideoEsperado(dimensiones);
+  const escala = escalaDeCaptura(escena);
+  const esperado = tamanoVideoEsperado(dimensiones, escala);
   const tamanoVideo = { width: esperado.ancho, height: esperado.alto };
   const dirVideo = join(dirTrabajo, `raw-${indice}`);
   mkdirSync(dirVideo, { recursive: true });
 
   const ctx = await navegador.newContext({
     viewport: { width: dimensiones.ancho, height: dimensiones.alto },
-    deviceScaleFactor: CAPTURA.escala,
+    deviceScaleFactor: escala,
     isMobile: movil,
     hasTouch: movil,
     locale: "es-CO",
     timezoneId: "America/Bogota",
     recordVideo: { dir: dirVideo, size: tamanoVideo },
+    ...(escena.userAgent ? { userAgent: escena.userAgent } : {}),
+    ...(escena.ubicacion ? { geolocation: escena.ubicacion, permissions: ["geolocation"] } : {}),
   });
   try {
     // El indicador flotante de `next dev` ("N") aparece en las instancias locales y no es parte de la app.
@@ -72,17 +77,18 @@ export async function grabarEscena(navegador, escena, { base, dirTrabajo, indice
       if (!escena.diapositiva) throw new Error(`escena ${indice}: tipo "diapositiva" exige el campo diapositiva`);
       await pagina.setContent(renderDiapositiva(escena.diapositiva), { waitUntil: "load" });
     } else {
-      const ayudas = crearAyudas(pagina, base);
+      const ayudas = crearAyudas(pagina, escena.base ?? base);
       if (escena.preparar) await escena.preparar(pagina, ayudas); // dueño de la navegación; todo esto se recorta
       else await ayudas.irA(escena.ruta ?? "/");
     }
     const recorte = (Date.now() - t0) / 1000 + MARGEN_RECORTE_S;
     if (escena.tipo === "diapositiva") await dormir(GRABACION_DIAPOSITIVA_MS);
-    else if (escena.acciones) await escena.acciones(pagina, crearAyudas(pagina, base, duracionVoz));
+    else if (escena.acciones) await escena.acciones(pagina, crearAyudas(pagina, escena.base ?? base, duracionVoz));
     else await dormir(1500);
     await dormir(400);
     // Las diapositivas son HTML propio del generador, sin datos de la app: no se revisan.
     if (escena.tipo !== "diapositiva") await exigirPantallaSinDatosPersonales(pagina, `escena ${indice + 1} (${escena.ruta ?? "sin ruta"})`);
+    const focos = focosDe(pagina).map((x) => ({ ...x, t: (x.en - t0) / 1000 - recorte }));
     const video = pagina.video();
     await ctx.close(); // cierra y vuelca el .webm
     if (!video) throw new Error("Playwright no produjo video");
@@ -90,7 +96,7 @@ export async function grabarEscena(navegador, escena, { base, dirTrabajo, indice
     copyFileSync(await video.path(), destino);
     const total = await duracionDe(destino);
     comprobarTamanoVideo(await dimensionesDe(destino), esperado, `escena ${indice + 1}`);
-    return { archivo: destino, recorteInicial: recorte, duracionUtil: Math.max(0.5, total - recorte), dimensiones };
+    return { archivo: destino, recorteInicial: recorte, duracionUtil: Math.max(0.5, total - recorte), dimensiones, focos };
   } catch (e) {
     await ctx.close().catch(() => undefined);
     throw e;

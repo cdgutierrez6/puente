@@ -94,4 +94,6 @@ const REVISADOS_OTROS = [
   "components/sos-atrapado/LlamarPrimero.tsx",
   "components/ui/Boton.tsx",
   "components/guias/GuiaAmenaza.tsx",
+  "components/app-instalada/pantalla-sin-conexion.ts", // números del registro, país elegido por la persona
+  "components/app-instalada/voz/PanelVoz.tsx", // numerosDelShellPara con el país de la pantalla, nombrado
 ];

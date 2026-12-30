@@ -68,9 +68,9 @@ export async function expectSinScrollHorizontal(page: Page): Promise<void> {
 
 /** Aviso persistente de demo: visible, con el 123 y con el enlace a «Qué falta para el piloto». */
 export async function expectBannerDemo(page: Page): Promise<void> {
-  const banner = page.getByRole("region", { name: "Aviso de versión de demostración" });
+  const banner = page.getByRole("region", { name: "Aviso: proyecto sin datos reales" });
   await expect(banner, "falta el aviso de versión de demostración").toBeVisible();
-  await expect(banner).toContainText("datos de ejemplo");
+  await expect(banner).toContainText("sin datos reales", { ignoreCase: true });
   await expect(banner.locator('a[href="tel:123"]')).toBeVisible();
   await expect(banner.locator('a[href="/confianza#estado-del-piloto"]')).toBeVisible();
 }
@@ -95,7 +95,7 @@ export async function expect123Visible(page: Page): Promise<void> {
 /** El aviso de demo es sticky: tras bajar hasta el final debe seguir pegado al borde superior. */
 export async function expectBannerDemoPegado(page: Page): Promise<void> {
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  const banner = page.getByRole("region", { name: "Aviso de versión de demostración" });
+  const banner = page.getByRole("region", { name: "Aviso: proyecto sin datos reales" });
   const caja = await banner.boundingBox();
   expect(caja, "el aviso de demo no tiene caja (no se renderiza)").not.toBeNull();
   expect(caja!.y, "el aviso de demo dejó de estar pegado arriba al hacer scroll").toBeGreaterThanOrEqual(-1);

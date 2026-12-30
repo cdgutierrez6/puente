@@ -13,7 +13,7 @@ export function Capturas() {
           Ya está en línea
         </h3>
         <p className="mt-2 text-tinta-suave-2">
-          Son pantallas de esta demostración, con datos de ejemplo.{" "}
+          Son las pantallas del proyecto, con datos ficticios.{" "}
           <Link href="/demo" className={ENLACE}>
             Pruébala en línea
           </Link>

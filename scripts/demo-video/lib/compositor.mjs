@@ -9,12 +9,13 @@
 import { copyFileSync, existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { codificarHastaQueQuepa, presupuestoBitrate } from "./bitrate.mjs";
+import { filtroCamara } from "./camara.mjs";
 import { AVISO_VOZ, FRANJA_AVISO, FUENTES_CANDIDATAS, LIENZO, LIMITE_SEGUNDOS, MARCA, NARRACION, PESO, PLAN, VOZ } from "./config.mjs";
 import { textoDescripcion } from "./descripcion.mjs";
 import { disposicion } from "./disposicion.mjs";
 import { planificarEscenas, problemasDePlan } from "./planificacion.mjs";
 import { duracionDe, ejecutar, FFMPEG_BASE } from "./proc.mjs";
-import { aAss, aSrt, planificarBloques } from "./subtitulos.mjs";
+import { aAss, aSrt, cubrirEscena, planificarBloques } from "./subtitulos.mjs";
 
 /**
  * @typedef {object} EscenaLista
@@ -52,10 +53,11 @@ function prepararFuente(dir) {
  * @param {"movil" | "escritorio" | "diapositiva"} tipo
  * @param {{ duracion: number, factor: number }} plan
  * @param {number} duracionUtil
+ * @param {{ camara?: boolean, focos?: import("./camara.mjs").Foco[] }} [opciones] acercamiento (solo móvil)
  */
-export function filtroEscena(tipo, plan, duracionUtil) {
+export function filtroEscena(tipo, plan, duracionUtil, { camara = false, focos = [] } = {}) {
   const { fps, ancho, alto } = LIENZO;
-  const d = disposicion(tipo);
+  const d = disposicion(tipo, { camara });
   const relleno = Math.max(0, plan.duracion - duracionUtil * plan.factor) + 1;
   const marco = d.marco ? `drawbox=x=${d.marco.x}:y=${d.marco.y}:w=${d.marco.w}:h=${d.marco.h}:color=0x${MARCA.marco}:t=fill,` : "";
   const extender = `tpad=stop_mode=clone:stop_duration=${relleno.toFixed(3)},trim=duration=${plan.duracion.toFixed(3)},setpts=PTS-STARTPTS`;
@@ -67,7 +69,9 @@ export function filtroEscena(tipo, plan, duracionUtil) {
       `[1:v]fps=${fps},scale=${ancho * 2}:${alto * 2}:flags=lanczos,${extender},` +
       `zoompan=z='1+${PLAN.zoomDiapositiva - 1}*on/${cuadros}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=${ancho}x${alto}:fps=${fps}[tel]`;
   } else {
-    tel = `[1:v]setpts=${plan.factor.toFixed(5)}*PTS,fps=${fps},scale=${d.tel.w}:${d.tel.h}:flags=lanczos,${extender}[tel]`;
+    // El recorte va ANTES de ralentizar: los focos están en tiempo de grabación.
+    const acercar = camara ? `${filtroCamara(focos)},` : "";
+    tel = `[1:v]${acercar}setpts=${plan.factor.toFixed(5)}*PTS,fps=${fps},scale=${d.tel.w}:${d.tel.h}:flags=lanczos,${extender}[tel]`;
   }
   const franja = `drawbox=x=0:y=0:w=iw:h=${FRANJA_AVISO.alto}:color=black@0.62:t=fill`;
   return [tel, `[0:v]${marco}format=yuv420p[fondo]`, `[fondo][tel]overlay=${d.tel.x}:${d.tel.y}:shortest=1,${franja},ass=escena.ass:fontsdir=.[v]`].join(";");
@@ -103,8 +107,8 @@ export async function componer(capitulo, escenas, { dirTrabajo, salida, permitir
     const plan = planes[i];
     // Los subtítulos llevan el texto ORIGINAL (la voz recibe las siglas ya normalizadas).
     const texto = escena.subtitulo ?? escena.narracion;
-    const bloques = planificarBloques(texto, NARRACION.inicio, voz.duracion, voz.frases);
-    writeFileSync(join(dirTrabajo, "escena.ass"), aAss(bloques, plan.duracion, AVISO_VOZ, { tipo: escena.tipo, tema: escena.titulo ?? capitulo.titulo }), "utf8");
+    const bloques = cubrirEscena(planificarBloques(texto, NARRACION.inicio, voz.duracion, voz.frases), plan.duracion);
+    writeFileSync(join(dirTrabajo, "escena.ass"), aAss(bloques, plan.duracion, capitulo.aviso ?? AVISO_VOZ, { tipo: escena.tipo, camara: escena.camara, tema: escena.titulo ?? capitulo.titulo }), "utf8");
     for (const b of bloques) bloquesGlobales.push({ inicio: b.inicio + plan.inicio, fin: b.fin + plan.inicio, lineas: b.lineas });
 
     const seg = `seg-${i}.mp4`;
@@ -114,7 +118,7 @@ export async function componer(capitulo, escenas, { dirTrabajo, salida, permitir
         ...FFMPEG_BASE,
         "-f", "lavfi", "-i", `color=c=0x${MARCA.fondo}:s=${LIENZO.ancho}x${LIENZO.alto}:r=${LIENZO.fps}`,
         "-ss", grabacion.recorteInicial.toFixed(3), "-i", grabacion.archivo,
-        "-filter_complex", filtroEscena(escena.tipo, plan, grabacion.duracionUtil),
+        "-filter_complex", filtroEscena(escena.tipo, plan, grabacion.duracionUtil, { camara: escena.camara, focos: grabacion.focos }),
         // Segmento intermedio casi sin pérdida: la compresión que cuenta es la final (con tope de peso).
         "-map", "[v]", "-t", plan.duracion.toFixed(3), "-r", String(LIENZO.fps),
         "-c:v", "libx264", "-preset", "fast", "-crf", "12", "-pix_fmt", "yuv420p", "-g", String(LIENZO.fps), "-an", seg,
@@ -149,7 +153,7 @@ export async function componer(capitulo, escenas, { dirTrabajo, salida, permitir
   const srt = `${salida}.srt`;
   writeFileSync(srt, aSrt(bloquesGlobales), "utf8");
   const descripcion = `${salida}.descripcion.txt`;
-  writeFileSync(descripcion, textoDescripcion(capitulo.titulo, capitulo.oculta), "utf8");
+  writeFileSync(descripcion, textoDescripcion(capitulo.titulo, capitulo.oculta, capitulo.aviso, capitulo.escenas), "utf8");
   return { mp4, srt, descripcion, duracion, bytes };
 }
 

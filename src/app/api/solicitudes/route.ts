@@ -3,7 +3,7 @@ import { registrarSolicitud, IntakeError, type CodigoIntake } from "@/core/intak
 import { consumirLimite, respuestaLimite } from "@/lib/ratelimit";
 import { log } from "@/lib/log";
 import { ipDe } from "@/lib/ip";
-import { esModoDemo } from "@/lib/modo";
+import { esModoDemo, recibeSolicitudesDeEjemplo } from "@/lib/modo";
 import {
   CODIGO_SOLICITUD_NO_DISPONIBLE_EN_DEMO,
   MENSAJE_SOLICITUD_NO_DISPONIBLE_EN_DEMO,
@@ -17,6 +17,12 @@ import {
 
 const LIMITE_MAX = 20;
 const LIMITE_VENTANA_MS = 5 * 60_000;
+
+/** Sin datos reales: tope de TODOS los visitantes juntos, para que no llenen el panel de ejemplo. */
+const TOPE_FICTICIAS = 200;
+/** Y de una sola IP, para que no agote ella sola el cupo de todos. */
+const TOPE_FICTICIAS_IP = 30;
+const TOPE_FICTICIAS_VENTANA_MS = 24 * 60 * 60_000;
 
 /**
  * Clave de idempotencia: opaca y acotada (evita claves gigantes que inflen la tabla). El mínimo de
@@ -33,9 +39,10 @@ const STATUS_POR_CODIGO: Record<CodigoIntake, number> = {
 };
 
 export async function POST(req: Request) {
-  // DEMO: no se crea nada (decisión R3.0). Va PRIMERO —antes del límite, del cuerpo y de la base— para
-  // que ni siquiera se lea lo que escribió el visitante. Lo fija route.demo.test.ts.
-  if (esModoDemo()) {
+  // SIN DATOS REALES y sin reinicio diario configurado: no se crea nada. Va PRIMERO —antes del límite,
+  // del cuerpo y de la base— para que ni siquiera se lea lo escrito. Con el reinicio configurado se
+  // reciben solicitudes ficticias y las guardas viven en el servicio (ADR-0010; route.demo.test.ts).
+  if (esModoDemo() && !recibeSolicitudesDeEjemplo()) {
     return Response.json(
       { error: MENSAJE_SOLICITUD_NO_DISPONIBLE_EN_DEMO, codigo: CODIGO_SOLICITUD_NO_DISPONIBLE_EN_DEMO },
       { status: 403 },
@@ -72,6 +79,31 @@ export async function POST(req: Request) {
   const rawKey = req.headers.get("Idempotency-Key");
   if (rawKey !== null && !RE_IDEMPOTENCY.test(rawKey)) {
     return Response.json({ error: "Idempotency-Key inválida." }, { status: 400 });
+  }
+
+  // Después de validar la forma: un cuerpo mal formado no gasta cupo. Lo que rechace después el
+  // servicio (datos personales, municipio) y los reintentos sí lo gastan.
+  if (esModoDemo()) {
+    const propio = await consumirLimite({
+      clave: `intake-ficticio:ip:${ip}`,
+      maximo: TOPE_FICTICIAS_IP,
+      ventanaMs: TOPE_FICTICIAS_VENTANA_MS,
+      alFallar: "cerrar",
+      ambito: "solicitudes-ficticias",
+    });
+    if (!propio.permitido) {
+      return respuestaLimite(propio, "Alcanzaste el máximo de pruebas por hoy. No se guardó nada.");
+    }
+    const tope = await consumirLimite({
+      clave: "intake-ficticio:global",
+      maximo: TOPE_FICTICIAS,
+      ventanaMs: TOPE_FICTICIAS_VENTANA_MS,
+      alFallar: "cerrar",
+      ambito: "solicitudes-ficticias",
+    });
+    if (!tope.permitido) {
+      return respuestaLimite(tope, "Se alcanzó el máximo de pruebas por hoy. No se guardó nada.");
+    }
   }
 
   try {

@@ -4,8 +4,8 @@
  * dice de sí misma y de cómo guardar la tarjeta en el teléfono.
  *
  * Lo que NO se dice, a propósito:
- *  - Que la página "funcione sin internet": aún no existe el service worker (D4 pendiente). Si algún
- *    día existe, este texto cambia en el mismo commit; `textos.test.ts` impide afirmarlo antes.
+ *  - Que la página "funcione sin internet": el service worker (ADR-0009) solo muestra una pantalla de
+ *    emergencia aparte; esta página no se guarda. `textos.test.ts` impide afirmarlo.
  *  - Nada de ubicación guardada: la "última posición conocida" quedó fuera (D-13-8).
  *  - Nada de rescate, tiempos ni "ayuda en camino".
  */

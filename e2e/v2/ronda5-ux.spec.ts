@@ -55,14 +55,14 @@ for (const vista of [
         await irA(page, ruta);
         // Los tres avisos siguen ahí: compactar no es quitar.
         for (const aviso of [
-          page.getByRole("region", { name: "Aviso de versión de demostración" }),
+          page.getByRole("region", { name: "Aviso: proyecto sin datos reales" }),
           page.getByRole("region", { name: "Aviso de seguridad" }),
           page.getByRole("status").filter({ hasText: "SIMULACRO" }),
         ]) {
           await expect(aviso).toBeVisible();
         }
         await expect(page.getByRole("region", { name: "Aviso de seguridad" }).locator('a[href="tel:123"]')).toBeInViewport({ ratio: 1 });
-        expect(await posicion(page.getByRole("region", { name: "Aviso de versión de demostración" }))).toBe("static");
+        expect(await posicion(page.getByRole("region", { name: "Aviso: proyecto sin datos reales" }))).toBe("static");
         // La barra inferior (solo bajo `md`) sigue fija, con "Llamar" a mano, pero compacta.
         const barra = page.getByRole("navigation", { name: "Acciones rápidas" });
         if (await barra.isVisible()) {
@@ -136,7 +136,7 @@ test.describe("escritorio bajo (ventana chica o mucho zoom, sin táctil)", () =>
 
   test("el aviso de demo sigue fijo al bajar", async ({ page }) => {
     await irA(page, "/recursos");
-    const demo = page.getByRole("region", { name: "Aviso de versión de demostración" });
+    const demo = page.getByRole("region", { name: "Aviso: proyecto sin datos reales" });
     expect(await posicion(demo)).toBe("sticky");
     await page.evaluate(() => window.scrollTo(0, 600));
     await expect(demo).toBeInViewport();

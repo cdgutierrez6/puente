@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { AplicarPaisRecordado } from "@/components/app-instalada/AplicarPaisRecordado";
+import { BloqueAppDelSitio } from "@/components/app-instalada/BloqueAppDelSitio";
 import { CompartirUbicacion, LineaEmergencia } from "@/components/sos";
 import { AvisoSinConexion } from "@/components/sos/AvisoSinConexion";
 import { EnlaceCambiarPais } from "@/components/sos/EnlaceCambiarPais";
@@ -68,6 +70,9 @@ export default async function SosPage({
 
       {/* T10.10: entradas del modo atrapado. Van DESPUÉS de la llamada: no mueven el primer foco. */}
       <EntradasAtrapado pais={pais} />
+
+      <BloqueAppDelSitio />
+      <AplicarPaisRecordado soloAlAbrirApp />
 
       <section aria-labelledby="titulo-otra-necesidad" className="space-y-3">
         <h2 id="titulo-otra-necesidad" className="text-xl font-bold">

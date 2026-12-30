@@ -89,6 +89,7 @@ const LITERALES_PERMITIDOS = new Set([
   "src/components/prepara/tarjeta-svg.ts", // tarjeta que se descarga como imagen
   "src/components/demo/Grano.tsx",
   "src/lib/sitio.ts",
+  "src/components/app-instalada/pantalla-sin-conexion.ts", // HTML autocontenido sin red; trae su propio tema oscuro
 ]);
 
 /** Quita los fallbacks `var(--token,#hex)`: ahí manda el token, que sí cambia con el tema. */

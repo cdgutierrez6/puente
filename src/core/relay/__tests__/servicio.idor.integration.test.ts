@@ -13,7 +13,7 @@ import { crearEscenario } from "./escenario";
  */
 
 const prisma = new PrismaClient();
-const svc = crearServicioRelay({ prisma });
+const svc = crearServicioRelay({ prisma, modo: "piloto" });
 let esc: Awaited<ReturnType<typeof crearEscenario>>;
 let hiloA: Awaited<ReturnType<Awaited<ReturnType<typeof crearEscenario>>["crearHilo"]>>;
 let hiloB: typeof hiloA;

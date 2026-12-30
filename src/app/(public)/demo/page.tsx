@@ -9,7 +9,7 @@ import { ENLACE_ESTADO_PILOTO } from "@/content/inicio";
 import { esModoDemo } from "@/lib/modo";
 
 export const metadata: Metadata = {
-  title: "Recorrido de demostración · Puente",
+  title: "Recorrido guiado · Puente",
   description: "Recorre Puente en 60 segundos con datos de ejemplo: pedir ayuda, mapa, panel y seguimiento.",
   // Página de demostración: nunca debe indexarse, ni siquiera si el sitio se promueve a producción.
   robots: { index: false, follow: false },
@@ -24,7 +24,7 @@ export default function DemoPage() {
 
   return (
     <main id="contenido" className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-12">
-      <h1 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Recorrido de demostración</h1>
+      <h1 className="text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Recorrido guiado</h1>
       <p className="mt-3 max-w-prose text-lg text-gray-800">
         Todo lo que verás usa casos ficticios marcados como «[Ejemplo]». No escribas datos reales: si
         necesitas ayuda de verdad, llama al{" "}

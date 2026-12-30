@@ -47,6 +47,7 @@ disponible en Production y Preview). **—** = no definir en ese entorno.
 | `AUTH_SECRET` | 32+ caracteres, **propio** | otro distinto | opcional | sí | `openssl rand -base64 32`. Nunca el mismo en dos entornos: un preview comprometido no debe poder firmar sesiones de producción. |
 | `AUTH_URL` | `https://<dominio>` (si hay dominio propio) | — | — | no | En Vercel no hace falta; la URL se deduce de `VERCEL_PROJECT_PRODUCTION_URL`. |
 | `CRON_SECRET` | 32+ caracteres | — | — | sí | `openssl rand -hex 32`. Vercel Cron lo envía como `Authorization: Bearer`. Solo corren crons en producción. Obligatoria en piloto/producción; sin ella el endpoint responde 500 sin ejecutar. |
+| `PUENTE_SOLICITUDES_FICTICIAS` | `1` o vacía | — | opcional | no aplica | Solo Production. Activa el envío de solicitudes ficticias en el sitio sin datos reales (ADR-0010). Exige además `CRON_SECRET` y `DEMO_COORD_PASSWORD`. |
 | `PII_ENC_KEYS` | JSON `{"<kid>":"<base64 de 32 bytes>"}` | — | — | sí | Obligatoria en piloto/producción. **Claves reales solo en Production.** |
 | `PII_ENC_ACTIVE_KID` | kid con el que se cifra lo nuevo | — | — | no | Obligatoria si hay `PII_ENC_KEYS`. |
 | `TRIAGE_IA_AUTORIZADA` | `true` o `false` explícito | `false` | `false` | no | Obligatoria declarada en piloto/producción. `true` exige DPA con Anthropic firmado. |

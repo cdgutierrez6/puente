@@ -5,7 +5,8 @@ import { HoraRelativa } from "@/components/seguimiento/HoraRelativa";
 import { ActualizarSeguimiento } from "@/components/seguimiento/ActualizarSeguimiento";
 import { AvisoSinNotificaciones } from "@/components/seguimiento/AvisoSinNotificaciones";
 import { LineaEmergenciaDelLugar } from "@/components/sos/LineaEmergenciaDelLugar";
-import { descripcionPrioridad } from "@/content/glosario";
+import { AvisoCasoFicticio, AvisoConversacionDePrueba, PrioridadDelCaso } from "@/components/seguimiento/AvisosCasoFicticio";
+import { AVISO_CAJA_DE_PRUEBA } from "@/core/demo/respuestas-ficticias";
 import { AVISO_EJEMPLO_SOLO_LECTURA } from "@/core/demo/caso-ejemplo";
 import { RespuestasRapidas } from "./RespuestasRapidas";
 import { resumenEstado } from "./resumenEstado";
@@ -19,6 +20,8 @@ interface Props {
   ahoraIso: string;
   /** Caso de ejemplo público: las respuestas se prueban en el navegador y no se envían. */
   soloPrueba?: boolean;
+  /** Instalación sin datos reales (PUENTE_MODO=demo). */
+  sinDatosReales?: boolean;
 }
 
 /**
@@ -26,32 +29,42 @@ interface Props {
  * estado, las respuestas rápidas por botones y el número de emergencia a la vista.
  * Aquí NO hay patrocinio ni donaciones ni promesas de tiempo (invariantes del proyecto).
  */
-export function SeguimientoV2({ token, caso, hilos, ahoraIso, soloPrueba = false }: Props) {
-  const entradaEstado = { estadoVerificacion: caso.estadoVerificacion, cantidadHilos: hilos.length };
+export function SeguimientoV2({ token, caso, hilos, ahoraIso, soloPrueba = false, sinDatosReales = false }: Props) {
+  const entradaEstado = { estadoVerificacion: caso.estadoVerificacion, cantidadHilos: hilos.length, ficticio: sinDatosReales };
   return (
     <main id="contenido" className="mx-auto w-full max-w-xl px-4 py-8 sm:px-6">
       <h1 className="text-2xl font-bold">{TEXTO_SEGUIMIENTO.titulo}</h1>
+      {sinDatosReales && <AvisoCasoFicticio />}
       <p className="mt-1 text-base">
-        Prioridad: <strong>{descripcionPrioridad(caso.prioridadNivel)}</strong>
-        {caso.estadoVerificacion === "VERIFICADO" ? " Verificado por un coordinador." : ""}
+        <PrioridadDelCaso {...caso} ficticio={sinDatosReales} />
       </p>
 
       <LineaEstado {...entradaEstado} />
       <p className="mt-3 text-base">
-        <strong>Ahora:</strong> {resumenEstado(entradaEstado)} {TEXTO_SEGUIMIENTO.sinTiempos}
+        <strong>Ahora:</strong> {resumenEstado(entradaEstado)}
+        {sinDatosReales ? "" : ` ${TEXTO_SEGUIMIENTO.sinTiempos}`}
       </p>
 
-      <AvisoSinNotificaciones />
+      <AvisoSinNotificaciones ficticio={sinDatosReales} />
       <div className="mt-4">
         <ActualizarSeguimiento />
       </div>
 
       <section aria-labelledby="conversaciones" className="mt-6 space-y-6">
         <h2 id="conversaciones" className="text-lg font-bold">
-          Conversación segura <span className="text-base font-normal">(tu teléfono no se comparte)</span>
+          {sinDatosReales ? (
+            TEXTO_SEGUIMIENTO.conversacionFicticia
+          ) : (
+            <>
+              {TEXTO_SEGUIMIENTO.conversacion}{" "}
+              <span className="text-base font-normal">{TEXTO_SEGUIMIENTO.conversacionDetalle}</span>
+            </>
+          )}
         </h2>
         {hilos.length === 0 && (
-          <div className="rounded-xl border border-dashed p-5 text-base text-gray-700">{TEXTO_SEGUIMIENTO.hilosVacio}</div>
+          <div className="rounded-xl border border-dashed p-5 text-base text-gray-700">
+            {sinDatosReales ? TEXTO_SEGUIMIENTO.hilosVacioFicticio : TEXTO_SEGUIMIENTO.hilosVacio}
+          </div>
         )}
         {hilos.map((h) => (
           <div key={h.sesionId} className="rounded-xl border p-4">
@@ -59,6 +72,7 @@ export function SeguimientoV2({ token, caso, hilos, ahoraIso, soloPrueba = false
               {h.organizacion ?? "Un equipo de ayuda"}
               {h.estado !== "ABIERTA" ? " · conversación cerrada" : ""}
             </h3>
+            {sinDatosReales && <AvisoConversacionDePrueba />}
             <ul className="mt-3 space-y-2">
               {h.mensajes.map((m) => {
                 const mio = m.emisor === "VICTIMA";
@@ -80,8 +94,13 @@ export function SeguimientoV2({ token, caso, hilos, ahoraIso, soloPrueba = false
             {h.estado === "ABIERTA" && (
               <>
                 {soloPrueba && <p className="mt-3 text-sm text-gray-700">{AVISO_EJEMPLO_SOLO_LECTURA}</p>}
-                <RespuestasRapidas endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloPrueba} />
-                <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloPrueba} />
+                <RespuestasRapidas endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloPrueba} ficticio={sinDatosReales} soloFijas={h.soloRespuestasDePrueba} />
+                {!h.soloRespuestasDePrueba && (
+                  <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloPrueba} />
+                )}
+                {h.cajaDePrueba && (
+                  <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba aviso={AVISO_CAJA_DE_PRUEBA} />
+                )}
               </>
             )}
           </div>

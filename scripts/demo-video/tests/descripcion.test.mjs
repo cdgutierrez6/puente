@@ -17,8 +17,24 @@ describe("textoDescripcion", () => {
 
   it("lista exactamente lo que el capítulo declara", () => {
     const t = textoDescripcion("X", ["correos de ejemplo", "números secundarios"]);
-    expect(t).toContain("se ocultaron algunos elementos de la pantalla (correos de ejemplo; números secundarios)");
+    expect(t).toContain("la app real los muestra: correos de ejemplo; números secundarios.");
     expect(t).not.toContain("botones de apoyo");
+  });
+
+  it("una entrada con paréntesis no queda entre doble paréntesis", () => {
+    const t = textoDescripcion("X", ["las esperas de carga (se recortan)"]);
+    expect(t).not.toContain("((");
+    expect(t).not.toContain("))");
+  });
+
+  it("siempre dice que aún no atiende emergencias reales", () => {
+    expect(textoDescripcion("X")).toContain("aún no atiende emergencias reales");
+  });
+
+  it("lista lo que el video muestra y está por publicar, según los títulos de las escenas", () => {
+    const t = textoDescripcion("X", [], AVISO_VOZ, [{ titulo: "Por publicar: voz" }, { titulo: "El mapa" }, {}]);
+    expect(t).toContain("está por publicar (todavía no está en el sitio público): voz.");
+    expect(textoDescripcion("X", [], AVISO_VOZ, [{ titulo: "El mapa" }])).not.toContain("por publicar");
   });
 
   it("avisoOcultos vacío no deja línea en blanco", () => {

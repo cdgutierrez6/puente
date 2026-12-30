@@ -1,19 +1,23 @@
+import { AplicarPaisRecordado } from "@/components/app-instalada/AplicarPaisRecordado";
+import { BloqueAppDelSitio } from "@/components/app-instalada/BloqueAppDelSitio";
 import { AvisoLineasDeColombia } from "@/components/AvisoLineasDeColombia";
 import Link from "@/components/shell-v2/EnlaceConPais";
 import { Grano } from "@/components/demo/Grano";
 import { RecorridoDemo } from "@/components/demo/RecorridoDemo";
 import { pasosRecorrido } from "@/components/demo/pasos";
 import {
-  COMO_FUNCIONA,
+  comoFunciona,
   ENLACE_ESTADO_PILOTO,
   FAQ_INICIO,
   HECHOS_CONFIANZA,
-  RESPUESTA_DIRECTA,
+  respuestaDirecta,
   TARJETAS_ROL,
 } from "@/content/inicio";
 import { PortadaVitrina } from "@/components/vitrina/PortadaVitrina";
 import { elegirPortada } from "@/components/vitrina/elegir-portada";
 import { esModoDemo } from "@/lib/modo";
+import { ParaQueSirve } from "@/components/ParaQueSirve";
+import { FAQ_SON_DEL_FUNCIONAMIENTO_PREVISTO } from "@/content/aviso-proyecto";
 import { esUiV2 } from "@/lib/ui-version";
 
 /**
@@ -38,7 +42,8 @@ export default function Home() {
             <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-balance sm:text-5xl">
               Ayuda que llega a quien la necesita.
             </h1>
-            <p className="mt-4 max-w-prose text-base leading-relaxed sm:mt-5 sm:text-lg text-gray-800">{RESPUESTA_DIRECTA}</p>
+            <p className="mt-4 max-w-prose text-base leading-relaxed sm:mt-5 sm:text-lg text-gray-800">{respuestaDirecta(demo)}</p>
+            {demo && <ParaQueSirve />}
 
             <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row">
               <Link
@@ -72,6 +77,11 @@ export default function Home() {
         </div>
       </section>
 
+      <div className="mx-auto max-w-3xl px-4 pt-8 sm:px-6">
+        <BloqueAppDelSitio />
+        <AplicarPaisRecordado soloAlAbrirApp />
+      </div>
+
       {demo && (
         <section id="recorrido" className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
           <RecorridoDemo pasos={pasosRecorrido({ entradaDemoDisponible: demo })} />
@@ -83,7 +93,7 @@ export default function Home() {
           Cómo funciona
         </h2>
         <ol className="mt-8 grid gap-6 sm:grid-cols-3">
-          {COMO_FUNCIONA.map((paso, i) => (
+          {comoFunciona(demo).map((paso, i) => (
             <li key={paso.titulo} className={i === 1 ? "sm:mt-8" : i === 2 ? "sm:mt-16" : ""}>
               <span aria-hidden="true" className="text-5xl font-extrabold leading-none text-gray-300">
                 {i + 1}
@@ -141,6 +151,7 @@ export default function Home() {
           Dudas frecuentes
         </h2>
         <AvisoLineasDeColombia />
+        {demo && <p className="mt-3 text-base font-semibold">{FAQ_SON_DEL_FUNCIONAMIENTO_PREVISTO}</p>}
         <div className="mt-6 space-y-3">
           {FAQ_INICIO.map((f) => (
             <details key={f.q} className="rounded-control border border-gray-200 bg-white p-4">

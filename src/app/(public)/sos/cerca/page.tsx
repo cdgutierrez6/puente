@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { BloqueAppDelSitio } from "@/components/app-instalada/BloqueAppDelSitio";
 import { LineaEmergencia } from "@/components/sos";
 import {
   TEXTO_NADA_SE_GUARDA,
@@ -53,6 +54,8 @@ export default async function SosCercaPage({ searchParams }: { searchParams: Pro
       </div>
 
       <FlujoCerca numero={numero} consejos={resultado.estado === "publicada" ? resultado.consejos : []} />
+
+      <BloqueAppDelSitio />
 
       <div className="space-y-2">
         <p className="text-base">{TEXTO_APOYO_NO_PRINCIPAL}</p>

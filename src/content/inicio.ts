@@ -13,6 +13,14 @@ import { FAQ, type Faq } from "./informacion";
 export const RESPUESTA_DIRECTA =
   "Puente es una plataforma que conecta a personas afectadas por un desastre en Colombia con organizaciones y voluntarios que pueden ayudarles. Cuentas qué necesitas y en qué municipio estás, y un coordinador humano revisa tu solicitud. Puente no reemplaza al 123: si hay riesgo para la vida, llama primero. Tu teléfono y tu dirección solo los ve quien toma tu caso, y cada acceso queda registrado.";
 
+/** Sin datos reales nadie revisa nada: la misma respuesta, en futuro y diciéndolo. */
+export const RESPUESTA_DIRECTA_SIN_DATOS =
+  "Puente es una plataforma para conectar a personas afectadas por un desastre en Colombia con organizaciones y voluntarios que pueden ayudarles. En el piloto, contarás qué necesitas y un coordinador revisará tu solicitud. Hoy todavía no atiende emergencias reales: nadie va a responder. Puente no reemplaza al 123: si hay riesgo para la vida, llama primero. No pide tu teléfono ni tu dirección.";
+
+export function respuestaDirecta(sinDatosReales: boolean): string {
+  return sinDatosReales ? RESPUESTA_DIRECTA_SIN_DATOS : RESPUESTA_DIRECTA;
+}
+
 export interface PasoComoFunciona {
   titulo: string;
   descripcion: string;
@@ -33,6 +41,25 @@ export const COMO_FUNCIONA: readonly PasoComoFunciona[] = [
   },
 ];
 
+export const COMO_FUNCIONA_SIN_DATOS: readonly PasoComoFunciona[] = [
+  {
+    titulo: "Cuentas qué necesitas",
+    descripcion: "Eliges el municipio y escribes lo que pasa, en tus palabras. Hoy es una prueba: usa datos ficticios.",
+  },
+  {
+    titulo: "Una persona lo revisará",
+    descripcion: "En el piloto, un coordinador verificado tomará tu caso. Si hay riesgo para la vida, sube al primer lugar de la lista.",
+  },
+  {
+    titulo: "Sigues tu caso",
+    descripcion: "Recibes un enlace privado para ver el estado. Hoy la conversación es de prueba: no hay equipos de ayuda detrás.",
+  },
+];
+
+export function comoFunciona(sinDatosReales: boolean): readonly PasoComoFunciona[] {
+  return sinDatosReales ? COMO_FUNCIONA_SIN_DATOS : COMO_FUNCIONA;
+}
+
 export interface HechoConfianza {
   titulo: string;
   descripcion: string;
@@ -50,7 +77,7 @@ export const HECHOS_CONFIANZA: readonly HechoConfianza[] = [
   },
   {
     titulo: "Decimos qué falta",
-    descripcion: "Esta es una demostración con datos de ejemplo. Publicamos qué falta antes de recibir casos reales.",
+    descripcion: "Proyecto completo, sin datos reales: todavía no atiende emergencias. Publicamos qué falta antes de recibir casos reales.",
   },
 ];
 
@@ -69,7 +96,7 @@ export const TARJETAS_ROL: readonly TarjetaRol[] = [
   {
     clave: "afectado",
     titulo: "Necesito ayuda",
-    descripcion: "Cuéntanos qué necesitas y dónde estás. Un coordinador revisa tu solicitud.",
+    descripcion: "Cuéntanos qué necesitas y dónde estás.",
     etiquetaCta: "Pedir ayuda",
     href: "/solicitar",
   },

@@ -21,9 +21,9 @@ export default function HojaDeRutaPage() {
           comprobar.
         </p>
         <p>
-          «Hecho en la demo» quiere decir que está en el código y tiene pruebas automáticas.{" "}
-          <strong>No quiere decir que se haya probado con personas reales</strong>: esta versión es una
-          demostración con datos de ejemplo y no atiende emergencias. Ante un peligro, llama al{" "}
+          «Hecho, sin datos reales» quiere decir que está en el código y tiene pruebas automáticas.{" "}
+          <strong>No quiere decir que se haya probado con personas reales</strong>: el proyecto funciona
+          con datos ficticios y no atiende emergencias. Ante un peligro, llama al{" "}
           <EnlaceEmergenciaDelLugar className="underline" />.
         </p>
         <p className="text-sm text-gray-700">

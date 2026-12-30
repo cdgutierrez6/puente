@@ -102,7 +102,7 @@ for (const tema of TEMAS) {
 
     test("/solicitar con errores y municipios desplegados", async ({ page }) => {
       await abrir(page, "/solicitar?modo=escribir", tema);
-      await page.getByRole("button", { name: "Probar la demo" }).click();
+      await page.getByRole("button", { name: "Enviar con datos ficticios" }).click();
       await page.locator("#texto-error").waitFor();
       await page.getByRole("combobox", { name: /Municipio/ }).fill("Perei");
       await page.getByRole("listbox", { name: "Municipios sugeridos" }).waitFor();

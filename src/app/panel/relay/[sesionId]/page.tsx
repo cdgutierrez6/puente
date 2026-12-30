@@ -3,6 +3,8 @@ import Link from "next/link";
 import { operadorVigente } from "@/lib/usuario-vigente";
 import { servicioRelay } from "@/lib/relay";
 import { RelayComposer } from "@/components/RelayComposer";
+import { RespuestasOrgDePrueba } from "@/components/panel/RespuestasOrgDePrueba";
+import { AVISO_CAJA_DE_PRUEBA } from "@/core/demo/respuestas-ficticias";
 import { esModoDemo } from "@/lib/modo";
 
 export const dynamic = "force-dynamic";
@@ -75,18 +77,24 @@ export default async function HiloRelayOrgPage({ params }: { params: Promise<{ s
         })}
         {res.mensajes.length === 0 && (
           <li className="rounded-lg border border-dashed p-4 text-center text-sm text-gray-500">
-            Aún no hay mensajes. Escribe el primero para coordinar la ayuda.
+            {res.soloRespuestasDePrueba
+              ? "Aún no hay mensajes. Elige una respuesta de prueba."
+              : "Aún no hay mensajes. Escribe el primero para coordinar la ayuda."}
           </li>
         )}
       </ul>
 
       {esModoDemo() && (
         <p className="mt-4 text-sm text-gray-700">
-          Demostración: lo que escribas se ve en este panel. El enlace público del caso de ejemplo muestra
-          solo la conversación de muestra.
+          Sin datos reales: lo que envíes lo ve quien use este panel y quien tenga el enlace de seguimiento del
+          caso, si lo hay.
         </p>
       )}
-      <RelayComposer endpoint={`/api/panel/relay/${sesionId}`} />
+      {res.soloRespuestasDePrueba && <RespuestasOrgDePrueba sesionId={sesionId} />}
+      {!res.soloRespuestasDePrueba && <RelayComposer endpoint={`/api/panel/relay/${sesionId}`} />}
+      {res.cajaDePrueba && (
+        <RelayComposer endpoint={`/api/panel/relay/${sesionId}`} soloPrueba aviso={AVISO_CAJA_DE_PRUEBA} />
+      )}
     </main>
   );
 }

@@ -26,7 +26,8 @@ export function necesitaRed(href: string, abreEnPagina = false): boolean {
 
 /**
  * Sin señal, tocar un enlace llevaba al error del navegador y se perdían los números de la pantalla.
- * Mientras no haya service worker, aquí solo se avisa y se evita salir: no se guarda nada ni se hace
+ * Las páginas no se guardan para verlas sin red (el service worker solo tiene una pantalla de emergencia
+ * de respaldo), así que aquí se avisa y se evita salir: no se guarda nada ni se hace
  * ninguna petición. Las llamadas (`tel:`) y los mensajes (`sms:`) pasan siempre.
  */
 export function AvisoSinConexion() {

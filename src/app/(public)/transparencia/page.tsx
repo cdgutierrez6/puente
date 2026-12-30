@@ -42,8 +42,8 @@ export default function TransparenciaPage() {
           eso a un número que no podamos respaldar.
         </p>
         <p>
-          <strong>Hoy no hay datos de personas reales.</strong> La versión pública es una demostración: sus
-          casos son de ejemplo y no cuentan como actividad. Puente no es un servicio de emergencias; ante un
+          <strong>Hoy no hay datos de personas reales.</strong> El sitio público funciona sin datos reales: sus
+          casos son ficticios y no cuentan como actividad. Puente no es un servicio de emergencias; ante un
           peligro, llama al <EnlaceEmergenciaDelLugar className="underline" />.
         </p>
       </div>

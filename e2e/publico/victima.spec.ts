@@ -1,7 +1,7 @@
 import { expect, test } from "../support/fixtures";
 import { expectBannerDemo, expect123Visible } from "../support/invariantes";
 import { irA } from "../support/navegacion";
-import { RUTA_SEGUIMIENTO_DEMO, VISTA_MOVIL } from "../support/matriz";
+import { VISTA_MOVIL } from "../support/matriz";
 import { expectSinTelefonos, registrarRespuestas } from "../support/telefonos";
 
 /**
@@ -22,43 +22,34 @@ async function elegirMunicipio(page: import("@playwright/test").Page, consulta: 
   await expect(combo).toHaveValue(new RegExp(opcion));
 }
 
-test("probar la demo: no se envía nada, se explica que no se guardó y el seguimiento de ejemplo abre", async ({ page }) => {
+test("enviar con datos ficticios: da un código, abre su seguimiento y no pide datos personales", async ({ page }) => {
   const red = registrarRespuestas(page);
-  // Invariante 1 (R3.0): en demo la pantalla NO llama a la API; ningún POST a /api/solicitudes.
-  const envios: string[] = [];
-  page.on("request", (r) => {
-    if (r.url().endsWith("/api/solicitudes") && r.method() === "POST") envios.push(r.url());
-  });
-
   await irA(page, "/solicitar");
   await expectBannerDemo(page);
   await expect123Visible(page);
 
-  // En demo el formulario NO pide nombre, teléfono ni ubicación: no puede haber nada que filtrar.
+  // Sin datos reales el formulario NO pide nombre, teléfono ni ubicación: no puede haber nada que filtrar.
   await expect(page.getByLabel(/Teléfono/)).toHaveCount(0);
   await expect(page.getByLabel(/Nombre/)).toHaveCount(0);
-  await expect(page.getByRole("note")).toContainText("no ingreses datos reales");
+  await expect(page.getByRole("note")).toContainText("Usa solo datos ficticios");
 
   await page.getByRole("button", { name: "Agua" }).click();
   await page.getByRole("button", { name: "Comida" }).click();
   await expect(page.locator("#texto")).toHaveValue(/Necesitamos agua\.[\s\S]*Necesitamos comida\./);
-
   await elegirMunicipio(page, "Perei", "Pereira");
-  await page.getByRole("checkbox", { name: /Entiendo que es una demostración/ }).check();
-  await page.getByRole("button", { name: "Probar la demo" }).click();
+  await page.getByRole("checkbox", { name: /Entiendo que uso datos ficticios/ }).check();
+  await page.getByRole("button", { name: "Enviar con datos ficticios" }).click();
 
-  // Pantalla final de demo: título enfocado (lector de pantalla), dice que no se guardó nada.
-  const titulo = page.getByRole("heading", { level: 1, name: "Así se vería tu solicitud" });
+  const titulo = page.getByRole("heading", { level: 1, name: "Solicitud ficticia registrada" });
   await expect(titulo).toBeVisible();
   await expect(titulo).toBeFocused();
-  await expect(page.getByText("No se guardó nada")).toBeVisible();
-  await expect(page.getByText("Nadie irá a ayudarte")).toBeVisible();
-  expect(envios).toEqual([]);
+  await expect(page.getByRole("main")).toContainText("nadie va a responder");
+  await expect(page.getByRole("link", { name: "Verla en el panel de ejemplo" })).toBeVisible();
 
-  // El seguimiento de ejemplo (sembrado) sigue siendo navegable: estado, 123 y aviso de demo presentes.
-  await page.goto(RUTA_SEGUIMIENTO_DEMO);
+  await page.locator('main a[href^="/seguimiento/"]').first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Seguimiento de tu caso" })).toBeVisible();
   await expect(page.getByRole("list", { name: "Estado de tu caso" })).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("Caso ficticio: nadie va a ir ni a responder.");
   await expectBannerDemo(page);
   await expect123Visible(page);
 
@@ -67,7 +58,7 @@ test("probar la demo: no se envía nada, se explica que no se guardó y el segui
 
 test("enviar vacío marca los errores y lleva el foco al primero", async ({ page }) => {
   await irA(page, "/solicitar");
-  await page.getByRole("button", { name: "Probar la demo" }).click();
+  await page.getByRole("button", { name: "Enviar con datos ficticios" }).click();
 
   const texto = page.locator("#texto");
   await expect(texto).toHaveAttribute("aria-invalid", "true");
@@ -76,19 +67,18 @@ test("enviar vacío marca los errores y lleva el foco al primero", async ({ page
   await expect(page.locator("#municipio-error")).toBeVisible();
 });
 
-test("escribir un teléfono en el mensaje en demo no sale del navegador: no hay envío", async ({ page }) => {
-  const envios: string[] = [];
-  page.on("request", (r) => {
-    if (r.url().endsWith("/api/solicitudes")) envios.push(r.method());
-  });
+test("escribir un teléfono en el mensaje: el servidor lo rechaza y no registra nada", async ({ page, vigilante }) => {
+  vigilante.permitirConsola(/422/);
   await irA(page, "/solicitar");
   await page.locator("#texto").fill("Necesitamos agua. Mi número es 310 555 1234");
   await elegirMunicipio(page, "Perei", "Pereira");
-  await page.getByRole("checkbox", { name: /Entiendo que es una demostración/ }).check();
-  await page.getByRole("button", { name: "Probar la demo" }).click();
+  await page.getByRole("checkbox", { name: /Entiendo que uso datos ficticios/ }).check();
+  const respuesta = page.waitForResponse((r) => r.url().endsWith("/api/solicitudes"));
+  await page.getByRole("button", { name: "Enviar con datos ficticios" }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name: "Así se vería tu solicitud" })).toBeVisible();
-  expect(envios).toEqual([]);
+  expect((await respuesta).status()).toBe(422);
+  await expect(page.getByRole("main")).toContainText("no se aceptan datos personales");
+  await expect(page.getByRole("heading", { level: 1, name: "Solicitud ficticia registrada" })).toHaveCount(0);
 });
 
 test("el borrador sobrevive a una recarga y se puede descartar", async ({ page }) => {

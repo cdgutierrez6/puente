@@ -1,5 +1,4 @@
-import { Suspense } from "react";
-import { SimulacroBanner } from "@/components/SimulacroBanner";
+import { SimulacroBannerEnSuSitio } from "@/components/SimulacroBannerEnSuSitio";
 import { BarraEmergencia } from "./BarraEmergencia";
 import { CabeceraV2 } from "./CabeceraV2";
 
@@ -14,9 +13,7 @@ export function ShellV2({ portadaRotulaElNumero = false }: { portadaRotulaElNume
   return (
     <>
       <BarraEmergencia portadaRotulaElNumero={portadaRotulaElNumero} />
-      <Suspense fallback={null}>
-        <SimulacroBanner plegable />
-      </Suspense>
+      <SimulacroBannerEnSuSitio plegable />
       <CabeceraV2 />
     </>
   );

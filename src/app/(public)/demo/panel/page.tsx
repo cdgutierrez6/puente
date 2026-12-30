@@ -8,7 +8,7 @@ import { BotonEntrarAlPanel } from "./BotonEntrarAlPanel";
 export const metadata: Metadata = {
   title: "Panel de ejemplo · Puente",
   description: "Entra a un panel de Puente con casos de ejemplo. Nada de lo que ves es real.",
-  // Página de demostración: nunca debe indexarse.
+  // Página con datos ficticios: nunca debe indexarse.
   robots: { index: false, follow: false },
 };
 
@@ -26,7 +26,7 @@ export default function PanelDeEjemploPage() {
       <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-balance sm:text-4xl">Panel de ejemplo</h1>
       <p className="mt-3 max-w-prose text-lg text-gray-800">
         Así ve su trabajo una organización que coordina la ayuda. Entras con una cuenta ficticia, sin contraseña y sin dar
-        datos tuyos. Los casos y las personas son de ejemplo: nada de lo que hagas llega a nadie.
+        datos tuyos. Los casos y las personas son de ejemplo: nada de lo que hagas llega a un equipo de ayuda.
       </p>
       <ul className="mt-5 max-w-prose list-disc space-y-1 pl-5 text-gray-800">
         <li>Verás casos marcados «[Ejemplo]».</li>

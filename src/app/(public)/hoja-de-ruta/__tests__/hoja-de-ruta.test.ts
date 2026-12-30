@@ -105,6 +105,7 @@ export const RUTAS_EXENTAS: Readonly<Record<string, string>> = {
   "src/app/(public)/confianza/page.tsx": "página informativa de confianza: no es una función de la hoja",
   "src/app/(public)/demo/page.tsx": "recorrido de la demostración: no es una función de la hoja",
   "src/app/(public)/demo/panel/page.tsx": "panel de demostración: lo cubre el ítem del panel",
+  "src/app/(public)/en-tu-celular/page.tsx": "ajustes de la app instalada: aún sin ítem propio en la hoja",
   "src/app/(public)/hoja-de-ruta/page.tsx": "es la propia hoja de ruta",
   "src/app/(public)/page.tsx": "portada del sitio: no es una función de la hoja",
   "src/app/(public)/preguntas-frecuentes/page.tsx": "página informativa: no es una función de la hoja",
@@ -203,7 +204,7 @@ describe("/hoja-de-ruta: página", () => {
       expect(html, i.id).toContain(`id="${i.id}"`);
       expect(html, i.id).toContain(i.titulo.replace(/"/g, "&quot;"));
     }
-    for (const palabra of ["Hecho en la demo", "En curso", "No existe todavía"]) expect(html).toContain(palabra);
+    for (const palabra of ["Hecho, sin datos reales", "En curso", "No existe todavía"]) expect(html).toContain(palabra);
   });
 
   it("CADA ítem (incluidos los 'hecho') enlaza a su evidencia en el repositorio", () => {

@@ -44,13 +44,24 @@ export default function ConfianzaPage() {
         ))}
       </div>
 
+      <section aria-labelledby="titulo-en-tu-telefono" className="mt-8 space-y-2">
+        <h2 id="titulo-en-tu-telefono" className="text-2xl font-bold">
+          Lo que queda en tu teléfono
+        </h2>
+        <p className="text-gray-800">
+          Si eliges un país o activas el modo voz, esas dos preferencias se guardan solo en tu teléfono. El modo voz
+          viene apagado; si lo activas usa el micrófono, y lo que digas puede enviarse al proveedor del teléfono o del
+          navegador.
+        </p>
+      </section>
+
       <section id="estado-del-piloto" aria-labelledby="titulo-estado-piloto" className="mt-12">
         <h2 id="titulo-estado-piloto" className="text-2xl font-bold">
           Estado del piloto
         </h2>
         <p className="mt-2 text-gray-800">
-          Esta es una versión de demostración con datos de ejemplo. Antes de recibir casos de personas
-          reales falta lo que ves abajo; lo publicamos tal como está, sin adornos. Todavía no hay cifras
+          Proyecto completo, sin datos reales: todavía no atiende emergencias. Antes de recibir casos de
+          personas reales falta lo que ves abajo; lo publicamos tal como está, sin adornos. Todavía no hay cifras
           de impacto ni testimonios, porque no existen.
         </p>
         <ul className="mt-6 space-y-3">

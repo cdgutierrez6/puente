@@ -54,10 +54,10 @@ const capitulo = {
         etiqueta: "Voz sintética · Datos de ejemplo",
         titulo: "Una herramienta pensada para coordinar ayuda en un desastre.",
         puntos: ["Todavía NO es un servicio de emergencias."],
-        pie: "Demostración técnica con datos de ejemplo",
+        pie: "Proyecto completo, sin datos reales",
       },
       narracion:
-        "Esto es Puente, una herramienta pensada para coordinar la ayuda después de un desastre. Hoy es una demostración técnica con datos de ejemplo, y la voz que escuchas es sintética.",
+        "Esto es Puente, una herramienta pensada para coordinar la ayuda después de un desastre. Hoy es un proyecto completo, sin datos reales: todavía no atiende emergencias, y la voz que escuchas es sintética.",
     },
     {
       tipo: "movil",
@@ -96,7 +96,7 @@ const capitulo = {
     },
     {
       tipo: "movil",
-      titulo: "Recorrido de demostración",
+      titulo: "Recorrido con casos de ejemplo",
       ruta: "/demo",
       css: CSS_LIMPIO,
       acciones: async (pagina, ayudas) => {
@@ -107,7 +107,7 @@ const capitulo = {
         await recorrerHastaFinDeVoz(pagina, ayudas);
       },
       narracion:
-        "Hay un recorrido de demostración con casos ficticios marcados como ejemplo, para probarlo sin escribir datos reales.",
+        "Hay un recorrido con casos ficticios marcados como ejemplo, para probarlo sin escribir datos reales.",
     },
     {
       tipo: "diapositiva",
@@ -162,8 +162,8 @@ const capitulo = {
       diapositiva: {
         etiqueta: "Código abierto · AGPL-3.0",
         titulo: "Pruébalo, revísalo o dinos qué falla",
-        puntos: ["Demo: puente-ayuda.vercel.app", "Código: github.com/cdgutierrez6/puente"],
-        pie: "Demostración técnica en camino a un piloto",
+        puntos: ["Sitio: puente-ayuda.vercel.app", "Código: github.com/cdgutierrez6/puente"],
+        pie: "No atiende emergencias reales",
       },
       // "AGPL" va escrito y precedido de una pausa (coma): tras una palabra en -a la voz funde la "A" ("licencia A G P L" se oye "GPL").
       // "AGPL" va escrito: lib/siglas.mjs lo deletrea para la voz ("A G P L") y el subtítulo conserva el texto.

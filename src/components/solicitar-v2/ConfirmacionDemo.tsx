@@ -24,7 +24,7 @@ export function ConfirmacionDemo({ onReiniciar, antesDelTitulo }: { onReiniciar:
       <h1 ref={titulo} tabIndex={-1} className="text-2xl font-bold outline-none">
         {TEXTO_DEMO.titulo}
       </h1>
-      <Aviso variante="aviso" titulo="Demostración">
+      <Aviso variante="aviso" titulo={TEXTO_DEMO.rotulo}>
         <p>{TEXTO_DEMO.nadaSeGuardo}</p>
         <p className="mt-1">{TEXTO_DEMO.nadieVa}</p>
       </Aviso>
