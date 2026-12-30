@@ -55,6 +55,15 @@ export function DemoBanner() {
     </p>
   );
 
+  // Etiqueta y advertencia en renglones propios. En la misma línea, el interlineado apretado era menor que
+  // el alto de la etiqueta: esta pisaba el segundo renglón y dejaba "No" suelta (e2e aviso-sin-solape).
+  const resumen = (
+    <span className="flex flex-col items-start gap-0.5 leading-[1.15]">
+      <span className={`${INSIGNIA} py-0! leading-[1.15]`}>{INSIGNIA_PROYECTO}</span>
+      <span>{RESUMEN_PROYECTO}</span>
+    </span>
+  );
+
   return (
     <div
       role="region"
@@ -66,7 +75,7 @@ export function DemoBanner() {
       {/* Solo v2: en celular se pliega a una fila (ver AvisoPlegable). v1 queda exactamente como estaba.
           Interlineado apretado: el rótulo completo ocupa 3 líneas a 320 px y los avisos tienen tope de alto. */}
       {v2 ? (
-        <AvisoPlegable resumen={<span className="block leading-[1.1]"><span className={`${INSIGNIA} mr-1.5 py-0!`}>{INSIGNIA_PROYECTO}</span>{RESUMEN_PROYECTO}</span>}>
+        <AvisoPlegable resumen={resumen}>
           {aviso}
         </AvisoPlegable>
       ) : (
