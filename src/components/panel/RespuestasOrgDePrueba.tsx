@@ -6,7 +6,7 @@ import { Boton } from "@/components/ui";
 import { enviarRespuestaRapida } from "@/components/seguimiento-v2/enviarRespuesta";
 import { MENSAJE_SOLO_RESPUESTAS_DE_PRUEBA, RESPUESTAS_ORG_FICTICIAS } from "@/core/demo/respuestas-ficticias";
 
-/** Panel de ejemplo, caso de un visitante: la organización responde solo con frases fijas (ADR-0010). */
+/** Panel de ejemplo: la organización responde solo con frases fijas (ADR-0010). */
 export function RespuestasOrgDePrueba({ sesionId }: { sesionId: string }) {
   const router = useRouter();
   const [enviando, setEnviando] = useState(false);

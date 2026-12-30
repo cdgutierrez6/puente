@@ -57,7 +57,7 @@ const TODOS: readonly PasoRecorrido[] = [
   {
     clave: "seguimiento",
     titulo: "Míralo como quien pidió ayuda",
-    descripcion: "Este es el enlace privado que recibe la persona: el estado de su caso y la conversación con quien la atiende. Aquí ves lo que escribiste en el panel; el «caso de ejemplo» de la portada es este mismo caso en solo lectura.",
+    descripcion: "Este es el enlace privado que recibe la persona: el estado de su caso y la conversación con quien la atiende. Aquí ves las respuestas de prueba que enviaste en el panel; el «caso de ejemplo» de la portada es este mismo caso en solo lectura.",
     href: `/seguimiento/${TOKEN_SEGUIMIENTO_DEMO}`,
     etiquetaAccion: "Ver el seguimiento",
   },

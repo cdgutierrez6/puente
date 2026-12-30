@@ -7,6 +7,7 @@ import { RelayComposer } from "@/components/RelayComposer";
 import { consumirLimite } from "@/lib/ratelimit";
 import { hashToken } from "@/lib/token";
 import { ipDe } from "@/lib/ip";
+import { AVISO_CAJA_DE_PRUEBA } from "@/core/demo/respuestas-ficticias";
 import { AVISO_EJEMPLO_SOLO_LECTURA, resolverEnlaceSeguimiento } from "@/core/demo/caso-ejemplo";
 import { LineaEstado } from "@/components/seguimiento/LineaEstado";
 import { HoraRelativa } from "@/components/seguimiento/HoraRelativa";
@@ -118,7 +119,7 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
               {h.organizacion ?? "Un equipo de ayuda"}
               {h.estado !== "ABIERTA" ? " · conversación cerrada" : ""}
             </h2>
-            {ficticio && <AvisoConversacionDePrueba soloFijas={h.soloRespuestasDePrueba} />}
+            {ficticio && <AvisoConversacionDePrueba />}
             <ul className="mt-3 space-y-2">
               {h.mensajes.map((m) => {
                 const mio = m.emisor === "VICTIMA";
@@ -146,10 +147,14 @@ export default async function SeguimientoPage({ params }: { params: Promise<{ to
             {h.estado === "ABIERTA" && (
               <>
                 {soloLectura && <p className="mt-3 text-sm text-gray-700">{AVISO_EJEMPLO_SOLO_LECTURA}</p>}
-                {h.soloRespuestasDePrueba ? (
-                  <RespuestasRapidas endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} ficticio soloFijas />
-                ) : (
+                {h.soloRespuestasDePrueba && (
+                  <RespuestasRapidas endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloLectura} ficticio soloFijas />
+                )}
+                {!h.soloRespuestasDePrueba && (
                   <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloLectura} />
+                )}
+                {h.cajaDePrueba && (
+                  <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba aviso={AVISO_CAJA_DE_PRUEBA} />
                 )}
               </>
             )}

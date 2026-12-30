@@ -110,7 +110,7 @@ describe("relay sin datos reales: casos creados por visitantes", () => {
     const r = await demo().enviarMensajeVictima({ casoId, sesionId, cuerpo: "Soy Fulano de Tal y tengo diabetes" });
     expect(r).toMatchObject({ ok: false, motivo: "SOLO_RESPUESTAS_DE_PRUEBA" });
     expect(await prisma.relayMessage.count({ where: { sessionId: sesionId } })).toBe(0);
-    expect(await demo().listarHilosVictima({ casoId })).toMatchObject([{ soloRespuestasDePrueba: true }]);
+    expect(await demo().listarHilosVictima({ casoId })).toMatchObject([{ soloRespuestasDePrueba: true, cajaDePrueba: false }]);
   });
 
   it("acepta las respuestas fijas del visitante", async () => {
@@ -135,15 +135,31 @@ describe("relay sin datos reales: casos creados por visitantes", () => {
     const casoId = await casoDe(sesionId);
     expect(await real.enviarMensajeOrg({ sesionId, usuario, cuerpo: "Texto libre con datos reales" })).toMatchObject({ ok: true });
     expect(await real.enviarMensajeVictima({ casoId, sesionId, cuerpo: "Respuesta libre" })).toMatchObject({ ok: true });
-    expect(await real.listarHilosVictima({ casoId })).toMatchObject([{ soloRespuestasDePrueba: false }]);
+    expect(await real.listarHilosVictima({ casoId })).toMatchObject([{ soloRespuestasDePrueba: false, cajaDePrueba: false }]);
   });
 
-  it("el caso de ejemplo sembrado (enlace público conocido) conserva el texto libre", async () => {
+  it("el caso de ejemplo sembrado (enlace público conocido) tampoco guarda texto libre de nadie", async () => {
     await prisma.caso.deleteMany({ where: { id: ID_CASO_EJEMPLO } });
-    const sesionId = await hilo(hashToken(generarToken()), ID_CASO_EJEMPLO);
-    expect(await demo().enviarMensajeOrg({ sesionId, usuario, cuerpo: "Texto libre de ejemplo" })).toMatchObject({ ok: true });
     const casoId = ID_CASO_EJEMPLO;
-    expect(await demo().enviarMensajeVictima({ casoId, sesionId, cuerpo: "Respuesta libre de ejemplo" })).toMatchObject({ ok: true });
-    expect(await demo().listarHilosVictima({ casoId })).toMatchObject([{ soloRespuestasDePrueba: false }]);
+    const sesionId = await hilo(hashToken(generarToken()), casoId);
+    for (const cuerpo of ["Soy Marta Rios, tengo VIH y vivo frente al colegio San Jose", "Somos la Cruz Roja, ya vamos en camino, no se mueva"]) {
+      const rechazo = { ok: false, motivo: "SOLO_RESPUESTAS_DE_PRUEBA" };
+      expect(await demo().enviarMensajeOrg({ sesionId, usuario, cuerpo })).toMatchObject(rechazo);
+      expect(await demo().enviarMensajeVictima({ casoId, sesionId, cuerpo })).toMatchObject(rechazo);
+    }
+    expect(await prisma.relayMessage.count({ where: { sessionId: sesionId } })).toBe(0);
+    expect(await demo().listarHilosVictima({ casoId })).toMatchObject([{ soloRespuestasDePrueba: true, cajaDePrueba: true }]);
+  });
+
+  it("en el caso sembrado el ida y vuelta entre panel y enlace sigue funcionando con las frases fijas", async () => {
+    await prisma.caso.deleteMany({ where: { id: ID_CASO_EJEMPLO } });
+    const casoId = ID_CASO_EJEMPLO;
+    const sesionId = await hilo(hashToken(generarToken()), casoId);
+    const [deLaOrg, deLaPersona] = [RESPUESTAS_ORG_FICTICIAS[0].cuerpo, RESPUESTAS_VISITANTE_FICTICIAS[0].cuerpo];
+    expect(await demo().enviarMensajeOrg({ sesionId, usuario, cuerpo: deLaOrg })).toMatchObject({ ok: true });
+    expect(await demo().enviarMensajeVictima({ casoId, sesionId, cuerpo: deLaPersona })).toMatchObject({ ok: true });
+    const [vistoPorLaPersona] = await demo().listarHilosVictima({ casoId });
+    expect(vistoPorLaPersona.mensajes.map((m) => m.cuerpo)).toEqual([deLaOrg, deLaPersona]);
+    expect(await demo().listarMensajesOrg({ sesionId, usuario })).toMatchObject({ mensajes: [{ cuerpo: deLaOrg }, { cuerpo: deLaPersona }] });
   });
 });

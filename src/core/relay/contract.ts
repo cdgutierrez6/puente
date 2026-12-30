@@ -59,7 +59,7 @@ export type MotivoRelay =
   | "MENSAJE_BLOQUEADO"
   /** DEMO: el texto parece un teléfono, cédula, correo o dirección; no se guarda (ver core/demo/guardias). */
   | "DATOS_PERSONALES_EN_DEMO"
-  /** DEMO: el caso lo creó un visitante y su hilo solo admite respuestas fijas, en ambos sentidos (ADR-0010). */
+  /** DEMO: los hilos solo admiten respuestas fijas, en ambos sentidos; no se guarda texto libre (ADR-0010). */
   | "SOLO_RESPUESTAS_DE_PRUEBA";
 
 export interface HiloAbierto {
@@ -85,8 +85,10 @@ export interface HiloVictima {
   sesionId: string;
   estado: RelayEstado;
   organizacion: string | null;
-  /** DEMO, caso de un visitante: solo admite respuestas fijas; la pantalla no ofrece texto libre. */
+  /** DEMO: solo se guardan respuestas fijas; la pantalla ofrece sus botones. */
   soloRespuestasDePrueba: boolean;
+  /** DEMO, caso sembrado: además hay una caja para probar a escribir que no envía ni guarda. */
+  cajaDePrueba: boolean;
   mensajes: MensajeRelay[];
 }
 
@@ -118,7 +120,7 @@ export interface ServicioRelay {
   listarMensajesOrg(input: {
     sesionId: string;
     usuario: { id: string; rol: string; organizacionId: string | null };
-  }): Promise<{ ok: true; mensajes: MensajeRelay[]; soloRespuestasDePrueba: boolean } | Rechazo>;
+  }): Promise<{ ok: true; mensajes: MensajeRelay[]; soloRespuestasDePrueba: boolean; cajaDePrueba: boolean } | Rechazo>;
   /** Todos los hilos del caso de la víctima (autenticada por casoId). */
   listarHilosVictima(input: {
     casoId: string;

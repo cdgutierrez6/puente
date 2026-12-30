@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-const modo = vi.hoisted(() => ({ demo: true, v2: false, prioridad: "ALTO", verificado: "VERIFICADO", soloFijas: false }));
+const modo = vi.hoisted(() => ({ demo: true, v2: false, prioridad: "ALTO", verificado: "VERIFICADO", cajaDePrueba: true }));
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ refresh: () => {} }),
@@ -24,7 +24,8 @@ vi.mock("@/lib/relay", () => ({
         sesionId: "s1",
         estado: "ABIERTA",
         organizacion: "Cruz de ejemplo",
-        soloRespuestasDePrueba: modo.soloFijas,
+        soloRespuestasDePrueba: modo.demo,
+        cajaDePrueba: modo.demo && modo.cajaDePrueba,
         mensajes: [{ id: "m1", emisor: "ORG", cuerpo: "Hola", creadoEn: new Date("2026-01-01T10:00:00Z") }],
       },
     ],
@@ -60,7 +61,7 @@ describe.each([
     const html = await pintar();
     expect(html).toContain("Caso ficticio: nadie va a ir ni a responder.");
     expect(html).toContain("Conversación de prueba: del otro lado está quien use el panel de ejemplo");
-    expect(html).toContain("los mensajes se guardan hasta el reinicio diario");
+    expect(html).toContain("Los mensajes se guardan hasta el reinicio diario");
     expect(html.indexOf('href="tel:123"')).toBeGreaterThan(-1);
     // Arriba: tras el título y antes de la prioridad y de cualquier estado o mensaje.
     expect(html.indexOf('href="tel:123"')).toBeLessThan(html.indexOf("Caso ficticio"));
@@ -69,9 +70,9 @@ describe.each([
   });
 
   it("caso de un visitante: solo botones de respuesta fija, sin caja de texto", async () => {
-    Object.assign(modo, { demo: true, v2, soloFijas: true });
+    Object.assign(modo, { demo: true, v2, cajaDePrueba: false });
     const html = await pintar();
-    modo.soloFijas = false;
+    modo.cajaDePrueba = true;
     expect(html).not.toContain("<textarea");
     for (const { etiqueta } of RESPUESTAS_VISITANTE_FICTICIAS) expect(html).toContain(etiqueta);
     expect(html).toContain("solo se envían respuestas fijas");
@@ -79,9 +80,12 @@ describe.each([
     expect(html).not.toContain("No escribas datos reales");
   });
 
-  it("caso de ejemplo sembrado: conserva la caja de texto", async () => {
+  it("caso de ejemplo sembrado: botones y una caja que avisa que no envía ni guarda", async () => {
     Object.assign(modo, { demo: true, v2 });
-    expect(await pintar()).toContain("<textarea");
+    const html = await pintar();
+    expect(html).toContain("<textarea");
+    expect(html).toContain("no se envía ni se guarda, solo lo ves tú");
+    for (const { etiqueta } of RESPUESTAS_VISITANTE_FICTICIAS) expect(html).toContain(etiqueta);
   });
 
   it("con datos reales no aparece nada de esto y el texto de siempre sigue", async () => {

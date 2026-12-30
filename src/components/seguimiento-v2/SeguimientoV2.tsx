@@ -6,6 +6,7 @@ import { ActualizarSeguimiento } from "@/components/seguimiento/ActualizarSeguim
 import { AvisoSinNotificaciones } from "@/components/seguimiento/AvisoSinNotificaciones";
 import { LineaEmergenciaDelLugar } from "@/components/sos/LineaEmergenciaDelLugar";
 import { AvisoCasoFicticio, AvisoConversacionDePrueba, PrioridadDelCaso } from "@/components/seguimiento/AvisosCasoFicticio";
+import { AVISO_CAJA_DE_PRUEBA } from "@/core/demo/respuestas-ficticias";
 import { AVISO_EJEMPLO_SOLO_LECTURA } from "@/core/demo/caso-ejemplo";
 import { RespuestasRapidas } from "./RespuestasRapidas";
 import { resumenEstado } from "./resumenEstado";
@@ -71,7 +72,7 @@ export function SeguimientoV2({ token, caso, hilos, ahoraIso, soloPrueba = false
               {h.organizacion ?? "Un equipo de ayuda"}
               {h.estado !== "ABIERTA" ? " · conversación cerrada" : ""}
             </h3>
-            {sinDatosReales && <AvisoConversacionDePrueba soloFijas={h.soloRespuestasDePrueba} />}
+            {sinDatosReales && <AvisoConversacionDePrueba />}
             <ul className="mt-3 space-y-2">
               {h.mensajes.map((m) => {
                 const mio = m.emisor === "VICTIMA";
@@ -96,6 +97,9 @@ export function SeguimientoV2({ token, caso, hilos, ahoraIso, soloPrueba = false
                 <RespuestasRapidas endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloPrueba} ficticio={sinDatosReales} soloFijas={h.soloRespuestasDePrueba} />
                 {!h.soloRespuestasDePrueba && (
                   <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba={soloPrueba} />
+                )}
+                {h.cajaDePrueba && (
+                  <RelayComposer endpoint={`/api/seguimiento/${token}`} sesionId={h.sesionId} soloPrueba aviso={AVISO_CAJA_DE_PRUEBA} />
                 )}
               </>
             )}

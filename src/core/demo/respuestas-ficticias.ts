@@ -1,8 +1,7 @@
 import { RESPUESTAS_RAPIDAS, type RespuestaRapida } from "../relay/respuestas-rapidas";
 
 /**
- * Lo único que se puede escribir en el hilo de un caso creado por un visitante (sin datos reales,
- * ADR-0010), en los dos sentidos. Son frases fijas: ninguna promete ayuda. Sin imports de Node: las
+ * Lo único que se puede guardar en un hilo sin datos reales (ADR-0010), en los dos sentidos. Son frases fijas: ninguna promete ayuda. Sin imports de Node: las
  * usan el servidor (para admitirlas) y las pantallas (para pintar los botones).
  */
 
@@ -36,4 +35,7 @@ export function esRespuestaOrgFicticia(cuerpo: string): boolean {
 }
 
 export const MENSAJE_SOLO_RESPUESTAS_DE_PRUEBA =
-  "A este caso lo creó alguien que está probando el proyecto: solo puedes enviar las respuestas de prueba.";
+  "Sin datos reales, al hilo solo se envían respuestas de prueba: lo puede leer otra persona.";
+
+/** Junto a la caja de los casos sembrados, que no hace ninguna petición. */
+export const AVISO_CAJA_DE_PRUEBA = "Puedes probar a escribir: no se envía ni se guarda, solo lo ves tú.";

@@ -81,17 +81,26 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
   }
 
   /**
-   * DEMO y caso creado por un visitante: el hilo no admite texto libre en NINGÚN sentido (ADR-0010).
-   * Fuente única de la regla para ambos envíos y para lo que pintan las pantallas.
+   * DEMO: ningún hilo guarda texto libre, en NINGÚN sentido (ADR-0010). El panel de ejemplo se abre sin
+   * contraseña y el enlace del recorrido es público: lo que se guardara lo leería un desconocido, y el
+   * detector de PII no reconoce nombres ni datos de salud. Fuente única de la regla.
    */
-  function soloRespuestasFijas(caso: Parameters<typeof esCasoDeVisitante>[0]): boolean {
-    return enDemo() && esCasoDeVisitante(caso);
+  function soloRespuestasFijas(): boolean {
+    return enDemo();
   }
 
   /**
-   * DEMO: el texto libre de AMBOS sentidos (org→víctima y víctima→org) pasa por la guarda anti-PII
-   * del demo, porque la base demo no está cifrada ni tiene DPA y cualquier visitante puede escribir
-   * en un hilo. Devuelve true si el cuerpo es admisible. Nunca registra el cuerpo.
+   * En los casos sembrados la pantalla conserva una caja para probar a escribir, que no envía nada.
+   * En el de un visitante no se ofrece: su hilo es solo de botones.
+   */
+  function ofreceCajaDePrueba(caso: Parameters<typeof esCasoDeVisitante>[0]): boolean {
+    return enDemo() && !esCasoDeVisitante(caso);
+  }
+
+  /**
+   * DEMO: guarda anti-PII en AMBOS sentidos, antes de la regla de frases fijas: a quien intenta mandar
+   * un teléfono o una cédula se le dice por qué. Devuelve true si el cuerpo es admisible. Nunca
+   * registra el cuerpo.
    */
   function textoAdmisible(cuerpo: string, sesionId: string): boolean {
     if (!enDemo()) return true;
@@ -268,12 +277,6 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
       const v = evaluarVigencia(ctxDeSesion(session), ahora);
       if (!v.vigente) return { ok: false, motivo: v.motivo };
 
-      // DEMO: al caso de un visitante no se le escribe texto libre. Cualquiera entra al panel de
-      // ejemplo, y podría hacerle creer que va ayuda en camino o insultarlo.
-      if (soloRespuestasFijas(session.caso) && !esRespuestaOrgFicticia(cuerpoOk)) {
-        return { ok: false, motivo: "SOLO_RESPUESTAS_DE_PRUEBA" };
-      }
-
       // Anti-estafa: se evalúa DESPUÉS de autorizar y de la vigencia para no darle a un extraño un
       // oráculo del lint, y ANTES de persistir: un mensaje bloqueado no queda ni en la BD.
       const lint = evaluarMensajeOrg(cuerpoOk, { dominiosPermitidos: deps.dominiosPermitidos });
@@ -285,6 +288,10 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
 
       // Tras autorizar y vigencia (sin oráculo para extraños) y ANTES de persistir: un rechazo no deja rastro.
       if (!textoAdmisible(cuerpoOk, sesionId)) return { ok: false, motivo: "DATOS_PERSONALES_EN_DEMO" };
+      // Cualquiera entra al panel de ejemplo: con texto libre podría hacer creer que va ayuda en camino.
+      if (soloRespuestasFijas() && !esRespuestaOrgFicticia(cuerpoOk)) {
+        return { ok: false, motivo: "SOLO_RESPUESTAS_DE_PRUEBA" };
+      }
 
       const mensajeId = await persistirYEntregar(session, "ORG", usuario.id, "VICTIMA", cuerpoOk);
       return { ok: true, mensajeId };
@@ -304,11 +311,11 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
       if (!v.vigente) return { ok: false, motivo: v.motivo };
 
       // Mismo orden que en la org: la víctima ya está autenticada y el hilo es suyo y vigente.
-      // Un visitante podría escribir su nombre o su salud, y lo leería cualquiera en el panel de ejemplo.
-      if (soloRespuestasFijas(session.caso) && !esRespuestaVisitanteFicticia(cuerpoOk)) {
+      if (!textoAdmisible(cuerpoOk, sesionId)) return { ok: false, motivo: "DATOS_PERSONALES_EN_DEMO" };
+      // Se podría escribir un nombre o un dato de salud, y lo leería cualquiera en el panel de ejemplo.
+      if (soloRespuestasFijas() && !esRespuestaVisitanteFicticia(cuerpoOk)) {
         return { ok: false, motivo: "SOLO_RESPUESTAS_DE_PRUEBA" };
       }
-      if (!textoAdmisible(cuerpoOk, sesionId)) return { ok: false, motivo: "DATOS_PERSONALES_EN_DEMO" };
 
       const mensajeId = await persistirYEntregar(session, "VICTIMA", null, "ORG", cuerpoOk);
       return { ok: true, mensajeId };
@@ -327,7 +334,12 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
       const v = evaluarVigencia(ctxDeSesion(session), deps.ahora ?? new Date());
       if (!v.vigente) return { ok: false, motivo: v.motivo };
       const mensajes = await mensajesDe(db, cifrador, sesionId);
-      return { ok: true, mensajes, soloRespuestasDePrueba: soloRespuestasFijas(session.caso) };
+      return {
+        ok: true,
+        mensajes,
+        soloRespuestasDePrueba: soloRespuestasFijas(),
+        cajaDePrueba: ofreceCajaDePrueba(session.caso),
+      };
     },
 
     async listarHilosVictima({ casoId, soloSembrados = false }): Promise<HiloVictima[]> {
@@ -365,7 +377,8 @@ export function crearServicioRelay(deps: Deps = {}): ServicioRelay {
           sesionId: s.id,
           estado: s.estado,
           organizacion: s.organizacion?.nombre ?? null,
-          soloRespuestasDePrueba: soloRespuestasFijas(caso),
+          soloRespuestasDePrueba: soloRespuestasFijas(),
+          cajaDePrueba: ofreceCajaDePrueba(caso),
           mensajes: soloSembrados ? mensajes.filter((m) => IDS_MENSAJES_CASO_EJEMPLO.has(m.id)) : mensajes,
         });
       }

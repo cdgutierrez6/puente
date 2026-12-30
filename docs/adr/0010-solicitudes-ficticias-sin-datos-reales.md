@@ -48,19 +48,17 @@ Guardas, todas en el servidor y con pruebas:
 Cualquiera entra al panel de ejemplo con un clic y puede tomar el caso que dejó otro visitante. Con texto
 libre, la organización podría escribirle «vamos para allá» o insultarlo, y la persona podría escribir su
 nombre o su salud (se reprodujo: «Soy Fulano de Tal y tengo diabetes» se aceptaba y quedaba en claro; el
-detector no reconoce nombres ni diagnósticos). Por eso el hilo de un caso de visitante
-(todo caso del simulacro que no sembró el seed, tenga o no enlace de
-seguimiento; `core/demo/caso-visitante.ts`) solo admite las frases de `core/demo/respuestas-ficticias.ts`, en los dos
-sentidos, comprobado en el servidor, y las pantallas no ofrecen caja de texto. Contrapartida: quien
-prueba no puede conversar libremente en su propio caso.
+detector no reconoce nombres ni diagnósticos). Lo mismo pasaba en los casos sembrados: el enlace del
+recorrido es público y el panel de ejemplo se abre sin contraseña. Por eso, sin datos reales, **ningún hilo
+guarda texto libre**: solo las frases de `core/demo/respuestas-ficticias.ts`, en los dos sentidos,
+comprobado en el servidor.
+
+En los casos sembrados las pantallas conservan además una caja para probar a escribir, que no hace ninguna
+petición: lo escrito solo lo ve quien lo escribió. En el de un visitante (`core/demo/caso-visitante.ts`) no
+hay caja. Contrapartida: con datos ficticios ya no se conversa libremente entre el panel y el enlace.
 
 ### Lo que sigue abierto
 
-- **El caso de ejemplo sembrado** (enlace conocido) admite texto libre en los dos sentidos, como antes de
-  este ADR: lo que se escriba lo lee cualquiera con ese enlace o en el panel.
-- **Otros casos sembrados:** en el panel de ejemplo, quien toma uno puede escribir texto libre en su hilo y
-  lo lee quien entre después (todos comparten la cuenta de coordinador). Cerrarlo quitaría algo que ya
-  existía antes de este ADR; decide el dueño.
 - **Sabotaje entre visitantes:** quien entra como coordinador de ejemplo puede verificar, tomar, descartar o
   completar los casos de otro, y el botón de reinicio los borra todos. No expone datos personales.
 
@@ -68,7 +66,7 @@ prueba no puede conversar libremente en su propio caso.
 
 - El detector de datos personales es heurístico: un nombre o un número en palabras no se reconocen. El texto
   de la solicitud no se guarda, pero sí viaja al servidor. Los mensajes del hilo sí se guardan hasta el
-  reinicio: en casos de visitantes solo frases fijas; en los sembrados, texto libre con el mismo detector.
+  reinicio, y son solo frases fijas.
 - Quien entra al panel de ejemplo ve los casos que dejaron otros visitantes (categorías, municipio y
   número de personas).
 - Las guardas comprueban que el reinicio está **configurado**, no que se esté ejecutando.

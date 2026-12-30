@@ -29,16 +29,19 @@ const RAZONES: Record<string, string> = {
  * (sin `sesionId` en el body), la víctima a /api/seguimiento/[token] (con `sesionId`). Al enviar,
  * refresca el hilo (server component) para mostrar el mensaje nuevo.
  *
- * `soloPrueba` (caso de ejemplo): no hay petición; lo escrito se muestra solo a quien lo escribió.
+ * `soloPrueba` (sin datos reales): no hay petición; lo escrito se muestra solo a quien lo escribió.
+ * `aviso` lo dice antes de escribir.
  */
 export function RelayComposer({
   endpoint,
   sesionId,
   soloPrueba = false,
+  aviso,
 }: {
   endpoint: string;
   sesionId?: string;
   soloPrueba?: boolean;
+  aviso?: string;
 }) {
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -81,6 +84,7 @@ export function RelayComposer({
 
   return (
     <form onSubmit={enviar} className="mt-3 flex flex-col gap-2">
+      {aviso && <p className="text-sm text-gray-700">{aviso}</p>}
       <textarea
         value={texto}
         onChange={(e) => setTexto(e.target.value)}

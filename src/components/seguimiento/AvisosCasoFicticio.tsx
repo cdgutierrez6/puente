@@ -1,5 +1,5 @@
 import { EnlaceEmergenciaDelLugar } from "@/components/EnlaceEmergenciaDelLugar";
-import { CASO_FICTICIO, CONVERSACION_DE_PRUEBA, MENSAJES_FIJOS_SE_GUARDAN, MENSAJES_SE_GUARDAN } from "@/content/aviso-proyecto";
+import { CASO_FICTICIO, CONVERSACION_DE_PRUEBA, MENSAJES_FIJOS_SE_GUARDAN } from "@/content/aviso-proyecto";
 import { descripcionPrioridad, prioridadCalculada } from "@/content/glosario";
 
 /**
@@ -17,11 +17,11 @@ export function AvisoCasoFicticio() {
   );
 }
 
-export function AvisoConversacionDePrueba({ soloFijas = false }: { soloFijas?: boolean }) {
+export function AvisoConversacionDePrueba() {
   return (
     <div role="note" className="mt-2 rounded-lg border border-amber-500 bg-amber-50 p-3 text-sm text-amber-950">
       <p className="font-semibold">{CONVERSACION_DE_PRUEBA}</p>
-      <p className="mt-1">{soloFijas ? MENSAJES_FIJOS_SE_GUARDAN : MENSAJES_SE_GUARDAN}</p>
+      <p className="mt-1">{MENSAJES_FIJOS_SE_GUARDAN}</p>
     </div>
   );
 }

@@ -274,7 +274,7 @@ describe("relay — SIMULACRO hard-block (do-no-harm)", () => {
       },
     };
     const canales: RegistroCanales = { WHATSAPP: canalExternoFake };
-    const svcSim = crearServicioRelay({ prisma, canales });
+    const svcSim = crearServicioRelay({ prisma, canales, modo: "piloto" });
 
     const { reclamoId } = await crearReclamado(orgBasicaId, { simulacro: true });
     const hilo = await svcSim.abrirHilo({ reclamoId });
